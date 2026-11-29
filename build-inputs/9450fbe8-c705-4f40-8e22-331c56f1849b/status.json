@@ -1,1 +1,7 @@
-{"buildId": "9450fbe8-c705-4f40-8e22-331c56f1849b", "status": "queued", "testBuild": false, "updatedAt": "2026-11-29T06:09:34.550949Z"}
+{
+  "buildId": "9450fbe8-c705-4f40-8e22-331c56f1849b",
+  "status": "running",
+  "runId": 46232238834,
+  "runUrl": "https://github.com/castelnoleal/instApped/actions/runs/46232238834",
+  "updatedAt": "2026-11-29T06:10:34Z"
+}
