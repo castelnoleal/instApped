@@ -101,7 +101,21 @@ All editions use the same license keys, so a customer's plan works everywhere.
 2. Add the icon, check the listing text, and build a signed AAB.
 3. Upload it to Play Console as `com.instapped.app`.
 
-The presets point the app at `https://create.instapped.com/` and set the user agent tag.
+The presets point the app at `https://create.instapped.com/`, set the user agent tag, turn on the free trial bridge (`"trust": true`) and let the app turn to any orientation (`"orient": "any"`, Android's `fullUser`: it follows the phone's rotation lock and includes upside down). On a phone held sideways, the factory moves the tab bar to a side rail so the page keeps its height.
+
+### Free trial and premium codes (Play app)
+
+The Play presets build the app with `"trust": true`, which compiles the `window.CastelTrust` bridge into it (owner builds only; customers' apps never get it). It powers two things in Settings:
+
+- **3-day free trial, once per phone.** The app sends SHA-256 of the phone's Android ID and the package name. Android keeps that ID across uninstalls (it changes only after a factory reset), and the build service stores each phone's trial in the `LICENSES` KV namespace with no expiry. Reinstalling restores a running trial and an ended trial stays ended. The trial is a normal signed Pro license key, and builds are checked on the server, so changing the phone's clock or editing the page can't extend it.
+  - `TRIAL_INTEGRITY` decides how strictly the service checks requests. `auto` (default) checks Google Play Integrity when the app sends a verdict. `required` refuses a trial without a passing verdict, so nobody can script trials with made-up IDs. Set `required` once Play Integrity is linked (Play Console → Test and release → App integrity → link the Google Cloud project, enable the Play Integrity API there, and give the `GOOGLE_PLAY_SERVICE_ACCOUNT_JSON` service account access to that project). `off` never checks.
+  - `TRIAL_DAYS` (default 3), `TRIAL_PLAN` (`pro` or `business`, default `pro`), `TRIAL_IP_DAILY` (new trials per network per day, default 6).
+- **Premium codes.** In the master edition, Owner tools → Premium codes creates codes: Pro or Business, for a number of days or for life, an optional redeem-by date, how many people can use each code, up to 100 codes at a time, or one custom code such as `KODEX-VIP`. People redeem them under Settings → Premium code, in the Play app or on create.instapped.com. Each phone can redeem a code once. A code extends an active license of the same plan. Disabling a code stops new redemptions and can also end premium for people who already redeemed it.
+- **Keys.** Owner tools → Complimentary license still issues keys directly, now with a Lifetime option for Pro and Business.
+
+Endpoints: `POST /trial/status`, `/trial/nonce`, `/trial/start`, `/license/redeem`; owner-only `GET|POST /admin/codes`, `POST /admin/codes/disable`. Trials and codes need the `LICENSES` KV namespace.
+
+On Google Play, the Data safety form should list **Device or other IDs** (collected, not shared, for fraud prevention and app functionality).
 
 ### Google Play Billing setup (Billing edition only)
 

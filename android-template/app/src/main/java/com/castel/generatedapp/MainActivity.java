@@ -152,6 +152,7 @@ public class MainActivity extends ComponentActivity {
     private static final boolean PLAY_BILLING = false;
     private static final boolean MEDIA_PLAYER = false;
     private static final boolean LOCAL_FILES = false;
+    private static final boolean DEVICE_TRUST = false;
     private static final String START_URL = "__TARGET_URL__";
     // ---- End of build options ----
 
@@ -323,6 +324,7 @@ public class MainActivity extends ComponentActivity {
         if (PLAY_BILLING) attachPlayBilling();
         if (MEDIA_PLAYER) attachMediaBridge();
         if (LOCAL_FILES) attachLocalFiles();
+        if (DEVICE_TRUST) attachDeviceTrust();
 
         connectivity = (ConnectivityManager) getSystemService(Context.CONNECTIVITY_SERVICE);
         applyCacheMode();
@@ -1207,6 +1209,17 @@ public class MainActivity extends ComponentActivity {
             webView.addJavascriptInterface(bridge, "CastelFiles");
         } catch (Throwable t) {
             Log.w(TAG, "Library folders aren't available in this build", t);
+        }
+    }
+
+    // DeviceTrust's methods carry @JavascriptInterface; lint can't see that through reflection.
+    @android.annotation.SuppressLint("JavascriptInterface")
+    private void attachDeviceTrust() {
+        try {
+            Class<?> type = Class.forName(MainActivity.class.getPackage().getName() + ".DeviceTrust");
+            webView.addJavascriptInterface(type.getConstructor(MainActivity.class).newInstance(this), "CastelTrust");
+        } catch (Throwable t) {
+            Log.w(TAG, "Device trust isn't available in this build", t);
         }
     }
 

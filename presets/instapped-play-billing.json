@@ -5,7 +5,7 @@
     "pkg": "com.instapped.app",
     "vname": "1.0.0",
     "vcode": 1,
-    "orient": "auto",
+    "orient": "any",
     "back": true,
     "zoom": false,
     "full": false,
@@ -55,6 +55,7 @@
     "theme": "#101A2E",
     "splashName": "",
     "splashW": 0,
-    "splashH": 0
+    "splashH": 0,
+    "trust": true
   }
 ]

@@ -267,7 +267,7 @@ test("free plan daily build limit", async () => {
 
 test("health reports the premium revision", async () => {
   const { json } = await call("/health");
-  assert.equal(json.revision, "instapped-launch-pass-v1");
+  assert.equal(json.revision, "instapped-trial-codes-v1");
 });
 
 // ------------------------------------------------------------- App Pass

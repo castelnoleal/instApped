@@ -12,6 +12,7 @@ on:
       - 'tests/factory-mobile-width.mjs'
       - 'tests/factory-cleanup.mjs'
       - 'tests/factory-music.mjs'
+      - 'tests/factory-trial.mjs'
       - 'cloudflare-worker/**'
       - '.github/workflows/factory-smoke-test.yml'
   pull_request:
@@ -25,6 +26,7 @@ on:
       - 'tests/factory-mobile-width.mjs'
       - 'tests/factory-cleanup.mjs'
       - 'tests/factory-music.mjs'
+      - 'tests/factory-trial.mjs'
       - 'cloudflare-worker/**'
       - '.github/workflows/factory-smoke-test.yml'
   workflow_dispatch:
@@ -61,3 +63,5 @@ jobs:
         run: node tests/factory-cleanup.mjs
       - name: Music player switch
         run: node tests/factory-music.mjs
+      - name: Free trial, premium codes and phones held sideways
+        run: node tests/factory-trial.mjs
