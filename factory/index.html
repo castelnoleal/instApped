@@ -151,6 +151,20 @@ h2{font-size:24px}
 .row{padding:14px 0}
 .toast{bottom:calc(var(--nav) + 84px + env(safe-area-inset-bottom,0px))}
 }
+/* ---- Phones held sideways: the tab bar becomes a side rail so the page keeps its height ---- */
+@media(orientation:landscape) and (max-height:520px) and (max-width:1024px) and (pointer:coarse),(orientation:landscape) and (max-height:520px) and (max-width:760px){
+:root{--nav:0px;--rail:calc(72px + env(safe-area-inset-left,0px))}
+header{position:relative;padding:6px 16px 6px calc(var(--rail) + 16px);padding-top:calc(6px + env(safe-area-inset-top,0px))}
+header .logo{width:32px;height:32px}
+nav{top:0;bottom:0;right:auto;width:var(--rail);height:100vh;height:100dvh;flex-direction:column;justify-content:center;gap:4px;border-top:0;border-right:1px solid var(--b);padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)}
+nav button{flex:0 0 auto;padding:8px 0;min-height:56px}
+main{padding:12px calc(16px + env(safe-area-inset-right,0px)) calc(84px + env(safe-area-inset-bottom,0px)) calc(var(--rail) + 16px)}
+.foot{left:var(--rail);bottom:0;padding:6px calc(16px + env(safe-area-inset-right,0px)) calc(6px + env(safe-area-inset-bottom,0px)) 16px}
+.foot .btn{min-height:40px;padding-top:8px;padding-bottom:8px}
+.toast{bottom:calc(66px + env(safe-area-inset-bottom,0px))}
+body .ad{padding-left:calc(var(--rail) + 8px)}
+dialog.dlg{max-height:calc(100dvh - 16px);overflow:auto}
+}
 /* ---- Added: header preview button ---- */
 .hbtn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--b);background:var(--s);color:var(--t);border-radius:99px;padding:5px 12px;font-size:13px;font-weight:600;min-height:32px;flex:none}
 .hbtn svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
@@ -227,6 +241,11 @@ body.ed-lite .buyonly,body.ed-play .pm,body:not(.ed-billing) .gp,body:not(.ed-ma
 @media(max-width:900px){#planCards{grid-template-columns:1fr}}
 .passhead{grid-column:1/-1;margin-top:8px}.passhead h3{font-size:16px}.passhead .h{font-size:13.5px;color:var(--m)}
 .plan .passfor{overflow-wrap:anywhere}
+.trialbox{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin:4px 0 14px;padding:12px 14px;border:1px solid var(--a);border-radius:var(--r);background:color-mix(in srgb,var(--a) 10%,var(--s))}.trialbox>div{flex:1;min-width:180px}.trialbox b{display:block;font-size:15px}.trialbox small{display:block;color:var(--m);font-size:13px;margin-top:2px}.trialbox.ended{border-color:var(--b);background:var(--s2)}
+.redeem{display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap;margin-top:14px;padding-top:12px;border-top:1px solid var(--b)}.redeem .f{flex:1;min-width:180px;margin:0}.redeem .inp{margin:0;text-transform:uppercase;letter-spacing:.04em}
+.ochk{display:inline-flex;align-items:center;gap:6px;font-size:14px;min-height:40px;align-self:flex-end}
+.ogrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:4px 12px;align-items:end;margin-bottom:10px}.ogrid .f{margin:0}.ogrid .inp{margin:0}
+.okeys{font-family:ui-monospace,Menlo,monospace;font-size:13px;width:100%;resize:vertical;margin:6px 0 8px}
 .passrow{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:8px 0;border-top:1px solid var(--b);font-size:14px}
 .passrow b{overflow-wrap:anywhere}
 .feat{list-style:none;padding:0;display:grid;gap:6px;font-size:14px}
@@ -342,7 +361,7 @@ textarea.inp{min-height:110px;font:12.5px/1.5 ui-monospace,Menlo,Consolas,monosp
     <label class="f">App name<input type="text" data-k="name" placeholder="My App" maxlength="30"></label>
     <div class="grid">
       <label class="f">Package ID<input type="text" data-k="pkg" placeholder="com.company.myapp" autocapitalize="none" spellcheck="false"></label>
-      <label class="f">Orientation<select data-k="orient"><option value="auto">Automatic</option><option value="portrait">Portrait</option><option value="landscape">Landscape</option></select></label>
+      <label class="f">Orientation<select data-k="orient"><option value="auto">Automatic</option><option value="any">Any direction (also upside down)</option><option value="portrait">Portrait</option><option value="landscape">Landscape</option></select></label>
       <label class="f">Version name<input type="text" data-k="vname" placeholder="1.0.0"></label>
       <label class="f">Version code<input type="number" min="1" data-k="vcode" placeholder="1"></label>
     </div>
@@ -517,9 +536,24 @@ CastelApp.checkForUpdate()          // check the update feed / Google Play now</
       <label class="f" style="margin:0">Plan<select class="inp" id="oPlan" style="margin:0"><option value="pro">Pro</option><option value="business">Business</option><option value="app">App Pass</option><option value="launch">Launch Pass (7 days)</option></select></label>
       <label class="f" style="margin:0" id="oPkgBox" hidden>Package ID<input class="inp" id="oPkg" placeholder="com.client.app" style="margin:0" autocapitalize="none" spellcheck="false"></label>
       <label class="f" style="margin:0;max-width:120px">Days<input class="inp" id="oDays" type="number" min="1" max="3660" value="30" style="margin:0"></label>
+      <label class="ochk" id="oLifeBox"><input type="checkbox" id="oLife"> Lifetime</label>
       <label class="f" style="margin:0;flex:1;min-width:180px">Note (who it's for)<input class="inp" id="oNote" maxlength="200" style="margin:0" placeholder="Client name"></label>
       <button class="btn pri" id="oIssue">Issue key</button></div>
     <div id="oOut" hidden style="margin-top:12px"><p class="okey" id="oKey"></p><p style="font-size:13px;color:var(--m)" id="oMeta"></p><button class="btn sm" id="oCopy">Copy key</button></div></div>
+  <div class="card" id="codeCard"><h3>Premium codes</h3><p class="h">Make codes people type in Settings (in the Play app or on the website) to unlock Pro or Business. Choose how long a code unlocks for, the last day it can be redeemed, and how many people can use it. A phone can redeem each code once.</p>
+    <div class="ogrid">
+      <label class="f">Plan<select class="inp" id="cPlan"><option value="pro">Pro</option><option value="business">Business</option></select></label>
+      <label class="f">Unlocks for (days)<input class="inp" id="cDays" type="number" min="1" max="3660" value="30"></label>
+      <label class="ochk"><input type="checkbox" id="cLife"> Lifetime</label>
+      <label class="f">Redeem by (optional)<input class="inp" id="cBy" type="date"></label>
+      <label class="f">People per code<input class="inp" id="cUses" type="number" min="1" max="100000" value="1"></label>
+      <label class="f">How many codes<input class="inp" id="cQty" type="number" min="1" max="100" value="1"></label>
+      <label class="f">Custom code (optional)<input class="inp" id="cCode" maxlength="32" placeholder="KODEX-LAUNCH" autocapitalize="characters" spellcheck="false"></label>
+      <label class="f">Note<input class="inp" id="cNote" maxlength="200" placeholder="Who or what it's for"></label>
+    </div>
+    <button class="btn pri" id="cMake">Create codes</button>
+    <div id="cOut" hidden style="margin-top:12px"><p style="font-size:13px;color:var(--m)" id="cMeta"></p><textarea class="inp okeys" id="cCodes" readonly rows="4"></textarea><button class="btn sm" id="cCopy">Copy codes</button></div>
+    <div style="margin-top:14px;border-top:1px solid var(--b);padding-top:12px"><button class="btn sm" id="cLoad">Show all codes</button><div id="cList"></div></div></div>
   <div class="card"><h3>Look up or revoke a license</h3><p class="h">Paste a license key to see its plan, expiry and reference, or enter a reference (IA-…, comp:…, play:…) to revoke it. Revoked keys stop unlocking builds.</p>
     <label class="f">License key or reference<input class="inp" id="oRef" spellcheck="false" autocapitalize="none" placeholder="IAL1.… or reference"></label>
     <p style="font-size:13px;color:var(--m)" id="oInfo"></p>
@@ -567,9 +601,11 @@ CastelApp.checkForUpdate()          // check the update feed / Google Play now</
   <div class="card buyonly planentry" id="plansEntry"><div><h3>Plans</h3><p class="h" id="plansEntryNote">Free, Pro and Business. Upgrade when you're ready to publish on Google Play.</p></div>
     <button class="btn pri" data-plans="" id="plansOpen">View plans</button></div>
   <div class="card" id="licCard"><h3>Plan and license</h3><p class="h" id="licStatus">You're on the Free plan.</p>
+    <div class="trialbox" id="trialBox" hidden><div><b id="trialTitle">Try Pro free for 3 days</b><small id="trialNote">Every Pro feature, no payment needed. One free trial per phone.</small></div><button class="btn pri sm" id="trialGo">Start free trial</button></div>
     <label class="f">License key<input class="inp" id="licKey" placeholder="IAL1.…" spellcheck="false" autocapitalize="none" autocomplete="off"></label>
     <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn sm pri" id="licSave">Activate</button><button class="btn sm" id="licCopy">Copy key</button><button class="btn sm dng" id="licRemove">Remove from this device</button></div>
     <div id="passList" hidden></div>
+    <div class="nomaster redeem"><label class="f">Premium code<input class="inp" id="codeIn" placeholder="IA-XXXX-XXXX-XXXX" spellcheck="false" autocapitalize="characters" autocomplete="off" maxlength="40"></label><button class="btn sm" id="codeGo">Redeem code</button></div>
     <div class="nomaster"><label class="f" style="margin-top:14px">Owner access token<input type="password" id="token" autocomplete="off" placeholder="Only for the factory owner"></label>
     <p style="font-size:13px;color:var(--m);margin-top:-6px">Kept for this browser tab only. Unlocks every feature and test builds.</p></div>
     <p class="mo" style="font-size:13.5px;margin-top:12px">Signed in as the owner on the master edition. <a href="/master/logout" id="moOut">Sign out</a></p>
@@ -633,7 +669,7 @@ CastelApp.checkForUpdate()          // check the update feed / Google Play now</
   <h3 id="upTitle">This is a Pro feature</h3>
   <p id="upBody" class="h"></p>
   <ul class="feat" id="upList"></ul>
-  <div class="dlgacts"><button class="btn" id="upLater">Not now</button><button class="btn pri" id="upGo">See plans</button></div>
+  <div class="dlgacts"><button class="btn" id="upLater">Not now</button><button class="btn" id="upTrial" hidden>Start free trial</button><button class="btn pri" id="upGo">See plans</button></div>
 </dialog>
 <dialog class="dlg" id="okDlg" aria-labelledby="okTitle">
   <h3 id="okTitle">You're on instApped Pro</h3>
@@ -1188,7 +1224,7 @@ $("#buildBtn").onclick=async()=>{
     const blob=S.stype==="file"?await sourceBlob():null;
     const payload={
       appName:S.name.trim(),packageName:S.pkg.trim(),versionName:S.vname,versionCode:Number(S.vcode),
-      orientation:S.orient==="auto"?"unspecified":S.orient,
+      orientation:S.orient==="auto"?"unspecified":S.orient==="any"?"fullUser":S.orient,
       sourceMode:S.stype==="url"?"website":"html",sourceType:S.stype==="url"?"website":"html",
       sourceFileName:S.fileName||"",sourceUrl:S.stype==="url"?normUrl(S.url):"",
       sourceBase64:S.stype==="file"?(blob&&(isZipName(S.fileName)||S.htmlInDb)?await b64(blob):(S.html?btoa(unescape(encodeURIComponent(S.html))):"")):"",
@@ -1200,7 +1236,7 @@ $("#buildBtn").onclick=async()=>{
       themeColor:HEX.test(S.theme)?S.theme:"#080B14",splashBackground:HEX.test(S.sbg)?S.sbg:"#080B14",
       splashMode:S.splash==="art"&&S.splashName?"art":"icon",splashFit:S.sfit==="contain"?"contain":"cover",splashMinMs:Number(S.smin)||0,
       splashFileName:"",splashBase64:"",
-      pullToRefresh:Boolean(S.ptr),keepAwake:Boolean(S.awake),allowCamera:Boolean(S.cam),allowMicrophone:Boolean(S.mic),allowLocation:Boolean(S.loc),...(S.music?{mediaPlayer:true}:{}),allowCleartext:Boolean(S.http),updateAlerts:Boolean(S.upd),playUpdates:S.playupd!==false,updateFeedUrl:S.upd?String(S.feed||"").trim():"",updateCheckHours:Number(S.feedh)||12,pageNotifications:Boolean(S.pnotif),playBilling:Boolean(S.gbill),
+      pullToRefresh:Boolean(S.ptr),keepAwake:Boolean(S.awake),allowCamera:Boolean(S.cam),allowMicrophone:Boolean(S.mic),allowLocation:Boolean(S.loc),...(S.music?{mediaPlayer:true}:{}),allowCleartext:Boolean(S.http),updateAlerts:Boolean(S.upd),playUpdates:S.playupd!==false,updateFeedUrl:S.upd?String(S.feed||"").trim():"",updateCheckHours:Number(S.feedh)||12,pageNotifications:Boolean(S.pnotif),playBilling:Boolean(S.gbill),...(S.trust===true?{deviceTrust:true}:{}),
       internalHosts:String(S.hosts||"").split(",").map(h=>h.trim().replace(/^https?:\/\//i,"").split("/")[0].toLowerCase()).filter(h=>/^(?=.{1,253}$)([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/.test(h)),
       userAgentSuffix:String(S.ua||"").trim()
     };
@@ -1454,7 +1490,7 @@ const hasPlan=min=>rankOf(planNow())>=rankOf(min);
 const peso=c=>"₱"+(c/100).toLocaleString("en-PH",{maximumFractionDigits:0});
 const DEF_COLOR="#080B14";
 const ownerToken=()=>{try{return sessionStorage.getItem("instapped.owner")||""}catch{return ""}};
-function saveLic(){const {key,plan,exp,checked}=LIC;save(LIC_KEY,{key,plan,exp,checked})}
+function saveLic(){const {key,plan,exp,checked,trial}=LIC;save(LIC_KEY,{key,plan,exp,checked,trial:!!trial})}
 document.body.classList.add("ed-"+EDITION.replace("play-",""));
 if(IS_PLAY)document.body.classList.add("ed-play");
 if(EDITION==="master")LIC.owner=true;
@@ -1466,10 +1502,12 @@ function applyPlanUI(){
   const chip=$("#planChip");chip.textContent=EDITION==="master"?"Master":LIC.owner?"Owner":passActive()?passName(passFor(S.pkg)):({free:"Free",pro:"Pro",business:"Business"})[p];chip.className="planchip "+(EDITION==="master"?"master":p);
   const exp=LIC.exp&&!LIC.owner?new Date(LIC.exp).toLocaleDateString(undefined,{year:"numeric",month:"short",day:"numeric"}):"";
   $("#licStatus").textContent=EDITION==="master"?"Master edition: you're signed in as the owner, so every feature is unlocked.":LIC.owner?"Owner access: every feature is unlocked for this tab."
-    :p==="free"?(LIC.key&&LIC.exp&&LIC.exp<=Date.now()?"Your license expired on "+exp+"."+(EDITION==="play-lite"?"":" Renew it on the Plans page."):EDITION==="play-lite"?"You're on the Free plan. Have a license key? Enter it below.":"You're on the Free plan.")
+    :p==="free"?(LIC.key&&LIC.exp&&LIC.exp<=Date.now()?(LIC.trial?"Your free trial ended on "+exp+".":"Your license expired on "+exp+"."+(EDITION==="play-lite"?"":" Renew it on the Plans page.")):EDITION==="play-lite"?"You're on the Free plan. Have a license key or premium code? Enter it below.":"You're on the Free plan.")
     :passActive()?(passFor(S.pkg).plan==="launch"?"Launch Pass: Pro features are unlocked for "+S.pkg+" until "+fmtDay(passFor(S.pkg).exp)+".":"App Pass: Pro features are unlocked for "+S.pkg+" for good.")
+    :LIC.trial?"Free trial: instApped "+({pro:"Pro",business:"Business"})[p]+" until "+new Date(LIC.exp).toLocaleString(undefined,{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"})+"."
+    :LIC.exp>=Date.UTC(2099,0,1)?"instApped "+({pro:"Pro",business:"Business"})[p]+" · lifetime."
     :"instApped "+({pro:"Pro",business:"Business"})[p]+" · active until "+exp+".";
-  renderPasses();
+  renderPasses();renderTrial();
   if(document.activeElement!==$("#licKey"))$("#licKey").value=LIC.key||"";
   $("#adCard").hidden=!LIC.owner;
   $("#plansOpen").textContent=rankOf(p)>=1?"Change plan":"View plans";
@@ -1490,8 +1528,8 @@ async function verifyLicenseKey(key,{quiet}={}){
     else if(EDITION==="master"){location.assign("/master");return false}
     else if(d.valid&&PASS_NAME[d.plan]&&d.pkg){addPass({key,pkg:d.pkg,plan:d.plan,exp:d.exp});if(key===LIC.key)LIC={key:"",plan:"free",exp:0,owner:LIC.owner,checked:0};LIC.checked=Date.now();saveLic();applyPlanUI();if(!quiet)toast(PASS_NAME[d.plan]+" added for "+d.pkg);return "app"}
     else if(!d.valid&&PASS_NAME[d.plan]){if(!quiet)toast(d.reason||"That pass isn't valid.");return false}
-    else if(d.valid){LIC.key=key;LIC.plan=d.plan;LIC.exp=d.exp}
-    else{if(!quiet)toast(d.reason||"That license key isn't valid.");if(d.expired){LIC.key=key;LIC.plan=d.plan;LIC.exp=d.exp}else if(key===LIC.key){LIC.exp=0}}
+    else if(d.valid){LIC.key=key;LIC.plan=d.plan;LIC.exp=d.exp;LIC.trial=!!d.trial}
+    else{if(!quiet)toast(d.reason||"That license key isn't valid.");if(d.expired){LIC.key=key;LIC.plan=d.plan;LIC.exp=d.exp;LIC.trial=!!d.trial}else if(key===LIC.key){LIC.exp=0}}
     LIC.checked=Date.now();saveLic();applyPlanUI();return !!(d.valid||d.owner);
   }catch{if(!quiet)toast("Couldn't reach the build service to check the license.");return false}
 }
@@ -1511,8 +1549,73 @@ $("#passList").addEventListener("click",async e=>{
   if(d){const x=PASSES[+d.dataset.pdel];if(!confirm("Remove the "+passName(x)+" for "+x.pkg+" from this device? Copy its key first so you can add it again."))return;PASSES.splice(+d.dataset.pdel,1);savePasses();applyPlanUI();toast(passName(x)+" removed from this device")}
 });
 $("#licCopy").onclick=async()=>{if(!LIC.key)return toast("No license key on this device.");try{await navigator.clipboard.writeText(LIC.key);toast("License key copied")}catch{toast("Copy failed. Select the key and copy it.")}};
-$("#licRemove").onclick=()=>{if(LIC.key&&!confirm("Remove the license from this device? You can paste it again later."))return;LIC={key:"",plan:"free",exp:0,owner:LIC.owner,checked:0};saveLic();applyPlanUI();toast("License removed from this device")};
+$("#licRemove").onclick=()=>{if(LIC.key&&!confirm("Remove the license from this device? You can paste it again later."))return;LIC={key:"",plan:"free",exp:0,owner:LIC.owner,checked:0,trial:false};saveLic();applyPlanUI();toast("License removed from this device")};
 $("#token").addEventListener("change",async e=>{const t=e.target.value.trim();try{t?sessionStorage.setItem("instapped.owner",t):sessionStorage.removeItem("instapped.owner")}catch{}LIC.owner=false;if(t){if(!(await verifyLicenseKey(LIC.key,{quiet:true}))&&!LIC.owner)toast("That owner token isn't valid.")}applyPlanUI()});
+
+/* --- free trial (Play app, one per phone) and premium codes --- */
+// The Play app's CastelTrust bridge identifies the phone (a hash of its Android ID,
+// which survives uninstalls). The build service records each phone's trial, so a
+// reinstall restores the same trial and an ended trial stays ended.
+var TRUST=IS_PLAY&&window.CastelTrust&&typeof window.CastelTrust.id==="function"?window.CastelTrust:null;
+var TRIAL={state:TRUST?"checking":"none",days:3,exp:0,name:"Pro"};
+var DEVICE="";
+function trustCall(fn,...args){return new Promise((res,rej)=>{
+  const cb="__ct"+Math.random().toString(36).slice(2,10);
+  const t=setTimeout(()=>{delete window[cb];rej(new Error("The phone didn't answer. Try again."))},25000);
+  window[cb]=d=>{clearTimeout(t);delete window[cb];d&&d.error?rej(new Error(d.error)):res(d||{})};
+  try{TRUST[fn](...args,cb)}catch(e){clearTimeout(t);delete window[cb];rej(e)}})}
+async function deviceId(){if(!TRUST)return "";if(!DEVICE)DEVICE=(await trustCall("id")).id||"";return DEVICE}
+async function svc(path,body){
+  const r=await fetch(endpoint()+path,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body||{})});
+  const d=await r.json().catch(()=>({}));
+  if(!r.ok||d.ok===false)throw Object.assign(new Error(d.error||"The build service couldn't do that. Try again."),{status:r.status});
+  return d}
+const appPkg=()=>{try{return JSON.parse(window.CastelApp.appInfo()).packageName||""}catch{return ""}};
+function trialAvailable(){return !!TRIAL&&TRIAL.state==="available"&&basePlan()==="free"&&!LIC.owner}
+function takeTrial(d){
+  TRIAL={state:d.active?"active":d.used?"ended":"available",days:d.days||3,exp:d.exp||0,name:d.name||"Pro"};
+  // Use the trial's key only when there's no better license on this phone.
+  if(d.active&&d.key&&basePlan()==="free"){LIC={key:d.key,plan:d.plan,exp:d.exp,owner:LIC.owner,checked:Date.now(),trial:true};saveLic()}
+  applyPlanUI()}
+async function trialCheck(){
+  if(!TRUST||EDITION==="master")return;
+  try{takeTrial(await svc("/trial/status",{device:await deviceId()}))}catch{TRIAL.state="error";renderTrial()}}
+function renderTrial(){
+  const box=$("#trialBox");if(!box||!TRIAL)return;
+  const free=basePlan()==="free"&&!LIC.owner;
+  const show=!!TRUST&&free&&(TRIAL.state==="available"||TRIAL.state==="ended");
+  box.hidden=!show;box.classList.toggle("ended",TRIAL.state==="ended");
+  $("#trialTitle").textContent=TRIAL.state==="ended"?"Your free trial has ended":"Try "+TRIAL.name+" free for "+TRIAL.days+" days";
+  $("#trialNote").textContent=TRIAL.state==="ended"?"It ended on "+fmtDay(TRIAL.exp)+". Free trials are once per phone, even after reinstalling. Enter a license key or premium code to keep "+TRIAL.name+".":"Every "+TRIAL.name+" feature, no payment needed. One free trial per phone.";
+  $("#trialGo").hidden=TRIAL.state!=="available";
+  const up=$("#upTrial");if(up){up.hidden=!trialAvailable();up.textContent="Try free for "+TRIAL.days+" days"}
+}
+async function startTrial(){
+  if(!TRUST)return toast("Free trials are available in the instApped app from Google Play.");
+  const device=await deviceId();
+  if(!device)throw new Error("This phone couldn't be identified.");
+  const {nonce,integrity}=await svc("/trial/nonce",{device});
+  let integrityToken="";
+  if(integrity!=="off"&&typeof TRUST.integrity==="function"){try{integrityToken=(await trustCall("integrity",nonce)).token||""}catch(e){if(integrity==="required")throw e}}
+  const d=await svc("/trial/start",{device,nonce,integrityToken,packageName:appPkg()});
+  takeTrial(d);
+  if(d.started)toast("Your "+d.days+"-day "+d.name+" trial has started");
+  else if(d.active)toast("Your free trial is running until "+fmtDay(d.exp));
+  else toast(d.message||"This phone has already used its free trial.");
+}
+$("#trialGo").onclick=withBusy($("#trialGo"),"Starting…",startTrial);
+$("#upTrial").onclick=withBusy($("#upTrial"),"Starting…",async()=>{await startTrial();if(basePlan()!=="free")$("#upDlg").close()});
+async function redeemCode(){
+  const code=$("#codeIn").value.trim();
+  if(!code)return toast("Type your premium code first.");
+  const cur=LIC.key&&LIC.exp>Date.now()?LIC.key:"";
+  const d=await svc("/license/redeem",{code,device:await deviceId().catch(()=>""),currentKey:cur});
+  LIC={key:d.key,plan:d.plan,exp:d.exp,owner:LIC.owner,checked:Date.now(),trial:false};saveLic();
+  $("#codeIn").value="";applyPlanUI();
+  toast("Code redeemed: instApped "+d.name+(d.lifetime?" for life":" until "+fmtDay(d.exp)));
+}
+$("#codeGo").onclick=withBusy($("#codeGo"),"Redeeming…",redeemCode);
+$("#codeIn").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();$("#codeGo").click()}});
 
 /* --- upgrade prompt --- */
 let PLAN_NEED="";
@@ -1539,7 +1642,8 @@ function upgrade(feature,min="pro"){
   const plan=PLANS.plans.find(p=>p.id===min)||FALLBACK_PLANS.plans.find(p=>p.id==="pro");
   $("#upTitle").textContent=feature+" is part of instApped "+plan.name;
   const gp=EDITION==="play-billing"&&gbOffer(min,"monthly");
-  $("#upBody").textContent=EDITION==="play-lite"?plan.tagline+" Enter an instApped "+plan.name+" license key in Settings to unlock it."
+  renderTrial();
+  $("#upBody").textContent=EDITION==="play-lite"?plan.tagline+" Enter an instApped "+plan.name+" license key or premium code in Settings to unlock it."+(trialAvailable()?" Or try it free for "+TRIAL.days+" days.":"")
     :EDITION==="play-billing"?plan.tagline+(gp?" From "+gp.price+" a month.":"")
     :plan.tagline+" From "+peso(plan.prices.monthly)+" a month.";
   $("#upGo").textContent=EDITION==="play-lite"?"Open Settings":"See plans";
@@ -1758,7 +1862,7 @@ const OSTAT=[["github","GitHub builds"],["ownerToken","Owner token"],["licenseSe
 async function ownerStatus(){
   if(EDITION!=="master")return;
   try{const d=await ownerApi("/admin/status");const c=d.config||{};
-    $("#oRev").textContent="Revision "+d.revision+(c.paymongoMode?" · PayMongo "+c.paymongoMode+" mode":"")+" · Play packages: "+c.playPackages;
+    $("#oRev").textContent="Revision "+d.revision+(c.paymongoMode?" · PayMongo "+c.paymongoMode+" mode":"")+" · Play packages: "+c.playPackages+(c.trialIntegrity?" · Trial check: "+c.trialIntegrity:"");
     $("#oStat").innerHTML=OSTAT.map(([k,l])=>`<div><span>${l}</span><b class="${c[k]?"y":"n"}">${c[k]?"Ready":"Not set"}</b></div>`).join("");
   }catch(e){$("#oRev").textContent=e.message}
   ownerActivity();
@@ -1783,11 +1887,42 @@ const fmtDate=t=>new Date(t).toLocaleDateString(undefined,{year:"numeric",month:
 $("#oRefresh").onclick=ownerStatus;
 $("#oIssue").onclick=async()=>{
   const b=$("#oIssue");b.disabled=true;
-  try{const d=await ownerApi("/admin/license",{plan:$("#oPlan").value,days:Number($("#oDays").value),pkg:$("#oPkg").value.trim(),note:$("#oNote").value.trim()});
-    $("#oOut").hidden=false;$("#oKey").textContent=d.key;$("#oMeta").textContent=d.plan==="app"?"instApped App Pass for "+d.pkg+", permanent · reference "+d.ref:d.plan==="launch"?"instApped Launch Pass for "+d.pkg+" until "+fmtDate(d.exp)+" · reference "+d.ref:"instApped "+d.name+" until "+fmtDate(d.exp)+" · reference "+d.ref;toast("License issued");
+  try{const d=await ownerApi("/admin/license",{plan:$("#oPlan").value,days:Number($("#oDays").value),lifetime:$("#oLife").checked,pkg:$("#oPkg").value.trim(),note:$("#oNote").value.trim()});
+    $("#oOut").hidden=false;$("#oKey").textContent=d.key;$("#oMeta").textContent=d.lifetime?"instApped "+d.name+" for life · reference "+d.ref:d.plan==="app"?"instApped App Pass for "+d.pkg+", permanent · reference "+d.ref:d.plan==="launch"?"instApped Launch Pass for "+d.pkg+" until "+fmtDate(d.exp)+" · reference "+d.ref:"instApped "+d.name+" until "+fmtDate(d.exp)+" · reference "+d.ref;toast("License issued");
   }catch(e){toast(e.message)}finally{b.disabled=false}
 };
-$("#oPlan").onchange=()=>{const pass=["app","launch"].includes($("#oPlan").value);$("#oPkgBox").hidden=!pass;$("#oDays").closest("label").hidden=pass};
+$("#oPlan").onchange=()=>{const pass=["app","launch"].includes($("#oPlan").value);$("#oPkgBox").hidden=!pass;$("#oDays").closest("label").hidden=pass;$("#oLifeBox").hidden=pass};
+$("#oLife").onchange=()=>{$("#oDays").disabled=$("#oLife").checked};
+
+/* --- Owner tools: premium codes --- */
+$("#cLife").onchange=()=>{$("#cDays").disabled=$("#cLife").checked};
+$("#cQty").oninput=()=>{const many=Number($("#cQty").value)>1;$("#cCode").disabled=many;if(many)$("#cCode").value=""};
+const codeLen=c=>c.days?c.days+" day"+(c.days===1?"":"s"):"lifetime";
+$("#cMake").onclick=withBusy($("#cMake"),"Creating…",async()=>{
+  const by=$("#cBy").value;
+  const d=await ownerApi("/admin/codes",{plan:$("#cPlan").value,days:Number($("#cDays").value),lifetime:$("#cLife").checked,
+    redeemBy:by?new Date(by+"T23:59:59").getTime():0,maxUses:Number($("#cUses").value)||1,quantity:Number($("#cQty").value)||1,
+    code:$("#cCode").value.trim(),note:$("#cNote").value.trim()});
+  $("#cOut").hidden=false;
+  $("#cCodes").value=d.codes.map(c=>c.code).join("\n");$("#cCodes").rows=Math.min(10,Math.max(2,d.codes.length));
+  $("#cMeta").textContent=d.codes.length+" code"+(d.codes.length>1?"s":"")+" · instApped "+d.name+" for "+codeLen(d)+" · "+d.maxUses+" "+(d.maxUses===1?"person":"people")+" each"+(d.redeemBy?" · redeem by "+fmtDate(d.redeemBy):" · no redeem-by date");
+  $("#cCode").value="";toast("Codes created");if(!$("#cList").hidden&&$("#cList").innerHTML)$("#cLoad").click();
+});
+$("#cCopy").onclick=async()=>{try{await navigator.clipboard.writeText($("#cCodes").value);toast("Codes copied")}catch{$("#cCodes").select();toast("Select the codes and copy them.")}};
+$("#cLoad").onclick=withBusy($("#cLoad"),"Loading…",async()=>{
+  const d=await ownerApi("/admin/codes");
+  if(!d.available){$("#cList").innerHTML='<p class="h">Codes need the LICENSES KV namespace (see wrangler.toml).</p>';return}
+  const now=Date.now(),state=c=>c.disabled?"Disabled":c.redeemBy&&c.redeemBy<=now?"Expired":c.uses>=c.maxUses?"Used up":"Active";
+  $("#cList").innerHTML=d.codes.length?`<table class="ltab"><tr><th>Code</th><th>Unlocks</th><th>Used</th><th>Redeem by</th><th></th></tr>${d.codes.map(c=>`<tr class="${state(c)==="Active"?"":"rv"}"><td><b>${esc(c.code)}</b>${c.note?"<br><small>"+esc(c.note)+"</small>":""}</td><td>${esc(({pro:"Pro",business:"Business"})[c.plan]||c.plan)} · ${esc(codeLen(c))}</td><td>${c.uses||0} / ${c.maxUses}<br><small>${state(c)}</small></td><td>${c.redeemBy?fmtDate(c.redeemBy):"—"}</td><td style="white-space:nowrap"><button class="btn sm" data-ccopy="${esc(c.code)}">Copy</button>${c.disabled?"":` <button class="btn sm dng" data-coff="${esc(c.code)}">Disable</button>`}</td></tr>`).join("")}</table>`:'<p class="h">No codes yet.</p>';
+});
+$("#cList").addEventListener("click",async e=>{
+  const cp=e.target.closest("[data-ccopy]"),off=e.target.closest("[data-coff]");
+  if(cp){try{await navigator.clipboard.writeText(cp.dataset.ccopy);toast("Code copied")}catch{toast("Copy failed.")}}
+  if(off){const code=off.dataset.coff;
+    if(!confirm("Disable "+code+"? Nobody can redeem it after this."))return;
+    const revokeKeys=confirm("Also end premium for people who already redeemed "+code+"?\n\nOK = end it for them too. Cancel = they keep what they redeemed.");
+    try{const d=await ownerApi("/admin/codes/disable",{code,revokeKeys});toast("Code disabled"+(d.revoked?" · "+d.revoked+" key"+(d.revoked>1?"s":"")+" revoked":""));$("#cLoad").click()}catch(err){toast(err.message)}}
+});
 $("#oCopy").onclick=async()=>{try{await navigator.clipboard.writeText($("#oKey").textContent);toast("License key copied")}catch{toast("Copy failed. Select the key and copy it.")}};
 const refOf=v=>{const k=decodeKey(v);return k?k.ref:String(v).trim()};
 $("#oLook").onclick=()=>{const k=decodeKey($("#oRef").value);
@@ -1962,8 +2097,8 @@ $("#gDelete").onclick=withBusy($("#gDelete"),"Deleting…",async()=>{
 $("#lLoad").onclick=withBusy($("#lLoad"),"Loading…",async()=>{
   const d=await ownerApi("/admin/licenses");
   if(!d.available){$("#lList").innerHTML='<p class="h">Licenses are recorded once the LICENSES KV namespace is connected (see wrangler.toml).</p>';return}
-  const rows=[...d.sales,...d.play,...d.complimentary];
-  const src={website:"Website",["google-play"]:"Google Play",complimentary:"Complimentary"};
+  const rows=[...d.sales,...d.play,...d.complimentary,...(d.trials||[])];
+  const src={website:"Website",["google-play"]:"Google Play",complimentary:"Complimentary",trial:"Free trial"};
   const active=rows.filter(r=>!r.revoked&&r.exp>Date.now()).length;
   $("#lList").innerHTML=`<p class="h" style="margin-top:10px">${active} active · ${rows.length} on record · ${d.revoked.length} revoked</p>`+(rows.length?`<table class="ltab"><tr><th>Plan</th><th>Source</th><th>Until</th><th>Reference</th><th></th></tr>${rows.map(r=>`<tr class="${r.revoked?"rv":""}"><td>${esc(({pro:"Pro",business:"Business",app:"App Pass"+(r.pkg?" · "+r.pkg:""),launch:"Launch Pass"+(r.pkg?" · "+r.pkg:"")})[r.plan]||r.plan)}</td><td>${esc(src[r.source])}${r.note?"<br><small>"+esc(r.note)+"</small>":""}</td><td>${r.exp?fmtDate(r.exp):"—"}${r.revoked?"<br>revoked":r.exp&&r.exp<Date.now()?"<br>expired":""}</td><td>${esc(r.ref)}</td><td>${r.revoked||!r.ref?"":`<button class="btn sm dng" data-lrev="${esc(r.ref)}">Revoke</button>`}</td></tr>`).join("")}</table>`:'<p class="h">No licenses yet.</p>');
 });
@@ -2163,6 +2298,8 @@ addEventListener("offline",()=>toast("You're offline. Editing still works; build
   if(ownerToken())$("#token").value=ownerToken();
   if(EDITION==="master")verifyLicenseKey(LIC.key,{quiet:true});
   else if(LIC.key||ownerToken()){if(Date.now()-LIC.checked>6*3600e3||ownerToken())verifyLicenseKey(LIC.key,{quiet:true})}
+  // Play app: restore this phone's trial after a reinstall, or learn that it has ended.
+  trialCheck();
   // Play Billing: quietly pick up renewals, reinstalls and purchases from another device.
   if(EDITION==="play-billing"&&window.CastelBilling&&(planNow()==="free"||LIC.exp-Date.now()<3*86400e3||Date.now()-LIC.checked>24*3600e3))gbRestore({quiet:true}).catch(()=>{});
   const cur=localStorage.getItem(KEY.cur),last=P.find(p=>p.id===cur);

@@ -9,6 +9,8 @@ async function superviseBuild(env, context = {}) {
 
 import { handleMaster, isOwner, isOwnerSession, configStatus, adminIssue, adminRevoke, listLicenses } from "./owner.js";
 import { claimPlayPurchase } from "./play.js";
+import { trialStatus, trialNonce, startTrial } from "./trial.js";
+import { createCodes, listCodes, disableCode, redeemCode } from "./codes.js";
 import { listBuilds, describeBranches, deleteBuilds, deleteReleases, listArtifacts, deleteArtifacts, listBranches, deleteBranches, activity } from "./cleanup.js";
 import { plansPayload, createCheckout, claimCheckout, verifyLicense, resolveTier, premiumFeaturesUsed, tierRank, verifyWebhook, sessionForReference, freeBuildAllowed, PLAN_INFO } from "./billing.js";
 
@@ -19,7 +21,7 @@ const MAX_ICON_BASE64 = 8_000_000;
 const MAX_SPLASH_BASE64 = 11_000_000;
 const CHUNK_CHARS = 800_000;
 // Re-deploy to verify the live GitHub and signing secret configuration.
-const BUILD_BRIDGE_REVISION = "instapped-launch-pass-v1";
+const BUILD_BRIDGE_REVISION = "instapped-trial-codes-v1";
 const SIGNING_ACCESS_HEADER = "X-Castel-Signing-Access";
 
 async function signingTokenMatches(candidate, expected) {
@@ -135,6 +137,9 @@ export default {
         if (u.pathname === "/admin/branches/delete" && request.method === "POST") return reply({ ok: true, ...(await deleteBranches(env, gh, b.names)) });
         if (u.pathname === "/admin/activity" && request.method === "GET") return reply({ ok: true, ...(await activity(env, gh)) });
         if (u.pathname === "/admin/licenses" && request.method === "GET") return reply({ ok: true, ...(await listLicenses(env)) });
+        if (u.pathname === "/admin/codes" && request.method === "GET") return reply({ ok: true, ...(await listCodes(env)) });
+        if (u.pathname === "/admin/codes" && request.method === "POST") return reply({ ok: true, ...(await createCodes(env, b)) });
+        if (u.pathname === "/admin/codes/disable" && request.method === "POST") return reply({ ok: true, ...(await disableCode(env, b)) });
       } catch (e) { return reply({ ok: false, error: e.message || "Owner action failed." }, e.status || 500); }
       return reply({ ok: false, error: "Endpoint not found." }, 404);
     }
@@ -144,6 +149,19 @@ export default {
         const out = await claimPlayPurchase(env, b);
         return reply(out, out.ok ? 200 : 409);
       } catch (e) { return reply({ ok: false, error: e.message || "Couldn't confirm the Google Play purchase." }, e.status && (e.status < 500 || e.status === 503) ? e.status : 502); }
+    }
+
+    // ---------------- free trial (one per phone) and premium codes
+    if (u.pathname.startsWith("/trial/") || u.pathname === "/license/redeem") {
+      if (request.method !== "POST") return reply({ ok: false, error: "Use POST." }, 405);
+      const b = await request.json().catch(() => ({}));
+      try {
+        if (u.pathname === "/trial/status") return reply(await trialStatus(env, { device: b.device }));
+        if (u.pathname === "/trial/nonce") return reply(await trialNonce(env, { device: b.device }));
+        if (u.pathname === "/trial/start") return reply(await startTrial(env, { device: b.device, nonce: b.nonce, integrityToken: b.integrityToken, packageName: b.packageName, ip: request.headers.get("CF-Connecting-IP") || "unknown" }));
+        if (u.pathname === "/license/redeem") return reply(await redeemCode(env, { code: b.code, device: b.device, currentKey: b.currentKey }));
+      } catch (e) { return reply({ ok: false, error: e.message || "Request failed.", ...(e.code ? { code: e.code } : {}) }, e.status || 500); }
+      return reply({ ok: false, error: "Endpoint not found." }, 404);
     }
 
     // ---------------- plans, checkout and licenses (no GitHub token needed)
@@ -172,7 +190,8 @@ export default {
       if (v.valid && v.ref && env.LICENSES) {
         try { if (await env.LICENSES.get("revoked:" + v.ref)) return reply({ ok: true, valid: false, plan: "free", exp: null, expired: false, revoked: true, reason: "This license was revoked. Contact support.", name: "Free" }); } catch {}
       }
-      return reply({ ok: true, valid: v.valid, plan: v.plan || "free", exp: v.exp || null, ...(v.pkg ? { pkg: v.pkg } : {}), expired: Boolean(v.expired), reason: v.valid ? "" : v.reason, name: v.plan ? PLAN_INFO[v.plan].name : "Free" });
+      const src = String(v.ref || "").startsWith("trial:") ? { trial: true } : String(v.ref || "").startsWith("code:") ? { code: true } : {};
+      return reply({ ok: true, valid: v.valid, plan: v.plan || "free", exp: v.exp || null, ...(v.pkg ? { pkg: v.pkg } : {}), ...src, expired: Boolean(v.expired), reason: v.valid ? "" : v.reason, name: v.plan ? PLAN_INFO[v.plan].name : "Free" });
     }
     if (u.pathname === "/webhooks/paymongo" && request.method === "POST") {
       const raw = await request.text();
@@ -308,7 +327,7 @@ export default {
         if (iconBase64) for (let i=0;i<iconBase64.length;i+=CHUNK_CHARS) iconChunks.push(iconBase64.slice(i,i+CHUNK_CHARS));
         const splashChunks = [];
         if (splashMode === "art") for (let i=0;i<splashBase64.length;i+=CHUNK_CHARS) splashChunks.push(splashBase64.slice(i,i+CHUNK_CHARS));
-        const manifest = {buildId, projectId, previousBuildId: /^[0-9a-f-]{36}$/i.test(previousBuildId) ? previousBuildId : "", appName, packageName, versionName, versionCode, sourceMode: sourceType, orientation: b.orientation || "unspecified", sourceType: sourceType === "website" ? "HTTPS website" : (sourceFileName.toLowerCase().endsWith(".zip") ? "Uploaded HTML/ZIP" : "Uploaded HTML"), sourceFileName, sourceUrl: websiteUrl, backNavigation: Boolean(b.backNavigation), zoom: Boolean(b.zoom), fullscreen: Boolean(b.fullscreen), externalLinks: Boolean(b.externalLinks), offlineStorage: Boolean(b.offlineStorage), autoUpdate: Boolean(b.autoUpdate), cacheMode: ["off","standard","offline","aggressive"].includes(String(b.cacheMode || "standard").toLowerCase()) ? String(b.cacheMode || "standard").toLowerCase() : "standard", signing, sourceChunkCount: chunks.length, iconChunkCount: iconChunks.length, iconFileName, splashChunkCount: splashChunks.length, splashFileName: splashMode === "art" ? splashFileName : "", splashMode, splashFit, splashMinMs, splashBackground, themeColor, tier, brandBadge: tier === "free", pullToRefresh: Boolean(b.pullToRefresh), keepAwake: Boolean(b.keepAwake), allowLocation: Boolean(b.allowLocation), allowCamera: Boolean(b.allowCamera), allowMicrophone: Boolean(b.allowMicrophone), allowCleartext: Boolean(b.allowCleartext), ...(b.mediaPlayer === true ? { mediaPlayer: true } : {}), updateAlerts: Boolean(b.updateAlerts), playUpdates: b.playUpdates !== false, updateFeedUrl, updateCheckHours, pageNotifications: Boolean(b.pageNotifications), playBilling: Boolean(b.playBilling), internalHosts, userAgentSuffix, testBuild, aiSupervisor: ai.enabled ? {enabled:true,model:ai.model,reason:ai.reason} : {enabled:false,reason:ai.reason}, createdAt: new Date().toISOString()};
+        const manifest = {buildId, projectId, previousBuildId: /^[0-9a-f-]{36}$/i.test(previousBuildId) ? previousBuildId : "", appName, packageName, versionName, versionCode, sourceMode: sourceType, orientation: b.orientation || "unspecified", sourceType: sourceType === "website" ? "HTTPS website" : (sourceFileName.toLowerCase().endsWith(".zip") ? "Uploaded HTML/ZIP" : "Uploaded HTML"), sourceFileName, sourceUrl: websiteUrl, backNavigation: Boolean(b.backNavigation), zoom: Boolean(b.zoom), fullscreen: Boolean(b.fullscreen), externalLinks: Boolean(b.externalLinks), offlineStorage: Boolean(b.offlineStorage), autoUpdate: Boolean(b.autoUpdate), cacheMode: ["off","standard","offline","aggressive"].includes(String(b.cacheMode || "standard").toLowerCase()) ? String(b.cacheMode || "standard").toLowerCase() : "standard", signing, sourceChunkCount: chunks.length, iconChunkCount: iconChunks.length, iconFileName, splashChunkCount: splashChunks.length, splashFileName: splashMode === "art" ? splashFileName : "", splashMode, splashFit, splashMinMs, splashBackground, themeColor, tier, brandBadge: tier === "free", pullToRefresh: Boolean(b.pullToRefresh), keepAwake: Boolean(b.keepAwake), allowLocation: Boolean(b.allowLocation), allowCamera: Boolean(b.allowCamera), allowMicrophone: Boolean(b.allowMicrophone), allowCleartext: Boolean(b.allowCleartext), ...(b.mediaPlayer === true ? { mediaPlayer: true } : {}), updateAlerts: Boolean(b.updateAlerts), playUpdates: b.playUpdates !== false, updateFeedUrl, updateCheckHours, pageNotifications: Boolean(b.pageNotifications), playBilling: Boolean(b.playBilling), ...(b.deviceTrust === true && tierInfo.owner ? { deviceTrust: true } : {}), internalHosts, userAgentSuffix, testBuild, aiSupervisor: ai.enabled ? {enabled:true,model:ai.model,reason:ai.reason} : {enabled:false,reason:ai.reason}, createdAt: new Date().toISOString()};
         await putFile(env, `${base}/manifest.json`, b64utf8(JSON.stringify(manifest,null,2)), `Queue build ${buildId} manifest`, buildBranch);
         await putFile(env, `${base}/status.json`, b64utf8(JSON.stringify({buildId,status:"queued",testBuild,aiSupervisor:manifest.aiSupervisor,updatedAt:new Date().toISOString()})), `Queue build ${buildId} status`, buildBranch);
         for (let i=0;i<chunks.length;i++) await putFile(env, `${base}/source-${String(i).padStart(4,"0")}.bin`, chunks[i], `Queue build ${buildId} source ${i+1}/${chunks.length}`, buildBranch);

@@ -15,7 +15,7 @@ const SCOPE = "https://www.googleapis.com/auth/androidpublisher";
 const TOKEN_URL = "https://oauth2.googleapis.com/token";
 const API = "https://androidpublisher.googleapis.com/androidpublisher/v3/applications";
 const GRACE_MS = 86400000;
-let tokenCache = null; // { token, exp, email }
+let tokenCache = {}; // scope -> { token, exp, email }
 
 export function playProducts(env) {
   try {
@@ -41,14 +41,15 @@ function pemToDer(pem) {
   return Uint8Array.from(atob(body), (c) => c.charCodeAt(0));
 }
 
-async function accessToken(env) {
+export async function accessToken(env, scope = SCOPE) {
   let sa;
   try { sa = JSON.parse(env.GOOGLE_PLAY_SERVICE_ACCOUNT_JSON || ""); } catch { throw Object.assign(new Error("Google Play isn't connected to the build service yet."), { status: 503 }); }
   if (!sa.client_email || !sa.private_key) throw Object.assign(new Error("The Google Play service account key is incomplete."), { status: 503 });
   const now = Math.floor(Date.now() / 1000);
-  if (tokenCache && tokenCache.email === sa.client_email && tokenCache.exp > now + 60) return tokenCache.token;
+  const cached = tokenCache[scope];
+  if (cached && cached.email === sa.client_email && cached.exp > now + 60) return cached.token;
   const head = b64urlText(JSON.stringify({ alg: "RS256", typ: "JWT" }));
-  const claims = b64urlText(JSON.stringify({ iss: sa.client_email, scope: SCOPE, aud: sa.token_uri || TOKEN_URL, iat: now, exp: now + 3600 }));
+  const claims = b64urlText(JSON.stringify({ iss: sa.client_email, scope, aud: sa.token_uri || TOKEN_URL, iat: now, exp: now + 3600 }));
   const key = await crypto.subtle.importKey("pkcs8", pemToDer(sa.private_key), { name: "RSASSA-PKCS1-v1_5", hash: "SHA-256" }, false, ["sign"]);
   const sig = new Uint8Array(await crypto.subtle.sign("RSASSA-PKCS1-v1_5", key, new TextEncoder().encode(`${head}.${claims}`)));
   const r = await fetch(sa.token_uri || TOKEN_URL, {
@@ -58,11 +59,11 @@ async function accessToken(env) {
   });
   const d = await r.json().catch(() => ({}));
   if (!r.ok || !d.access_token) throw Object.assign(new Error("Google sign-in for the Play API failed" + (d.error ? `: ${d.error}` : ".")), { status: 502 });
-  tokenCache = { token: d.access_token, exp: now + Number(d.expires_in || 3600), email: sa.client_email };
+  tokenCache[scope] = { token: d.access_token, exp: now + Number(d.expires_in || 3600), email: sa.client_email };
   return d.access_token;
 }
 
-export function resetPlayTokenCache() { tokenCache = null; }
+export function resetPlayTokenCache() { tokenCache = {}; }
 
 const VALID_STATES = new Set(["SUBSCRIPTION_STATE_ACTIVE", "SUBSCRIPTION_STATE_IN_GRACE_PERIOD", "SUBSCRIPTION_STATE_CANCELED"]);
 

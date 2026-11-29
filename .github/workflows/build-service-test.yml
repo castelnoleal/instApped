@@ -29,4 +29,4 @@ jobs:
         with:
           node-version: 22
       - name: Plans, checkout, licenses, webhooks and plan enforcement
-        run: node --test tests/worker.test.mjs tests/editions.test.mjs
+        run: node --test tests/worker.test.mjs tests/editions.test.mjs tests/trial-codes.test.mjs

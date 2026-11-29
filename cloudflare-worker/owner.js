@@ -151,26 +151,29 @@ export function configStatus(env) {
     licenseStore: Boolean(env.LICENSES),
     googlePlay: Boolean(env.GOOGLE_PLAY_SERVICE_ACCOUNT_JSON),
     playPackages: String(env.PLAY_PACKAGES || "com.instapped.app"),
+    trialIntegrity: ["required", "off"].includes(env.TRIAL_INTEGRITY) ? env.TRIAL_INTEGRITY : "auto",
+    trialDays: Number(env.TRIAL_DAYS || 3),
   };
 }
 
 /** Issue a complimentary license (for clients, partners or testing). */
-export async function adminIssue(env, { plan, days, note, pkg }) {
+export async function adminIssue(env, { plan, days, note, pkg, lifetime }) {
   if (!env.LICENSE_SECRET) throw Object.assign(new Error("Set LICENSE_SECRET first."), { status: 503 });
   if (!["pro", "business", "app", "launch"].includes(plan)) throw Object.assign(new Error("Choose Pro, Business, App Pass or Launch Pass."), { status: 400 });
   const appPkg = String(pkg || "").trim();
   if (isPassPlan(plan) && !validPackage(appPkg)) throw Object.assign(new Error("Enter the app's package ID for the pass."), { status: 400 });
-  const d = plan === "app" ? 0 : plan === "launch" ? LAUNCH_DAYS : Math.round(Number(days));
-  if (!isPassPlan(plan) && !(d >= 1 && d <= 3660)) throw Object.assign(new Error("Days must be between 1 and 3660."), { status: 400 });
+  const forever = plan === "app" || (Boolean(lifetime) && !isPassPlan(plan));
+  const d = forever ? 0 : plan === "launch" ? LAUNCH_DAYS : Math.round(Number(days));
+  if (!isPassPlan(plan) && !forever && !(d >= 1 && d <= 3660)) throw Object.assign(new Error("Days must be between 1 and 3660."), { status: 400 });
   const rand = new Uint8Array(6);
   crypto.getRandomValues(rand);
   const ref = "comp:" + Array.from(rand, (b) => b.toString(16).padStart(2, "0")).join("");
-  const exp = plan === "app" ? APP_PASS_EXP : Date.now() + d * 86400000;
+  const exp = forever ? APP_PASS_EXP : Date.now() + d * 86400000;
   const key = await issueLicense(env.LICENSE_SECRET, { plan, exp, ref, ...(isPassPlan(plan) ? { pkg: appPkg } : {}) });
   if (env.LICENSES) {
     try { await env.LICENSES.put("issued:" + ref, JSON.stringify({ plan, exp, ...(isPassPlan(plan) ? { pkg: appPkg } : {}), note: String(note || "").slice(0, 200), at: Date.now() })); } catch {}
   }
-  return { key, plan, exp, ref, name: PLAN_INFO[plan].name, ...(isPassPlan(plan) ? { pkg: appPkg } : {}) };
+  return { key, plan, exp, ref, name: PLAN_INFO[plan].name, lifetime: forever && !isPassPlan(plan), ...(isPassPlan(plan) ? { pkg: appPkg } : {}) };
 }
 
 export async function adminRevoke(env, { ref }) {
@@ -191,7 +194,7 @@ function decodeKeyPayload(key) {
 
 /** Licenses on record: website sales, Google Play sales, complimentary keys, and revoked references. */
 export async function listLicenses(env) {
-  if (!env.LICENSES) return { available: false, sales: [], play: [], complimentary: [], revoked: [] };
+  if (!env.LICENSES) return { available: false, sales: [], play: [], complimentary: [], trials: [], revoked: [] };
   const read = async (prefix, limit = 60) => {
     const out = [];
     try {
@@ -205,7 +208,8 @@ export async function listLicenses(env) {
   const sales = (await read("session:")).map(({ key, value }) => { const p = decodeKeyPayload(value) || {}; return { source: "website", ref: p.ref || key, plan: p.plan || "", pkg: p.pkg || "", exp: p.exp || 0, revoked: revokedSet.has(p.ref || key) }; });
   const play = (await read("play:")).map(({ value }) => { let p = {}; try { p = JSON.parse(value); } catch {} return { source: "google-play", ref: p.ref || "", plan: p.plan || "", exp: (p.expiry || 0) + 86400000, revoked: revokedSet.has(p.ref || "") }; });
   const complimentary = (await read("issued:")).map(({ key, value }) => { let p = {}; try { p = JSON.parse(value); } catch {} return { source: "complimentary", ref: key, plan: p.plan || "", pkg: p.pkg || "", exp: p.exp || 0, note: p.note || "", issuedAt: p.at || 0, revoked: revokedSet.has(key) }; });
+  const trials = (await read("trial:", 200)).map(({ value }) => { let p = {}; try { p = JSON.parse(value); } catch {} return { source: "trial", ref: p.ref || "", plan: p.plan || "", exp: p.exp || 0, issuedAt: p.start || 0, revoked: revokedSet.has(p.ref || "") }; });
   const revoked = revokedRows.map(({ key, value }) => ({ ref: key, at: Number(value) || 0 }));
   const byExp = (a, b) => (b.exp || 0) - (a.exp || 0);
-  return { available: true, sales: sales.sort(byExp), play: play.sort(byExp), complimentary: complimentary.sort(byExp), revoked };
+  return { available: true, sales: sales.sort(byExp), play: play.sort(byExp), complimentary: complimentary.sort(byExp), trials: trials.sort(byExp), revoked };
 }

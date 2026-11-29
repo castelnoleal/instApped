@@ -5,7 +5,7 @@
     "pkg": "com.instapped.app",
     "vname": "1.0.0",
     "vcode": 1,
-    "orient": "auto",
+    "orient": "any",
     "back": true,
     "zoom": false,
     "full": false,
@@ -42,7 +42,7 @@
     "cat": "Tools",
     "hasAds": "no",
     "shortDesc": "Turn a web page, HTML file or website into an Android app.",
-    "fullDesc": "instApped turns your web projects into Android apps. Upload HTML or a ZIP, or enter a website, then build a test APK or a Play-ready app bundle. Have an instApped license? Enter it in Settings to unlock Pro or Business features.",
+    "fullDesc": "instApped turns your web projects into Android apps. Upload HTML or a ZIP, or enter a website, then build a test APK or a Play-ready app bundle. Try Pro free for 3 days, or enter a license key or premium code in Settings to unlock Pro or Business features.",
     "pAcct": false,
     "pAnalytics": false,
     "pPay": false,
@@ -55,6 +55,7 @@
     "theme": "#101A2E",
     "splashName": "",
     "splashW": 0,
-    "splashH": 0
+    "splashH": 0,
+    "trust": true
   }
 ]

@@ -22,3 +22,9 @@ required = ["GITHUB_TOKEN", "CASTEL_SIGNING_ACCESS_TOKEN"]
 # [[kv_namespaces]]
 # binding = "LICENSES"
 # id = "<your KV namespace id>"
+#
+# Free trial (Play app) and premium codes use the same LICENSES namespace. Optional variables:
+#   TRIAL_INTEGRITY  "auto" (default), "required" (needs a passing Google Play Integrity verdict) or "off"
+#   TRIAL_DAYS       trial length in days (default 3)
+#   TRIAL_PLAN       "pro" (default) or "business"
+#   TRIAL_IP_DAILY   new trials per network per day (default 6)

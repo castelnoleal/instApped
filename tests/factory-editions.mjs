@@ -83,7 +83,7 @@ try {
     // Owner tools: status, issue, look up, revoke — against the real worker.
     await page.click('nav button[data-view=owner]');
     await page.waitForFunction(() => document.querySelectorAll('#oStat div').length > 3);
-    assert((await page.locator('#oRev').textContent()).includes('instapped-launch-pass-v1'), 'owner tools show the build service revision');
+    assert((await page.locator('#oRev').textContent()).includes('instapped-trial-codes-v1'), 'owner tools show the build service revision');
     assert((await page.locator('#oStat').textContent()).includes('License signing'), 'owner tools show configuration status');
     await page.selectOption('#oPlan', 'business');
     await page.fill('#oDays', '45');
@@ -144,7 +144,7 @@ try {
     await page.evaluate(() => { const el = document.querySelector('[data-k=upd]'); el.checked = true; el.dispatchEvent(new Event('change', { bubbles: true })); });
     await page.waitForFunction(() => document.querySelector('#upDlg').open);
     const dlg = await page.locator('#upDlg').innerText();
-    assert(/license key in Settings/.test(dlg) && !/₱|month/.test(dlg), 'the upgrade prompt asks for a license key, with no price');
+    assert(/license key or premium code in Settings/.test(dlg) && !/₱|month/.test(dlg), 'the upgrade prompt asks for a license key, with no price');
     await page.click('#upGo');
     assert(await page.locator('#v-settings').isVisible(), 'the prompt opens Settings');
     await page.evaluate(() => { location.hash = '#plans'; });

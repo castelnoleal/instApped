@@ -400,6 +400,7 @@ def generate():
         shutil.rmtree(output)
     shutil.copytree(TEMPLATE, output)
     play_billing = bool(cfg.get("playBilling", False))
+    device_trust = cfg.get("deviceTrust") is True
     media_player = uses_media_player(cfg, web_source)
     local_files = uses_local_files(cfg, web_source)
     optional_dir = output / "optional"
@@ -421,6 +422,12 @@ def generate():
         drawables.mkdir(parents=True, exist_ok=True)
         for icon in (media_dir / "res" / "drawable").glob("*.xml"):
             shutil.copy2(icon, drawables / icon.name)
+    if device_trust:
+        # One-per-phone trial support (Android ID hash + Play Integrity) is only compiled in when asked for.
+        trust_java = optional_dir / "trust" / "DeviceTrust.java"
+        if not trust_java.is_file():
+            fail("DeviceTrust.java is missing from the template")
+        shutil.copy2(trust_java, next((output / "app" / "src" / "main" / "java").rglob("MainActivity.java")).parent / "DeviceTrust.java")
     if play_billing:
         # Google Play Billing is only compiled into apps that ask for it.
         billing_java = optional_dir / "PlayBilling.java"
@@ -444,6 +451,11 @@ def generate():
         if anchor not in text:
             fail("Couldn't add the Play Billing dependency to build.gradle")
         text = text.replace(anchor, anchor + "    implementation 'com.android.billingclient:billing:8.0.0'\n", 1)
+    if device_trust:
+        anchor = "    implementation 'androidx.fragment:fragment:1.8.5'\n"
+        if anchor not in text:
+            fail("Couldn't add the Play Integrity dependency to build.gradle")
+        text = text.replace(anchor, anchor + "    implementation 'com.google.android.play:integrity:1.4.0'\n", 1)
     if media_player:
         anchor = "    implementation 'androidx.fragment:fragment:1.8.5'\n"
         if anchor not in text:
@@ -499,6 +511,7 @@ def generate():
         "PLAY_BILLING": java_bool(play_billing),
         "MEDIA_PLAYER": java_bool(media_player),
         "LOCAL_FILES": java_bool(local_files),
+        "DEVICE_TRUST": java_bool(device_trust),
     }
 
     java_root = output / "app" / "src" / "main" / "java"
@@ -538,7 +551,7 @@ def generate():
     escaped_name = name.replace("&", "&amp;").replace('"', "&quot;")
     manifest_text = re.sub(r'android:label="[^"]*"', f'android:label="{escaped_name}"', manifest_text, count=1)
     orientation = str(cfg.get("orientation", "unspecified"))
-    if orientation not in {"unspecified", "portrait", "landscape", "sensor", "fullSensor"}:
+    if orientation not in {"unspecified", "portrait", "landscape", "sensor", "fullSensor", "fullUser"}:
         fail("Invalid orientation")
     manifest_text = re.sub(r'android:screenOrientation="[^"]*"', f'android:screenOrientation="{orientation}"', manifest_text, count=1)
     extra_permissions = []
