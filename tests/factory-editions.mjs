@@ -83,7 +83,7 @@ try {
     // Owner tools: status, issue, look up, revoke — against the real worker.
     await page.click('nav button[data-view=owner]');
     await page.waitForFunction(() => document.querySelectorAll('#oStat div').length > 3);
-    assert((await page.locator('#oRev').textContent()).includes('instapped-trial-codes-v1'), 'owner tools show the build service revision');
+    assert((await page.locator('#oRev').textContent()).includes('instapped-master-ads-v1'), 'owner tools show the build service revision');
     assert((await page.locator('#oStat').textContent()).includes('License signing'), 'owner tools show configuration status');
     await page.selectOption('#oPlan', 'business');
     await page.fill('#oDays', '45');
@@ -216,7 +216,7 @@ try {
     await page.click('#okDone');
     assert((await page.locator('#planChip').textContent()) === 'Pro', 'buying in Google Play unlocks Pro');
     // Restore on a fresh device: clear the license and press Restore purchases.
-    await page.evaluate(() => { localStorage.removeItem('instapped.license'); });
+    await page.evaluate(() => { localStorage.removeItem('instapped.license'); document.cookie = 'ia_instappedlicense=;max-age=0;path=/'; indexedDB.deleteDatabase('instapped-vault'); });
     await page.reload();
     await page.waitForFunction(() => document.querySelector('#planChip').textContent === 'Pro', null, { timeout: 5000 });
     assert(true, 'a reinstall silently restores the plan from Google Play');

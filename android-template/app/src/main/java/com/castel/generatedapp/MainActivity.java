@@ -149,6 +149,7 @@ public class MainActivity extends ComponentActivity {
     private static final int UPDATE_CHECK_HOURS = 12;
     private static final boolean PAGE_NOTIFICATIONS = false;
     private static final boolean SPLASH_BADGE = false;
+    private static final boolean WATERMARK = false;
     private static final boolean PLAY_BILLING = false;
     private static final boolean MEDIA_PLAYER = false;
     private static final boolean LOCAL_FILES = false;
@@ -280,6 +281,7 @@ public class MainActivity extends ComponentActivity {
         errorView = buildErrorView();
         errorView.setVisibility(View.GONE);
         content.addView(errorView, match());
+        if (WATERMARK) content.addView(buildWatermark(), watermarkParams());
 
         videoContainer = new FrameLayout(this);
         videoContainer.setBackgroundColor(Color.BLACK);
@@ -631,6 +633,37 @@ public class MainActivity extends ComponentActivity {
             splash.addView(badge, lp);
         }
         return splash;
+    }
+
+    /**
+     * Free-plan apps: a small, semi-transparent "made with instApped" mark in the
+     * bottom-left corner of every screen. It never takes touches, so the page under
+     * it still works.
+     */
+    private View buildWatermark() {
+        TextView mark = new TextView(this);
+        mark.setText("made with instApped");
+        mark.setTextSize(TypedValue.COMPLEX_UNIT_SP, 10);
+        mark.setTextColor(Color.WHITE);
+        mark.setIncludeFontPadding(false);
+        mark.setPadding(dp(7), dp(3), dp(7), dp(3));
+        android.graphics.drawable.GradientDrawable pill = new android.graphics.drawable.GradientDrawable();
+        pill.setCornerRadius(dp(10));
+        pill.setColor(Color.argb(150, 16, 26, 46));
+        mark.setBackground(pill);
+        mark.setAlpha(0.55f);
+        mark.setClickable(false);
+        mark.setFocusable(false);
+        mark.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        mark.setTag("instapped-watermark");
+        return mark;
+    }
+
+    private FrameLayout.LayoutParams watermarkParams() {
+        FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM | Gravity.START);
+        lp.leftMargin = dp(8);
+        lp.bottomMargin = dp(8);
+        return lp;
     }
 
     private void maybeHideSplash() {

@@ -508,6 +508,7 @@ def generate():
         "UPDATE_CHECK_HOURS": str(check_hours),
         "PAGE_NOTIFICATIONS": java_bool(cfg.get("pageNotifications", False)),
         "SPLASH_BADGE": java_bool(cfg.get("brandBadge", False)),
+        "WATERMARK": java_bool(cfg.get("brandBadge", False)),
         "PLAY_BILLING": java_bool(play_billing),
         "MEDIA_PLAYER": java_bool(media_player),
         "LOCAL_FILES": java_bool(local_files),

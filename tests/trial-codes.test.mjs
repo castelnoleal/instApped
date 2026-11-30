@@ -16,6 +16,7 @@ function kv() {
     m,
     get: async (k) => (m.has(k) ? m.get(k) : null),
     put: async (k, v) => { m.set(k, String(v)); },
+    delete: async (k) => { m.delete(k); },
     list: async ({ prefix = "" } = {}) => ({ keys: [...m.keys()].filter((k) => k.startsWith(prefix)).map((name) => ({ name })), list_complete: true }),
   };
 }
@@ -235,3 +236,67 @@ async function testKey() {
   const { generateKeyPairSync } = await import("node:crypto");
   return generateKeyPairSync("rsa", { modulusLength: 2048 }).privateKey.export({ type: "pkcs8", format: "pem" });
 }
+
+
+// -------------------------------------------------------------------- codes: edit
+
+test("owner can edit a code: uses, length, redeem-by, note, turn back on", async () => {
+  const c = (await owner("/admin/codes", { plan: "pro", days: 7, maxUses: 1, code: "EDIT-ME" })).json.codes[0];
+  assert.equal((await call("/license/redeem", { code: c.code, device: device(60) })).status, 200);
+  assert.equal((await call("/license/redeem", { code: c.code, device: device(61) })).status, 410, "used up");
+  const u = await owner("/admin/codes/update", { code: "edit-me", maxUses: 3, days: 14, plan: "business", note: "More seats" });
+  assert.equal(u.status, 200);
+  assert.equal(u.json.maxUses, 3);
+  assert.equal(u.json.refs, undefined);
+  const r = await call("/license/redeem", { code: c.code, device: device(61) });
+  assert.equal(r.status, 200);
+  assert.equal(r.json.plan, "business");
+  assert.ok(Math.abs(r.json.exp - (Date.now() + 14 * 86400000)) < 5000);
+  await owner("/admin/codes/disable", { code: c.code });
+  assert.equal((await call("/license/redeem", { code: c.code, device: device(62) })).status, 410);
+  await owner("/admin/codes/update", { code: c.code, enabled: true, lifetime: true });
+  const life = await call("/license/redeem", { code: c.code, device: device(62) });
+  assert.equal(life.json.lifetime, true);
+  assert.equal((await owner("/admin/codes/update", { code: c.code, maxUses: 0 })).status, 400);
+  assert.equal((await owner("/admin/codes/update", { code: "NOPE-NOPE" })).status, 404);
+  assert.equal((await call("/admin/codes/update", { code: c.code, maxUses: 9 })).status, 401, "owner only");
+});
+
+// -------------------------------------------------------------------- banner ad
+
+const getAd = async () => {
+  const r = await worker.fetch(new Request("https://api.instapped.com/ad"), env);
+  return { status: r.status, json: await r.json(), cors: r.headers.get("access-control-allow-origin") };
+};
+
+test("the owner's banner ad is served to every copy of the factory", async () => {
+  let a = await getAd();
+  assert.equal(a.status, 200);
+  assert.equal(a.json.ad, null, "nothing saved: the factory uses its built-in ad");
+  assert.equal(a.cors, "*");
+
+  assert.equal((await call("/admin/ad", { ad: { title: "x" } })).status, 401, "owner only");
+  const bad = await owner("/admin/ad", { ad: { title: "Hi", url: "javascript:alert(1)" } });
+  assert.equal(bad.status, 400);
+  const saved = await owner("/admin/ad", { ad: { title: "Holiday sale", label: "instApped Pro", cta: "See plans", url: "#plans", background: "#000000", accent: "#ff0000", html: "<script>x</script>", evil: 1, dismissHours: 48 } });
+  assert.equal(saved.status, 200);
+  assert.equal(saved.json.ad.html, undefined, "only known fields are kept");
+  assert.equal(saved.json.ad.evil, undefined);
+  a = await getAd();
+  assert.equal(a.json.ad.title, "Holiday sale");
+  assert.equal(a.json.ad.dismissHours, 48);
+  assert.equal(a.json.ad.accent, "#ff0000");
+  assert.ok(a.json.ad.id);
+
+  const off = await owner("/admin/ad", { ad: { enabled: false } });
+  assert.equal(off.json.ad.enabled, false);
+  const reset = await owner("/admin/ad/reset", {});
+  assert.equal(reset.status, 200);
+  assert.equal((await getAd()).json.ad, null);
+});
+
+test("the ad endpoint still answers without the store", async () => {
+  delete env.LICENSES;
+  assert.equal((await getAd()).json.ad, null);
+  assert.equal((await owner("/admin/ad", { ad: { title: "x" } })).status, 503);
+});

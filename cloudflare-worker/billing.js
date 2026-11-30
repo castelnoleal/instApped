@@ -43,7 +43,7 @@ export const PLAN_INFO = {
       "HTML, ZIP and website apps",
       "Test APK builds",
       "Offline storage, links, permissions and more",
-      "Small \"Made with instApped\" note on the splash screen",
+      "Small \"made with instApped\" mark in the corner of the app",
     ],
   },
   pro: {
@@ -51,7 +51,7 @@ export const PLAN_INFO = {
     tagline: "Everything you need to publish on Google Play.",
     features: [
       "Signed, Play-ready AAB releases",
-      "Splash art, app colour and no instApped badge",
+      "Splash art, app colour and no instApped mark",
       "Update alerts, update feed and page notifications",
       "No ads in the factory",
     ],
@@ -64,7 +64,7 @@ export const PLAN_INFO = {
       "Pro features for one app, for good",
       "Signed, Play-ready AAB releases",
       "Unlimited updates and rebuilds",
-      "Splash art, app colour and no instApped badge",
+      "Splash art, app colour and no instApped mark",
     ],
   },
   launch: {
@@ -74,7 +74,7 @@ export const PLAN_INFO = {
     features: [
       `Pro features for one app for ${LAUNCH_DAYS} days`,
       "Build and fix your signed, Play-ready release",
-      "Splash art, app colour and no instApped badge",
+      "Splash art, app colour and no instApped mark",
       "Upgrade to an App Pass any time for future updates",
     ],
   },

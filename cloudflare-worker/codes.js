@@ -139,3 +139,44 @@ export async function redeemCode(env, { code, device, currentKey }) {
   if (who) await env.LICENSES.put(`coderedeem:${c}:${who}`, String(now));
   return { ok: true, key, plan: rec.plan, name: PLAN_INFO[rec.plan].name, exp, lifetime: !rec.days, code: c };
 }
+
+/**
+ * Owner: change a code after it's made: plan, length, redeem-by date, people allowed,
+ * note, or turn it back on. Keys already given out keep the terms they were issued with.
+ */
+export async function updateCode(env, { code, plan, days, lifetime, redeemBy, maxUses, note, enabled }) {
+  needStore(env);
+  const c = normalizeCode(code);
+  const rec = await readCode(env, c);
+  if (!rec) throw fail("That code doesn't exist.", 404);
+  if (plan !== undefined) {
+    if (!["pro", "business"].includes(plan)) throw fail("Codes can unlock Pro or Business.", 400);
+    rec.plan = plan;
+  }
+  if (lifetime === true) rec.days = 0;
+  else if (days !== undefined && days !== null && days !== "") {
+    const d = Math.round(Number(days));
+    if (!(d >= 1 && d <= 3660)) throw fail("Days must be between 1 and 3660, or choose lifetime.", 400);
+    rec.days = d;
+  }
+  if (redeemBy !== undefined) {
+    if (!redeemBy) rec.redeemBy = 0;
+    else {
+      const by = typeof redeemBy === "number" ? redeemBy : Date.parse(String(redeemBy));
+      if (!Number.isFinite(by)) throw fail("The redeem-by date isn't valid.", 400);
+      if (by <= Date.now()) throw fail("The redeem-by date must be in the future.", 400);
+      rec.redeemBy = by;
+    }
+  }
+  if (maxUses !== undefined && maxUses !== null && maxUses !== "") {
+    const u = Math.round(Number(maxUses));
+    if (!(u >= 1 && u <= 100000)) throw fail("People per code must be between 1 and 100000.", 400);
+    rec.maxUses = u;
+  }
+  if (note !== undefined) rec.note = String(note || "").slice(0, 200);
+  if (enabled === true) rec.disabled = false;
+  if (enabled === false) rec.disabled = true;
+  await env.LICENSES.put("code:" + c, JSON.stringify(rec));
+  const { refs, ...rest } = rec;
+  return { code: c, ...rest, redeemed: (refs || []).length };
+}
