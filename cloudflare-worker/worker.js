@@ -10,7 +10,8 @@ async function superviseBuild(env, context = {}) {
 import { handleMaster, isOwner, isOwnerSession, configStatus, adminIssue, adminRevoke, listLicenses } from "./owner.js";
 import { claimPlayPurchase } from "./play.js";
 import { trialStatus, trialNonce, startTrial } from "./trial.js";
-import { createCodes, listCodes, disableCode, redeemCode } from "./codes.js";
+import { createCodes, listCodes, disableCode, redeemCode, updateCode } from "./codes.js";
+import { getAd, setAd, resetAd } from "./ads.js";
 import { listBuilds, describeBranches, deleteBuilds, deleteReleases, listArtifacts, deleteArtifacts, listBranches, deleteBranches, activity } from "./cleanup.js";
 import { plansPayload, createCheckout, claimCheckout, verifyLicense, resolveTier, premiumFeaturesUsed, tierRank, verifyWebhook, sessionForReference, freeBuildAllowed, PLAN_INFO } from "./billing.js";
 
@@ -21,7 +22,7 @@ const MAX_ICON_BASE64 = 8_000_000;
 const MAX_SPLASH_BASE64 = 11_000_000;
 const CHUNK_CHARS = 800_000;
 // Re-deploy to verify the live GitHub and signing secret configuration.
-const BUILD_BRIDGE_REVISION = "instapped-trial-codes-v1";
+const BUILD_BRIDGE_REVISION = "instapped-master-ads-v1";
 const SIGNING_ACCESS_HEADER = "X-Castel-Signing-Access";
 
 async function signingTokenMatches(candidate, expected) {
@@ -140,6 +141,10 @@ export default {
         if (u.pathname === "/admin/codes" && request.method === "GET") return reply({ ok: true, ...(await listCodes(env)) });
         if (u.pathname === "/admin/codes" && request.method === "POST") return reply({ ok: true, ...(await createCodes(env, b)) });
         if (u.pathname === "/admin/codes/disable" && request.method === "POST") return reply({ ok: true, ...(await disableCode(env, b)) });
+        if (u.pathname === "/admin/codes/update" && request.method === "POST") return reply({ ok: true, ...(await updateCode(env, b)) });
+        if (u.pathname === "/admin/ad" && request.method === "GET") return reply({ ok: true, ad: await getAd(env), store: Boolean(env.LICENSES) });
+        if (u.pathname === "/admin/ad" && request.method === "POST") return reply({ ok: true, ad: await setAd(env, b.ad) });
+        if (u.pathname === "/admin/ad/reset" && request.method === "POST") return reply({ ok: true, ...(await resetAd(env)) });
       } catch (e) { return reply({ ok: false, error: e.message || "Owner action failed." }, e.status || 500); }
       return reply({ ok: false, error: "Endpoint not found." }, 404);
     }
@@ -166,6 +171,12 @@ export default {
 
     // ---------------- plans, checkout and licenses (no GitHub token needed)
     if (u.pathname === "/plans" && request.method === "GET") return reply(plansPayload(env));
+    // The top banner ad, set by the owner in the master edition. Public; empty when unset.
+    if (u.pathname === "/ad" && request.method === "GET") {
+      let ad = null;
+      try { ad = await getAd(env); } catch {}
+      return new Response(JSON.stringify(ad ? { ok: true, ad } : { ok: true, ad: null }), { status: 200, headers: { ...headers(), "Access-Control-Allow-Origin": "*", "Cache-Control": "public, max-age=60" } });
+    }
     if (u.pathname === "/checkout" && request.method === "POST") {
       try {
         const b = await request.json().catch(() => ({}));

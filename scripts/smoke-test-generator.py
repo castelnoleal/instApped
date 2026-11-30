@@ -293,7 +293,7 @@ def trust_case():
         manifest.write_text(json.dumps({
             "appName": "instApped", "packageName": "com.castel.trustcheck", "versionName": "1.0.0", "versionCode": 1,
             "sourceType": "HTTPS website", "sourceMode": "website", "sourceUrl": "https://create.instapped.com/",
-            "userAgentSuffix": "instApped-Play/lite", "deviceTrust": True, "orientation": "fullUser",
+            "userAgentSuffix": "instApped-Play/lite", "deviceTrust": True, "orientation": "fullUser", "brandBadge": True,
         }), encoding="utf-8")
         env = os.environ.copy()
         env.update(BUILD_MANIFEST=str(manifest), BUILD_OUTPUT=str(output), SOURCE_FILE="", ICON_FILE="", SPLASH_FILE="")
@@ -302,6 +302,7 @@ def trust_case():
         main = next(java_root.rglob("MainActivity.java")).read_text(encoding="utf-8")
         trust = next(java_root.rglob("DeviceTrust.java")).read_text(encoding="utf-8")
         assert "DEVICE_TRUST = true;" in main
+        assert "WATERMARK = true;" in main, "free-plan watermark is on"
         assert "package com.castel.trustcheck;" in trust
         assert "com.google.android.play:integrity:" in (output / "app" / "build.gradle").read_text(encoding="utf-8")
         assert 'android:screenOrientation="fullUser"' in (output / "app" / "src" / "main" / "AndroidManifest.xml").read_text(encoding="utf-8")
@@ -323,6 +324,7 @@ def trust_case():
         env.update(BUILD_MANIFEST=str(manifest), BUILD_OUTPUT=str(output), SOURCE_FILE="", ICON_FILE="", SPLASH_FILE="")
         subprocess.run(["python3", str(GENERATOR)], cwd=ROOT, env=env, check=True)
         assert not list((output / "app" / "src").rglob("DeviceTrust.java"))
+        assert "WATERMARK = false;" in next((output / "app" / "src").rglob("MainActivity.java")).read_text(encoding="utf-8")
         assert "integrity" not in (output / "app" / "build.gradle").read_text(encoding="utf-8")
 
 

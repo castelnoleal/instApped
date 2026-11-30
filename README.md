@@ -117,6 +117,14 @@ Endpoints: `POST /trial/status`, `/trial/nonce`, `/trial/start`, `/license/redee
 
 On Google Play, the Data safety form should list **Device or other IDs** (collected, not shared, for fraud prevention and app functionality).
 
+### Master app, banner ad and code editing
+
+- `presets/instapped-master.json` builds the master edition as its own app (`com.instapped.master`, opens `https://api.instapped.com/master`). The owner sign-in lasts 90 days.
+- Owner tools → **Top banner ad** edits the banner Free users see on create.instapped.com and in the instApped app. It is saved on the build service (`config:ad` in `LICENSES`) and served at `GET /ad`; every copy picks it up the next time it opens. **Back to the built-in ad** removes it.
+- Owner tools → Premium codes → **Edit** changes a code's plan, length, redeem-by date, people allowed and note, or turns it back on. People who already redeemed keep what they got.
+- Licenses, codes and passes are kept in localStorage, IndexedDB and a small cookie, so a full storage (large project icons) or a partial clean-up never loses them.
+- Free-plan apps show a small, semi-transparent "made with instApped" mark in the bottom-left corner of every screen (`WATERMARK`, set from `brandBadge`). It never takes touches.
+
 ### Google Play Billing setup (Billing edition only)
 
 1. In Play Console → Monetize → Subscriptions, create the subscriptions `instapped_pro` and `instapped_business`. Give each one auto-renewing base plans with the IDs `monthly` and `annual`. Free-trial offers are optional; the app buys the base plan.

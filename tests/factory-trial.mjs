@@ -17,6 +17,7 @@ const env = {
   LICENSES: {
     get: async k => kvStore.get(k) ?? null,
     put: async (k, v) => { kvStore.set(k, String(v)); },
+    delete: async k => { kvStore.delete(k); },
     list: async ({ prefix = '' } = {}) => ({ keys: [...kvStore.keys()].filter(k => k.startsWith(prefix)).map(name => ({ name })), list_complete: true }),
   },
 };
@@ -68,6 +69,22 @@ async function phone(device = DEVICE, viewport = { width: 412, height: 900 }) {
   });
   const page = await ctx.newPage();
   watch(page, 'phone');
+  await page.goto('http://127.0.0.1:4186/');
+  await page.waitForTimeout(400);
+  return { ctx, page };
+}
+
+
+/** create.instapped.com in an ordinary browser (web edition). */
+async function web(ctxOpts = {}) {
+  const ctx = await browser.newContext({ viewport: { width: 412, height: 900 }, isMobile: true, hasTouch: true, ...ctxOpts });
+  await ctx.route('https://api.instapped.com/**', async route => {
+    const q = route.request();
+    const r = await callWorker(q.url(), q.method(), q.headers(), q.postDataBuffer() || undefined);
+    route.fulfill({ status: r.status, headers: r.headers, body: r.body });
+  });
+  const page = await ctx.newPage();
+  watch(page, 'web');
   await page.goto('http://127.0.0.1:4186/');
   await page.waitForTimeout(400);
   return { ctx, page };
@@ -140,6 +157,44 @@ try {
     await ctx.close();
   }
 
+
+  // ------------------------------------------- licenses survive full storage and clean-ups
+  {
+    await (await realFetch('http://127.0.0.1:4185/admin/codes', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ ownerToken: OWNER, plan: 'business', days: 30, code: 'KEEP-ME', maxUses: 50 }) })).json();
+    const { ctx, page } = await web();
+    await page.click('nav button[data-view=settings]');
+    assert(await page.locator('#token').count() === 1 && !(await page.locator('#token').isVisible()), 'no owner access field in public Settings');
+    assert(!(await page.locator('[data-g=endpoint]').isVisible()), 'no build service URL in public Settings');
+    // Fill the site's storage the way big project icons do.
+    const filled = await page.evaluate(() => { const big = 'x'.repeat(400000); let i = 0; try { for (; i < 60; i++) localStorage.setItem('filler-' + i, big); } catch {} return i; });
+    assert(filled > 3 && filled < 60, 'storage is full (' + filled + ' chunks)');
+    await page.fill('#codeIn', 'KEEP-ME');
+    await page.click('#codeGo');
+    await page.waitForFunction(() => document.querySelector('#planChip').textContent === 'Business');
+    const status = await page.locator('#licStatus').textContent();
+    assert(/active until .*\(3\d days left\)|\(30 days left\)/.test(status), 'Settings shows the end date and days left: ' + status);
+    await page.reload(); await page.waitForTimeout(500);
+    assert((await page.locator('#planChip').textContent()) === 'Business', 'the code is remembered after closing, even with full storage');
+    const exp1 = await page.evaluate(() => LIC.exp);
+    await page.evaluate(() => localStorage.clear());
+    await page.reload(); await page.waitForTimeout(800);
+    assert((await page.locator('#planChip').textContent()) === 'Business', 'the code is remembered even after site storage is cleared');
+    assert((await page.evaluate(() => LIC.exp)) === exp1, 'the end date stays the same; it never restarts');
+    await page.click('nav button[data-view=create]');
+    await page.waitForTimeout(100);
+    await ctx.close();
+  }
+  {
+    const { ctx, page } = await web();
+    // A fresh browser: Free, so the preview shows the made-with mark.
+    assert((await page.locator('#planChip').textContent()) === 'Free', 'a new browser starts on Free');
+    assert(!(await page.locator('#wmark').evaluate(e => e.hidden)), 'Free: the preview shows the "made with instApped" mark');
+    const adText = await page.locator('.ad strong').textContent();
+    assert(adText === 'Publish on Google Play', 'with no saved ad, the built-in ad shows');
+    assert(await page.locator('.ad img.ad-ico').count() === 1, 'the banner shows the instApped icon');
+    await ctx.close();
+  }
+
   // ------------------------------------------------------ phones held sideways
   for (const [w, h] of [[800, 360], [915, 412], [360, 780]]) {
     const { ctx, page } = await phone('c'.repeat(64), { width: w, height: h });
@@ -195,6 +250,31 @@ try {
     await page.waitForFunction(() => /Disabled/.test(document.querySelector('#cList').innerText));
     const dead = await (await realFetch('http://127.0.0.1:4185/license/redeem', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ code: 'FOREVER-PRO' }) })).json();
     assert(!dead.ok, 'a disabled code can\'t be redeemed');
+    // Edit a code.
+    await page.click('[data-cedit="FOREVER-PRO"]');
+    await page.waitForFunction(() => document.querySelector('#codeDlg').open);
+    await page.fill('#ceUses', '7');
+    await page.check('#ceOn');
+    await page.click('#ceSave');
+    await page.waitForFunction(() => /0 \/ 7/.test(document.querySelector('#cList').innerText));
+    assert(true, 'owner edits a code (more people, turned back on)');
+    // Banner ad: publish from master, see it on the website.
+    await page.waitForFunction(() => /built-in|Live ad|isn't set up/.test(document.querySelector('#aeMeta').textContent));
+    assert((await page.locator('#aeTitle').inputValue()) === 'Publish on Google Play', 'the ad editor loads the current ad');
+    await page.fill('#aeLabel', 'Holiday deal');
+    await page.fill('#aeTitle', 'Pro is 50% off this week');
+    await page.fill('#aeCta', 'Get it');
+    await page.click('#aeSave');
+    await page.waitForFunction(() => /Published/.test(document.querySelector('#aeMeta').textContent));
+    {
+      const w = await web();
+      await w.page.waitForFunction(() => document.querySelector('.ad strong')?.textContent === 'Pro is 50% off this week');
+      assert((await w.page.locator('.ad-cta').textContent()) === 'Get it', 'the published ad shows on the website and app');
+      await w.ctx.close();
+    }
+    await page.click('#aeReset');
+    await page.waitForFunction(() => /No saved ad/.test(document.querySelector('#aeMeta').textContent));
+    assert(true, 'owner can go back to the built-in ad');
     // Lifetime complimentary key.
     await page.selectOption('#oPlan', 'business');
     await page.check('#oLife');
