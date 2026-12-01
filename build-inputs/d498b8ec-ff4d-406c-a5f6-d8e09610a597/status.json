@@ -1,9 +1,17 @@
 {
   "buildId": "d498b8ec-ff4d-406c-a5f6-d8e09610a597",
-  "status": "running",
-  "message": "Verifying generated APK and AAB",
-  "progress": 92,
+  "status": "success",
   "runId": 46736039488,
   "runUrl": "https://github.com/castelnoleal/instApped/actions/runs/46736039488",
-  "updatedAt": "2026-12-01T20:21:10Z"
+  "artifactId": 15536955060,
+  "artifactUrl": "https://github.com/castelnoleal/instApped/actions/runs/46736039488/artifacts/15536955060",
+  "buildApkUrl": "https://castel-app-factory-api.nolealtohka.workers.dev/download/d498b8ec-ff4d-406c-a5f6-d8e09610a597/apk",
+  "buildAabUrl": "https://castel-app-factory-api.nolealtohka.workers.dev/download/d498b8ec-ff4d-406c-a5f6-d8e09610a597/aab",
+  "testBuild": false,
+  "signing": true,
+  "testApkUrl": null,
+  "testAabUrl": null,
+  "apk": "Meiocg KodeX.apk",
+  "aab": "Meiocg KodeX.aab",
+  "updatedAt": "2026-12-01T20:21:18Z"
 }
