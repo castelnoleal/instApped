@@ -1,9 +1,9 @@
 {
   "buildId": "e4fb4b6d-ee95-4e66-b9e3-a35ebbab0ff7",
   "status": "running",
-  "message": "Starting Android emulator runtime test",
-  "progress": 78,
+  "message": "Verifying generated APK and AAB",
+  "progress": 92,
   "runId": 46727227121,
   "runUrl": "https://github.com/castelnoleal/instApped/actions/runs/46727227121",
-  "updatedAt": "2026-12-01T19:40:50Z"
+  "updatedAt": "2026-12-01T19:42:10Z"
 }
