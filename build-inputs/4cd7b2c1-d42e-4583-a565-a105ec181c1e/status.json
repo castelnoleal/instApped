@@ -1,1 +1,7 @@
-{"buildId":"4cd7b2c1-d42e-4583-a565-a105ec181c1e","status":"queued","testBuild":false,"aiSupervisor":{"enabled":false,"reason":"OPENAI_API_KEY is not configured"},"updatedAt":"2026-12-01T20:36:27.116Z"}
+{
+  "buildId": "4cd7b2c1-d42e-4583-a565-a105ec181c1e",
+  "status": "running",
+  "runId": 46739725122,
+  "runUrl": "https://github.com/castelnoleal/instApped/actions/runs/46739725122",
+  "updatedAt": "2026-12-01T20:38:00Z"
+}
