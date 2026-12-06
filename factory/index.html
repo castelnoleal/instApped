@@ -243,6 +243,7 @@ body.ed-lite .buyonly,body.ed-play .pm,body:not(.ed-billing) .gp,body:not(.ed-ma
 .passhead{grid-column:1/-1;margin-top:8px}.passhead h3{font-size:16px}.passhead .h{font-size:13.5px;color:var(--m)}
 .plan .passfor{overflow-wrap:anywhere}
 .trialbox{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin:4px 0 14px;padding:12px 14px;border:1px solid var(--a);border-radius:var(--r);background:color-mix(in srgb,var(--a) 10%,var(--s))}.trialbox>div{flex:1;min-width:180px}.trialbox b{display:block;font-size:15px}.trialbox small{display:block;color:var(--m);font-size:13px;margin-top:2px}.trialbox.ended{border-color:var(--b);background:var(--s2)}
+.redeem.first{border-top:0;margin-top:6px;padding-top:0}.redeem .inp.any{text-transform:none;letter-spacing:0}.licmanage{margin-top:14px;font-size:13.5px;color:var(--m)}.licmanage summary{cursor:pointer;padding:4px 0}.promo .inp{text-transform:uppercase;letter-spacing:.04em}
 .redeem{display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap;margin-top:14px;padding-top:12px;border-top:1px solid var(--b)}.redeem .f{flex:1;min-width:180px;margin:0}.redeem .inp{margin:0;text-transform:uppercase;letter-spacing:.04em}
 .ochk{display:inline-flex;align-items:center;gap:6px;font-size:14px;min-height:40px;align-self:flex-end}
 .ogrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:4px 12px;align-items:end;margin-bottom:10px}.ogrid .f{margin:0}.ogrid .inp{margin:0}
@@ -575,7 +576,7 @@ CastelApp.checkForUpdate()          // check the update feed / Google Play now</
     </div>
     <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn pri" id="aeSave">Save and publish</button><button class="btn" id="aePrev">Preview at the top</button><button class="btn" id="aeLoad">Load the live ad</button><button class="btn dng" id="aeReset">Back to the built-in ad</button></div>
     <p style="font-size:13px;color:var(--m);margin-top:10px" id="aeMeta"></p></div>
-  <div class="card" id="codeCard"><h3>Premium codes</h3><p class="h">Make codes people type in Settings (in the Play app or on the website) to unlock Pro or Business. Choose how long a code unlocks for, the last day it can be redeemed, and how many people can use it. A phone can redeem each code once.</p>
+  <div class="card" id="codeCard"><h3>Promo codes</h3><p class="h">Make promo codes people enter in Settings or under Plans (in the Play app or on the website) to unlock Pro or Business for free. Choose how long a code unlocks for, the last day it can be redeemed, and how many people can use it. A phone can redeem each code once.</p>
     <div class="ogrid">
       <label class="f">Plan<select class="inp" id="cPlan"><option value="pro">Pro</option><option value="business">Business</option></select></label>
       <label class="f">Unlocks for (days)<input class="inp" id="cDays" type="number" min="1" max="3660" value="30"></label>
@@ -637,10 +638,10 @@ CastelApp.checkForUpdate()          // check the update feed / Google Play now</
     <button class="btn pri" data-plans="" id="plansOpen">View plans</button></div>
   <div class="card" id="licCard"><h3>Plan and license</h3><p class="h" id="licStatus">You're on the Free plan.</p>
     <div class="trialbox" id="trialBox" hidden><div><b id="trialTitle">Try Pro free for 3 days</b><small id="trialNote">Every Pro feature, no payment needed. One free trial per phone.</small></div><button class="btn pri sm" id="trialGo">Start free trial</button></div>
-    <label class="f">License key<input class="inp" id="licKey" placeholder="IAL1.…" spellcheck="false" autocapitalize="none" autocomplete="off"></label>
-    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn sm pri" id="licSave">Activate</button><button class="btn sm" id="licCopy">Copy key</button><button class="btn sm dng" id="licRemove">Remove from this device</button></div>
+    <div class="nomaster redeem first"><label class="f">Promo code or license key<input class="inp any" id="licKey" placeholder="Type or paste it here" spellcheck="false" autocapitalize="none" autocomplete="off" maxlength="900"></label><button class="btn sm pri" id="licSave">Apply</button></div>
+    <p class="h nomaster" id="licHint" style="margin:8px 0 0">Promo codes unlock Pro or Business for free. Bought a plan? Paste its license key here.</p>
     <div id="passList" hidden></div>
-    <div class="nomaster redeem"><label class="f">Premium code<input class="inp" id="codeIn" placeholder="IA-XXXX-XXXX-XXXX" spellcheck="false" autocapitalize="characters" autocomplete="off" maxlength="40"></label><button class="btn sm" id="codeGo">Redeem code</button></div>
+    <details class="licmanage" id="licManage" hidden><summary>Manage this license</summary><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="btn sm" id="licCopy">Copy license key</button><button class="btn sm dng" id="licRemove">Remove from this device</button></div></details>
     <input type="hidden" id="token">
     <p class="mo" style="font-size:13.5px;margin-top:12px">Signed in as the owner on the master edition. <a href="/master/logout" id="moOut">Sign out</a></p>
   </div>
@@ -672,10 +673,12 @@ CastelApp.checkForUpdate()          // check the update feed / Google Play now</
   <div class="pvb"><div id="pvStage" style="width:100%"></div><div class="pvchk" id="pvChecks"></div></div>
 </aside>
 <dialog class="dlg plansdlg" id="plansDlg" aria-labelledby="plansTitle">
-<div class="pdh"><div><h3 id="plansTitle">Plans</h3><p class="h">Start free. Upgrade when you're ready to publish on Google Play.</p></div><button class="btn sm" id="plansClose" aria-label="Close plans">Close</button></div>
+<div class="pdh"><div><h3 id="plansTitle">Plans</h3><p class="h">Start free. Upgrade, try it free, or use a promo code to unlock premium.</p></div><button class="btn sm" id="plansClose" aria-label="Close plans">Close</button></div>
 <p class="pwhy" id="plansWhy" role="status" hidden></p>
   <div class="seg billseg" id="billSeg"><button data-v="monthly" class="on">Monthly</button><button data-v="annual">Yearly · 2 months free</button></div>
   <div class="plans" id="planCards"></div>
+  <div class="psub nomaster promo" id="promoBox"><h3>Have a promo code?</h3><p class="h">A promo code unlocks Pro or Business for free, for as long as the code covers. No payment needed.</p>
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><input class="inp" id="promoIn" style="max-width:320px;margin:0" placeholder="IA-XXXX-XXXX-XXXX" autocapitalize="characters" spellcheck="false" autocomplete="off" maxlength="40"><button class="btn pri" id="promoGo">Apply code</button></div></div>
   <div class="psub gp" id="gpCard"><h3>Google Play</h3><p class="h" id="gpNote">Plans are billed by Google Play and renew automatically until you cancel in the Play Store.</p>
     <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="gpRestore">Restore purchases</button><button class="btn" id="gpManage">Manage subscriptions</button></div>
   </div>
@@ -717,6 +720,7 @@ CastelApp.checkForUpdate()          // check the update feed / Google Play now</
   <h3 id="upTitle">This is a Pro feature</h3>
   <p id="upBody" class="h"></p>
   <ul class="feat" id="upList"></ul>
+  <p class="h nomaster" style="margin:10px 0 0">Have a promo code? <a href="#" id="upCode">Enter it here</a></p>
   <div class="dlgacts"><button class="btn" id="upLater">Not now</button><button class="btn" id="upTrial" hidden>Start free trial</button><button class="btn pri" id="upGo">See plans</button></div>
 </dialog>
 <dialog class="dlg" id="okDlg" aria-labelledby="okTitle">
@@ -1484,7 +1488,8 @@ const Ads=(()=>{
     try{layers.inline=norm(JSON.parse($("#instapped-ad")?.textContent||"null"))}catch(e){console.warn("[instApped] bad ad JSON",e)}
     layers.global=norm(window.INSTAPPED_AD);layers.local=norm(load(LS_L,null));
     render();loadRemote();
-    setInterval(loadRemote,Math.max(5,Number(CFG.adRefreshMinutes)||30)*60e3);
+    setInterval(loadRemote,Math.max(1,Number(CFG.adRefreshMinutes)||5)*60e3);
+    {let lastLoad=Date.now();const l0=loadRemote;addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&Date.now()-lastLoad>60e3){lastLoad=Date.now();l0()}})}
     addEventListener("message",e=>{
       const ok=Array.isArray(CFG.adAllowedOrigins)?CFG.adAllowedOrigins:[];
       if(!ok.includes(e.origin)&&!ok.includes("*"))return;
@@ -1543,7 +1548,7 @@ const News=(()=>{
       if(r.ok){const j=await r.json();if(j&&j.ok!==false){data=j;render()}}
     }catch{}finally{clearTimeout(t)}
   }
-  function init(){load();setInterval(load,30*60e3);addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&Date.now()-last>10*60e3)load()})}
+  function init(){load();setInterval(load,5*60e3);addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&Date.now()-last>60e3)load()})}
   return{init,load,get:()=>data};
 })();
 window.instApped.news={reload:()=>News.load(),get:()=>News.get()};
@@ -1632,14 +1637,14 @@ function applyPlanUI(){
   const chip=$("#planChip");chip.textContent=EDITION==="master"?"Master":LIC.owner?"Owner":passActive()?passName(passFor(S.pkg)):({free:"Free",pro:"Pro",business:"Business"})[p];chip.className="planchip "+(EDITION==="master"?"master":p);
   const exp=LIC.exp&&!LIC.owner?new Date(LIC.exp).toLocaleDateString(undefined,{year:"numeric",month:"short",day:"numeric"}):"";
   $("#licStatus").textContent=EDITION==="master"?"Master edition: you're signed in as the owner, so every feature is unlocked.":LIC.owner?"Owner access: every feature is unlocked for this tab."
-    :p==="free"?(LIC.key&&LIC.exp&&LIC.exp<=Date.now()?(LIC.trial?"Your free trial ended on "+exp+".":"Your license expired on "+exp+"."+(EDITION==="play-lite"?"":" Renew it on the Plans page.")):EDITION==="play-lite"?"You're on the Free plan. Have a license key or premium code? Enter it below.":"You're on the Free plan.")
+    :p==="free"?(LIC.key&&LIC.exp&&LIC.exp<=Date.now()?(LIC.trial?"Your free trial ended on "+exp+".":"Your license expired on "+exp+"."+(EDITION==="play-lite"?"":" Renew it on the Plans page.")):"You're on the Free plan. Have a promo code or license key? Enter it below.")
     :passActive()?(passFor(S.pkg).plan==="launch"?"Launch Pass: Pro features are unlocked for "+S.pkg+" until "+fmtDay(passFor(S.pkg).exp)+".":"App Pass: Pro features are unlocked for "+S.pkg+" for good.")
     :LIC.trial?"Free trial: instApped "+({pro:"Pro",business:"Business"})[p]+" until "+new Date(LIC.exp).toLocaleString(undefined,{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"})+"."
     :LIC.exp>=Date.UTC(2099,0,1)?"instApped "+({pro:"Pro",business:"Business"})[p]+" · lifetime."
     :"instApped "+({pro:"Pro",business:"Business"})[p]+" · active until "+exp+" ("+daysLeft(LIC.exp)+").";
   renderPasses();renderTrial();
   {const w=$("#wmark");if(w)w.hidden=planNow()!=="free"}
-  if(document.activeElement!==$("#licKey"))$("#licKey").value=LIC.key||"";
+  {const m=$("#licManage");if(m)m.hidden=!LIC.key||EDITION==="master"}
 
   $("#plansOpen").textContent=rankOf(p)>=1?"Change plan":"View plans";
   $("#plansEntryNote").textContent=passActive()?"This app has a "+passName(passFor(S.pkg))+". Pro or Business unlock every app, and Business adds the publishing kit."
@@ -1668,7 +1673,18 @@ async function verifyLicenseKey(key,{quiet}={}){
 const plansView=()=>view(EDITION==="play-lite"?"settings":EDITION==="master"?"owner":"plans");
 $("#planChip").onclick=plansView;
 document.addEventListener("click",e=>{const b=e.target.closest("[data-plans]");if(!b)return;e.preventDefault();openPlans(b.dataset.plans||"",b.dataset.feature||"")});
-$("#licSave").onclick=async()=>{const k=$("#licKey").value.trim();if(!k)return toast("Paste your license key first.");const ok=await verifyLicenseKey(k);if(ok==="app"){$("#licKey").value=LIC.key||"";return}if(ok)toast("License activated: instApped "+({pro:"Pro",business:"Business"})[LIC.plan])};
+/* One box for everything: a promo code (IA-XXXX-XXXX-XXXX) or a license key (IAL1.…, long, has a dot). */
+const looksLikeKey=v=>/\./.test(v)||v.length>40;
+$("#licSave").onclick=withBusy($("#licSave"),"Checking…",async()=>{
+  const raw=$("#licKey").value.trim();
+  if(!raw)return toast("Type your promo code or paste your license key first.");
+  if(looksLikeKey(raw)){
+    const ok=await verifyLicenseKey(raw);
+    if(ok)$("#licKey").value="";
+    if(ok&&ok!=="app")toast("License activated: instApped "+({pro:"Pro",business:"Business"})[LIC.plan]);
+    return}
+  await redeemCode(raw)});
+$("#licKey").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();$("#licSave").click()}});
 function renderPasses(){
   const box=$("#passList");if(!box)return;
   box.hidden=!PASSES.length;
@@ -1736,17 +1752,21 @@ async function startTrial(){
 }
 $("#trialGo").onclick=withBusy($("#trialGo"),"Starting…",startTrial);
 $("#upTrial").onclick=withBusy($("#upTrial"),"Starting…",async()=>{await startTrial();if(basePlan()!=="free")$("#upDlg").close()});
-async function redeemCode(){
-  const code=$("#codeIn").value.trim();
-  if(!code)return toast("Type your premium code first.");
+async function redeemCode(raw){
+  const code=String(raw||"").trim();
+  if(!code)return toast("Type your promo code first.");
   const cur=LIC.key&&LIC.exp>Date.now()?LIC.key:"";
   const d=await svc("/license/redeem",{code,device:await deviceId().catch(()=>""),currentKey:cur});
   LIC={key:d.key,plan:d.plan,exp:d.exp,owner:LIC.owner,checked:Date.now(),trial:false};saveLic();
-  $("#codeIn").value="";applyPlanUI();
-  toast("Code redeemed: instApped "+d.name+(d.lifetime?" for life":" until "+fmtDay(d.exp)));
+  $("#licKey").value="";const pi=$("#promoIn");if(pi)pi.value="";
+  applyPlanUI();closePlans();
+  toast("Promo code applied: instApped "+d.name+(d.lifetime?" for life":" until "+fmtDay(d.exp)));
 }
-$("#codeGo").onclick=withBusy($("#codeGo"),"Redeeming…",redeemCode);
-$("#codeIn").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();$("#codeGo").click()}});
+$("#promoGo").onclick=withBusy($("#promoGo"),"Checking…",()=>redeemCode($("#promoIn").value));
+$("#promoIn").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();$("#promoGo").click()}});
+$("#upCode").onclick=e=>{e.preventDefault();$("#upDlg").open&&$("#upDlg").close();
+  if(EDITION==="play-lite"){view("settings");return setTimeout(()=>$("#licKey").focus(),50)}
+  openPlans();setTimeout(()=>{$("#promoBox").scrollIntoView({block:"center",behavior:"smooth"});$("#promoIn").focus({preventScroll:true})},120)};
 
 /* --- upgrade prompt --- */
 let PLAN_NEED="";

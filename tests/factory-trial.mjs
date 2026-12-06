@@ -134,16 +134,16 @@ try {
     // ---------------------------------------------------------- premium code
     const made = await (await realFetch('http://127.0.0.1:4185/admin/codes', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ ownerToken: OWNER, plan: 'business', days: 30, code: 'MEIOCG-VIP', maxUses: 5 }) })).json();
     assert(made.ok, 'owner can create a code through the API');
-    await page.fill('#codeIn', 'meiocg-vip');
-    await page.click('#codeGo');
+    await page.fill('#licKey', 'meiocg-vip');
+    await page.click('#licSave');
     await page.waitForFunction(() => document.querySelector('#planChip').textContent === 'Business');
     assert(/active until/.test(await page.locator('#licStatus').textContent()), 'redeeming a code unlocks Business with an end date');
-    await page.fill('#codeIn', 'MEIOCG-VIP');
-    await page.click('#codeGo');
+    await page.fill('#licKey', 'MEIOCG-VIP');
+    await page.click('#licSave');
     await page.waitForTimeout(300);
     assert(/already redeemed/.test(await page.locator('#toast').textContent()), 'the same phone can\'t redeem a code twice');
-    await page.fill('#codeIn', 'WRONG-CODE');
-    await page.click('#codeGo');
+    await page.fill('#licKey', 'WRONG-CODE');
+    await page.click('#licSave');
     await page.waitForTimeout(300);
     assert(/isn't valid/.test(await page.locator('#toast').textContent()), 'a wrong code says so');
     await ctx.close();
@@ -168,8 +168,8 @@ try {
     // Fill the site's storage the way big project icons do.
     const filled = await page.evaluate(() => { const big = 'x'.repeat(400000); let i = 0; try { for (; i < 60; i++) localStorage.setItem('filler-' + i, big); } catch {} return i; });
     assert(filled > 3 && filled < 60, 'storage is full (' + filled + ' chunks)');
-    await page.fill('#codeIn', 'KEEP-ME');
-    await page.click('#codeGo');
+    await page.fill('#licKey', 'KEEP-ME');
+    await page.click('#licSave');
     await page.waitForFunction(() => document.querySelector('#planChip').textContent === 'Business');
     const status = await page.locator('#licStatus').textContent();
     assert(/active until .*\(3\d days left\)|\(30 days left\)/.test(status), 'Settings shows the end date and days left: ' + status);
@@ -192,6 +192,30 @@ try {
     const adText = await page.locator('.ad strong').textContent();
     assert(adText === 'Publish on Google Play', 'with no saved ad, the built-in ad shows');
     assert(await page.locator('.ad img.ad-ico').count() === 1, 'the banner shows the instApped icon');
+    await ctx.close();
+  }
+
+  // ------------------------------------- promo codes: one box in Settings, and a way to premium in Plans
+  {
+    await (await realFetch('http://127.0.0.1:4185/admin/codes', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ ownerToken: OWNER, plan: 'pro', days: 14, code: 'PLANS-PROMO', maxUses: 5 }) })).json();
+    const { ctx, page } = await web();
+    await page.click('nav button[data-view=settings]');
+    assert(await page.locator('#codeIn').count() === 0, 'Settings has a single box, not separate key and code fields');
+    assert(await page.locator('#licKey').isVisible() && /promo code/i.test(await page.locator('#licKey').evaluate(e => e.closest('label').textContent)), 'the one box is for a promo code or license key');
+    assert(await page.locator('#licManage').isHidden(), 'no license to manage on a Free plan');
+    await page.evaluate(() => openPlans());
+    await page.waitForSelector('#plansDlg[open]');
+    assert(await page.locator('#promoBox').isVisible(), 'Plans lists a promo code as a way to unlock premium');
+    await page.fill('#promoIn', 'plans-promo');
+    await page.click('#promoGo');
+    await page.waitForFunction(() => document.querySelector('#planChip').textContent === 'Pro');
+    assert(!(await page.locator('#plansDlg').evaluate(d => d.open)), 'the Plans pop-up closes once the code works');
+    assert(/active until/.test(await page.locator('#licStatus').textContent()), 'a promo code from Plans unlocks Pro with an end date');
+    assert(await page.locator('#licManage').isVisible(), 'the license can now be managed (copy or remove)');
+    await page.evaluate(() => { document.querySelector('#licKey').value = 'NOT-A-CODE'; });
+    await page.click('#licSave');
+    await page.waitForTimeout(300);
+    assert(/isn't valid/.test(await page.locator('#toast').textContent()), 'a wrong code in Settings says so');
     await ctx.close();
   }
 

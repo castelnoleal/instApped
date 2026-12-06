@@ -188,13 +188,13 @@ export default {
     // Announcements and the service state for every factory (website, Play app, master).
     if (u.pathname === "/announcements" && request.method === "GET") {
       const out = await publicAnnouncements(env, { edition: u.searchParams.get("edition"), plan: u.searchParams.get("plan") }).catch(() => ({ ok: true, announcements: [], service: { buildsPaused: false, message: "" } }));
-      return new Response(JSON.stringify(out), { status: 200, headers: { ...headers(), "Access-Control-Allow-Origin": "*", "Cache-Control": "public, max-age=60" } });
+      return new Response(JSON.stringify(out), { status: 200, headers: { ...headers(), "Access-Control-Allow-Origin": "*", "Cache-Control": "public, max-age=15" } });
     }
     // The top banner ad, set by the owner in the master edition. Public; empty when unset.
     if (u.pathname === "/ad" && request.method === "GET") {
       let ad = null;
       try { ad = await getAd(env); } catch {}
-      return new Response(JSON.stringify(ad ? { ok: true, ad } : { ok: true, ad: null }), { status: 200, headers: { ...headers(), "Access-Control-Allow-Origin": "*", "Cache-Control": "public, max-age=60" } });
+      return new Response(JSON.stringify(ad ? { ok: true, ad } : { ok: true, ad: null }), { status: 200, headers: { ...headers(), "Access-Control-Allow-Origin": "*", "Cache-Control": "public, max-age=15" } });
     }
     if (u.pathname === "/checkout" && request.method === "POST") {
       try {
