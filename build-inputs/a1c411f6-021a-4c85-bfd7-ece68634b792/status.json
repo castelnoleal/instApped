@@ -1,9 +1,17 @@
 {
   "buildId": "a1c411f6-021a-4c85-bfd7-ece68634b792",
-  "status": "running",
-  "message": "Verifying generated APK and AAB",
-  "progress": 92,
+  "status": "success",
   "runId": 47620375454,
   "runUrl": "https://github.com/castelnoleal/instApped/actions/runs/47620375454",
-  "updatedAt": "2026-12-06T06:59:42Z"
+  "artifactId": 15975546182,
+  "artifactUrl": "https://github.com/castelnoleal/instApped/actions/runs/47620375454/artifacts/15975546182",
+  "buildApkUrl": "https://castel-app-factory-api.nolealtohka.workers.dev/download/a1c411f6-021a-4c85-bfd7-ece68634b792/apk",
+  "buildAabUrl": "https://castel-app-factory-api.nolealtohka.workers.dev/download/a1c411f6-021a-4c85-bfd7-ece68634b792/aab",
+  "testBuild": false,
+  "signing": false,
+  "testApkUrl": null,
+  "testAabUrl": null,
+  "apk": "instApped Admin.apk",
+  "aab": "instApped Admin.aab",
+  "updatedAt": "2026-12-06T06:59:49Z"
 }
