@@ -33,7 +33,7 @@ The exact versions are centralized so the build template can be upgraded deliber
 - `android-template/` — clean Android WebView application template.
 - `scripts/` — validation utilities.
 - `.github/workflows/` — clean-build and release pipelines.
-- `cloudflare-worker/` — the build service at api.instapped.com (builds, licenses, payments, master edition).
+- `cloudflare-worker/` — the build service at api.instapped.com (builds, licenses, promo codes, master edition).
 - `presets/` — importable projects for the Google Play editions of instApped.
 - `tests/` — unit and browser tests run in CI.
 
@@ -72,11 +72,11 @@ A project is **not** considered build-verified because source generation succeed
 
 The same factory (`factory/index.html`) runs as four editions. It picks one at start-up; nothing needs a separate copy.
 
-| Edition | Where | How it's detected | Payments |
+| Edition | Where | How it's detected | How premium is unlocked |
 | --- | --- | --- | --- |
-| Web | create.instapped.com | default | PayMongo checkout → license key |
+| Web | create.instapped.com | default | Promo code or license key (no online checkout) |
 | Master | `https://api.instapped.com/master` | injected by the build service after owner sign-in | none: everything unlocked |
-| Play (no purchases) | Google Play app built from `presets/instapped-play-lite.json` | user agent tag `instApped-Play/lite` | none in the app; license keys bought elsewhere can be entered in Settings |
+| Play (no purchases) | Google Play app built from `presets/instapped-play-lite.json` | user agent tag `instApped-Play/lite` | none in the app; promo codes and license keys can be entered in Settings |
 | Play (Google Play Billing) | Google Play app built from `presets/instapped-play-billing.json` | user agent tag `instApped-Play/billing` | Google Play subscriptions → the same license key |
 
 All editions use the same license keys, so a customer's plan works everywhere.

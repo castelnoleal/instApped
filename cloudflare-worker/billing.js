@@ -1,19 +1,17 @@
-// instApped plans, PayMongo checkout and license keys.
+// instApped plans and license keys (promo codes, owner-issued keys and trials all end up as keys).
 //
 // License keys are signed tokens (HMAC-SHA256 with LICENSE_SECRET), so the
 // build service can verify them without a database:
 //   IAL1.<base64url(JSON {v,plan,exp,ref[,pkg]})>.<base64url(signature)>
-// An App Pass ("app" plan) is a one-time purchase that unlocks Pro features
+// An App Pass ("app" plan) is a one-time pass the owner issues that unlocks Pro features
 // for one Android package ID for good; its key carries that package ID.
-// A Launch Pass ("launch" plan) is the budget option: a one-time purchase that
+// A Launch Pass ("launch" plan) is the budget option: a one-time pass that
 // unlocks Pro features for one package ID for LAUNCH_DAYS, enough to publish.
 // Optional Cloudflare KV binding LICENSES stores issued keys for recovery,
 // revocations, and free-tier daily build counts.
 
-export const CURRENCY = "PHP";
 export const TIERS = ["free", "pro", "business"];
-export const PERIOD_DAYS = { monthly: 31, annual: 366 };
-/** Plans that can be bought. "app" is the one-time App Pass for a single app. */
+/** Plans a license key can carry. "app" is the one-time App Pass for a single app. */
 export const PAID_PLANS = ["pro", "business", "app", "launch"];
 /** One-time passes tied to a single package ID. */
 export const PASS_PLANS = ["app", "launch"];
@@ -24,16 +22,6 @@ export const LAUNCH_DAYS = 7;
 export const APP_PASS_EXP = Date.UTC(2100, 0, 1);
 const PKG_RE = /^[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*)+$/;
 export const validPackage = (v) => typeof v === "string" && v.length <= 150 && PKG_RE.test(v);
-const GRACE_DAYS = 3;
-
-// Prices are in centavos (PayMongo's smallest unit). Override with the
-// PRICING_JSON variable, e.g. {"pro":{"monthly":49900,"annual":499000},...}.
-export const DEFAULT_PRICES = {
-  pro: { monthly: 49900, annual: 499000 },
-  business: { monthly: 169000, annual: 1690000 },
-  app: { once: 149000 },
-  launch: { once: 29900 },
-};
 
 export const PLAN_INFO = {
   free: {
@@ -58,7 +46,7 @@ export const PLAN_INFO = {
   },
   app: {
     name: "App Pass",
-    tagline: "Pay once to publish one app. No subscription.",
+    tagline: "Publish one app. No subscription.",
     oneTime: true,
     features: [
       "Pro features for one app, for good",
@@ -69,7 +57,7 @@ export const PLAN_INFO = {
   },
   launch: {
     name: "Launch Pass",
-    tagline: "The lowest price to publish one app. Pay once, no subscription.",
+    tagline: "Publish one app for a week. No subscription.",
     oneTime: true,
     features: [
       `Pro features for one app for ${LAUNCH_DAYS} days`,
@@ -92,39 +80,11 @@ export const PLAN_INFO = {
 
 export const tierRank = (tier) => Math.max(0, TIERS.indexOf(tier));
 
-export function prices(env) {
-  try {
-    const custom = env && env.PRICING_JSON ? JSON.parse(env.PRICING_JSON) : null;
-    if (custom && typeof custom === "object") {
-      const out = {};
-      for (const plan of PAID_PLANS) {
-        out[plan] = {};
-        for (const period of Object.keys(DEFAULT_PRICES[plan])) {
-          const v = Number(custom?.[plan]?.[period]);
-          out[plan][period] = Number.isInteger(v) && v >= 2000 ? v : DEFAULT_PRICES[plan][period];
-        }
-      }
-      return out;
-    }
-  } catch {}
-  return DEFAULT_PRICES;
-}
-
-export function paymentsEnabled(env) {
-  return Boolean(env && env.PAYMONGO_SECRET_KEY && env.LICENSE_SECRET);
-}
-
-export function plansPayload(env) {
-  const p = prices(env);
+/** What each plan includes. There are no prices: premium comes from promo codes, license keys the owner issues, or Google Play in the app. */
+export function plansPayload() {
   return {
     ok: true,
-    currency: CURRENCY,
-    paymentsEnabled: paymentsEnabled(env),
-    plans: ["free", "launch", "app", "pro", "business"].map((id) => ({
-      id,
-      ...PLAN_INFO[id],
-      prices: id === "free" ? { monthly: 0, annual: 0 } : p[id],
-    })),
+    plans: ["free", "pro", "business"].map((id) => ({ id, ...PLAN_INFO[id] })),
   };
 }
 
@@ -228,160 +188,6 @@ export function premiumFeaturesUsed(o) {
   if (o.pageNotifications) used.push({ id: "pageNotifications", label: "Page notifications", minTier: "pro" });
   if (o.playBilling) used.push({ id: "playBilling", label: "Google Play Billing", minTier: "business" });
   return used;
-}
-
-// ---------------------------------------------------------------- PayMongo
-
-const PAYMONGO = "https://api.paymongo.com/v1";
-
-function paymongoHeaders(env) {
-  return {
-    Authorization: "Basic " + btoa(String(env.PAYMONGO_SECRET_KEY) + ":"),
-    "Content-Type": "application/json",
-    Accept: "application/json",
-  };
-}
-
-async function paymongo(env, path, options = {}) {
-  const r = await fetch(PAYMONGO + path, { ...options, headers: { ...paymongoHeaders(env), ...(options.headers || {}) } });
-  const text = await r.text();
-  let data = null;
-  try { data = text ? JSON.parse(text) : null; } catch {}
-  if (!r.ok) {
-    const detail = data?.errors?.map((e) => e.detail).filter(Boolean).join(" ") || `HTTP ${r.status}`;
-    const err = new Error("PayMongo: " + detail);
-    err.status = r.status;
-    throw err;
-  }
-  return data;
-}
-
-function randomRef() {
-  const b = new Uint8Array(6);
-  crypto.getRandomValues(b);
-  return "IA-" + hex(b).toUpperCase();
-}
-
-export async function createCheckout(env, { plan, period, email, factoryUrl, packageName }) {
-  if (!paymentsEnabled(env)) throw Object.assign(new Error("Payments aren't set up yet."), { status: 503 });
-  if (!PAID_PLANS.includes(plan)) throw Object.assign(new Error("Choose App Pass, Pro or Business."), { status: 400 });
-  const pkg = String(packageName || "").trim();
-  if (isPassPlan(plan)) {
-    period = "once";
-    if (!validPackage(pkg)) throw Object.assign(new Error("Enter your app's package ID (like com.yourname.app) before buying a pass."), { status: 400 });
-  } else if (!["monthly", "annual"].includes(period)) throw Object.assign(new Error("Choose monthly or annual billing."), { status: 400 });
-  const amount = prices(env)[plan][period];
-  const base = String(factoryUrl || "https://create.instapped.com").replace(/\/+$/, "");
-  const reference = randomRef();
-  const methods = String(env.PAYMONGO_METHODS || "card,gcash,paymaya").split(",").map((s) => s.trim()).filter(Boolean);
-  const name = isPassPlan(plan) ? `instApped ${PLAN_INFO[plan].name} (${pkg})` : `instApped ${PLAN_INFO[plan].name} (${period === "annual" ? "1 year" : "1 month"})`;
-  const attributes = {
-    line_items: [{ currency: CURRENCY, amount, name, quantity: 1 }],
-    payment_method_types: methods,
-    success_url: `${base}/#purchase=success`,
-    cancel_url: `${base}/#plans`,
-    description: `${name}. Your license key appears in the factory after payment.`,
-    reference_number: reference,
-    send_email_receipt: true,
-    show_description: true,
-    show_line_items: true,
-    metadata: isPassPlan(plan) ? { product: "instapped", plan, period, pkg } : { product: "instapped", plan, period },
-  };
-  if (email && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) attributes.billing = { email: String(email).slice(0, 200) };
-  const data = await paymongo(env, "/checkout_sessions", { method: "POST", body: JSON.stringify({ data: { attributes } }) });
-  const id = data?.data?.id;
-  const checkoutUrl = data?.data?.attributes?.checkout_url;
-  if (!id || !checkoutUrl) throw new Error("PayMongo didn't return a checkout link.");
-  if (env.LICENSES) { try { await env.LICENSES.put("ref:" + reference, id, { expirationTtl: 60 * 60 * 24 * 400 }); } catch {} }
-  return { sessionId: id, checkoutUrl, reference, amount, currency: CURRENCY };
-}
-
-/** Return {paid, plan, period, paidAt (ms), reference} for a checkout session. */
-export function readSession(session) {
-  const a = session?.data?.attributes || session?.attributes || {};
-  const payments = Array.isArray(a.payments) ? a.payments : [];
-  const paidPayments = payments.filter((p) => (p?.attributes?.status || p?.status) === "paid");
-  const intentStatus = a.payment_intent?.attributes?.status || a.payment_intent?.status;
-  const paid = paidPayments.length > 0 || intentStatus === "succeeded";
-  const paidAtSec = Math.max(0, ...paidPayments.map((p) => Number(p?.attributes?.paid_at || p?.paid_at || 0)));
-  const meta = a.metadata || {};
-  return {
-    paid,
-    plan: meta.plan,
-    period: meta.period,
-    product: meta.product,
-    pkg: meta.pkg || "",
-    paidAt: paidAtSec > 0 ? paidAtSec * 1000 : null,
-    reference: a.reference_number || "",
-  };
-}
-
-export async function claimCheckout(env, { sessionId, currentKey }) {
-  if (!paymentsEnabled(env)) throw Object.assign(new Error("Payments aren't set up yet."), { status: 503 });
-  if (!/^cs_[A-Za-z0-9]+$/.test(String(sessionId || ""))) throw Object.assign(new Error("That checkout reference isn't valid."), { status: 400 });
-  if (env.LICENSES) {
-    try { const saved = await env.LICENSES.get("session:" + sessionId); if (saved) return { ok: true, ...(await describe(env, saved)) }; } catch {}
-  }
-  const session = await paymongo(env, "/checkout_sessions/" + encodeURIComponent(sessionId));
-  const s = readSession(session);
-  const isPass = isPassPlan(s.plan) && s.period === "once" && validPackage(s.pkg);
-  if (s.product !== "instapped" || !(isPass || (["pro", "business"].includes(s.plan) && PERIOD_DAYS[s.period]))) {
-    throw Object.assign(new Error("That payment isn't an instApped plan."), { status: 400 });
-  }
-  if (!s.paid) return { ok: false, pending: true, error: "Payment hasn't completed yet. If you just paid, wait a moment and try again." };
-  if (isPass) {
-    // A Launch Pass runs from the moment of payment; an App Pass doesn't end.
-    const exp = s.plan === "launch" ? (s.paidAt || Date.now()) + (LAUNCH_DAYS + 1) * 86400000 : APP_PASS_EXP;
-    const key = await issueLicense(env.LICENSE_SECRET, { plan: s.plan, exp, ref: sessionId, pkg: s.pkg });
-    if (env.LICENSES) {
-      try {
-        await env.LICENSES.put("session:" + sessionId, key);
-        if (s.reference) await env.LICENSES.put("ref:" + s.reference, sessionId);
-      } catch {}
-    }
-    return { ok: true, key, plan: s.plan, exp, pkg: s.pkg, reference: s.reference };
-  }
-  let start = s.paidAt || Date.now();
-  // Renewing early adds the new period to the remaining time on the same or a lower plan.
-  if (currentKey) {
-    const cur = await verifyLicense(env.LICENSE_SECRET, currentKey);
-    if (cur.valid && !isPassPlan(cur.plan) && tierRank(cur.plan) <= tierRank(s.plan) && cur.exp > start) start = cur.exp;
-  }
-  const exp = start + (PERIOD_DAYS[s.period] + GRACE_DAYS) * 86400000;
-  const key = await issueLicense(env.LICENSE_SECRET, { plan: s.plan, exp, ref: sessionId });
-  if (env.LICENSES) {
-    try {
-      await env.LICENSES.put("session:" + sessionId, key);
-      if (s.reference) await env.LICENSES.put("ref:" + s.reference, sessionId);
-    } catch {}
-  }
-  return { ok: true, key, plan: s.plan, exp, reference: s.reference };
-}
-
-async function describe(env, key) {
-  const v = await verifyLicense(env.LICENSE_SECRET, key, 0);
-  return { key, plan: v.plan, exp: v.exp, ...(v.pkg ? { pkg: v.pkg } : {}) };
-}
-
-/** Find a checkout session from the reference shown on the receipt (needs the LICENSES KV binding). */
-export async function sessionForReference(env, reference) {
-  const ref = String(reference || "").trim().toUpperCase();
-  if (/^CS_/i.test(ref)) return String(reference).trim();
-  if (!/^IA-[0-9A-F]{12}$/.test(ref) || !env.LICENSES) return null;
-  try { return await env.LICENSES.get("ref:" + ref); } catch { return null; }
-}
-
-/**
- * Verify a PayMongo webhook. Header: Paymongo-Signature: t=<ts>,te=<test sig>,li=<live sig>,
- * signature = hex(HMAC-SHA256(webhook secret, `${t}.${rawBody}`)).
- */
-export async function verifyWebhook(secret, header, rawBody, now = Date.now()) {
-  if (!secret || !header) return false;
-  const parts = Object.fromEntries(String(header).split(",").map((kv) => kv.trim().split("=")).filter((p) => p.length === 2));
-  const t = parts.t;
-  if (!t || Math.abs(now / 1000 - Number(t)) > 60 * 10) return false;
-  const expected = hex(await hmacBytes(secret, `${t}.${rawBody}`));
-  return [parts.li, parts.te].some((sig) => sig && safeEqual(expected, sig));
 }
 
 // ---------------------------------------------------------- free-tier limit

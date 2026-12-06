@@ -217,7 +217,7 @@ dialog.dlg{max-height:calc(100dvh - 16px);overflow:auto}
 .planchip.pro{border-color:var(--a);color:var(--a)}
 .planchip.business{background:var(--a);border-color:var(--a);color:#17130b}
 .planchip.master{background:#e0b050;border-color:#e0b050;color:#1a1405}
-body.ed-lite .buyonly,body.ed-play .pm,body:not(.ed-billing) .gp,body:not(.ed-master) .mo,body.ed-master .nomaster{display:none!important}
+body.ed-lite .buyonly,body.ed-play .webonly,body:not(.ed-billing) #billSeg,body:not(.ed-billing) .gp,body:not(.ed-master) .mo,body.ed-master .nomaster{display:none!important}
 .ostat{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px;margin:4px 0 2px}.ostat div{border:1px solid var(--b);border-radius:10px;padding:9px 11px;font-size:13.5px;display:flex;justify-content:space-between;gap:8px}.ostat b{font-weight:700}.ostat .y{color:var(--ok,#3fb27f)}.ostat .n{color:var(--err,#e06c75)}
 .oalert:empty{display:none}.oalert{display:grid;gap:8px;margin:8px 0}.oalert p{border-radius:10px;padding:10px 12px;font-size:13.5px;border:1px solid}.oalert .warn{border-color:#d8a23a;background:color-mix(in srgb,#d8a23a 12%,transparent)}.oalert .bad{border-color:var(--err,#d0473e);background:color-mix(in srgb,var(--err,#d0473e) 10%,transparent)}
 .orun{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-top:1px solid var(--b);font-size:13.5px}.orun span{flex:1;min-width:0;overflow-wrap:anywhere}.orun small{color:var(--m)}.orun b.ok{color:var(--ok,#2e9e6b)}.orun b.no{color:var(--err,#d0473e)}.orun b.run{color:var(--a)}
@@ -673,7 +673,7 @@ CastelApp.checkForUpdate()          // check the update feed / Google Play now</
   <div class="pvb"><div id="pvStage" style="width:100%"></div><div class="pvchk" id="pvChecks"></div></div>
 </aside>
 <dialog class="dlg plansdlg" id="plansDlg" aria-labelledby="plansTitle">
-<div class="pdh"><div><h3 id="plansTitle">Plans</h3><p class="h">Start free. Upgrade, try it free, or use a promo code to unlock premium.</p></div><button class="btn sm" id="plansClose" aria-label="Close plans">Close</button></div>
+<div class="pdh"><div><h3 id="plansTitle">Plans</h3><p class="h">Start free. Unlock premium with a promo code or license key.</p></div><button class="btn sm" id="plansClose" aria-label="Close plans">Close</button></div>
 <p class="pwhy" id="plansWhy" role="status" hidden></p>
   <div class="seg billseg" id="billSeg"><button data-v="monthly" class="on">Monthly</button><button data-v="annual">Yearly · 2 months free</button></div>
   <div class="plans" id="planCards"></div>
@@ -682,13 +682,9 @@ CastelApp.checkForUpdate()          // check the update feed / Google Play now</
   <div class="psub gp" id="gpCard"><h3>Google Play</h3><p class="h" id="gpNote">Plans are billed by Google Play and renew automatically until you cancel in the Play Store.</p>
     <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="gpRestore">Restore purchases</button><button class="btn" id="gpManage">Manage subscriptions</button></div>
   </div>
-  <label class="f pm" style="max-width:420px;margin-top:4px">Email for your receipt (optional)<input type="email" id="buyEmail" maxlength="200" placeholder="you@example.com" autocapitalize="none"></label>
   <p class="sub" id="plansNote" style="font-size:13px"></p>
-  <div class="psub pm"><h3>Already paid?</h3><p class="h">If your license didn't appear after checkout, recover it with the reference on your receipt (starts with IA-) or the checkout ID (starts with cs_).</p>
-    <div style="display:flex;gap:8px;flex-wrap:wrap"><input class="inp" id="recRef" style="max-width:320px;margin:0" placeholder="IA-… or cs_…" autocapitalize="characters" spellcheck="false"><button class="btn" id="recBtn">Recover license</button></div>
-  </div>
+  <p class="sub webonly" id="webWays" style="font-size:13px;margin-top:10px">Premium is unlocked with a promo code, a license key, or a subscription in the instApped Android app on Google Play. There's no online checkout. Need a license key? <a href="mailto:instapped@gmail.com?subject=instApped%20license%20key" target="_blank" rel="noopener">Email us</a>.</p>
   <p class="legal gp">Subscriptions are sold through Google Play, renew automatically and can be cancelled any time in the Play Store. By subscribing you agree to the <a href="https://instapped.com/terms.html" target="_blank" rel="noopener">Terms</a> and <a href="https://instapped.com/privacy-policy.html" target="_blank" rel="noopener">Privacy Policy</a>.</p>
-  <p class="legal pm">Prices are in Philippine pesos. Payments are processed securely by PayMongo (cards, GCash, Maya). Pro and Business run for the period you buy and don't renew automatically; buy again before it ends to extend. The Launch Pass and App Pass are single payments for one app's package ID. By purchasing you agree to the <a href="https://instapped.com/terms.html" target="_blank" rel="noopener">Terms</a> and <a href="https://instapped.com/privacy-policy.html" target="_blank" rel="noopener">Privacy Policy</a>. Questions? <a href="https://instapped.com/contact.html" target="_blank" rel="noopener">Contact us</a>.</p>
 </dialog>
 <dialog class="dlg" id="codeDlg" aria-labelledby="ceTitle">
   <h3 id="ceTitle">Edit code</h3>
@@ -1555,13 +1551,11 @@ window.instApped.news={reload:()=>News.load(),get:()=>News.get()};
 
 /* ============ PLANS & LICENSE ============ */
 const TIER_ORDER=["free","pro","business"];
-const LIC_KEY="instapped.license",PENDING_KEY="instapped.pending";
-const FALLBACK_PLANS={currency:"PHP",paymentsEnabled:false,plans:[
-  {id:"free",name:"Free",tagline:"Build and test Android apps from any web project.",features:["HTML, ZIP and website apps","Test APK builds","Offline storage, links, permissions and more","Small \"made with instApped\" mark in the corner of the app"],prices:{monthly:0,annual:0}},
-  {id:"launch",name:"Launch Pass",oneTime:true,tagline:"The lowest price to publish one app. Pay once, no subscription.",features:["Pro features for one app for 7 days","Build and fix your signed, Play-ready release","Splash art, app colour and no instApped mark","Upgrade to an App Pass any time for future updates"],prices:{once:29900}},
-  {id:"app",name:"App Pass",oneTime:true,tagline:"Pay once to publish one app. No subscription.",features:["Pro features for one app, for good","Signed, Play-ready AAB releases","Unlimited updates and rebuilds","Splash art, app colour and no instApped mark"],prices:{once:149000}},
-  {id:"pro",name:"Pro",tagline:"Everything you need to publish on Google Play.",features:["Signed, Play-ready AAB releases","Splash art, app colour and no instApped mark","Update alerts, update feed and page notifications","No ads in the factory"],prices:{monthly:49900,annual:499000}},
-  {id:"business",name:"Business",tagline:"Publish apps for clients and your company.",features:["Everything in Pro","Publishing kit: store listing assets and text","Privacy policy generator and Data safety answers","Google Play submission checklist"],prices:{monthly:169000,annual:1690000}}]};
+const LIC_KEY="instapped.license";
+const FALLBACK_PLANS={plans:[
+  {id:"free",name:"Free",tagline:"Build and test Android apps from any web project.",features:["HTML, ZIP and website apps","Test APK builds","Offline storage, links, permissions and more","Small \"made with instApped\" mark in the corner of the app"]},
+  {id:"pro",name:"Pro",tagline:"Everything you need to publish on Google Play.",features:["Signed, Play-ready AAB releases","Splash art, app colour and no instApped mark","Update alerts, update feed and page notifications","No ads in the factory"]},
+  {id:"business",name:"Business",tagline:"Publish apps for clients and your company.",features:["Everything in Pro","Publishing kit: store listing assets and text","Privacy policy generator and Data safety answers","Google Play submission checklist"]}]};
 /* License vault. Keys, codes and passes are tiny but must never be lost, even when
    projects fill the browser's storage (about 5 MB per site; a big icon is over 1 MB).
    Each save goes to localStorage, IndexedDB and a small cookie; on load the newest copy wins. */
@@ -1611,7 +1605,6 @@ const planNow=()=>passActive()?"pro":basePlan();
 /** The key to send with a build: the subscription, or the App Pass for this app. */
 const buildLicenseKey=()=>basePlan()!=="free"&&!LIC.owner?LIC.key:(passFor(S.pkg)||{}).key||"";
 const hasPlan=min=>rankOf(planNow())>=rankOf(min);
-const peso=c=>"₱"+(c/100).toLocaleString("en-PH",{maximumFractionDigits:0});
 const DEF_COLOR="#080B14";
 const ownerToken=()=>{try{return sessionStorage.getItem("instapped.owner")||""}catch{return ""}};
 function saveLic(){const {key,plan,exp,checked,trial}=LIC;Vault.keep(LIC_KEY,{key,plan,exp,checked,trial:!!trial,at:Date.now()})}
@@ -1648,7 +1641,7 @@ function applyPlanUI(){
 
   $("#plansOpen").textContent=rankOf(p)>=1?"Change plan":"View plans";
   $("#plansEntryNote").textContent=passActive()?"This app has a "+passName(passFor(S.pkg))+". Pro or Business unlock every app, and Business adds the publishing kit."
-    :p==="free"?"You're on Free. Pay once with a Launch Pass or App Pass to publish one app, or choose Pro for every app. Business adds the publishing kit."
+    :p==="free"?"You're on Free. Have a promo code or license key? Enter it below. Pro covers every app, and Business adds the publishing kit."
     :p==="pro"?"You're on Pro. Business adds the publishing kit and Google Play Billing for your apps.":"You're on Business, the top plan.";
   // No factory ads on paid plans.
   // No factory ads on paid plans, the master edition or the Play apps.
@@ -1699,7 +1692,7 @@ $("#licCopy").onclick=async()=>{if(!LIC.key)return toast("No license key on this
 $("#licRemove").onclick=()=>{if(LIC.key&&!confirm("Remove the license from this device? You can paste it again later."))return;LIC={key:"",plan:"free",exp:0,owner:LIC.owner,checked:0,trial:false};saveLic();applyPlanUI();toast("License removed from this device")};
 $("#token").addEventListener("change",async e=>{const t=e.target.value.trim();try{t?sessionStorage.setItem("instapped.owner",t):sessionStorage.removeItem("instapped.owner")}catch{}LIC.owner=false;if(t){if(!(await verifyLicenseKey(LIC.key,{quiet:true}))&&!LIC.owner)toast("That owner token isn't valid.")}applyPlanUI()});
 
-/* --- free trial (Play app, one per phone) and premium codes --- */
+/* --- free trial (Play app, one per phone) and promo codes --- */
 // The Play app's CastelTrust bridge identifies the phone (a hash of its Android ID,
 // which survives uninstalls). The build service records each phone's trial, so a
 // reinstall restores the same trial and an ended trial stays ended.
@@ -1733,7 +1726,7 @@ function renderTrial(){
   const show=!!TRUST&&free&&(TRIAL.state==="available"||TRIAL.state==="ended");
   box.hidden=!show;box.classList.toggle("ended",TRIAL.state==="ended");
   $("#trialTitle").textContent=TRIAL.state==="ended"?"Your free trial has ended":"Try "+TRIAL.name+" free for "+TRIAL.days+" days";
-  $("#trialNote").textContent=TRIAL.state==="ended"?"It ended on "+fmtDay(TRIAL.exp)+". Free trials are once per phone, even after reinstalling. Enter a license key or premium code to keep "+TRIAL.name+".":"Every "+TRIAL.name+" feature, no payment needed. One free trial per phone.";
+  $("#trialNote").textContent=TRIAL.state==="ended"?"It ended on "+fmtDay(TRIAL.exp)+". Free trials are once per phone, even after reinstalling. Enter a license key or promo code to keep "+TRIAL.name+".":"Every "+TRIAL.name+" feature, no payment needed. One free trial per phone.";
   $("#trialGo").hidden=TRIAL.state!=="available";
   const up=$("#upTrial");if(up){up.hidden=!trialAvailable();up.textContent="Try free for "+TRIAL.days+" days"}
 }
@@ -1775,7 +1768,7 @@ function openPlans(min="",feature=""){
   if(EDITION==="play-lite"){view("settings");return setTimeout(()=>$("#licKey").focus(),50)}
   const plan=min&&(PLANS.plans.find(p=>p.id===min)||FALLBACK_PLANS.plans.find(p=>p.id===min));
   const why=$("#plansWhy");
-  if(feature&&plan){why.textContent=feature+" is part of instApped "+plan.name+(rankOf(min)>=2?"":" and Business"+(EDITION==="web"?", or pay once with a pass for this app":""))+". Choose a plan to unlock it.";why.hidden=false}else why.hidden=true;
+  if(feature&&plan){why.textContent=feature+" is part of instApped "+plan.name+(rankOf(min)>=2?"":" and Business")+". "+(EDITION==="web"?"Use a promo code or license key to unlock it.":"Choose a plan to unlock it.");why.hidden=false}else why.hidden=true;
   PLAN_NEED=feature&&min?min:"";
   $("#upDlg").open&&$("#upDlg").close();
   renderPlans();
@@ -1794,9 +1787,9 @@ function upgrade(feature,min="pro"){
   $("#upTitle").textContent=feature+" is part of instApped "+plan.name;
   const gp=EDITION==="play-billing"&&gbOffer(min,"monthly");
   renderTrial();
-  $("#upBody").textContent=EDITION==="play-lite"?plan.tagline+" Enter an instApped "+plan.name+" license key or premium code in Settings to unlock it."+(trialAvailable()?" Or try it free for "+TRIAL.days+" days.":"")
+  $("#upBody").textContent=EDITION==="play-lite"?plan.tagline+" Enter an instApped "+plan.name+" license key or promo code in Settings to unlock it."+(trialAvailable()?" Or try it free for "+TRIAL.days+" days.":"")
     :EDITION==="play-billing"?plan.tagline+(gp?" From "+gp.price+" a month.":"")
-    :plan.tagline+" From "+peso(plan.prices.monthly)+" a month.";
+    :plan.tagline+" Unlock it with a promo code or license key.";
   $("#upGo").textContent=EDITION==="play-lite"?"Open Settings":"See plans";
   $("#upList").innerHTML=plan.features.map(f=>`<li>${esc(f)}</li>`).join("");
   $("#upGo").dataset.plans=min;
@@ -1822,7 +1815,7 @@ function premiumInUse(){
   return u;
 }
 
-/* --- plans view & checkout --- */
+/* --- plans view (no online checkout) --- */
 async function loadPlans(){
   if(EDITION==="play-billing")return gbLoad();
   if(EDITION==="play-lite"||EDITION==="master")return;
@@ -1830,97 +1823,48 @@ async function loadPlans(){
   renderPlans();
 }
 const PKG_RE=/^[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*)+$/;
-/** A one-time pass card (Launch Pass or App Pass) for the open project's package ID. */
-function passCard(p){
-  const pkg=String(S&&S.pkg||"").trim(),has=passFor(pkg),sub=rankOf(basePlan())>=1;
-  // Owning this pass (or the permanent App Pass) covers it; a Launch Pass holder can still upgrade.
-  const covered=has&&(has.plan==="app"||p.id==="launch"),mine=has&&has.plan===p.id;
-  const btn=covered?`<button class="btn" disabled>${mine&&p.id==="launch"?"Active until "+esc(fmtDay(has.exp)):"This app has a pass"}</button>`
-    :sub?`<button class="btn" disabled>Included in your plan</button>`
-    :!PKG_RE.test(pkg)?`<button class="btn" data-goto-pkg>Set this app's package ID</button>`
-    :`<button class="btn pri" data-buy="${p.id}" ${PLANS.paymentsEnabled?"":"disabled"}>${!PLANS.paymentsEnabled?"Coming soon":has&&p.id==="app"?"Upgrade to App Pass":"Get "+esc(p.name)}</button>`;
-  return `<div class="plan pass${p.id===PLAN_NEED?" need":""}" data-plan="${p.id}"><h3>${esc(p.name)}${mine?' <i class="prochip" style="display:inline">This app</i>':""}</h3><p class="ptag">${esc(p.tagline)}</p>
-    <div class="price">${peso(p.prices.once||0)}<small> one-time</small></div>
-    <p class="ptag passfor">${PKG_RE.test(pkg)?"For <b>"+esc(pkg)+"</b>":"For the app you're building"}</p>
-    <ul class="feat">${p.features.map(f=>`<li>${esc(f)}</li>`).join("")}</ul>${btn}</div>`;
-}
 function renderPlans(){
   if(EDITION==="play-billing")return renderPlayPlans();
   const box=$("#planCards");if(!box)return;const cur=planNow();
-  // Subscriptions first, then the one-time passes under their own heading.
-  const ordered=[...PLANS.plans.filter(p=>!p.oneTime),...PLANS.plans.filter(p=>p.oneTime)];
-  box.innerHTML=ordered.map((p,i)=>{
-    if(p.oneTime)return (ordered[i-1]&&!ordered[i-1].oneTime?`<div class="passhead"><h3>Or pay once for one app</h3><p class="h">No subscription. Choose the Launch Pass to publish once, or the App Pass to keep updating the app.</p></div>`:"")+passCard(p);
-    const price=p.prices[billing]||0,per=billing==="annual"?"/year":"/month";
+  // No online checkout: paid plans are unlocked with a promo code or license key.
+  box.innerHTML=PLANS.plans.filter(p=>!p.oneTime).map(p=>{
     const isCur=p.id===cur&&!(passActive()&&p.id==="pro"),lower=rankOf(p.id)<rankOf(basePlan());
     const btn=p.id==="free"?`<button class="btn" disabled>${isCur?"Current plan":"Included"}</button>`
-      :isCur?`<button class="btn pri" data-buy="${p.id}">Extend ${esc(p.name)}</button>`
+      :isCur?`<button class="btn" disabled>Your plan</button>`
       :lower?`<button class="btn" disabled>Included in your plan</button>`
-      :`<button class="btn pri" data-buy="${p.id}" ${PLANS.paymentsEnabled?"":"disabled"}>${PLANS.paymentsEnabled?"Get "+esc(p.name):"Coming soon"}</button>`;
+      :`<button class="btn pri" data-getcode="${p.id}">Use a promo code or key</button>`;
     return `<div class="plan${p.id==="pro"?" hl":""}${p.id===PLAN_NEED?" need":""}" data-plan="${p.id}"><h3>${esc(p.name)}${isCur?' <i class="prochip" style="display:inline">Your plan</i>':""}</h3><p class="ptag">${esc(p.tagline)}</p>
-      <div class="price">${p.id==="free"?"₱0":peso(price)}<small> ${p.id==="free"?"forever":per}</small></div>
+      <div class="price">${p.id==="free"?"Free":esc(p.name)}<small> ${p.id==="free"?"forever":"with a code or license key"}</small></div>
       <ul class="feat">${p.features.map(f=>`<li>${esc(f)}</li>`).join("")}</ul>${btn}</div>`;
   }).join("");
-  $("#plansNote").textContent=PLANS.paymentsEnabled?"":"Online payments are being set up. Paid plans will be available here soon.";
+  $("#plansNote").textContent="";
 }
 $$("#billSeg button").forEach(b=>b.onclick=()=>{billing=b.dataset.v;$$("#billSeg button").forEach(x=>x.classList.toggle("on",x===b));renderPlans()});
-$("#planCards").addEventListener("click",async e=>{
-  if(e.target.closest("[data-goto-pkg]")){closePlans();view("create");try{go(1)}catch{}setTimeout(()=>{const f=$('[data-k=pkg]');if(f)f.focus()},80);return toast("Add a package ID like com.yourname.app, then get your pass.")}
-  const b=e.target.closest("[data-buy]");if(!b)return;
-  b.disabled=true;const label=b.textContent;b.textContent="Opening checkout…";
-  try{
-    const isPass=b.dataset.buy==="app"||b.dataset.buy==="launch";
-    const r=await fetch(endpoint()+"/checkout",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({plan:b.dataset.buy,period:isPass?"once":billing,email:$("#buyEmail").value.trim(),...(isPass?{packageName:S.pkg}:{})})});
-    const d=await r.json();if(!r.ok||!d.ok||!d.checkoutUrl)throw new Error(d.error||"Checkout isn't available right now.");
-    save(PENDING_KEY,{sessionId:d.sessionId,reference:d.reference,plan:b.dataset.buy,period:isPass?"once":billing,...(isPass?{pkg:S.pkg}:{}),at:Date.now()});
-    location.assign(d.checkoutUrl);
-  }catch(err){toast(err.message);b.disabled=false;b.textContent=label}
+$("#planCards").addEventListener("click",e=>{
+  if(!e.target.closest("[data-getcode]"))return;
+  $("#promoBox").scrollIntoView({block:"center",behavior:"smooth"});setTimeout(()=>$("#promoIn").focus({preventScroll:true}),150);
 });
-async function claimLicense(body,url="/license/claim"){
-  for(let i=0;i<10;i++){
-    const r=await fetch(endpoint()+url,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({...body,currentKey:basePlan()!=="free"?LIC.key:""})});
-    const d=await r.json().catch(()=>({}));
-    if(d.ok&&d.key)return d;
-    if(!d.pending)throw new Error(d.error||"We couldn't confirm the payment.");
-    toast("Waiting for PayMongo to confirm the payment…");await sleep(3000);
-  }
-  throw new Error("The payment is still processing. Use Recover license on the Plans page in a few minutes.");
-}
 function celebrate(d){
   closePlans();
   if(PASS_NAME[d.plan]){
-    addPass(d);try{localStorage.removeItem(PENDING_KEY)}catch{}applyPlanUI();
+    addPass(d);applyPlanUI();
     $("#okTitle").textContent="Your "+PASS_NAME[d.plan]+" is active";
     $("#okBody").textContent=d.plan==="launch"
-      ?"Thank you! Pro features are unlocked for "+d.pkg+" until "+fmtDay(d.exp)+". Build your signed release and publish it. You can upgrade to an App Pass later for updates."
+      ?"Thank you! Pro features are unlocked for "+d.pkg+" until "+fmtDay(d.exp)+". Build your signed release and publish it. Contact us for an App Pass if you want to keep updating it."
       :"Thank you! Pro features are unlocked for "+d.pkg+" for good, including signed Google Play releases and every future update.";
-    $("#okKey").value=d.key;$("#okRef").textContent=d.reference?"Receipt reference: "+d.reference:"";
+    $("#okKey").value=d.key;$("#okRef").textContent="";
     try{$("#okDlg").showModal()}catch{}
     return;
   }
   LIC.key=d.key;LIC.plan=d.plan;LIC.exp=d.exp;LIC.checked=Date.now();saveLic();
-  try{localStorage.removeItem(PENDING_KEY)}catch{}
   applyPlanUI();
   $("#okTitle").textContent="You're on instApped "+({pro:"Pro",business:"Business"})[d.plan];
   $("#okBody").textContent="Thank you! Your license is active on this device until "+new Date(d.exp).toLocaleDateString(undefined,{year:"numeric",month:"long",day:"numeric"})+".";
-  $("#okKey").value=d.key;$("#okRef").textContent=d.reference?"Receipt reference: "+d.reference:"";
+  $("#okKey").value=d.key;$("#okRef").textContent="";
   try{$("#okDlg").showModal()}catch{}
 }
 $("#okCopy").onclick=async()=>{try{await navigator.clipboard.writeText($("#okKey").value);toast("License key copied")}catch{$("#okKey").select()}};
 $("#okDone").onclick=()=>{$("#okDlg").close();view("create")};
-$("#recBtn").onclick=async()=>{
-  const ref=$("#recRef").value.trim();if(!ref)return toast("Enter the receipt reference or checkout ID.");
-  const b=$("#recBtn");b.disabled=true;
-  try{celebrate(await claimLicense({reference:ref},"/license/recover"))}catch(e){toast(e.message)}finally{b.disabled=false}
-};
-async function handlePurchaseReturn(){
-  if(!/^#purchase=success/.test(location.hash))return;
-  history.replaceState(null,"",location.pathname+"#plans");
-  const pending=load(PENDING_KEY,null);
-  view("plans");
-  if(!pending||!pending.sessionId)return toast("Payment received. If your license doesn't appear, use Recover license with your receipt reference.");
-  try{celebrate(await claimLicense({sessionId:pending.sessionId}))}catch(e){toast(e.message)}
-}
 
 /* ============ GOOGLE PLAY BILLING (play-billing edition) ============ */
 const GP_PRODUCTS={pro:"instapped_pro",business:"instapped_business"};
@@ -2009,13 +1953,13 @@ async function ownerApi(path,body){
   if(!r.ok||!d.ok)throw new Error(d.error||"The build service refused that.");
   return d;
 }
-const OSTAT=[["github","GitHub builds"],["ownerToken","Owner token"],["licenseSecret","License signing"],["licenseStore","License store (KV)"],["paymongo","PayMongo"],["paymongoWebhook","PayMongo webhook"],["googlePlay","Google Play API"]];
+const OSTAT=[["github","GitHub builds"],["ownerToken","Owner token"],["licenseSecret","License signing"],["licenseStore","License store (KV)"],["googlePlay","Google Play API"]];
 let adLoaded=false;
 async function ownerStatus(){
   if(!adLoaded){adLoaded=true;setTimeout(()=>$("#aeLoad").click(),0)}
   if(EDITION!=="master")return;
   try{const d=await ownerApi("/admin/status");const c=d.config||{};
-    $("#oRev").textContent="Revision "+d.revision+(c.paymongoMode?" · PayMongo "+c.paymongoMode+" mode":"")+" · Play packages: "+c.playPackages+(c.trialIntegrity?" · Trial check: "+c.trialIntegrity:"");
+    $("#oRev").textContent="Revision "+d.revision+" · Play packages: "+c.playPackages+(c.trialIntegrity?" · Trial check: "+c.trialIntegrity:"");
     $("#oStat").innerHTML=OSTAT.map(([k,l])=>`<div><span>${l}</span><b class="${c[k]?"y":"n"}">${c[k]?"Ready":"Not set"}</b></div>`).join("");
   }catch(e){$("#oRev").textContent=e.message}
   ownerActivity();
@@ -2047,7 +1991,7 @@ $("#oIssue").onclick=async()=>{
 $("#oPlan").onchange=()=>{const pass=["app","launch"].includes($("#oPlan").value);$("#oPkgBox").hidden=!pass;$("#oDays").closest("label").hidden=pass;$("#oLifeBox").hidden=pass};
 $("#oLife").onchange=()=>{$("#oDays").disabled=$("#oLife").checked};
 
-/* --- Owner tools: premium codes --- */
+/* --- Owner tools: promo codes --- */
 let CODES=[],editing="";
 const dateIn=t=>t?new Date(t).toISOString().slice(0,10):"";
 function editCode(code){
@@ -2510,15 +2454,13 @@ addEventListener("offline",()=>toast("You're offline. Editing still works; build
   go(0);
   if(location.hash==="#plans"&&EDITION!=="play-lite")view("plans");
   if(location.hash==="#owner"&&EDITION==="master")view("owner");
-  const wantPlans=location.hash==="#plans"&&EDITION!=="play-lite",wantOwner=location.hash==="#owner"&&EDITION==="master",purchase=/^#purchase=/.test(location.hash);
-  if(!purchase)navStart();
+  const wantPlans=location.hash==="#plans"&&EDITION!=="play-lite",wantOwner=location.hash==="#owner"&&EDITION==="master";
+  navStart();
   if(wantOwner)view("owner");
   if(wantPlans)view("plans");
-  if(!IS_PLAY&&purchase){await handlePurchaseReturn();navStart()}
 })();
 addEventListener("hashchange",()=>{
   if(location.hash==="#plans"){if(navReady)history.replaceState({ia:1,v:curView,s:step,o:""},"",navUrl());view("plans")}
-  else if(/^#purchase=/.test(location.hash))handlePurchaseReturn();
 });
 </script>
 </body>

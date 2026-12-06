@@ -1,15 +1,14 @@
-// Browser test for plans, checkout, licenses, premium gating and the
-// Business publishing kit. The build service and PayMongo are mocked.
+// Browser test for plans, promo codes, licenses, premium gating and the
+// Business publishing kit. The build service is mocked. There is no online checkout.
 import { chromium } from 'playwright';
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 
 const html = await readFile(resolve('factory/index.html'), 'utf8');
-const fakeCheckout = "<!doctype html><title>PayMongo test</title><script>setTimeout(()=>location.href='/#purchase=success',200)</script>";
 const server = createServer((req, res) => {
   res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' });
-  res.end(req.url.startsWith('/fake-checkout') ? fakeCheckout : html);
+  res.end(html);
 });
 await new Promise(r => server.listen(4174, '127.0.0.1', r));
 
@@ -18,20 +17,17 @@ const assert = (ok, msg) => { if (!ok) throw new Error('FAIL: ' + msg); results.
 const errors = [];
 const state = { claims: 0, builds: [] };
 const licenseFor = plan => 'IAL1.' + Buffer.from(JSON.stringify({ v: 1, plan, exp: Date.now() + 34 * 86400000, ref: 'cs_t1' })).toString('base64url') + '.sig';
-const PLANS = { ok: true, currency: 'PHP', paymentsEnabled: true, plans: [
-  { id: 'free', name: 'Free', tagline: 'Build and test.', features: ['Test APKs'], prices: { monthly: 0, annual: 0 } },
-  { id: 'pro', name: 'Pro', tagline: 'Publish on Google Play.', features: ['Signed AAB'], prices: { monthly: 49900, annual: 499000 } },
-  { id: 'business', name: 'Business', tagline: 'For companies.', features: ['Publishing kit'], prices: { monthly: 169000, annual: 1690000 } } ] };
+const PLANS = { ok: true, plans: [
+  { id: 'free', name: 'Free', tagline: 'Build and test.', features: ['Test APKs'] },
+  { id: 'pro', name: 'Pro', tagline: 'Publish on Google Play.', features: ['Signed AAB'] },
+  { id: 'business', name: 'Business', tagline: 'For companies.', features: ['Publishing kit'] } ] };
 
 async function api(route) {
   const req = route.request(), url = req.url(), body = req.postData() ? JSON.parse(req.postData()) : {};
   const json = (d, status = 200) => route.fulfill({ status, headers: { 'access-control-allow-origin': '*', 'content-type': 'application/json' }, body: JSON.stringify(d) });
   if (url.endsWith('/plans')) return json(PLANS);
-  if (url.endsWith('/checkout')) { state.checkout = body; return json({ ok: true, sessionId: 'cs_t1', checkoutUrl: 'http://127.0.0.1:4174/fake-checkout', reference: 'IA-ABCDEF123456' }); }
-  if (url.endsWith('/license/claim')) {
-    if (++state.claims < 2) return json({ ok: false, pending: true }, 202);
-    return json({ ok: true, key: licenseFor(state.checkout.plan), plan: state.checkout.plan, exp: Date.now() + 34 * 86400000, reference: 'IA-ABCDEF123456' });
-  }
+  if (url.endsWith('/license/redeem')) { state.redeem = body; return json({ ok: true, key: licenseFor('business'), plan: 'business', name: 'Business', exp: Date.now() + 34 * 86400000, lifetime: false }); }
+  if (/\/(checkout|license\/claim|license\/recover)$/.test(url)) { state.paymentCalls = (state.paymentCalls || 0) + 1; return json({ ok: false }, 404); }
   if (url.endsWith('/license/verify')) {
     const key = String(body.key || '');
     if (!key.startsWith('IAL1.')) return json({ ok: true, valid: false, plan: 'free', reason: "That isn't an instApped license key." });
@@ -93,17 +89,20 @@ try {
   await page.locator('#planChip').click();
   assert(await plansOpen() && await page.locator('#v-create').isVisible(), 'the plan chip opens the pop-up over the current page');
   assert(await page.locator('.plan').count() === 3, 'three plans are shown');
-  await page.locator('#billSeg button[data-v=annual]').click();
-  assert((await page.locator('.plan[data-plan=pro] .price').textContent()).includes('₱4,990'), 'annual pricing is shown in pesos');
-  await page.locator('#buyEmail').fill('me@example.com');
-  await Promise.all([page.waitForURL('**/fake-checkout'), page.locator('.plan[data-plan=business] [data-buy]').click()]);
-  assert(state.checkout.plan === 'business' && state.checkout.period === 'annual' && state.checkout.email === 'me@example.com', 'checkout is requested for the chosen plan and period');
-  await page.waitForURL(u => u.hash === '#plans' || u.hash === '', { timeout: 10000 });
-  await page.locator('#okDlg').waitFor({ state: 'visible', timeout: 15000 });
-  assert((await page.locator('#okTitle').textContent()).includes('Business'), 'returning from checkout activates the license (after waiting for confirmation)');
-  assert(!(await plansOpen()), 'the Plans pop-up closes when the license arrives');
-  await page.locator('#okDone').click();
-  assert((await page.locator('#planChip').textContent()) === 'Business', 'the plan badge updates');
+  const plansText = await page.locator('#plansDlg').innerText();
+  assert(!/₱|PayMongo|GCash|Maya|Already paid|Recover license/i.test(plansText), 'Plans shows no prices, PayMongo or recovery box');
+  assert(await page.locator('[data-buy]').count() === 0 && await page.locator('#recBtn').count() === 0 && await page.locator('#buyEmail').count() === 0, 'there are no buy buttons, receipt email or recover box');
+  assert(await page.locator('#billSeg').isHidden(), 'the monthly/yearly switch is hidden on the website');
+  assert(await page.locator('#promoBox').isVisible() && /license key/i.test(await page.locator('#webWays').textContent()), 'Plans offers a promo code and says how to get a license key');
+  await page.locator('.plan[data-plan=business] [data-getcode]').click();
+  await page.waitForTimeout(400);
+  assert(await page.evaluate(() => document.activeElement && document.activeElement.id) === 'promoIn', 'the paid plan button takes you to the promo code box');
+  await page.fill('#promoIn', 'biz-promo');
+  await page.locator('#promoGo').click();
+  await page.waitForFunction(() => document.querySelector('#planChip').textContent === 'Business', null, { timeout: 15000 });
+  assert(state.redeem && state.redeem.code === 'biz-promo', 'the promo code is sent to be redeemed');
+  assert(!(await plansOpen()), 'the Plans pop-up closes when the code works');
+  assert(!state.paymentCalls, 'no checkout, claim or recover request is ever made');
   assert(await page.locator('#ad-slot').isHidden(), 'paid plans see no ads');
 
   // Paid: premium options and the publishing kit work.

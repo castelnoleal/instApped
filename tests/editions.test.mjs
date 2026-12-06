@@ -130,7 +130,6 @@ test("owner tools require the owner and issue working complimentary licenses", a
   const cookie = await login();
   const st = await (await req("/admin/status", { headers: { Cookie: cookie } })).json();
   assert.equal(st.config.licenseSecret, true);
-  assert.equal(st.config.paymongo, false);
   assert.equal(st.config.googlePlay, true);
   const issued = await (await req("/admin/license", { method: "POST", headers: { Cookie: cookie }, body: { plan: "business", days: 90, note: "Client A" } })).json();
   assert.equal(issued.ok, true);
