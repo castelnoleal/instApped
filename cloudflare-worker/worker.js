@@ -14,6 +14,7 @@ import { trialStatus, trialNonce, startTrial } from "./trial.js";
 import { createCodes, listCodes, disableCode, redeemCode, updateCode } from "./codes.js";
 import { getAd, setAd, resetAd } from "./ads.js";
 import { listBuilds, describeBranches, deleteBuilds, deleteReleases, listArtifacts, deleteArtifacts, listBranches, deleteBranches, activity } from "./cleanup.js";
+import { localPricing } from "./currency.js";
 import { plansPayload, verifyLicense, resolveTier, premiumFeaturesUsed, tierRank, freeBuildAllowed, PLAN_INFO, safeEqual } from "./billing.js";
 
 const ORIGIN = "https://create.instapped.com";
@@ -184,7 +185,10 @@ export default {
     }
 
     // ---------------- plans and licenses (no GitHub token needed)
-    if (u.pathname === "/plans" && request.method === "GET") return reply(plansPayload());
+    if (u.pathname === "/plans" && request.method === "GET") {
+      const local = await localPricing(request);
+      return new Response(JSON.stringify(plansPayload(env, local)), { status: 200, headers: { ...headers(), "Access-Control-Allow-Origin": "*", "Cache-Control": "private, max-age=300", "Vary": "CF-IPCountry" } });
+    }
     // Announcements and the service state for every factory (website, Play app, master).
     if (u.pathname === "/announcements" && request.method === "GET") {
       const out = await publicAnnouncements(env, { edition: u.searchParams.get("edition"), plan: u.searchParams.get("plan") }).catch(() => ({ ok: true, announcements: [], service: { buildsPaused: false, message: "" } }));

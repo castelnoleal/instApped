@@ -17,15 +17,15 @@ const assert = (ok, msg) => { if (!ok) throw new Error('FAIL: ' + msg); results.
 const errors = [];
 const state = { claims: 0, builds: [] };
 const licenseFor = plan => 'IAL1.' + Buffer.from(JSON.stringify({ v: 1, plan, exp: Date.now() + 34 * 86400000, ref: 'cs_t1' })).toString('base64url') + '.sig';
-const PLANS = { ok: true, plans: [
-  { id: 'free', name: 'Free', tagline: 'Build and test.', features: ['Test APKs'] },
-  { id: 'pro', name: 'Pro', tagline: 'Publish on Google Play.', features: ['Signed AAB'] },
-  { id: 'business', name: 'Business', tagline: 'For companies.', features: ['Publishing kit'] } ] };
+const PLANS = { ok: true, currency: 'PHP', plans: [
+  { id: 'free', name: 'Free', tagline: 'Build and test.', features: ['Test APKs'], prices: { monthly: 0, annual: 0 } },
+  { id: 'pro', name: 'Pro', tagline: 'Publish on Google Play.', features: ['Signed AAB'], prices: { monthly: 49900, annual: 499000 } },
+  { id: 'business', name: 'Business', tagline: 'For companies.', features: ['Publishing kit'], prices: { monthly: 169000, annual: 1690000 } } ] };
 
 async function api(route) {
   const req = route.request(), url = req.url(), body = req.postData() ? JSON.parse(req.postData()) : {};
   const json = (d, status = 200) => route.fulfill({ status, headers: { 'access-control-allow-origin': '*', 'content-type': 'application/json' }, body: JSON.stringify(d) });
-  if (url.endsWith('/plans')) return json(PLANS);
+  if (url.endsWith('/plans')) return json(state.local ? { ...PLANS, local: state.local } : PLANS);
   if (url.endsWith('/license/redeem')) { state.redeem = body; return json({ ok: true, key: licenseFor('business'), plan: 'business', name: 'Business', exp: Date.now() + 34 * 86400000, lifetime: false }); }
   if (/\/(checkout|license\/claim|license\/recover)$/.test(url)) { state.paymentCalls = (state.paymentCalls || 0) + 1; return json({ ok: false }, 404); }
   if (url.endsWith('/license/verify')) {
@@ -90,9 +90,13 @@ try {
   assert(await plansOpen() && await page.locator('#v-create').isVisible(), 'the plan chip opens the pop-up over the current page');
   assert(await page.locator('.plan').count() === 3, 'three plans are shown');
   const plansText = await page.locator('#plansDlg').innerText();
-  assert(!/₱|PayMongo|GCash|Maya|Already paid|Recover license/i.test(plansText), 'Plans shows no prices, PayMongo or recovery box');
+  assert(/₱499/.test(plansText) && /₱1,690/.test(plansText), 'Plans shows the peso prices');
+  assert(!/PayMongo|GCash|Maya|Already paid|Recover license/i.test(plansText), 'Plans has no PayMongo or recovery box');
   assert(await page.locator('[data-buy]').count() === 0 && await page.locator('#recBtn').count() === 0 && await page.locator('#buyEmail').count() === 0, 'there are no buy buttons, receipt email or recover box');
-  assert(await page.locator('#billSeg').isHidden(), 'the monthly/yearly switch is hidden on the website');
+  assert(await page.locator('#billSeg').isVisible(), 'the monthly/yearly switch is shown');
+  await page.locator('#billSeg button[data-v=annual]').click();
+  assert((await page.locator('.plan[data-plan=pro] .price').textContent()).includes('₱4,990'), 'yearly prices show in pesos');
+  await page.locator('#billSeg button[data-v=monthly]').click();
   assert(await page.locator('#promoBox').isVisible() && /license key/i.test(await page.locator('#webWays').textContent()), 'Plans offers a promo code and says how to get a license key');
   await page.locator('.plan[data-plan=business] [data-getcode]').click();
   await page.waitForTimeout(400);
@@ -104,6 +108,23 @@ try {
   assert(!(await plansOpen()), 'the Plans pop-up closes when the code works');
   assert(!state.paymentCalls, 'no checkout, claim or recover request is ever made');
   assert(await page.locator('#ad-slot').isHidden(), 'paid plans see no ads');
+
+  // Local currency: the build service says this visitor is in the US, so prices are converted.
+  state.local = { country: 'US', currency: 'USD', rate: 0.0172, asOf: new Date().toISOString() };
+  const ctx2 = await browser.newContext({ viewport: { width: 412, height: 900 }, locale: 'en-US' });
+  await ctx2.route('https://api.instapped.com/**', api);
+  const p2 = await ctx2.newPage();
+  await p2.goto('http://127.0.0.1:4174/');
+  await p2.waitForTimeout(500);
+  await p2.locator('#planChip').click();
+  await p2.waitForFunction(() => /≈/.test(document.querySelector('#planCards').textContent));
+  const proPrice = await p2.locator('.plan[data-plan=pro] .price').textContent();
+  assert(proPrice.includes('≈ $8.58') && proPrice.includes('₱499') && proPrice.includes('/month'), 'a US visitor sees Pro in dollars with the peso price beside it');
+  await p2.locator('#billSeg button[data-v=annual]').click();
+  assert((await p2.locator('.plan[data-plan=business] .price').textContent()).includes('≈ $291'), 'yearly prices convert too');
+  assert(/USD as an estimate/.test(await p2.locator('#plansNote').textContent()), 'the page says the prices are an estimate in the local currency');
+  await ctx2.close();
+  state.local = null;
 
   // Paid: premium options and the publishing kit work.
   await page.locator('#steps button[data-i="6"]').click();

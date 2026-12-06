@@ -7,6 +7,7 @@ import { createHmac } from "node:crypto";
 import worker from "../cloudflare-worker/worker.js";
 import { issueLicense, verifyLicense, premiumFeaturesUsed, APP_PASS_EXP } from "../cloudflare-worker/billing.js";
 import { adminIssue } from "../cloudflare-worker/owner.js";
+import { localPricing, currencyForCountry } from "../cloudflare-worker/currency.js";
 
 const SECRET = "test-license-secret-0123456789";
 const OWNER = "owner-token-abc";
@@ -75,17 +76,50 @@ test("premium feature detection", () => {
   assert.deepEqual(ids, ["signing", "splashArt", "colours", "updateAlerts", "pageNotifications"]);
 });
 
-test("GET /plans lists Free, Pro and Business with no prices, and there is no checkout", async () => {
+test("GET /plans lists the plans with peso prices and there is no checkout", async () => {
   const { status, json } = await call("/plans");
   assert.equal(status, 200);
-  assert.deepEqual(json.plans.map((p) => p.id), ["free", "pro", "business"]);
+  assert.deepEqual(json.plans.map((p) => p.id), ["free", "launch", "app", "pro", "business"]);
+  assert.equal(json.currency, "PHP");
   assert.equal(json.paymentsEnabled, undefined);
-  assert.equal(json.currency, undefined);
-  for (const p of json.plans) { assert.equal(p.prices, undefined); assert.ok(p.features.length > 0); }
+  const by = Object.fromEntries(json.plans.map((p) => [p.id, p.prices]));
+  assert.deepEqual(by.pro, { monthly: 49900, annual: 499000 });
+  assert.deepEqual(by.business, { monthly: 169000, annual: 1690000 });
+  assert.deepEqual(by.app, { once: 149000 });
+  assert.deepEqual(by.launch, { once: 29900 });
+  assert.equal(json.local, undefined, "no conversion without a known country");
   for (const path of ["/checkout", "/license/claim", "/license/recover", "/webhooks/paymongo"]) {
     const r = await call(path, { method: "POST", body: {} });
-    assert.ok(r.status === 404 || r.status === 405 || r.status === 503 || r.status === 401, path + " is gone (got " + r.status + ")");
+    assert.ok([401, 404, 405, 503].includes(r.status), path + " is gone (got " + r.status + ")");
   }
+});
+
+test("prices convert to the visitor's currency from their country and today's rate", async () => {
+  assert.equal(currencyForCountry("us"), "USD");
+  assert.equal(currencyForCountry("DE"), "EUR");
+  assert.equal(currencyForCountry("JP"), "JPY");
+  assert.equal(currencyForCountry("PH"), "PHP");
+  assert.equal(currencyForCountry("ZZ"), "");
+  const real = globalThis.fetch;
+  let rateCalls = 0;
+  globalThis.fetch = async (url) => {
+    if (String(url).startsWith("https://open.er-api.com/v6/latest/PHP")) { rateCalls++; return new Response(JSON.stringify({ result: "success", rates: { PHP: 1, USD: 0.0172, EUR: 0.0159 } }), { status: 200 }); }
+    return real(url);
+  };
+  try {
+    const us = await localPricing({ cf: { country: "US" } });
+    assert.equal(us.currency, "USD");
+    assert.equal(us.rate, 0.0172);
+    assert.equal(us.country, "US");
+    const de = await localPricing({ cf: { country: "DE" } });
+    assert.equal(de.currency, "EUR");
+    assert.equal(rateCalls, 1, "the rate feed is cached between visitors");
+    assert.equal(await localPricing({ cf: { country: "PH" } }), null, "Filipino visitors keep pesos");
+    assert.equal(await localPricing({}), null, "no country, no conversion");
+    assert.equal(await localPricing({ cf: { country: "JP" } }), null, "a currency missing from the feed stays in pesos");
+    const payload = (await import("../cloudflare-worker/billing.js")).plansPayload(env, us);
+    assert.equal(payload.local.currency, "USD");
+  } finally { globalThis.fetch = real; }
 });
 
 test("free builds work, get the instApped badge, and premium options return 402", async () => {
