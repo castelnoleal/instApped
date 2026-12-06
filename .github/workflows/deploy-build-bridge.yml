@@ -36,9 +36,17 @@ jobs:
         run: |
           # The "Set up payments" workflow creates this storage; bind it so license recovery,
           # revoking and the free daily build limit work. Deploys still work without it.
-          id=$(curl -s -H "Authorization: Bearer ${CLOUDFLARE_API_TOKEN}" \
-            "https://api.cloudflare.com/client/v4/accounts/${CLOUDFLARE_ACCOUNT_ID}/storage/kv/namespaces?per_page=100" \
+          api="https://api.cloudflare.com/client/v4/accounts/${CLOUDFLARE_ACCOUNT_ID}/storage/kv/namespaces"
+          id=$(curl -s -H "Authorization: Bearer ${CLOUDFLARE_API_TOKEN}" "${api}?per_page=100" \
             | jq -r '.result[]? | select(.title == "instapped-licenses") | .id' | head -1)
+          if [ -z "$id" ]; then
+            # Create it here too, so the banner ad, free trial and codes work without PayMongo set up.
+            id=$(curl -s -X POST -H "Authorization: Bearer ${CLOUDFLARE_API_TOKEN}" -H 'Content-Type: application/json' \
+              "$api" -d '{"title":"instapped-licenses"}' | jq -r '.result.id // empty')
+            if [ -n "$id" ]; then echo "Created the instapped-licenses storage."
+            else echo "::warning::Couldn't create license storage (the Cloudflare token may need Workers KV Storage: Edit permission)."
+            fi
+          fi
           if [ -n "$id" ] && ! grep -q '^binding = "LICENSES"' cloudflare-worker/wrangler.toml; then
             printf '\n[[kv_namespaces]]\nbinding = "LICENSES"\nid = "%s"\n' "$id" >> cloudflare-worker/wrangler.toml
             echo "License storage bound."
