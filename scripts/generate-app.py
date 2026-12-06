@@ -44,6 +44,50 @@ def find_index(root):
     return matches[0] if matches else None
 
 
+VIEWPORT_LOCK = ("initial-scale=1", "minimum-scale=1", "maximum-scale=1", "user-scalable=no")
+_META_RE = re.compile(r"<meta\b[^>]*>", re.I)
+_NAME_VIEWPORT_RE = re.compile(r"""\bname\s*=\s*(["']?)viewport\1(?=[\s/>])""", re.I)
+_CONTENT_RE = re.compile(r"""\bcontent\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))""", re.I)
+_SCALE_KEY_RE = re.compile(r"^\s*(initial-scale|minimum-scale|maximum-scale|user-scalable)\s*=", re.I)
+
+
+def locked_viewport(content):
+    """Keeps the page's own viewport settings (width, viewport-fit...) and pins the scale at 1x."""
+    parts = [p.strip() for p in re.split(r"[,;]", content or "") if p.strip() and not _SCALE_KEY_RE.match(p)]
+    return ",".join(parts + list(VIEWPORT_LOCK))
+
+
+def lock_viewport_html(text):
+    """Zoom off: rewrite every viewport meta tag so the page can't be zoomed.
+    Pages without one are left as they are (their layout depends on it)."""
+    def fix(match):
+        tag = match.group(0)
+        if not _NAME_VIEWPORT_RE.search(tag):
+            return tag
+        found = _CONTENT_RE.search(tag)
+        if not found:
+            return tag[:-1].rstrip("/").rstrip() + f' content="{locked_viewport("")}">'
+        old = next(g for g in found.groups() if g is not None)
+        return tag[:found.start()] + f'content="{locked_viewport(old)}"' + tag[found.end():]
+    return _META_RE.sub(fix, text)
+
+
+def lock_viewport_files(assets):
+    changed = 0
+    for page in assets.rglob("*"):
+        if not page.is_file() or page.suffix.lower() not in (".html", ".htm"):
+            continue
+        try:
+            text = page.read_text(encoding="utf-8")
+        except (UnicodeDecodeError, OSError):
+            continue
+        fixed = lock_viewport_html(text)
+        if fixed != text:
+            page.write_text(fixed, encoding="utf-8")
+            changed += 1
+    return changed
+
+
 def normalize_local_site(assets):
     index = find_index(assets)
     if index is None:
@@ -635,6 +679,8 @@ def generate():
         else:
             (assets / "index.html").write_bytes(raw)
         normalize_local_site(assets)
+        if not cfg.get("zoom", False):
+            print(f"Zoom off: locked the viewport in {lock_viewport_files(assets)} page(s)")
 
     print(f"Generated {name} ({package_name}) at {output}")
 

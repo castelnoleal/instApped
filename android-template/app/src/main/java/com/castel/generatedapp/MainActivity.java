@@ -68,6 +68,7 @@ import java.net.HttpURLConnection;
 import java.net.URL;
 import java.security.MessageDigest;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -112,6 +113,7 @@ import androidx.webkit.ServiceWorkerControllerCompat;
 import androidx.webkit.WebResourceErrorCompat;
 import androidx.webkit.WebViewAssetLoader;
 import androidx.webkit.WebViewClientCompat;
+import androidx.webkit.WebViewCompat;
 import androidx.webkit.WebViewFeature;
 
 public class MainActivity extends ComponentActivity {
@@ -178,6 +180,8 @@ public class MainActivity extends ComponentActivity {
     private boolean contentReady = false;
     private boolean splashHidden = false;
     private boolean errorShowing = false;
+    // Zoom off: the page's scale once it has loaded; anything above it gets undone.
+    private float zoomBaseScale = 0f;
     private boolean loadedWhileOffline = false;
     private String failedUrl = null;
     private Consumer<Map<String, Boolean>> pendingPermissionResult;
@@ -307,6 +311,15 @@ public class MainActivity extends ComponentActivity {
         settings.setBuiltInZoomControls(ENABLE_ZOOM);
         settings.setDisplayZoomControls(false);
         settings.setSupportZoom(ENABLE_ZOOM);
+        if (!ENABLE_ZOOM) {
+            // Zoom off means the app never changes scale: no pinch, no double-tap,
+            // no jump-in when a text field gets focus, and the phone's font-size
+            // setting doesn't blow up the layout.
+            settings.setTextZoom(100);
+            if (WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT)) {
+                try { WebViewCompat.addDocumentStartJavaScript(webView, NO_ZOOM_SCRIPT, Collections.singleton("*")); } catch (Exception ignored) {}
+            }
+        }
         settings.setMediaPlaybackRequiresUserGesture(false);
         settings.setLoadsImagesAutomatically(true);
         settings.setJavaScriptCanOpenWindowsAutomatically(true);
@@ -390,7 +403,21 @@ public class MainActivity extends ComponentActivity {
             public void onPageStarted(WebView view, String url, android.graphics.Bitmap favicon) {
                 super.onPageStarted(view, url, favicon);
                 Log.i("CastelAppFactory", "PAGE_STARTED:" + url);
+                zoomBaseScale = 0f;
                 if (!isOnline() && CACHE_MODE != WebSettings.LOAD_NO_CACHE) loadedWhileOffline = true;
+            }
+            @Override
+            public void onScaleChanged(WebView view, float oldScale, float newScale) {
+                super.onScaleChanged(view, oldScale, newScale);
+                if (ENABLE_ZOOM) return;
+                // Last line of defence when zoom is off (a page or the keyboard
+                // zoomed in anyway): go straight back. zoomBy never goes below the
+                // page's smallest scale, so this can't shrink or loop.
+                if (zoomBaseScale <= 0f || newScale < zoomBaseScale) { zoomBaseScale = newScale; return; }
+                if (newScale > zoomBaseScale * 1.02f) {
+                    final float factor = zoomBaseScale / newScale;
+                    if (factor >= 0.01f) view.post(() -> { try { view.zoomBy(factor); } catch (Exception ignored) {} });
+                }
             }
             @Override
             public void onPageFinished(WebView view, String url) {
@@ -402,6 +429,10 @@ public class MainActivity extends ComponentActivity {
                 // to the native bridge so exports save to Android Downloads.
                 String downloadBridgeScript = "(function(){if(window.__castelBlobDownloadsInstalled)return;window.__castelBlobDownloadsInstalled=true;document.addEventListener('click',function(ev){var a=ev.target&&ev.target.closest?ev.target.closest('a[download]'):null;if(!a)return;var href=a.href||'';if(!href.startsWith('blob:')&&!href.startsWith('data:'))return;ev.preventDefault();ev.stopImmediatePropagation();var name=a.getAttribute('download')||'download.png';var send=function(data){try{window.CastelApp.saveBase64File(data,name)}catch(e){console.error('Native save failed',e)}};if(href.startsWith('data:')){send(href);return;}fetch(href).then(function(r){return r.blob()}).then(function(blob){var reader=new FileReader();reader.onloadend=function(){send(reader.result)};reader.readAsDataURL(blob)}).catch(function(e){console.error('Blob export failed',e)});},true)})()";
                 view.evaluateJavascript(downloadBridgeScript, null);
+                if (!ENABLE_ZOOM) {
+                    view.evaluateJavascript(NO_ZOOM_SCRIPT, null);
+                    zoomBaseScale = currentScale(view);
+                }
                 // Android WebView has no navigator.share; route it to the native share sheet.
                 String shareShim = "(function(){if(navigator.share||!window.CastelApp)return;navigator.share=function(d){d=d||{};try{window.CastelApp.share(String(d.title||''),String(d.text||''),String(d.url||''));return Promise.resolve()}catch(e){return Promise.reject(e)}};navigator.canShare=function(){return true}})()";
                 view.evaluateJavascript(shareShim, null);
@@ -1339,6 +1370,22 @@ public class MainActivity extends ComponentActivity {
     // ---------------------------------------------------------- update alerts
 
     /** Web Notification API backed by Android notifications (while the app is running). */
+    // Locks the page's viewport at 1x (keeps its width) so Chromium can't zoom:
+    // WebView's zoom settings alone still let it zoom into focused text fields
+    // and honour pages that allow scaling. Pages without a viewport tag are left as they are.
+    @SuppressWarnings("deprecation")
+    private static float currentScale(WebView view) {
+        try { return view.getScale(); } catch (Exception e) { return 0f; }
+    }
+
+    private static final String NO_ZOOM_SCRIPT = "(function(){if(window.__castelNoZoom)return;window.__castelNoZoom=1;"
+        + "var R=/^\\s*(initial-scale|minimum-scale|maximum-scale|user-scalable)\\s*=/i;"
+        + "function lock(c){var p=String(c||'').split(/[,;]/),o=[];for(var i=0;i<p.length;i++){var t=p[i].trim();if(t&&!R.test(t))o.push(t)}"
+        + "o.push('initial-scale=1','minimum-scale=1','maximum-scale=1','user-scalable=no');return o.join(',')}"
+        + "var busy=false;function fix(){if(busy)return;busy=true;try{var m=document.querySelectorAll('meta[name=viewport]');"
+        + "for(var i=0;i<m.length;i++){var c=m[i].getAttribute('content')||'',w=lock(c);if(c!==w)m[i].setAttribute('content',w)}}catch(e){}busy=false}"
+        + "fix();try{new MutationObserver(fix).observe(document,{childList:true,subtree:true,attributes:true,attributeFilter:['content']})}catch(e){}"
+        + "document.addEventListener('DOMContentLoaded',fix)})()";
     private static final String NOTIFICATION_SHIM = "(function(){if(window.__castelNotify||!window.CastelApp)return;window.__castelNotify=1;"
             + "function N(t,o){o=o||{};this.title=String(t);this.body=String(o.body||'');window.CastelApp.notify(this.title,this.body,String(o.tag||''));}"
             + "N.prototype.close=function(){};N.prototype.addEventListener=function(){};"
