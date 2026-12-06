@@ -125,6 +125,18 @@ On Google Play, the Data safety form should list **Device or other IDs** (collec
 - Licenses, codes and passes are kept in localStorage, IndexedDB and a small cookie, so a full storage (large project icons) or a partial clean-up never loses them.
 - Free-plan apps show a small, semi-transparent "made with instApped" mark in the bottom-left corner of every screen (`WATERMARK`, set from `brandBadge`). It never takes touches.
 
+### instApped Console (owner app)
+
+`https://api.instapped.com/console` is a phone-first owner app. Sign in with the owner token (`CASTEL_SIGNING_ACCESS_TOKEN`); the sign-in lasts 90 days. It is served from `console/index.html` on `main` (cached for a minute), so changes go live without rebuilding the app.
+
+- **Codes**: make premium codes for Pro or Business for 1, 3, 7, 14, 30, 90 or 365 days, a custom number of days or lifetime; set how many codes, people per code, a redeem-by date, a custom code and a note. Search, filter, copy, share a ready-made message, edit, disable (optionally taking premium back) and export to CSV.
+- **Keys**: give Pro, Business, App Pass or Launch Pass keys, list website, Google Play, complimentary and trial licenses, and revoke.
+- **News**: announcements shown inside instApped as a banner or a one-time pop-up, by look (info, update, promo, warning), audience (everyone, free, paid), place (website, Play app), start and end time, and an optional button. Pinned ones stay on top and can't be closed. Saved as `config:announcements` and served at `GET /announcements?edition=&plan=`; every edition checks on open and every 30 minutes.
+- **More**: pause new builds for everyone with a message (`config:service`; `/build` answers `503 builds_paused`, the owner can still build), the top banner ad, recent builds and a link to the master edition.
+- To use it as an app: in the master edition, Settings → Backup → Import `presets/instapped-console.json` and build it (`com.instapped.console`, a website app that opens the console).
+
+Owner endpoints: `GET /admin/stats`, `GET|POST /admin/announcements`, `POST /admin/announcements/delete`, `GET|POST /admin/service`.
+
 ### Google Play Billing setup (Billing edition only)
 
 1. In Play Console → Monetize → Subscriptions, create the subscriptions `instapped_pro` and `instapped_business`. Give each one auto-renewing base plans with the IDs `monthly` and `annual`. Free-trial offers are optional; the app buys the base plan.
