@@ -13,6 +13,9 @@ on:
       - 'tests/factory-cleanup.mjs'
       - 'tests/factory-music.mjs'
       - 'tests/factory-trial.mjs'
+      - 'tests/factory-news.mjs'
+      - 'tests/console-app.mjs'
+      - 'console/index.html'
       - 'cloudflare-worker/**'
       - '.github/workflows/factory-smoke-test.yml'
   pull_request:
@@ -27,6 +30,9 @@ on:
       - 'tests/factory-cleanup.mjs'
       - 'tests/factory-music.mjs'
       - 'tests/factory-trial.mjs'
+      - 'tests/factory-news.mjs'
+      - 'tests/console-app.mjs'
+      - 'console/index.html'
       - 'cloudflare-worker/**'
       - '.github/workflows/factory-smoke-test.yml'
   workflow_dispatch:
@@ -65,3 +71,7 @@ jobs:
         run: node tests/factory-music.mjs
       - name: Free trial, premium codes and phones held sideways
         run: node tests/factory-trial.mjs
+      - name: Announcements and the builds-paused notice
+        run: node tests/factory-news.mjs
+      - name: instApped Console (codes, keys, announcements, service)
+        run: node tests/console-app.mjs

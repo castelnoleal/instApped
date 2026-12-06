@@ -7,13 +7,14 @@ async function superviseBuild(env, context = {}) {
   return { enabled: true, model: "configured-supervisor", reason: `Advisory supervision enabled for ${String(context.sourceType || "unknown")}` };
 }
 
-import { handleMaster, isOwner, isOwnerSession, configStatus, adminIssue, adminRevoke, listLicenses } from "./owner.js";
+import { handleMaster, handleConsole, isOwner, isOwnerSession, configStatus, adminIssue, adminRevoke, listLicenses } from "./owner.js";
+import { listAnnouncements, saveAnnouncement, deleteAnnouncement, publicAnnouncements, getService, setService, ownerStats } from "./announcements.js";
 import { claimPlayPurchase } from "./play.js";
 import { trialStatus, trialNonce, startTrial } from "./trial.js";
 import { createCodes, listCodes, disableCode, redeemCode, updateCode } from "./codes.js";
 import { getAd, setAd, resetAd } from "./ads.js";
 import { listBuilds, describeBranches, deleteBuilds, deleteReleases, listArtifacts, deleteArtifacts, listBranches, deleteBranches, activity } from "./cleanup.js";
-import { plansPayload, createCheckout, claimCheckout, verifyLicense, resolveTier, premiumFeaturesUsed, tierRank, verifyWebhook, sessionForReference, freeBuildAllowed, PLAN_INFO } from "./billing.js";
+import { plansPayload, createCheckout, claimCheckout, verifyLicense, resolveTier, premiumFeaturesUsed, tierRank, verifyWebhook, sessionForReference, freeBuildAllowed, PLAN_INFO, safeEqual } from "./billing.js";
 
 const ORIGIN = "https://create.instapped.com";
 const API_VERSION = "2022-11-28";
@@ -22,7 +23,7 @@ const MAX_ICON_BASE64 = 8_000_000;
 const MAX_SPLASH_BASE64 = 11_000_000;
 const CHUNK_CHARS = 800_000;
 // Re-deploy to verify the live GitHub and signing secret configuration.
-const BUILD_BRIDGE_REVISION = "instapped-master-ads-v1";
+const BUILD_BRIDGE_REVISION = "instapped-console-v1";
 const SIGNING_ACCESS_HEADER = "X-Castel-Signing-Access";
 
 async function signingTokenMatches(candidate, expected) {
@@ -121,6 +122,13 @@ export default {
       return new TextDecoder().decode(Uint8Array.from(raw, c => c.charCodeAt(0)));
     });
     if (master) return master;
+    const consolePage = await handleConsole(request, env, async () => {
+      if (!env.GITHUB_TOKEN) throw new Error("GITHUB_TOKEN is not configured");
+      const f = await getFile(env, "console/index.html", "main");
+      const raw = atob(String(f.content || "").replace(/\n/g, ""));
+      return new TextDecoder().decode(Uint8Array.from(raw, c => c.charCodeAt(0)));
+    });
+    if (consolePage) return consolePage;
     if (u.pathname.startsWith("/admin/")) {
       const b = request.method === "POST" ? await request.json().catch(() => ({})) : {};
       if (!(await isOwner(env, request, b.ownerToken || request.headers.get(SIGNING_ACCESS_HEADER)))) return reply({ ok: false, error: "Owner access only." }, 401);
@@ -145,6 +153,12 @@ export default {
         if (u.pathname === "/admin/ad" && request.method === "GET") return reply({ ok: true, ad: await getAd(env), store: Boolean(env.LICENSES) });
         if (u.pathname === "/admin/ad" && request.method === "POST") return reply({ ok: true, ad: await setAd(env, b.ad) });
         if (u.pathname === "/admin/ad/reset" && request.method === "POST") return reply({ ok: true, ...(await resetAd(env)) });
+        if (u.pathname === "/admin/announcements" && request.method === "GET") return reply({ ok: true, ...(await listAnnouncements(env)) });
+        if (u.pathname === "/admin/announcements" && request.method === "POST") return reply({ ok: true, ...(await saveAnnouncement(env, b.announcement || b)) });
+        if (u.pathname === "/admin/announcements/delete" && request.method === "POST") return reply({ ok: true, ...(await deleteAnnouncement(env, b)) });
+        if (u.pathname === "/admin/service" && request.method === "GET") return reply({ ok: true, service: await getService(env) });
+        if (u.pathname === "/admin/service" && request.method === "POST") return reply({ ok: true, service: await setService(env, b) });
+        if (u.pathname === "/admin/stats" && request.method === "GET") return reply({ ok: true, revision: BUILD_BRIDGE_REVISION, config: configStatus(env), ...(await ownerStats(env)) });
       } catch (e) { return reply({ ok: false, error: e.message || "Owner action failed." }, e.status || 500); }
       return reply({ ok: false, error: "Endpoint not found." }, 404);
     }
@@ -171,6 +185,11 @@ export default {
 
     // ---------------- plans, checkout and licenses (no GitHub token needed)
     if (u.pathname === "/plans" && request.method === "GET") return reply(plansPayload(env));
+    // Announcements and the service state for every factory (website, Play app, master).
+    if (u.pathname === "/announcements" && request.method === "GET") {
+      const out = await publicAnnouncements(env, { edition: u.searchParams.get("edition"), plan: u.searchParams.get("plan") }).catch(() => ({ ok: true, announcements: [], service: { buildsPaused: false, message: "" } }));
+      return new Response(JSON.stringify(out), { status: 200, headers: { ...headers(), "Access-Control-Allow-Origin": "*", "Cache-Control": "public, max-age=60" } });
+    }
     // The top banner ad, set by the owner in the master edition. Public; empty when unset.
     if (u.pathname === "/ad" && request.method === "GET") {
       let ad = null;
@@ -258,6 +277,14 @@ export default {
       }
     }
 
+    // Paused builds (Console → Service): everyone but the owner gets the owner's message.
+    if (u.pathname === "/build" && request.method === "POST") {
+      const svc = await getService(env).catch(() => ({ buildsPaused: false }));
+      const ownerToken = svc.buildsPaused ? String((await request.clone().json().catch(() => ({}))).signingAccessToken || request.headers.get(SIGNING_ACCESS_HEADER) || "") : "";
+      if (svc.buildsPaused && !(await isOwnerSession(env, request)) && !(env.CASTEL_SIGNING_ACCESS_TOKEN && ownerToken && safeEqual(ownerToken, env.CASTEL_SIGNING_ACCESS_TOKEN))) {
+        return reply({ ok: false, code: "builds_paused", error: svc.pauseMessage || "Builds are paused for maintenance. Please try again soon." }, 503);
+      }
+    }
     if (u.pathname === "/build" && request.method === "POST") {
       try {
         const b = await request.json();

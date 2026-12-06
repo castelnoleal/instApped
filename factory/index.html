@@ -263,6 +263,16 @@ dialog.dlg::backdrop{background:rgba(5,10,20,.5)}
 dialog.dlg{margin:auto}
 dialog.dlg.plansdlg{width:min(1000px,calc(100vw - 24px));max-width:none;max-height:calc(100dvh - 24px);overflow:auto;padding:24px}
 @media(max-width:600px){dialog.dlg.plansdlg{padding:16px;width:calc(100vw - 16px);max-height:calc(100dvh - 16px)}}
+/* Announcements from the instApped Console (GET /announcements). */
+#news{display:flex;flex-direction:column;gap:8px;margin:0 0 16px}#news:empty{display:none}
+.nw{display:flex;gap:10px;align-items:center;border:1px solid var(--b);border-radius:12px;padding:10px 12px;font-size:14px;background:var(--s);min-width:0}
+.nw>div{flex:1;min-width:0}.nw b{display:block;font-weight:650}.nw p{margin:2px 0 0;color:var(--m);white-space:pre-line;overflow-wrap:anywhere}
+.nw-info{border-color:rgba(64,128,230,.4);background:rgba(64,128,230,.07)}.nw-update{border-color:rgba(40,160,110,.4);background:rgba(40,160,110,.07)}
+.nw-promo{border-color:rgba(200,150,50,.55);background:rgba(224,176,80,.12)}.nw-warning{border-color:rgba(210,70,60,.45);background:rgba(210,70,60,.07)}
+.nwc{flex:none;font-size:13px;font-weight:650;padding:6px 12px;border-radius:9px;border:1px solid var(--b);background:var(--s);color:var(--t);text-decoration:none;white-space:nowrap}
+.nwx{flex:none;border:0;background:none;color:var(--m);font-size:20px;line-height:1;padding:2px 6px;border-radius:8px}
+@media(max-width:560px){.nw{flex-wrap:wrap;align-items:flex-start}.nw>div{flex-basis:calc(100% - 40px)}.nwx{order:1;margin:-2px -4px 0 auto}.nwc{order:2}}
+#newsBody{white-space:pre-line;overflow-wrap:anywhere}
 .dlg h3{font-size:18px;margin-bottom:6px}.dlgacts{display:flex;gap:8px;justify-content:flex-end;margin-top:14px}
 @media(max-width:900px){.plans{grid-template-columns:1fr}}
 @media(max-width:760px),(pointer:coarse) and (max-width:1024px){.planchip{padding:4px 8px}}
@@ -342,6 +352,7 @@ textarea.inp{min-height:110px;font:12.5px/1.5 ui-monospace,Menlo,Consolas,monosp
   <button data-view="owner" class="mo"><svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg>Owner</button>
 </nav>
 <main>
+<div id="news" aria-live="polite"></div>
 
 <!-- CREATE -->
 <section class="view on" id="v-create">
@@ -696,6 +707,11 @@ CastelApp.checkForUpdate()          // check the update feed / Google Play now</
   <ul class="dellist" id="delList"></ul>
   <label class="f" id="delWordBox" hidden>Type <b id="delWordShow">DELETE</b> to confirm<input class="inp" id="delWord" autocomplete="off" autocapitalize="characters" spellcheck="false"></label>
   <div class="dlgacts"><button class="btn" id="delCancel">Cancel</button><button class="btn dng" id="delOk">Delete</button></div>
+</dialog>
+<dialog class="dlg" id="newsDlg" aria-labelledby="newsTitle">
+  <h3 id="newsTitle"></h3>
+  <p id="newsBody" class="h"></p>
+  <div class="dlgacts"><button class="btn" id="newsOk">Close</button><a class="btn pri" id="newsCta" hidden></a></div>
 </dialog>
 <dialog class="dlg" id="upDlg" aria-labelledby="upTitle">
   <h3 id="upTitle">This is a Pro feature</h3>
@@ -1283,7 +1299,7 @@ $("#buildBtn").onclick=async()=>{
     S.status="built";S.vcode=+S.vcode;S.lastBuiltCode=S.vcode;S.pendingBuildId="";S.buildId=res.buildId||"";S.apkUrl=res.apkUrl||"";S.aabUrl=res.aabUrl||"";
     if(G.bumpCode){S.vcode=S.lastBuiltCode+1;log("Version code raised to "+S.vcode+" for your next build","ok")}
     persist();bind();
-  }catch(e){log(e.message,"err");if(e.code==="upgrade_required"||e.code==="free_limit")upgrade(e.code==="free_limit"?"Unlimited builds":"This build",e.requiredPlan==="business"?"business":"pro");if(e.pendingBuildId){S.pendingBuildId=e.pendingBuildId;S.status=S.buildId?"built":"pending";persist();bind();$("#status").textContent=S.buildId?"Previous build ready · update pending":"Build pending";$("#status").className=S.buildId?"pill ok":"pill run";log("Saved build ID: "+e.pendingBuildId+" — check status from Projects without restarting.","ok")}else if(S.buildId){S.status="built";persist();$("#status").textContent="Update failed · previous build kept";$("#status").className="pill ok";log("Previous successful build is preserved and remains downloadable.","ok")}else{S.status="failed";persist();$("#status").textContent="Failed";$("#status").className="pill err"}}
+  }catch(e){log(e.message,"err");if(e.code==="builds_paused")News.load();if(e.code==="upgrade_required"||e.code==="free_limit")upgrade(e.code==="free_limit"?"Unlimited builds":"This build",e.requiredPlan==="business"?"business":"pro");if(e.pendingBuildId){S.pendingBuildId=e.pendingBuildId;S.status=S.buildId?"built":"pending";persist();bind();$("#status").textContent=S.buildId?"Previous build ready · update pending":"Build pending";$("#status").className=S.buildId?"pill ok":"pill run";log("Saved build ID: "+e.pendingBuildId+" — check status from Projects without restarting.","ok")}else if(S.buildId){S.status="built";persist();$("#status").textContent="Update failed · previous build kept";$("#status").className="pill ok";log("Previous successful build is preserved and remains downloadable.","ok")}else{S.status="failed";persist();$("#status").textContent="Failed";$("#status").className="pill err"}}
   clearInterval(tick);building=false;btn.disabled=false;btn.textContent="Build APK and AAB";
 };
 
@@ -1483,6 +1499,54 @@ const Ads=(()=>{
     api:{set(c){layers.runtime=norm(c);hidden=false;render();return !!layers.runtime},hide(){hidden=true;render()},show(){hidden=false;render()},get(){return{source:source(),config:eff(),showing:shown}},clearDismissed(){save(LS_D,{});render()},reload(){return loadRemote()}}};
 })();
 window.instApped=Object.assign(window.instApped||{},{ads:Ads.api,project:()=>structuredClone(S)});
+
+/* ============ ANNOUNCEMENTS ============
+   The owner posts these from the instApped Console. Every edition loads
+   GET /announcements on open and every 30 minutes: banners at the top of the page,
+   or a pop-up shown once. Closed ones stay closed on this device; pinned ones
+   can't be closed. A notice also shows while the owner has paused new builds. */
+const News=(()=>{
+  const LS="instapped.news.dismissed";let data=null,last=0;
+  const seen=()=>{try{return JSON.parse(localStorage.getItem(LS)||"{}")||{}}catch{return{}}};
+  const mark=id=>{const s=seen();s[id]=Date.now();const ks=Object.keys(s).sort((a,b)=>s[a]-s[b]);while(ks.length>80)delete s[ks.shift()];try{localStorage.setItem(LS,JSON.stringify(s))}catch{}};
+  const okLink=u=>typeof u==="string"&&/^(https:\/\/|mailto:|#)/i.test(u);
+  function link(a,el){if(!a.ctaUrl||!okLink(a.ctaUrl))return false;el.textContent=a.ctaLabel||"Learn more";el.href=a.ctaUrl;if(/^https:/i.test(a.ctaUrl)){el.target="_blank";el.rel="noopener"}else{el.removeAttribute("target")}return true}
+  function card(a){
+    const d=document.createElement("div");d.className="nw nw-"+(["info","update","promo","warning"].includes(a.tone)?a.tone:"info");d.dataset.id=a.id;
+    const t=document.createElement("div");
+    if(a.title){const b=document.createElement("b");b.textContent=a.title;t.append(b)}
+    if(a.body){const p=document.createElement("p");p.textContent=a.body;t.append(p)}
+    d.append(t);
+    const c=document.createElement("a");c.className="nwc";if(link(a,c))d.append(c);
+    if(!a.pinned){const x=document.createElement("button");x.type="button";x.className="nwx";x.setAttribute("aria-label","Close");x.textContent="×";x.onclick=()=>{mark(a.id);d.remove()};d.append(x)}
+    return d;
+  }
+  function popup(a){
+    const dlg=$("#newsDlg");if(!dlg||dlg.open||document.querySelector("dialog[open]"))return;
+    $("#newsTitle").textContent=a.title||"instApped";$("#newsBody").textContent=a.body||"";
+    const c=$("#newsCta");c.hidden=!link(a,c);c.onclick=()=>{mark(a.id);dlg.close()};
+    $("#newsOk").onclick=()=>dlg.close();dlg.onclose=()=>mark(a.id);
+    try{dlg.showModal()}catch{}
+  }
+  function render(){
+    const box=$("#news");if(!box)return;box.replaceChildren();if(!data)return;
+    const s=seen(),list=Array.isArray(data.announcements)?data.announcements:[];
+    if(data.service&&data.service.buildsPaused)box.append(card({id:"service",tone:"warning",title:"Building is paused for a moment",body:data.service.message||"",pinned:true}));
+    for(const a of list)if(a&&a.style!=="popup"&&(a.pinned||!s[a.id]))box.append(card(a));
+    const p=list.find(a=>a&&a.style==="popup"&&!s[a.id]);if(p)popup(p);
+  }
+  async function load(){
+    last=Date.now();const ctl=new AbortController(),t=setTimeout(()=>ctl.abort(),6000);
+    try{
+      const u=new URL(endpoint()+"/announcements");u.searchParams.set("edition",EDITION);u.searchParams.set("plan",typeof basePlan==="function"?basePlan():"free");
+      const r=await fetch(u,{signal:ctl.signal,cache:"no-store"});
+      if(r.ok){const j=await r.json();if(j&&j.ok!==false){data=j;render()}}
+    }catch{}finally{clearTimeout(t)}
+  }
+  function init(){load();setInterval(load,30*60e3);addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&Date.now()-last>10*60e3)load()})}
+  return{init,load,get:()=>data};
+})();
+window.instApped.news={reload:()=>News.load(),get:()=>News.get()};
 
 /* ============ PLANS & LICENSE ============ */
 const TIER_ORDER=["free","pro","business"];
@@ -2412,7 +2476,7 @@ function navStart(){
 addEventListener("online",()=>scheduleCheck());
 addEventListener("offline",()=>toast("You're offline. Editing still works; building needs a connection."));
 (async()=>{
-  Ads.init();applyG();
+  Ads.init();applyG();News.init();
   applyPlanUI();loadPlans();
   if(ownerToken())$("#token").value=ownerToken();
   if(EDITION==="master")verifyLicenseKey(LIC.key,{quiet:true});
