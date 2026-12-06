@@ -23,7 +23,7 @@ const text = (v, n) => (typeof v === "string" ? v.trim().slice(0, n) : "");
 const safeLink = (v) => typeof v === "string" && /^(https:\/\/|mailto:|#)/i.test(v) && v.length <= 500;
 
 function needStore(env) {
-  if (!env.LICENSES) throw fail("Announcements need the LICENSES store on the build service (run the Set up licensing workflow).", 503);
+  if (!env.LICENSES) throw fail("Announcements need the LICENSES store on the build service (run the Set up licensing workflow). Add Workers KV Storage: Edit to the Cloudflare token, then re-run Deploy instApped Build Bridge.", 503);
 }
 
 async function readJson(env, key, fallback) {

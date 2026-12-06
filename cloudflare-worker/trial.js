@@ -65,7 +65,7 @@ export async function deviceKey(env, device) {
 
 function needStore(env) {
   if (!env.LICENSE_SECRET) throw fail("Licensing isn't configured on the build service.", 503);
-  if (!env.LICENSES) throw fail("Free trials need the LICENSES store on the build service.", 503);
+  if (!env.LICENSES) throw fail("Free trials need the LICENSES store on the build service. Add Workers KV Storage: Edit to the Cloudflare token, then re-run Deploy instApped Build Bridge.", 503);
 }
 
 function describe(env, rec, now = Date.now()) {

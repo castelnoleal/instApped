@@ -43,7 +43,7 @@ export async function getAd(env) {
 }
 
 export async function setAd(env, input) {
-  if (!env.LICENSES) throw fail("Saving the ad needs the LICENSES store on the build service.", 503);
+  if (!env.LICENSES) throw fail("Saving the ad needs the LICENSES store on the build service. Add Workers KV Storage: Edit to the Cloudflare token, then re-run Deploy instApped Build Bridge.", 503);
   const ad = cleanAd(input);
   ad.updatedAt = new Date().toISOString();
   await env.LICENSES.put("config:ad", JSON.stringify(ad));

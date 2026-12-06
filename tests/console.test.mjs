@@ -148,7 +148,7 @@ test("users get live announcements for their app and plan only", async () => {
   assert.deepEqual(await titles("?edition=play-billing&plan=pro"), ["Pinned", "Paid users", "Play only", "Everyone"]);
   const r = await req("/announcements?edition=web");
   assert.equal(r.headers.get("Access-Control-Allow-Origin"), "*");
-  assert.match(r.headers.get("Cache-Control"), /max-age=60/);
+  assert.match(r.headers.get("Cache-Control"), /max-age=15/);
   const one = (await r.json()).announcements[0];
   assert.deepEqual(Object.keys(one).sort(), ["body", "ctaLabel", "ctaUrl", "id", "pinned", "style", "title", "tone", "updatedAt"].filter((k) => k in one).sort());
   assert.equal(one.audience, undefined, "targeting details stay private");

@@ -29,7 +29,7 @@ export function randomCode() {
 
 function needStore(env) {
   if (!env.LICENSE_SECRET) throw fail("Set LICENSE_SECRET first.", 503);
-  if (!env.LICENSES) throw fail("Premium codes need the LICENSES KV namespace (see wrangler.toml).", 503);
+  if (!env.LICENSES) throw fail("Promo codes need the LICENSES store on the build service. Add Workers KV Storage: Edit to the Cloudflare token, then re-run Deploy instApped Build Bridge.", 503);
 }
 
 async function readCode(env, code) {

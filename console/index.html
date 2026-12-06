@@ -104,23 +104,26 @@ dialog .df{display:flex;gap:8px;justify-content:flex-end;padding:12px 16px;borde
 <section data-tab="home" class="on">
   <h2>Overview</h2>
   <div class="card" id="pauseNote" hidden><b style="color:var(--warn)">New builds are paused.</b> <span class="sub" id="pauseText"></span> <button class="btn sm" data-go="more" style="margin-left:6px">Change</button></div>
-  <div class="card"><h3>Premium codes</h3>
+  <div class="card" id="storeWarn" hidden style="border-color:rgba(239,107,107,.5)"><b style="color:var(--bad)">The license store isn't connected.</b>
+    <p class="sub" style="margin:6px 0 10px">Promo codes, the banner ad, announcements and free trials are saved in a Cloudflare KV storage called <b>LICENSES</b>, and it isn't attached to the build service yet. To fix it: in Cloudflare, edit your API token and add <b>Account → Workers KV Storage → Edit</b>. Then in GitHub, run <b>Deploy instApped Build Bridge</b> (Actions tab). It creates the storage and connects it by itself.</p>
+    <button class="btn sm" id="storeRecheck">Check again</button></div>
+  <div class="card"><h3>Promo codes</h3>
     <div class="grid g4"><div class="stat"><b id="sCodesActive">–</b><span>Active codes</span></div><div class="stat"><b id="sRedeemed">–</b><span>Redemptions</span></div><div class="stat"><b id="sCodesTotal">–</b><span>Codes made</span></div><div class="stat"><b id="sCodesOff">–</b><span>Disabled</span></div></div>
   </div>
   <div class="card"><h3>Licenses</h3>
     <div class="grid g4"><div class="stat"><b id="sWeb">–</b><span>Website sales</span></div><div class="stat"><b id="sPlay">–</b><span>Google Play</span></div><div class="stat"><b id="sComp">–</b><span>Free keys you gave</span></div><div class="stat"><b id="sTrials">–</b><span>Free trials</span></div></div>
   </div>
   <div class="card"><h3>Quick actions</h3>
-    <div class="btns"><button class="btn pri" data-go="codes" data-focus="cPlan">New premium code</button><button class="btn" data-act="newAnn">Post announcement</button><button class="btn" data-go="keys">Give a license key</button><button class="btn" data-go="more">Pause builds</button></div>
+    <div class="btns"><button class="btn pri" data-go="codes" data-focus="cPlan">New promo code</button><button class="btn" data-act="newAnn">Post announcement</button><button class="btn" data-go="keys">Give a license key</button><button class="btn" data-go="more">Pause builds</button></div>
   </div>
   <div class="card"><h3>Build service</h3><p class="h" id="revText">Checking…</p><div class="cfg" id="cfg"></div></div>
 </section>
 
 <!-- CODES -->
 <section data-tab="codes">
-  <h2>Premium codes</h2>
+  <h2>Promo codes</h2>
   <div class="card"><h3>Create codes</h3>
-    <p class="h">People enter a code in instApped → Settings → Premium code to unlock a plan for the days you choose.</p>
+    <p class="h">Promo codes are a free way to get Pro or Business. People enter one in instApped under Settings → Plan and license, or Plans → Have a promo code, and it unlocks the plan for the days you choose.</p>
     <label class="f">Plan</label>
     <div class="chips" id="cPlan" data-one><button class="chip on" data-v="pro">Pro</button><button class="chip" data-v="business">Business</button></div>
     <label class="f">Unlocks for</label>
@@ -183,7 +186,7 @@ dialog .df{display:flex;gap:8px;justify-content:flex-end;padding:12px 16px;borde
     <button class="btn pri" id="svGo">Save</button>
   </div>
   <div class="card"><h3>Top banner ad</h3>
-    <p class="h">The small banner at the top of instApped on the website. Paid users never see it.</p>
+    <p class="h">The small banner at the top of instApped on the website. Paid users never see it. Changes go live right away: the website and app pick them up within a few minutes, or as soon as they are opened.</p>
     <label class="sw"><input type="checkbox" id="adOn" checked> Show the banner</label>
     <div class="row"><label class="f">Small label<input id="adLabel" maxlength="40" placeholder="Sponsored"></label><label class="f">Title<input id="adTitle" maxlength="140"></label></div>
     <label class="f">Text<input id="adBody" maxlength="140"></label>
@@ -297,7 +300,8 @@ async function loadStats(){
     const n=v=>v==null?"–":Number(v).toLocaleString();
     $("#sCodesActive").textContent=n(d.codes?.active);$("#sRedeemed").textContent=n(d.codes?.redemptions);$("#sCodesTotal").textContent=n(d.codes?.total);$("#sCodesOff").textContent=n(d.codes?.disabled);
     $("#sWeb").textContent=n(d.licenses?.website);$("#sPlay").textContent=n(d.licenses?.googlePlay);$("#sComp").textContent=n(d.licenses?.complimentary);$("#sTrials").textContent=n(d.licenses?.trials);
-    $("#revText").textContent="Version "+(d.revision||"unknown")+(d.available===false?" · the license store isn't set up yet, so codes and announcements can't be saved.":"");
+    $("#revText").textContent="Version "+(d.revision||"unknown")+(d.available===false?" · the license store isn't connected yet, so promo codes, the banner ad and announcements can't be saved.":"");
+    $("#storeWarn").hidden=!(d.available===false||(d.config&&d.config.licenseStore===false));
     const c=d.config||{},chip=(ok,t)=>`<span class="pill ${ok?"ok":"bad"}">${ok?"✓":"✕"} ${esc(t)}</span>`;
     $("#cfg").innerHTML=[chip(c.github,"GitHub builds"),chip(c.licenseSecret,"License keys"),chip(c.licenseStore,"License store"),chip(c.paymongo,"PayMongo"+(c.paymongoMode?" ("+c.paymongoMode+")":"")),chip(c.paymongoWebhook,"PayMongo webhook"),chip(c.googlePlay,"Google Play billing")].join("")+(d.announcements?` <span class="pill gold">${d.announcements.live} live announcement${d.announcements.live===1?"":"s"}</span>`:"");
   }catch(e){$("#revText").textContent=e.message}
@@ -307,7 +311,7 @@ async function loadStats(){
 let CODES=[],cFilter="all";
 function codeState(c){const now=Date.now();if(c.disabled)return"disabled";if(c.redeemBy&&c.redeemBy<=now)return"expired";if((c.uses||0)>=(c.maxUses||1))return"used";return"active"}
 const STATE={active:["ok","Active"],used:["","Used up"],expired:["warn","Expired"],disabled:["bad","Disabled"]};
-function shareText(c){return`Here's your instApped ${PLAN[c.plan]||c.plan} code: ${c.code}\n\nOpen instApped (${SITE} or the app), go to Settings → Premium code, enter the code and tap Redeem code. It unlocks ${PLAN[c.plan]||c.plan} ${c.days?"for "+dur(c.days):"for life"}.`+(c.redeemBy?`\nUse it by ${fmtDay(c.redeemBy)}.`:"")}
+function shareText(c){return`Here's your instApped ${PLAN[c.plan]||c.plan} promo code: ${c.code}\n\nOpen instApped (${SITE} or the app), go to Settings, type the code into the Promo code or license key box and tap Apply (or open Plans and use Have a promo code). It unlocks ${PLAN[c.plan]||c.plan} ${c.days?"for "+dur(c.days):"for life"}.`+(c.redeemBy?`\nUse it by ${fmtDay(c.redeemBy)}.`:"")}
 function renderCodes(){
   const q=$("#cSearch").value.trim().toLowerCase();
   const rows=CODES.filter(c=>(cFilter==="all"||codeState(c)===cFilter)&&(!q||c.code.toLowerCase().includes(q)||(c.note||"").toLowerCase().includes(q)));
@@ -420,7 +424,7 @@ async function loadAd(){try{const d=await api("/admin/ad");const a=d.ad||{};$("#
 $("#adGo").onclick=()=>busy($("#adGo"),"Saving…",async()=>{const old=window._ad||{},img=$("#adImg").value.trim();
   const ad={...old,enabled:$("#adOn").checked,label:$("#adLabel").value,title:$("#adTitle").value,body:$("#adBody").value,cta:$("#adCta").value,url:$("#adUrl").value.trim(),startAt:fromLocalInput($("#adStart").value),endAt:fromLocalInput($("#adEnd").value),audience:$("#adAud").value,newTab:$("#adNewTab").checked};
   if(img){ad.type="image";ad.image=img}else if(old.type==="image"&&/^https:/.test(old.image||"")){ad.type="text";delete ad.image}
-  delete ad.updatedAt;const d=await api("/admin/ad",{ad});window._ad=d.ad;toast("Banner saved")});
+  delete ad.updatedAt;const d=await api("/admin/ad",{ad});window._ad=d.ad;toast("Banner saved. It is live now on the website and app")});
 $("#adReset").onclick=async()=>{const r=await ask({title:"Use the built-in ad?",body:"Your custom banner is removed and the default instApped banner shows again.",yes:"Reset"});if(!r)return;busy($("#adReset"),"…",async()=>{await api("/admin/ad/reset",{});await loadAd();toast("Built-in ad restored")})};
 async function loadBuilds(){try{const d=await api("/admin/activity");const b=d.builds||[];
   $("#bList").innerHTML=(d.actions?.blocked?`<div class="item" style="border-color:var(--bad)"><b style="color:var(--bad)">GitHub Actions is blocked</b><div class="l2">${esc(d.actions.message)}</div></div>`:"")+(b.length?b.map(x=>{const st=x.status!=="completed"?["info","Building"]:x.conclusion==="success"?["ok","Built"]:["bad",x.conclusion||"Failed"];return`<div class="item"><div class="l1"><span class="pill ${st[0]}">${esc(st[1])}</span><b>${esc(x.appName||"App build")}</b><span class="sub">${esc(x.versionName||"")}</span></div><div class="l2">${esc(x.packageName||x.id)} · ${fmtTime(x.createdAt)}${x.reason?" · "+esc(x.reason):""} · <a href="${esc(x.url)}" target="_blank" rel="noopener">Details</a></div></div>`}).join(""):'<div class="empty">No builds yet.</div>')}
@@ -431,6 +435,7 @@ loaded.home=1;loadStats();
 let start="home";try{start=sessionStorage.getItem("console.tab")||"home"}catch{}
 if(start!=="home")go(start);
 addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")loadStats()});
+$("#storeRecheck").onclick=()=>busy($("#storeRecheck"),"Checking…",async()=>{await loadStats();toast($("#storeWarn").hidden?"The license store is connected":"Still not connected")});
 </script>
 </body>
 </html>
