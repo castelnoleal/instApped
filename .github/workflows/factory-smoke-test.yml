@@ -16,6 +16,8 @@ on:
       - 'tests/factory-news.mjs'
       - 'tests/console-app.mjs'
       - 'console/index.html'
+      - 'tests/android-no-zoom.mjs'
+      - 'android-template/app/src/main/java/**'
       - 'cloudflare-worker/**'
       - '.github/workflows/factory-smoke-test.yml'
   pull_request:
@@ -33,6 +35,8 @@ on:
       - 'tests/factory-news.mjs'
       - 'tests/console-app.mjs'
       - 'console/index.html'
+      - 'tests/android-no-zoom.mjs'
+      - 'android-template/app/src/main/java/**'
       - 'cloudflare-worker/**'
       - '.github/workflows/factory-smoke-test.yml'
   workflow_dispatch:
@@ -75,3 +79,5 @@ jobs:
         run: node tests/factory-news.mjs
       - name: instApped Console (codes, keys, announcements, service)
         run: node tests/console-app.mjs
+      - name: Built apps can't zoom when zoom is off
+        run: node tests/android-no-zoom.mjs

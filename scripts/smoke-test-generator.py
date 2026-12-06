@@ -145,6 +145,51 @@ option_case()
 print("Generator option checks passed")
 
 
+def zoom_case():
+    """Zoom off locks every page's viewport at 1x; zoom on leaves pages untouched."""
+    page = '<!doctype html><html><head><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"></head><body>Hi</body></html>'
+    other = "<html><head><META NAME=viewport CONTENT='width=device-width,maximum-scale=5'></head><body>2</body></html>"
+    bare = "<html><head><title>No viewport</title></head><body>3</body></html>"
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, "w") as z:
+        z.writestr("index.html", page)
+        z.writestr("pages/two.html", other)
+        z.writestr("pages/three.htm", bare)
+    for zoom in (False, True):
+        with tempfile.TemporaryDirectory() as td:
+            tmp = Path(td)
+            manifest = tmp / "manifest.json"
+            output = tmp / "generated"
+            source = tmp / "site.zip"
+            source.write_bytes(buf.getvalue())
+            manifest.write_text(json.dumps({
+                "appName": "Zoom Check", "packageName": "com.castel.zoomcheck", "versionName": "1.0.0", "versionCode": 1,
+                "sourceType": "Uploaded HTML/ZIP", "sourceFileName": "site.zip", "zoom": zoom,
+            }), encoding="utf-8")
+            env = os.environ.copy()
+            env.update(BUILD_MANIFEST=str(manifest), BUILD_OUTPUT=str(output), SOURCE_FILE=str(source), ICON_FILE="", SPLASH_FILE="")
+            subprocess.run(["python3", str(GENERATOR)], cwd=ROOT, env=env, check=True)
+            assets = output / "app" / "src" / "main" / "assets" / "www"
+            if not assets.is_dir():
+                assets = next(p.parent for p in (output / "app" / "src" / "main" / "assets").rglob("index.html"))
+            index = (assets / "index.html").read_text(encoding="utf-8")
+            two = (assets / "pages" / "two.html").read_text(encoding="utf-8")
+            three = (assets / "pages" / "three.htm").read_text(encoding="utf-8")
+            main = next((output / "app" / "src" / "main" / "java").rglob("MainActivity.java")).read_text(encoding="utf-8")
+            if zoom:
+                assert "ENABLE_ZOOM = true;" in main
+                assert index == page and two == other, "zoom on must not touch pages"
+            else:
+                assert "ENABLE_ZOOM = false;" in main
+                assert 'content="width=device-width,viewport-fit=cover,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no"' in index, index
+                assert "maximum-scale=5" not in two and "user-scalable=no" in two, two
+                assert three == bare, "pages without a viewport tag keep their layout"
+
+
+zoom_case()
+print("Generator zoom checks passed")
+
+
 def billing_case():
     """The playBilling option compiles Google Play Billing into the app (Play edition of the factory)."""
     with tempfile.TemporaryDirectory() as td:
