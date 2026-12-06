@@ -217,7 +217,7 @@ dialog.dlg{max-height:calc(100dvh - 16px);overflow:auto}
 .planchip.pro{border-color:var(--a);color:var(--a)}
 .planchip.business{background:var(--a);border-color:var(--a);color:#17130b}
 .planchip.master{background:#e0b050;border-color:#e0b050;color:#1a1405}
-body.ed-lite .buyonly,body.ed-play .webonly,body:not(.ed-billing) #billSeg,body:not(.ed-billing) .gp,body:not(.ed-master) .mo,body.ed-master .nomaster{display:none!important}
+body.ed-lite .buyonly,body.ed-play .webonly,body:not(.ed-billing) .gp,body:not(.ed-master) .mo,body.ed-master .nomaster{display:none!important}
 .ostat{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px;margin:4px 0 2px}.ostat div{border:1px solid var(--b);border-radius:10px;padding:9px 11px;font-size:13.5px;display:flex;justify-content:space-between;gap:8px}.ostat b{font-weight:700}.ostat .y{color:var(--ok,#3fb27f)}.ostat .n{color:var(--err,#e06c75)}
 .oalert:empty{display:none}.oalert{display:grid;gap:8px;margin:8px 0}.oalert p{border-radius:10px;padding:10px 12px;font-size:13.5px;border:1px solid}.oalert .warn{border-color:#d8a23a;background:color-mix(in srgb,#d8a23a 12%,transparent)}.oalert .bad{border-color:var(--err,#d0473e);background:color-mix(in srgb,var(--err,#d0473e) 10%,transparent)}
 .orun{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-top:1px solid var(--b);font-size:13.5px}.orun span{flex:1;min-width:0;overflow-wrap:anywhere}.orun small{color:var(--m)}.orun b.ok{color:var(--ok,#2e9e6b)}.orun b.no{color:var(--err,#d0473e)}.orun b.run{color:var(--a)}
@@ -1552,10 +1552,22 @@ window.instApped.news={reload:()=>News.load(),get:()=>News.get()};
 /* ============ PLANS & LICENSE ============ */
 const TIER_ORDER=["free","pro","business"];
 const LIC_KEY="instapped.license";
-const FALLBACK_PLANS={plans:[
-  {id:"free",name:"Free",tagline:"Build and test Android apps from any web project.",features:["HTML, ZIP and website apps","Test APK builds","Offline storage, links, permissions and more","Small \"made with instApped\" mark in the corner of the app"]},
-  {id:"pro",name:"Pro",tagline:"Everything you need to publish on Google Play.",features:["Signed, Play-ready AAB releases","Splash art, app colour and no instApped mark","Update alerts, update feed and page notifications","No ads in the factory"]},
-  {id:"business",name:"Business",tagline:"Publish apps for clients and your company.",features:["Everything in Pro","Publishing kit: store listing assets and text","Privacy policy generator and Data safety answers","Google Play submission checklist"]}]};
+const FALLBACK_PLANS={currency:"PHP",plans:[
+  {id:"free",name:"Free",tagline:"Build and test Android apps from any web project.",features:["HTML, ZIP and website apps","Test APK builds","Offline storage, links, permissions and more","Small \"made with instApped\" mark in the corner of the app"],prices:{monthly:0,annual:0}},
+  {id:"launch",name:"Launch Pass",oneTime:true,tagline:"The lowest price to publish one app. Pay once, no subscription.",features:["Pro features for one app for 7 days","Build and fix your signed, Play-ready release","Splash art, app colour and no instApped mark","Upgrade to an App Pass any time for future updates"],prices:{once:29900}},
+  {id:"app",name:"App Pass",oneTime:true,tagline:"Pay once to publish one app. No subscription.",features:["Pro features for one app, for good","Signed, Play-ready AAB releases","Unlimited updates and rebuilds","Splash art, app colour and no instApped mark"],prices:{once:149000}},
+  {id:"pro",name:"Pro",tagline:"Everything you need to publish on Google Play.",features:["Signed, Play-ready AAB releases","Splash art, app colour and no instApped mark","Update alerts, update feed and page notifications","No ads in the factory"],prices:{monthly:49900,annual:499000}},
+  {id:"business",name:"Business",tagline:"Publish apps for clients and your company.",features:["Everything in Pro","Publishing kit: store listing assets and text","Privacy policy generator and Data safety answers","Google Play submission checklist"],prices:{monthly:169000,annual:1690000}}]};
+/* Prices are set in pesos; the build service tells us the visitor's currency and today's rate (PLANS.local). */
+const peso=c=>"₱"+(c/100).toLocaleString("en-PH",{maximumFractionDigits:0});
+function money(c){
+  const L=PLANS&&PLANS.local;
+  if(!L||!(L.rate>0))return{main:peso(c),sub:""};
+  try{const v=c/100*L.rate;return{main:"≈ "+new Intl.NumberFormat(undefined,{style:"currency",currency:L.currency,maximumFractionDigits:v>=100?0:2}).format(v),sub:peso(c)}}
+  catch{return{main:peso(c),sub:""}}
+}
+const priceHtml=(c,per)=>{const m=money(c);return esc(m.main)+"<small> "+per+(m.sub?" · "+esc(m.sub):"")+"</small>"};
+
 /* License vault. Keys, codes and passes are tiny but must never be lost, even when
    projects fill the browser's storage (about 5 MB per site; a big icon is over 1 MB).
    Each save goes to localStorage, IndexedDB and a small cookie; on load the newest copy wins. */
@@ -1789,7 +1801,7 @@ function upgrade(feature,min="pro"){
   renderTrial();
   $("#upBody").textContent=EDITION==="play-lite"?plan.tagline+" Enter an instApped "+plan.name+" license key or promo code in Settings to unlock it."+(trialAvailable()?" Or try it free for "+TRIAL.days+" days.":"")
     :EDITION==="play-billing"?plan.tagline+(gp?" From "+gp.price+" a month.":"")
-    :plan.tagline+" Unlock it with a promo code or license key.";
+    :plan.tagline+" From "+money(plan.prices.monthly).main+" a month. Unlock it with a promo code or license key.";
   $("#upGo").textContent=EDITION==="play-lite"?"Open Settings":"See plans";
   $("#upList").innerHTML=plan.features.map(f=>`<li>${esc(f)}</li>`).join("");
   $("#upGo").dataset.plans=min;
@@ -1823,21 +1835,35 @@ async function loadPlans(){
   renderPlans();
 }
 const PKG_RE=/^[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*)+$/;
+function passCard(p){
+  const pkg=String(S&&S.pkg||"").trim(),has=passFor(pkg),sub=rankOf(basePlan())>=1;
+  const covered=has&&(has.plan==="app"||p.id==="launch"),mine=has&&has.plan===p.id;
+  const btn=covered?`<button class="btn" disabled>${mine&&p.id==="launch"?"Active until "+esc(fmtDay(has.exp)):"This app has a pass"}</button>`
+    :sub?`<button class="btn" disabled>Included in your plan</button>`
+    :`<a class="btn" href="mailto:instapped@gmail.com?subject=${encodeURIComponent("instApped "+p.name)}" target="_blank" rel="noopener">Ask us for a pass</a>`;
+  return `<div class="plan pass" data-plan="${p.id}"><h3>${esc(p.name)}${mine?' <i class="prochip" style="display:inline">This app</i>':""}</h3><p class="ptag">${esc(p.tagline)}</p>
+    <div class="price">${priceHtml(p.prices.once||0,"one-time")}</div>
+    <ul class="feat">${p.features.map(f=>`<li>${esc(f)}</li>`).join("")}</ul>${btn}</div>`;
+}
 function renderPlans(){
   if(EDITION==="play-billing")return renderPlayPlans();
   const box=$("#planCards");if(!box)return;const cur=planNow();
   // No online checkout: paid plans are unlocked with a promo code or license key.
-  box.innerHTML=PLANS.plans.filter(p=>!p.oneTime).map(p=>{
+  const ordered=[...PLANS.plans.filter(p=>!p.oneTime),...PLANS.plans.filter(p=>p.oneTime)];
+  box.innerHTML=ordered.map((p,i)=>{
+    if(p.oneTime)return (ordered[i-1]&&!ordered[i-1].oneTime?`<div class="passhead"><h3>Or one app at a time</h3><p class="h">No subscription. The Launch Pass covers one app for a week, and the App Pass keeps one app updated for good.</p></div>`:"")+passCard(p);
+    const price=p.prices[billing]||0,per=billing==="annual"?"/year":"/month";
     const isCur=p.id===cur&&!(passActive()&&p.id==="pro"),lower=rankOf(p.id)<rankOf(basePlan());
     const btn=p.id==="free"?`<button class="btn" disabled>${isCur?"Current plan":"Included"}</button>`
       :isCur?`<button class="btn" disabled>Your plan</button>`
       :lower?`<button class="btn" disabled>Included in your plan</button>`
       :`<button class="btn pri" data-getcode="${p.id}">Use a promo code or key</button>`;
     return `<div class="plan${p.id==="pro"?" hl":""}${p.id===PLAN_NEED?" need":""}" data-plan="${p.id}"><h3>${esc(p.name)}${isCur?' <i class="prochip" style="display:inline">Your plan</i>':""}</h3><p class="ptag">${esc(p.tagline)}</p>
-      <div class="price">${p.id==="free"?"Free":esc(p.name)}<small> ${p.id==="free"?"forever":"with a code or license key"}</small></div>
+      <div class="price">${p.id==="free"?"Free<small> forever</small>":priceHtml(price,per)}</div>
       <ul class="feat">${p.features.map(f=>`<li>${esc(f)}</li>`).join("")}</ul>${btn}</div>`;
   }).join("");
-  $("#plansNote").textContent="";
+  const L=PLANS.local;
+  $("#plansNote").textContent=L?"Prices are shown in "+L.currency+" as an estimate, converted from the peso price at today's exchange rate. The peso price is the base price. Rates by Exchange Rate API.":"";
 }
 $$("#billSeg button").forEach(b=>b.onclick=()=>{billing=b.dataset.v;$$("#billSeg button").forEach(x=>x.classList.toggle("on",x===b));renderPlans()});
 $("#planCards").addEventListener("click",e=>{

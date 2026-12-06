@@ -20,10 +20,12 @@ const state = { builds: [] };
 const PASS_EXP = Date.UTC(2100, 0, 1);
 const passKey = (pkg, plan = 'app', exp = PASS_EXP) => 'IAL1.' + Buffer.from(JSON.stringify({ v: 1, plan, exp, ref: 'cs_pass', pkg })).toString('base64url') + '.sig';
 const LAUNCH_EXP = Date.now() + 8 * 86400000;
-const PLANS = { ok: true, plans: [
-  { id: 'free', name: 'Free', tagline: 'Build and test.', features: ['Test APKs'] },
-  { id: 'pro', name: 'Pro', tagline: 'Publish on Google Play.', features: ['Signed AAB'] },
-  { id: 'business', name: 'Business', tagline: 'For companies.', features: ['Publishing kit'] } ] };
+const PLANS = { ok: true, currency: 'PHP', plans: [
+  { id: 'free', name: 'Free', tagline: 'Build and test.', features: ['Test APKs'], prices: { monthly: 0, annual: 0 } },
+  { id: 'launch', name: 'Launch Pass', oneTime: true, tagline: 'Publish one app for a week.', features: ['Pro features for one app for 7 days'], prices: { once: 29900 } },
+  { id: 'app', name: 'App Pass', oneTime: true, tagline: 'Publish one app.', features: ['Pro features for one app, for good'], prices: { once: 149000 } },
+  { id: 'pro', name: 'Pro', tagline: 'Publish on Google Play.', features: ['Signed AAB'], prices: { monthly: 49900, annual: 499000 } },
+  { id: 'business', name: 'Business', tagline: 'For companies.', features: ['Publishing kit'], prices: { monthly: 169000, annual: 1690000 } } ] };
 
 async function api(route) {
   const req = route.request(), url = req.url(), body = req.postData() ? JSON.parse(req.postData()) : {};
@@ -56,7 +58,7 @@ try {
   const plansOpen = () => page.locator('#plansDlg').evaluate(d => d.open);
   const chip = () => page.locator('#planChip').textContent();
 
-  // Plans lists Free, Pro and Business only: passes aren't for sale.
+  // Plans lists the passes with their prices, but there is no way to buy one online.
   await page.locator('.seg[data-k=stype] button[data-v=url]').click();
   await page.locator('[data-k=url]').fill('example.com');
   await page.locator('#steps button[data-i="1"]').click();
@@ -64,8 +66,9 @@ try {
   await page.locator('[data-k=pkg]').fill('com.shop.app');
   await page.locator('[data-k=pkg]').dispatchEvent('change');
   await page.locator('#planChip').click();
-  assert(await page.locator('.plan').count() === 3, 'three plans are shown; passes are not for sale');
-  assert(await page.locator('[data-plan=launch], [data-plan=app], [data-buy]').count() === 0, 'no Launch Pass, App Pass or buy button is offered');
+  assert(await page.locator('.plan').count() === 5, 'five plans are shown, including the Launch Pass and App Pass');
+  assert((await page.locator('.plan[data-plan=launch] .price').textContent()).includes('₱299') && (await page.locator('.plan[data-plan=app] .price').textContent()).includes('₱1,490'), 'the passes show their one-time prices');
+  assert(await page.locator('[data-buy]').count() === 0 && await page.locator('.plan[data-plan=app] a[href^="mailto:"]').count() === 1, 'there is no buy button; passes are asked for by email');
   await page.locator('#plansClose').click();
 
   // Signing is gated and points at a promo code or license key.

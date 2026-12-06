@@ -78,13 +78,49 @@ export const PLAN_INFO = {
   },
 };
 
+export const CURRENCY = "PHP";
+
+// Prices are in centavos (1/100 of a peso) and are shown in the visitor's own currency
+// by currency.js. Override with the PRICING_JSON variable, e.g. {"pro":{"monthly":49900,"annual":499000},...}.
+export const DEFAULT_PRICES = {
+  pro: { monthly: 49900, annual: 499000 },
+  business: { monthly: 169000, annual: 1690000 },
+  app: { once: 149000 },
+  launch: { once: 29900 },
+};
+
 export const tierRank = (tier) => Math.max(0, TIERS.indexOf(tier));
 
-/** What each plan includes. There are no prices: premium comes from promo codes, license keys the owner issues, or Google Play in the app. */
-export function plansPayload() {
+export function prices(env) {
+  try {
+    const custom = env && env.PRICING_JSON ? JSON.parse(env.PRICING_JSON) : null;
+    if (custom && typeof custom === "object") {
+      const out = {};
+      for (const plan of PAID_PLANS) {
+        out[plan] = {};
+        for (const period of Object.keys(DEFAULT_PRICES[plan])) {
+          const v = Number(custom?.[plan]?.[period]);
+          out[plan][period] = Number.isInteger(v) && v >= 2000 ? v : DEFAULT_PRICES[plan][period];
+        }
+      }
+      return out;
+    }
+  } catch {}
+  return DEFAULT_PRICES;
+}
+
+/** What each plan includes and costs (in pesos). `local` says how to show the prices in the visitor's currency. */
+export function plansPayload(env, local = null) {
+  const p = prices(env);
   return {
     ok: true,
-    plans: ["free", "pro", "business"].map((id) => ({ id, ...PLAN_INFO[id] })),
+    currency: CURRENCY,
+    ...(local ? { local } : {}),
+    plans: ["free", "launch", "app", "pro", "business"].map((id) => ({
+      id,
+      ...PLAN_INFO[id],
+      prices: id === "free" ? { monthly: 0, annual: 0 } : p[id],
+    })),
   };
 }
 
