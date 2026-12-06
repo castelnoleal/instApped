@@ -111,7 +111,7 @@ dialog .df{display:flex;gap:8px;justify-content:flex-end;padding:12px 16px;borde
     <div class="grid g4"><div class="stat"><b id="sCodesActive">–</b><span>Active codes</span></div><div class="stat"><b id="sRedeemed">–</b><span>Redemptions</span></div><div class="stat"><b id="sCodesTotal">–</b><span>Codes made</span></div><div class="stat"><b id="sCodesOff">–</b><span>Disabled</span></div></div>
   </div>
   <div class="card"><h3>Licenses</h3>
-    <div class="grid g4"><div class="stat"><b id="sWeb">–</b><span>Website sales</span></div><div class="stat"><b id="sPlay">–</b><span>Google Play</span></div><div class="stat"><b id="sComp">–</b><span>Free keys you gave</span></div><div class="stat"><b id="sTrials">–</b><span>Free trials</span></div></div>
+    <div class="grid g4"><div class="stat"><b id="sWeb">–</b><span>Earlier web purchases</span></div><div class="stat"><b id="sPlay">–</b><span>Google Play</span></div><div class="stat"><b id="sComp">–</b><span>Free keys you gave</span></div><div class="stat"><b id="sTrials">–</b><span>Free trials</span></div></div>
   </div>
   <div class="card"><h3>Quick actions</h3>
     <div class="btns"><button class="btn pri" data-go="codes" data-focus="cPlan">New promo code</button><button class="btn" data-act="newAnn">Post announcement</button><button class="btn" data-go="keys">Give a license key</button><button class="btn" data-go="more">Pause builds</button></div>
@@ -164,9 +164,9 @@ dialog .df{display:flex;gap:8px;justify-content:flex-end;padding:12px 16px;borde
     <button class="btn pri" id="kGo">Create key</button>
     <div class="out hide" id="kOut"></div>
   </div>
-  <div class="seg" id="kSeg"><button class="on" data-v="complimentary">Given by you</button><button data-v="sales">Website</button><button data-v="play">Google Play</button><button data-v="trials">Trials</button><button data-v="revoked">Revoked</button></div>
+  <div class="seg" id="kSeg"><button class="on" data-v="complimentary">Given by you</button><button data-v="sales">Earlier web</button><button data-v="play">Google Play</button><button data-v="trials">Trials</button><button data-v="revoked">Revoked</button></div>
   <div class="list" id="kList"><div class="empty">Loading…</div></div>
-  <div class="card" style="margin-top:14px"><h3>Revoke by reference</h3><p class="h">Stops a key from working on its next check. Find the reference in the lists above or in a PayMongo receipt.</p>
+  <div class="card" style="margin-top:14px"><h3>Revoke by reference</h3><p class="h">Stops a key from working on its next check. Find the reference in the lists above.</p>
     <div class="bar"><input class="inp mono" id="rRef" placeholder="License reference" spellcheck="false"><button class="btn dng" id="rGo">Revoke</button></div></div>
 </section>
 
@@ -303,7 +303,7 @@ async function loadStats(){
     $("#revText").textContent="Version "+(d.revision||"unknown")+(d.available===false?" · the license store isn't connected yet, so promo codes, the banner ad and announcements can't be saved.":"");
     $("#storeWarn").hidden=!(d.available===false||(d.config&&d.config.licenseStore===false));
     const c=d.config||{},chip=(ok,t)=>`<span class="pill ${ok?"ok":"bad"}">${ok?"✓":"✕"} ${esc(t)}</span>`;
-    $("#cfg").innerHTML=[chip(c.github,"GitHub builds"),chip(c.licenseSecret,"License keys"),chip(c.licenseStore,"License store"),chip(c.paymongo,"PayMongo"+(c.paymongoMode?" ("+c.paymongoMode+")":"")),chip(c.paymongoWebhook,"PayMongo webhook"),chip(c.googlePlay,"Google Play billing")].join("")+(d.announcements?` <span class="pill gold">${d.announcements.live} live announcement${d.announcements.live===1?"":"s"}</span>`:"");
+    $("#cfg").innerHTML=[chip(c.github,"GitHub builds"),chip(c.licenseSecret,"License keys"),chip(c.licenseStore,"License store"),chip(c.googlePlay,"Google Play billing")].join("")+(d.announcements?` <span class="pill gold">${d.announcements.live} live announcement${d.announcements.live===1?"":"s"}</span>`:"");
   }catch(e){$("#revText").textContent=e.message}
 }
 

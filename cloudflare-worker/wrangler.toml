@@ -10,12 +10,11 @@ GITHUB_WORKFLOW = "build-app.yml"
 
 [secrets]
 required = ["GITHUB_TOKEN", "CASTEL_SIGNING_ACCESS_TOKEN"]
-# Premium plans: run the "Set up payments" GitHub workflow after adding the PAYMONGO_SECRET_KEY
-# repository secret. It sets these for you (or set them with `wrangler secret put NAME`):
+# Licensing: run the "Set up licensing (trials and codes)" GitHub workflow once. It creates:
 #   LICENSE_SECRET            long random string used to sign license keys (keep it forever)
-#   PAYMONGO_SECRET_KEY       sk_live_... (or sk_test_... while testing)
-#   PAYMONGO_WEBHOOK_SECRET   whsk_... returned when you create the PayMongo webhook
-# Optional variables: PAYMONGO_METHODS ("card,gcash,paymaya"), PRICING_JSON, FREE_DAILY_BUILDS, FACTORY_URL
+# and the LICENSES storage below. There are no online payments: premium comes from promo codes,
+# license keys the owner issues, free trials and Google Play subscriptions in the Android app.
+# Optional variables: FREE_DAILY_BUILDS, FACTORY_URL
 #
 # KV namespace for license recovery, revocation and the free daily build limit. The deploy
 # workflow binds the "instapped-licenses" namespace automatically when it exists:

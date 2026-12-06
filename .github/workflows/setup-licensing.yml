@@ -1,5 +1,5 @@
 name: Set up licensing (trials and codes)
-# Turns on license keys, the Play app's free trial and premium codes without PayMongo:
+# Turns on license keys, the Play app's free trial and promo codes:
 #   1. creates LICENSE_SECRET once (never replaced: replacing it breaks every issued key)
 #   2. creates (or reuses) the instapped-licenses KV storage
 #   3. redeploys the build service so the storage is connected, then checks /trial/status
@@ -12,7 +12,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: setup-payments
+  group: setup-licensing
   cancel-in-progress: false
 
 env:

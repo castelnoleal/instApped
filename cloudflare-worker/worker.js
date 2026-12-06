@@ -14,7 +14,7 @@ import { trialStatus, trialNonce, startTrial } from "./trial.js";
 import { createCodes, listCodes, disableCode, redeemCode, updateCode } from "./codes.js";
 import { getAd, setAd, resetAd } from "./ads.js";
 import { listBuilds, describeBranches, deleteBuilds, deleteReleases, listArtifacts, deleteArtifacts, listBranches, deleteBranches, activity } from "./cleanup.js";
-import { plansPayload, createCheckout, claimCheckout, verifyLicense, resolveTier, premiumFeaturesUsed, tierRank, verifyWebhook, sessionForReference, freeBuildAllowed, PLAN_INFO, safeEqual } from "./billing.js";
+import { plansPayload, verifyLicense, resolveTier, premiumFeaturesUsed, tierRank, freeBuildAllowed, PLAN_INFO, safeEqual } from "./billing.js";
 
 const ORIGIN = "https://create.instapped.com";
 const API_VERSION = "2022-11-28";
@@ -183,8 +183,8 @@ export default {
       return reply({ ok: false, error: "Endpoint not found." }, 404);
     }
 
-    // ---------------- plans, checkout and licenses (no GitHub token needed)
-    if (u.pathname === "/plans" && request.method === "GET") return reply(plansPayload(env));
+    // ---------------- plans and licenses (no GitHub token needed)
+    if (u.pathname === "/plans" && request.method === "GET") return reply(plansPayload());
     // Announcements and the service state for every factory (website, Play app, master).
     if (u.pathname === "/announcements" && request.method === "GET") {
       const out = await publicAnnouncements(env, { edition: u.searchParams.get("edition"), plan: u.searchParams.get("plan") }).catch(() => ({ ok: true, announcements: [], service: { buildsPaused: false, message: "" } }));
@@ -195,22 +195,6 @@ export default {
       let ad = null;
       try { ad = await getAd(env); } catch {}
       return new Response(JSON.stringify(ad ? { ok: true, ad } : { ok: true, ad: null }), { status: 200, headers: { ...headers(), "Access-Control-Allow-Origin": "*", "Cache-Control": "public, max-age=15" } });
-    }
-    if (u.pathname === "/checkout" && request.method === "POST") {
-      try {
-        const b = await request.json().catch(() => ({}));
-        const out = await createCheckout(env, { plan: String(b.plan || ""), period: String(b.period || ""), email: b.email, packageName: String(b.packageName || ""), factoryUrl: env.FACTORY_URL || ORIGIN });
-        return reply({ ok: true, ...out });
-      } catch (e) { return reply({ ok: false, error: e.message || "Checkout failed." }, e.status && (e.status < 500 || e.status === 503) ? e.status : 502); }
-    }
-    if ((u.pathname === "/license/claim" || u.pathname === "/license/recover") && request.method === "POST") {
-      try {
-        const b = await request.json().catch(() => ({}));
-        const sessionId = u.pathname === "/license/recover" ? await sessionForReference(env, b.reference) : String(b.sessionId || "");
-        if (!sessionId) return reply({ ok: false, error: "We couldn't find a purchase with that reference. Use the checkout ID (starts with cs_) from your purchase, or contact support." }, 404);
-        const out = await claimCheckout(env, { sessionId, currentKey: b.currentKey });
-        return reply(out, out.ok ? 200 : out.pending ? 202 : 409);
-      } catch (e) { return reply({ ok: false, error: e.message || "Couldn't confirm the payment." }, e.status && (e.status < 500 || e.status === 503) ? e.status : 502); }
     }
     if (u.pathname === "/license/verify" && request.method === "POST") {
       const b = await request.json().catch(() => ({}));
@@ -223,19 +207,6 @@ export default {
       const src = String(v.ref || "").startsWith("trial:") ? { trial: true } : String(v.ref || "").startsWith("code:") ? { code: true } : {};
       return reply({ ok: true, valid: v.valid, plan: v.plan || "free", exp: v.exp || null, ...(v.pkg ? { pkg: v.pkg } : {}), ...src, expired: Boolean(v.expired), reason: v.valid ? "" : v.reason, name: v.plan ? PLAN_INFO[v.plan].name : "Free" });
     }
-    if (u.pathname === "/webhooks/paymongo" && request.method === "POST") {
-      const raw = await request.text();
-      if (!(await verifyWebhook(env.PAYMONGO_WEBHOOK_SECRET, request.headers.get("Paymongo-Signature"), raw))) return reply({ ok: false, error: "Invalid signature." }, 401);
-      try {
-        const event = JSON.parse(raw);
-        const type = event?.data?.attributes?.type;
-        const sessionId = event?.data?.attributes?.data?.id;
-        // Issue and store the key as soon as PayMongo confirms, so it can be recovered later.
-        if (type === "checkout_session.payment.paid" && /^cs_/.test(String(sessionId || ""))) await claimCheckout(env, { sessionId });
-      } catch (e) { console.error("webhook", e); }
-      return reply({ ok: true });
-    }
-
     if (!env.GITHUB_TOKEN) return reply({ok:false,error:"Build bridge GitHub token is not configured. Add the GITHUB_TOKEN Worker secret."},503);
 
     const downloadMatch = u.pathname.match(/^\/download\/([0-9a-f-]{36})\/(apk|aab)$/i);

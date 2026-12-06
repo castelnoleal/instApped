@@ -144,7 +144,7 @@ try {
     await page.evaluate(() => { const el = document.querySelector('[data-k=upd]'); el.checked = true; el.dispatchEvent(new Event('change', { bubbles: true })); });
     await page.waitForFunction(() => document.querySelector('#upDlg').open);
     const dlg = await page.locator('#upDlg').innerText();
-    assert(/license key or premium code in Settings/.test(dlg) && !/₱|month/.test(dlg), 'the upgrade prompt asks for a license key, with no price');
+    assert(/license key or promo code in Settings/.test(dlg) && !/₱|month/.test(dlg), 'the upgrade prompt asks for a license key, with no price');
     await page.click('#upGo');
     assert(await page.locator('#v-settings').isVisible(), 'the prompt opens Settings');
     await page.evaluate(() => { location.hash = '#plans'; });
