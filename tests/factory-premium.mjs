@@ -97,7 +97,7 @@ try {
   await page.locator('#billSeg button[data-v=annual]').click();
   assert((await page.locator('.plan[data-plan=pro] .price').textContent()).includes('₱4,990'), 'yearly prices show in pesos');
   await page.locator('#billSeg button[data-v=monthly]').click();
-  assert(await page.locator('#promoBox').isVisible() && /license key/i.test(await page.locator('#webWays').textContent()), 'Plans offers a promo code and says how to get a license key');
+  assert(await page.locator('#promoBox').isVisible() && /google play/i.test(await page.locator('#webWays').textContent()), 'Plans offers a promo code and says Google Play is coming soon');
   await page.locator('.plan[data-plan=business] [data-getcode]').click();
   await page.waitForTimeout(400);
   assert(await page.evaluate(() => document.activeElement && document.activeElement.id) === 'promoIn', 'the paid plan button takes you to the promo code box');

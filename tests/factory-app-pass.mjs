@@ -23,8 +23,8 @@ const LAUNCH_EXP = Date.now() + 8 * 86400000;
 const PLANS = { ok: true, currency: 'PHP', plans: [
   { id: 'free', name: 'Free', tagline: 'Build and test.', features: ['Test APKs'], prices: { monthly: 0, annual: 0 } },
   { id: 'launch', name: 'Launch Pass', oneTime: true, tagline: 'Publish one app for a week.', features: ['Pro features for one app for 7 days'], prices: { once: 29900 } },
-  { id: 'app', name: 'App Pass', oneTime: true, tagline: 'Publish one app.', features: ['Pro features for one app, for good'], prices: { once: 149000 } },
   { id: 'pro', name: 'Pro', tagline: 'Publish on Google Play.', features: ['Signed AAB'], prices: { monthly: 49900, annual: 499000 } },
+  { id: 'app', name: 'App Pass', oneTime: true, tagline: 'Publish one app.', features: ['Pro features for one app, for good'], prices: { once: 149000 } },
   { id: 'business', name: 'Business', tagline: 'For companies.', features: ['Publishing kit'], prices: { monthly: 169000, annual: 1690000 } } ] };
 
 async function api(route) {
@@ -68,7 +68,8 @@ try {
   await page.locator('#planChip').click();
   assert(await page.locator('.plan').count() === 5, 'five plans are shown, including the Launch Pass and App Pass');
   assert((await page.locator('.plan[data-plan=launch] .price').textContent()).includes('₱299') && (await page.locator('.plan[data-plan=app] .price').textContent()).includes('₱1,490'), 'the passes show their one-time prices');
-  assert(await page.locator('[data-buy]').count() === 0 && await page.locator('.plan[data-plan=app] a[href^="mailto:"]').count() === 1, 'there is no buy button; passes are asked for by email');
+  assert(await page.locator('[data-buy]').count() === 0 && /coming soon/i.test(await page.locator('.plan[data-plan=app]').textContent()) && await page.locator('.plan[data-plan=app] [data-getcode]').count() === 1, 'passes say Google Play is coming soon and offer a promo code');
+  assert(JSON.stringify(await page.locator('.plan').evaluateAll(n => n.map(x => x.dataset.plan))) === JSON.stringify(['free','launch','pro','app','business']), 'plans are in order: Free, Launch Pass, Pro, App Pass, Business');
   await page.locator('#plansClose').click();
 
   // Signing is gated and points at a promo code or license key.

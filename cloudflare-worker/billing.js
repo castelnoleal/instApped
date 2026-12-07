@@ -46,13 +46,13 @@ export const PLAN_INFO = {
   },
   app: {
     name: "App Pass",
-    tagline: "Publish one app. No subscription.",
+    tagline: "Pay once for one app. No subscription.",
     oneTime: true,
     features: [
-      "Pro features for one app, for good",
-      "Signed, Play-ready AAB releases",
-      "Unlimited updates and rebuilds",
+      "One-time payment for one app, for good",
+      "Unlimited edits, production builds and Google Play releases",
       "Splash art, app colour and no instApped mark",
+      "Subject to the Terms of Service",
     ],
   },
   launch: {
@@ -116,7 +116,7 @@ export function plansPayload(env, local = null) {
     ok: true,
     currency: CURRENCY,
     ...(local ? { local } : {}),
-    plans: ["free", "launch", "app", "pro", "business"].map((id) => ({
+    plans: ["free", "launch", "pro", "app", "business"].map((id) => ({
       id,
       ...PLAN_INFO[id],
       prices: id === "free" ? { monthly: 0, annual: 0 } : p[id],

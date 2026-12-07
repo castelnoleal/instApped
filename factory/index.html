@@ -240,7 +240,7 @@ body.ed-lite .buyonly,body.ed-play .webonly,body:not(.ed-billing) .gp,body:not(.
 .plan.pass .price small{font-weight:600}
 #planCards{grid-template-columns:repeat(3,minmax(0,1fr))}
 @media(max-width:900px){#planCards{grid-template-columns:1fr}}
-.passhead{grid-column:1/-1;margin-top:8px}.passhead h3{font-size:16px}.passhead .h{font-size:13.5px;color:var(--m)}
+.plan .lnk{display:block;margin:8px auto 0;background:none;border:0;color:var(--a,#3b6cff);font:inherit;font-size:13px;text-decoration:underline;cursor:pointer}.passhead{grid-column:1/-1;margin-top:8px}.passhead h3{font-size:16px}.passhead .h{font-size:13.5px;color:var(--m)}
 .plan .passfor{overflow-wrap:anywhere}
 .trialbox{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin:4px 0 14px;padding:12px 14px;border:1px solid var(--a);border-radius:var(--r);background:color-mix(in srgb,var(--a) 10%,var(--s))}.trialbox>div{flex:1;min-width:180px}.trialbox b{display:block;font-size:15px}.trialbox small{display:block;color:var(--m);font-size:13px;margin-top:2px}.trialbox.ended{border-color:var(--b);background:var(--s2)}
 .redeem.first{border-top:0;margin-top:6px;padding-top:0}.redeem .inp.any{text-transform:none;letter-spacing:0}.licmanage{margin-top:14px;font-size:13.5px;color:var(--m)}.licmanage summary{cursor:pointer;padding:4px 0}.promo .inp{text-transform:uppercase;letter-spacing:.04em}
@@ -683,7 +683,7 @@ CastelApp.checkForUpdate()          // check the update feed / Google Play now</
     <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="gpRestore">Restore purchases</button><button class="btn" id="gpManage">Manage subscriptions</button></div>
   </div>
   <p class="sub" id="plansNote" style="font-size:13px"></p>
-  <p class="sub webonly" id="webWays" style="font-size:13px;margin-top:10px">Premium is unlocked with a promo code, a license key, or a subscription in the instApped Android app on Google Play. There's no online checkout. Need a license key? <a href="mailto:instapped@gmail.com?subject=instApped%20license%20key" target="_blank" rel="noopener">Email us</a>.</p>
+  <p class="sub webonly" id="webWays" style="font-size:13px;margin-top:10px">Premium is paid for through Google Play (coming soon), or unlocked with a promo code. Payment through Google Play is coming soon. Until then, promo codes are the way to unlock a plan.</p>
   <p class="legal gp">Subscriptions are sold through Google Play, renew automatically and can be cancelled any time in the Play Store. By subscribing you agree to the <a href="https://instapped.com/terms.html" target="_blank" rel="noopener">Terms</a> and <a href="https://instapped.com/privacy-policy.html" target="_blank" rel="noopener">Privacy Policy</a>.</p>
 </dialog>
 <dialog class="dlg" id="codeDlg" aria-labelledby="ceTitle">
@@ -1555,8 +1555,8 @@ const LIC_KEY="instapped.license";
 const FALLBACK_PLANS={currency:"PHP",plans:[
   {id:"free",name:"Free",tagline:"Build and test Android apps from any web project.",features:["HTML, ZIP and website apps","Test APK builds","Offline storage, links, permissions and more","Small \"made with instApped\" mark in the corner of the app"],prices:{monthly:0,annual:0}},
   {id:"launch",name:"Launch Pass",oneTime:true,tagline:"The lowest price to publish one app. Pay once, no subscription.",features:["Pro features for one app for 7 days","Build and fix your signed, Play-ready release","Splash art, app colour and no instApped mark","Upgrade to an App Pass any time for future updates"],prices:{once:29900}},
-  {id:"app",name:"App Pass",oneTime:true,tagline:"Pay once to publish one app. No subscription.",features:["Pro features for one app, for good","Signed, Play-ready AAB releases","Unlimited updates and rebuilds","Splash art, app colour and no instApped mark"],prices:{once:149000}},
   {id:"pro",name:"Pro",tagline:"Everything you need to publish on Google Play.",features:["Signed, Play-ready AAB releases","Splash art, app colour and no instApped mark","Update alerts, update feed and page notifications","No ads in the factory"],prices:{monthly:49900,annual:499000}},
+  {id:"app",name:"App Pass",oneTime:true,tagline:"Pay once for one app. No subscription.",features:["One-time payment for one app, for good","Unlimited edits, production builds and Google Play releases","Splash art, app colour and no instApped mark","Subject to the Terms of Service"],prices:{once:149000}},
   {id:"business",name:"Business",tagline:"Publish apps for clients and your company.",features:["Everything in Pro","Publishing kit: store listing assets and text","Privacy policy generator and Data safety answers","Google Play submission checklist"],prices:{monthly:169000,annual:1690000}}]};
 /* Prices are set in pesos; the build service tells us the visitor's currency and today's rate (PLANS.local). */
 const peso=c=>"₱"+(c/100).toLocaleString("en-PH",{maximumFractionDigits:0});
@@ -1840,7 +1840,7 @@ function passCard(p){
   const covered=has&&(has.plan==="app"||p.id==="launch"),mine=has&&has.plan===p.id;
   const btn=covered?`<button class="btn" disabled>${mine&&p.id==="launch"?"Active until "+esc(fmtDay(has.exp)):"This app has a pass"}</button>`
     :sub?`<button class="btn" disabled>Included in your plan</button>`
-    :`<a class="btn" href="mailto:instapped@gmail.com?subject=${encodeURIComponent("instApped "+p.name)}" target="_blank" rel="noopener">Ask us for a pass</a>`;
+    :`<button class="btn" disabled>Google Play · coming soon</button><button class="lnk" data-getcode="${p.id}">Have a promo code?</button>`;
   return `<div class="plan pass" data-plan="${p.id}"><h3>${esc(p.name)}${mine?' <i class="prochip" style="display:inline">This app</i>':""}</h3><p class="ptag">${esc(p.tagline)}</p>
     <div class="price">${priceHtml(p.prices.once||0,"one-time")}</div>
     <ul class="feat">${p.features.map(f=>`<li>${esc(f)}</li>`).join("")}</ul>${btn}</div>`;
@@ -1849,15 +1849,15 @@ function renderPlans(){
   if(EDITION==="play-billing")return renderPlayPlans();
   const box=$("#planCards");if(!box)return;const cur=planNow();
   // No online checkout: paid plans are unlocked with a promo code or license key.
-  const ordered=[...PLANS.plans.filter(p=>!p.oneTime),...PLANS.plans.filter(p=>p.oneTime)];
+  const ordered=PLANS.plans;
   box.innerHTML=ordered.map((p,i)=>{
-    if(p.oneTime)return (ordered[i-1]&&!ordered[i-1].oneTime?`<div class="passhead"><h3>Or one app at a time</h3><p class="h">No subscription. The Launch Pass covers one app for a week, and the App Pass keeps one app updated for good.</p></div>`:"")+passCard(p);
+    if(p.oneTime)return passCard(p);
     const price=p.prices[billing]||0,per=billing==="annual"?"/year":"/month";
     const isCur=p.id===cur&&!(passActive()&&p.id==="pro"),lower=rankOf(p.id)<rankOf(basePlan());
     const btn=p.id==="free"?`<button class="btn" disabled>${isCur?"Current plan":"Included"}</button>`
       :isCur?`<button class="btn" disabled>Your plan</button>`
       :lower?`<button class="btn" disabled>Included in your plan</button>`
-      :`<button class="btn pri" data-getcode="${p.id}">Use a promo code or key</button>`;
+      :`<button class="btn pri" disabled>Google Play · coming soon</button><button class="lnk" data-getcode="${p.id}">Have a promo code?</button>`;
     return `<div class="plan${p.id==="pro"?" hl":""}${p.id===PLAN_NEED?" need":""}" data-plan="${p.id}"><h3>${esc(p.name)}${isCur?' <i class="prochip" style="display:inline">Your plan</i>':""}</h3><p class="ptag">${esc(p.tagline)}</p>
       <div class="price">${p.id==="free"?"Free<small> forever</small>":priceHtml(price,per)}</div>
       <ul class="feat">${p.features.map(f=>`<li>${esc(f)}</li>`).join("")}</ul>${btn}</div>`;
