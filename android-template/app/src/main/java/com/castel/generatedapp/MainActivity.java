@@ -674,15 +674,15 @@ public class MainActivity extends ComponentActivity {
     private View buildWatermark() {
         TextView mark = new TextView(this);
         mark.setText("made with instApped");
-        mark.setTextSize(TypedValue.COMPLEX_UNIT_SP, 10);
+        mark.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13);
         mark.setTextColor(Color.WHITE);
         mark.setIncludeFontPadding(false);
-        mark.setPadding(dp(7), dp(3), dp(7), dp(3));
+        mark.setPadding(dp(10), dp(5), dp(10), dp(5));
         android.graphics.drawable.GradientDrawable pill = new android.graphics.drawable.GradientDrawable();
-        pill.setCornerRadius(dp(10));
+        pill.setCornerRadius(dp(14));
         pill.setColor(Color.argb(150, 16, 26, 46));
         mark.setBackground(pill);
-        mark.setAlpha(0.55f);
+        mark.setAlpha(0.7f);
         mark.setClickable(false);
         mark.setFocusable(false);
         mark.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
@@ -692,8 +692,8 @@ public class MainActivity extends ComponentActivity {
 
     private FrameLayout.LayoutParams watermarkParams() {
         FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM | Gravity.START);
-        lp.leftMargin = dp(8);
-        lp.bottomMargin = dp(8);
+        lp.leftMargin = dp(10);
+        lp.bottomMargin = dp(10);
         return lp;
     }
 

@@ -79,7 +79,7 @@ test("premium feature detection", () => {
 test("GET /plans lists the plans with peso prices and there is no checkout", async () => {
   const { status, json } = await call("/plans");
   assert.equal(status, 200);
-  assert.deepEqual(json.plans.map((p) => p.id), ["free", "launch", "app", "pro", "business"]);
+  assert.deepEqual(json.plans.map((p) => p.id), ["free", "launch", "pro", "app", "business"]);
   assert.equal(json.currency, "PHP");
   assert.equal(json.paymentsEnabled, undefined);
   const by = Object.fromEntries(json.plans.map((p) => [p.id, p.prices]));
