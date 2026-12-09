@@ -1,9 +1,17 @@
 {
   "buildId": "4657c7f2-e871-4c60-992e-435697ea1413",
-  "status": "running",
-  "message": "Verifying generated APK and AAB",
-  "progress": 92,
+  "status": "success",
   "runId": 48251402598,
   "runUrl": "https://github.com/castelnoleal/instApped/actions/runs/48251402598",
-  "updatedAt": "2026-12-09T07:25:14Z"
+  "artifactId": 16258058781,
+  "artifactUrl": "https://github.com/castelnoleal/instApped/actions/runs/48251402598/artifacts/16258058781",
+  "buildApkUrl": "https://castel-app-factory-api.nolealtohka.workers.dev/download/4657c7f2-e871-4c60-992e-435697ea1413/apk",
+  "buildAabUrl": "https://castel-app-factory-api.nolealtohka.workers.dev/download/4657c7f2-e871-4c60-992e-435697ea1413/aab",
+  "testBuild": false,
+  "signing": false,
+  "testApkUrl": null,
+  "testAabUrl": null,
+  "apk": "Calculator.apk",
+  "aab": "Calculator.aab",
+  "updatedAt": "2026-12-09T07:25:20Z"
 }
