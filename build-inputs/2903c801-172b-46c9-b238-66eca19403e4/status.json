@@ -1,9 +1,17 @@
 {
   "buildId": "2903c801-172b-46c9-b238-66eca19403e4",
-  "status": "running",
-  "message": "Verifying generated APK and AAB",
-  "progress": 92,
+  "status": "success",
   "runId": 48512392833,
   "runUrl": "https://github.com/castelnoleal/instApped/actions/runs/48512392833",
-  "updatedAt": "2026-12-10T09:17:13Z"
+  "artifactId": 16387272172,
+  "artifactUrl": "https://github.com/castelnoleal/instApped/actions/runs/48512392833/artifacts/16387272172",
+  "buildApkUrl": "https://castel-app-factory-api.nolealtohka.workers.dev/download/2903c801-172b-46c9-b238-66eca19403e4/apk",
+  "buildAabUrl": "https://castel-app-factory-api.nolealtohka.workers.dev/download/2903c801-172b-46c9-b238-66eca19403e4/aab",
+  "testBuild": false,
+  "signing": false,
+  "testApkUrl": null,
+  "testAabUrl": null,
+  "apk": "Circle Transport Corporation.apk",
+  "aab": "Circle Transport Corporation.aab",
+  "updatedAt": "2026-12-10T09:17:20Z"
 }
