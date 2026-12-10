@@ -1,9 +1,17 @@
 {
   "buildId": "e561c618-b393-49b3-a529-04927afb9d05",
-  "status": "running",
-  "message": "Verifying generated APK and AAB",
-  "progress": 92,
+  "status": "success",
   "runId": 48668993072,
   "runUrl": "https://github.com/castelnoleal/instApped/actions/runs/48668993072",
-  "updatedAt": "2026-12-10T23:09:01Z"
+  "artifactId": 16467551065,
+  "artifactUrl": "https://github.com/castelnoleal/instApped/actions/runs/48668993072/artifacts/16467551065",
+  "buildApkUrl": "https://castel-app-factory-api.nolealtohka.workers.dev/download/e561c618-b393-49b3-a529-04927afb9d05/apk",
+  "buildAabUrl": "https://castel-app-factory-api.nolealtohka.workers.dev/download/e561c618-b393-49b3-a529-04927afb9d05/aab",
+  "testBuild": false,
+  "signing": false,
+  "testApkUrl": null,
+  "testAabUrl": null,
+  "apk": "UragonTvPh.apk",
+  "aab": "UragonTvPh.aab",
+  "updatedAt": "2026-12-10T23:09:07Z"
 }
