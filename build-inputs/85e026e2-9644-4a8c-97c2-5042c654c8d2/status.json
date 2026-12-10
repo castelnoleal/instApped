@@ -1,9 +1,17 @@
 {
   "buildId": "85e026e2-9644-4a8c-97c2-5042c654c8d2",
-  "status": "running",
-  "message": "Verifying generated APK and AAB",
-  "progress": 92,
+  "status": "success",
   "runId": 48580976950,
   "runUrl": "https://github.com/castelnoleal/instApped/actions/runs/48580976950",
-  "updatedAt": "2026-12-10T15:32:51Z"
+  "artifactId": 16421882172,
+  "artifactUrl": "https://github.com/castelnoleal/instApped/actions/runs/48580976950/artifacts/16421882172",
+  "buildApkUrl": "https://castel-app-factory-api.nolealtohka.workers.dev/download/85e026e2-9644-4a8c-97c2-5042c654c8d2/apk",
+  "buildAabUrl": "https://castel-app-factory-api.nolealtohka.workers.dev/download/85e026e2-9644-4a8c-97c2-5042c654c8d2/aab",
+  "testBuild": false,
+  "signing": false,
+  "testApkUrl": null,
+  "testAabUrl": null,
+  "apk": "PointControl.apk",
+  "aab": "PointControl.aab",
+  "updatedAt": "2026-12-10T15:32:57Z"
 }
