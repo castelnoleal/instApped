@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#10231f">
+<title>SpamPay Philippines — Prototype</title>
+<style>
+:root{--bg:#0b1513;--panel:#14231f;--panel2:#1b302a;--line:#29453b;--text:#f1f7f3;--muted:#a8bbb1;--green:#42d69a;--gold:#f4c96b;--red:#ff7777}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(160deg,#10231f,#08100f 65%);color:var(--text);font:16px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;min-height:100vh}
+main{max-width:760px;margin:auto;padding:24px 16px 48px}.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:22px}.brand{display:flex;align-items:center;gap:12px;font-weight:800;font-size:20px}.logo{width:44px;height:44px;border-radius:14px;background:#1d4939;display:grid;place-items:center;color:var(--green);font-size:24px}.pill{border:1px solid #46745f;color:#a9f2d1;background:#173b2e;border-radius:99px;padding:6px 10px;font-size:12px;font-weight:700;letter-spacing:.04em}
+h1{font-size:clamp(28px,6vw,42px);line-height:1.08;margin:8px 0}p{color:var(--muted);margin:8px 0 0}.hero{margin:20px 0;background:linear-gradient(135deg,#18372c,#13231f);border:1px solid var(--line);border-radius:24px;padding:22px}.eyebrow{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.12em;font-weight:700}.rate{font-size:clamp(34px,8vw,54px);font-weight:850;color:var(--green);letter-spacing:-.04em;margin:4px 0}.rate small{font-size:16px;color:var(--muted);letter-spacing:0;font-weight:600}.stats{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0}.stat,.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px}.stat strong{display:block;font-size:25px;margin-top:4px}.label{font-size:12px;color:var(--muted)}.card{margin-top:14px}.card h2{font-size:18px;margin:0 0 12px}.status{display:flex;align-items:center;gap:9px;color:var(--muted);font-size:14px}.dot{width:9px;height:9px;border-radius:50%;background:#81958a}.dot.live{background:var(--green);box-shadow:0 0 0 5px #42d69a22}.callbox{background:var(--panel2);border:1px solid var(--line);border-radius:16px;padding:18px;text-align:center;margin-top:12px}.call-icon{font-size:32px}.timer{font-size:38px;font-weight:800;font-variant-numeric:tabular-nums;margin:4px 0}.earned{font-size:22px;color:var(--green);font-weight:800}.buttons{display:flex;gap:10px;margin-top:16px}.btn{border:0;border-radius:13px;padding:13px 16px;font-size:15px;font-weight:750;cursor:pointer;flex:1}.btn:disabled{opacity:.4;cursor:not-allowed}.primary{background:var(--green);color:#082117}.secondary{background:#294239;color:var(--text);border:1px solid #456657}.danger{background:#492b2b;color:#ffdada;border:1px solid #774545}.note{font-size:12px;color:var(--muted);margin-top:12px}.history{display:flex;justify-content:space-between;gap:12px;padding:11px 0;border-bottom:1px solid var(--line);font-size:14px}.history:last-child{border:0}.positive{color:var(--green);font-weight:750}.warning{background:#332c19;border:1px solid #6b5a2a;color:#f7e5ae;padding:13px 14px;border-radius:14px;font-size:13px;margin-top:16px}.steps{padding-left:20px;color:var(--muted);margin:8px 0}.steps li{padding:4px 0}.footer{text-align:center;color:#81958a;font-size:12px;margin-top:24px}
+@media(max-width:480px){main{padding:18px 13px 36px}.hero{padding:18px}.buttons{flex-direction:column}.stats{gap:9px}.stat{padding:13px}}
+</style>
+</head>
+<body>
+<main>
+  <header class="top">
+    <div class="brand"><div class="logo">₱</div><div>SpamPay <span style="color:var(--green)">PH</span></div></div>
+    <span class="pill">PROTOTYPE · DEMO</span>
+  </header>
+  <h1>Get rewarded for qualifying calls.</h1>
+  <p>A first-look prototype of the passive call-reward idea, with a simulated call timer and PHP wallet.</p>
+
+  <section class="hero">
+    <div class="eyebrow">Proposed reward rate</div>
+    <div class="rate">₱20 <small>per connected second</small></div>
+    <p>Rewards are illustrative only. No real money is earned in this demo.</p>
+  </section>
+
+  <section class="stats">
+    <div class="stat"><div class="label">Demo wallet balance</div><strong id="balance">₱0.00</strong></div>
+    <div class="stat"><div class="label">Qualifying demo calls</div><strong id="calls">0</strong></div>
+  </section>
+
+  <section class="card">
+    <h2>Call simulator</h2>
+    <div class="status"><span id="dot" class="dot"></span><span id="status">No active call · Ready to test</span></div>
+    <div class="callbox">
+      <div class="call-icon" id="callIcon">☎️</div>
+      <div class="label" id="callLabel">Simulated incoming call</div>
+      <div class="timer" id="timer">00:00:00</div>
+      <div class="earned" id="callEarned">₱0.00</div>
+      <div class="label">Simulated reward for this call</div>
+      <div class="buttons">
+        <button class="btn primary" id="answer">Answer demo call</button>
+        <button class="btn danger" id="end" disabled>End call</button>
+      </div>
+    </div>
+    <div class="note">In this prototype, “Answer demo call” starts a local timer. It does not place, answer, record, or monitor a real phone call.</div>
+  </section>
+
+  <section class="card">
+    <h2>How the intended app would work</h2>
+    <ol class="steps">
+      <li>A supported phone or hosted-phone service detects an incoming call.</li>
+      <li>The receiver chooses to answer; the system starts timing the connected call.</li>
+      <li>A verified qualifying call accrues the configured reward while connected.</li>
+      <li>The call ends and the verified amount appears in the wallet.</li>
+      <li>Withdrawals would be enabled only after an approved payment-provider integration.</li>
+    </ol>
+  </section>
+
+  <section class="card">
+    <h2>Demo transaction history</h2>
+    <div id="history"><div class="label">No demo calls yet. Try answering a simulated call.</div></div>
+    <div class="buttons"><button class="btn secondary" id="reset">Reset demo</button></div>
+  </section>
+
+  <div class="warning"><strong>Important:</strong> This is a front-end test, not a live earning app. A real service needs a funded and lawful reward source, telecom/call-routing integration, fraud controls, and approved GCash/Maya disbursement. It cannot secretly create a charge to the caller or guarantee ₱20 per second without funding.</div>
+  <div class="footer">SpamPay Philippines · Prototype v0.1 · Demo values only</div>
+</main>
+<script>
+(() => {
+  const rate = 20;
+  let active = false, startedAt = 0, elapsed = 0, balance = 0, calls = 0, interval = null, history = [];
+  const $ = id => document.getElementById(id);
+  const money = n => '₱' + n.toLocaleString('en-PH',{minimumFractionDigits:2,maximumFractionDigits:2});
+  const time = ms => {
+    const s = Math.floor(ms/1000), h = Math.floor(s/3600), m = Math.floor((s%3600)/60), sec=s%60;
+    return [h,m,sec].map(v=>String(v).padStart(2,'0')).join(':');
+  };
+  function render() {
+    const ms = active ? Date.now()-startedAt : elapsed;
+    const seconds = Math.floor(ms/1000);
+    $('timer').textContent = time(ms);
+    $('callEarned').textContent = money(seconds*rate);
+    $('balance').textContent = money(balance);
+    $('calls').textContent = calls;
+    $('status').textContent = active ? 'Demo call connected · reward timer running' : 'No active call · Ready to test';
+    $('dot').className = active ? 'dot live' : 'dot';
+    $('callIcon').textContent = active ? '📞' : '☎️';
+    $('callLabel').textContent = active ? 'Connected demo call' : 'Simulated incoming call';
+    $('answer').disabled = active;
+    $('end').disabled = !active;
+  }
+  function answer() {
+    if(active) return;
+    active=true; startedAt=Date.now(); elapsed=0;
+    render(); interval=setInterval(render,200);
+  }
+  function end() {
+    if(!active) return;
+    elapsed=Date.now()-startedAt;
+    const seconds=Math.floor(elapsed/1000);
+    const amount=seconds*rate;
+    active=false; clearInterval(interval); interval=null;
+    if(seconds>0){balance+=amount;calls++;history.unshift({duration:time(elapsed),amount});}
+    render(); renderHistory();
+  }
+  function renderHistory() {
+    $('history').innerHTML = history.length ? history.map(item =>
+      `<div class="history"><span><strong>Demo call</strong><br><span class="label">${item.duration} connected</span></span><span class="positive">+${money(item.amount)}</span></div>`
+    ).join('') : '<div class="label">No demo calls yet. Try answering a simulated call.</div>';
+  }
+  $('answer').addEventListener('click',answer);
+  $('end').addEventListener('click',end);
+  $('reset').addEventListener('click',()=>{
+    if(active){clearInterval(interval);active=false;}
+    startedAt=0;elapsed=0;balance=0;calls=0;history=[];render();renderHistory();
+  });
+  render();
+})();
+</script>
+</body>
+</html>
