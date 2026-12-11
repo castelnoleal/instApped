@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ausome — Communication Assistant</title>
+<style>
+:root{--ink:#17243a;--muted:#607086;--bg:#f4f7fb;--line:#dce5ef;--blue:#345bd6}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+header{padding:20px max(18px,calc((100% - 1080px)/2));background:white;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.brand{font-weight:850;font-size:1.35rem;letter-spacing:-.04em}.tag,.muted{color:var(--muted);font-size:.88rem}
+main{max-width:1080px;margin:26px auto;padding:0 18px}.notice{background:#fff8e9;border:1px solid #f0dfb6;border-radius:14px;padding:14px 16px;margin-bottom:18px;font-size:.93rem}
+.layout{display:grid;grid-template-columns:1.1fr .9fr;gap:18px}.card{background:white;border:1px solid var(--line);border-radius:18px;padding:20px;box-shadow:0 5px 22px #263c5a0a}
+h1{font-size:1.65rem;line-height:1.2;margin:0 0 8px}h2{font-size:1.08rem;margin:0 0 10px}p{margin:6px 0 14px;color:var(--muted)}
+.video{position:relative;aspect-ratio:16/10;background:#101827;border-radius:14px;overflow:hidden;display:grid;place-items:center;color:white}
+video{width:100%;height:100%;object-fit:cover;display:none;transform:scaleX(-1)}.placeholder{text-align:center;padding:20px;max-width:330px}
+.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:13px}button{border:0;border-radius:11px;padding:11px 14px;font-weight:700;font-size:.93rem;cursor:pointer;background:var(--blue);color:white}
+button.secondary{background:#edf1fa;color:#263d78}.status{font-size:.85rem;color:var(--muted);margin-top:9px}
+.choices{display:grid;grid-template-columns:1fr 1fr;gap:9px}.choice{background:#f7f9fc;color:var(--ink);border:1px solid var(--line);text-align:left;min-height:62px}.choice.selected{border:2px solid var(--blue);background:#eef2ff}.choice small{display:block;color:var(--muted);font-weight:500}
+.panel{background:#f5f8fc;border:1px solid var(--line);border-radius:12px;padding:13px;margin:12px 0}.result{background:#eef2ff;border-radius:12px;padding:14px;margin-top:13px;min-height:72px}
+label{display:block;font-weight:650;margin:12px 0 5px}input,select{width:100%;padding:11px;border:1px solid var(--line);border-radius:10px;font:inherit}
+footer{font-size:.82rem;color:var(--muted);margin:20px 2px}
+@media(max-width:780px){.layout{grid-template-columns:1fr}.card{padding:16px}}
+</style></head>
+<body>
+<header><div><div class="brand">Ausome <span style="color:#345bd6">●</span></div><div class="tag">A communication-support companion</div></div><div class="tag">Camera optional · Local demo</div></header>
+<main>
+<div class="notice"><b>A gentle reminder:</b> Ausome does not read minds, diagnose autism, or determine feelings from appearance. Expressions and movements mean different things to different people. Suggestions are only prompts for a respectful check-in.</div>
+<div class="layout">
+<section class="card">
+<h1>Hello. Let’s communicate.</h1><p>Optional camera preview for exploring visual signals. No video is recorded or uploaded by this demo.</p>
+<div class="video"><video id="cam" autoplay playsinline muted></video><div class="placeholder" id="placeholder"><div style="font-size:2rem">◉</div><b>Camera is off</b><span class="muted" style="color:#cbd5e1">You can use all communication tools without turning it on.</span></div></div>
+<div class="actions"><button id="start">Turn on camera</button><button class="secondary" id="stop">Turn off</button></div><div class="status" id="camStatus" aria-live="polite">Camera access has not been requested.</div>
+<div class="panel"><b>Visual support (demo)</b><div class="muted">This prototype shows a camera preview only. It does not classify facial expressions, emotions, or body language. Any future analysis must be tested with autistic people and validated individually.</div></div>
+</section>
+<section class="card">
+<h2>What would you like to say?</h2><p>Tap a message. You can change it or choose more than one.</p>
+<div class="choices" id="choices">
+<button class="choice" data-msg="I need help.">🆘 I need help</button>
+<button class="choice" data-msg="I need a break.">🌿 I need a break</button>
+<button class="choice" data-msg="I feel overwhelmed.">🫧 I feel overwhelmed</button>
+<button class="choice" data-msg="I am confused.">❔ I am confused</button>
+<button class="choice" data-msg="Please give me more time.">⏳ More time</button>
+<button class="choice" data-msg="Please use simpler words.">💬 Simpler words</button>
+<button class="choice" data-msg="I want to stop.">✋ I want to stop</button>
+<button class="choice" data-msg="I want to keep going.">⭐ Keep going</button>
+</div>
+<div class="result" id="result" aria-live="polite"><b>Your message will appear here.</b><span class="muted">Choose one or more options above.</span></div>
+<div class="actions"><button id="speak">Speak message</button><button class="secondary" id="clear">Clear</button></div>
+<label for="custom">Or write your own message</label><input id="custom" placeholder="Type or edit a message…">
+<div class="actions"><button class="secondary" id="useCustom">Use my message</button></div>
+</section>
+</div>
+<section class="card" style="margin-top:18px">
+<h2>Personalise Ausome</h2><p>These settings are examples. A real version should be configured with the autistic person, respecting their preferences and consent.</p>
+<div class="layout">
+<div><label for="mode">Who is using Ausome?</label><select id="mode"><option>Autistic person</option><option>Parent or caregiver (with permission)</option><option>Teacher or support professional (with permission)</option></select></div>
+<div><label for="style">Preferred communication</label><select id="style"><option>Text and pictures</option><option>Spoken messages</option><option>Short, simple text</option><option>More detail</option><option>Sign or AAC support (future feature)</option></select></div>
+</div>
+<div class="status">Prototype only. Not a medical device or emergency service. In an urgent situation, contact a trusted person or local emergency services.</div>
+</section>
+<footer>Ausome is designed to support communication, not to make decisions about someone. Never use camera-based guesses to punish, restrain, diagnose, or override a person's own communication.</footer>
+</main>
+<script>
+const cam=document.getElementById('cam'), placeholder=document.getElementById('placeholder'), status=document.getElementById('camStatus');
+let stream=null, messages=[];
+document.getElementById('start').onclick=async()=>{try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user'},audio:false});cam.srcObject=stream;cam.style.display='block';placeholder.style.display='none';status.textContent='Camera is on. Video is displayed locally and is not recorded by this demo.'}catch(e){status.textContent='Camera unavailable or permission denied. You can still use the communication panel.'}};
+document.getElementById('stop').onclick=()=>{if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;cam.srcObject=null;cam.style.display='none';placeholder.style.display='block';status.textContent='Camera is off.'};
+function update(){const r=document.getElementById('result');r.innerHTML=messages.length?'<b>Your message:</b><div>'+messages.map(escapeHtml).join('<br>')+'</div>':'<b>Your message will appear here.</b><span class="muted">Choose one or more options above.</span>'}
+function escapeHtml(s){return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+document.querySelectorAll('.choice').forEach(b=>b.onclick=()=>{const m=b.dataset.msg;if(messages.includes(m)){messages=messages.filter(x=>x!==m);b.classList.remove('selected')}else{messages.push(m);b.classList.add('selected')}update()});
+document.getElementById('clear').onclick=()=>{messages=[];document.querySelectorAll('.choice').forEach(b=>b.classList.remove('selected'));document.getElementById('custom').value='';update()};
+document.getElementById('useCustom').onclick=()=>{const v=document.getElementById('custom').value.trim();if(v){messages=[v];document.querySelectorAll('.choice').forEach(b=>b.classList.remove('selected'));update()}};
+document.getElementById('speak').onclick=()=>{if(!messages.length){alert('Choose or write a message first.');return}if('speechSynthesis'in window){speechSynthesis.cancel();speechSynthesis.speak(new SpeechSynthesisUtterance(messages.join('. ')))}else{alert('Speech output is not supported in this browser.')}};
+</script></body></html>
