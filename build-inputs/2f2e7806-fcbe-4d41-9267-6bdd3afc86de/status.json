@@ -1,9 +1,17 @@
 {
   "buildId": "2f2e7806-fcbe-4d41-9267-6bdd3afc86de",
-  "status": "running",
-  "message": "Verifying generated APK and AAB",
-  "progress": 92,
+  "status": "success",
   "runId": 48842211887,
   "runUrl": "https://github.com/castelnoleal/instApped/actions/runs/48842211887",
-  "updatedAt": "2026-12-11T18:02:15Z"
+  "artifactId": 16552919039,
+  "artifactUrl": "https://github.com/castelnoleal/instApped/actions/runs/48842211887/artifacts/16552919039",
+  "buildApkUrl": "https://castel-app-factory-api.nolealtohka.workers.dev/download/2f2e7806-fcbe-4d41-9267-6bdd3afc86de/apk",
+  "buildAabUrl": "https://castel-app-factory-api.nolealtohka.workers.dev/download/2f2e7806-fcbe-4d41-9267-6bdd3afc86de/aab",
+  "testBuild": false,
+  "signing": false,
+  "testApkUrl": null,
+  "testAabUrl": null,
+  "apk": "Dapdash.apk",
+  "aab": "Dapdash.aab",
+  "updatedAt": "2026-12-11T18:02:24Z"
 }
