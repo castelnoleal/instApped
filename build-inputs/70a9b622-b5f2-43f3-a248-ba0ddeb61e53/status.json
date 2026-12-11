@@ -1,9 +1,17 @@
 {
   "buildId": "70a9b622-b5f2-43f3-a248-ba0ddeb61e53",
-  "status": "running",
-  "message": "Verifying generated APK and AAB",
-  "progress": 92,
+  "status": "success",
   "runId": 48779735138,
   "runUrl": "https://github.com/castelnoleal/instApped/actions/runs/48779735138",
-  "updatedAt": "2026-12-11T12:12:52Z"
+  "artifactId": 16521810953,
+  "artifactUrl": "https://github.com/castelnoleal/instApped/actions/runs/48779735138/artifacts/16521810953",
+  "buildApkUrl": "https://castel-app-factory-api.nolealtohka.workers.dev/download/70a9b622-b5f2-43f3-a248-ba0ddeb61e53/apk",
+  "buildAabUrl": "https://castel-app-factory-api.nolealtohka.workers.dev/download/70a9b622-b5f2-43f3-a248-ba0ddeb61e53/aab",
+  "testBuild": false,
+  "signing": false,
+  "testApkUrl": null,
+  "testAabUrl": null,
+  "apk": "Spampay.apk",
+  "aab": "Spampay.aab",
+  "updatedAt": "2026-12-11T12:12:59Z"
 }
