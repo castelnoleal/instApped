@@ -1,9 +1,17 @@
 {
   "buildId": "3920af31-cb9c-443a-85de-cc7dafc30ba0",
-  "status": "running",
-  "message": "Verifying generated APK and AAB",
-  "progress": 92,
+  "status": "success",
   "runId": 48932712203,
   "runUrl": "https://github.com/castelnoleal/instApped/actions/runs/48932712203",
-  "updatedAt": "2026-12-12T04:51:04Z"
+  "artifactId": 16599240607,
+  "artifactUrl": "https://github.com/castelnoleal/instApped/actions/runs/48932712203/artifacts/16599240607",
+  "buildApkUrl": "https://castel-app-factory-api.nolealtohka.workers.dev/download/3920af31-cb9c-443a-85de-cc7dafc30ba0/apk",
+  "buildAabUrl": "https://castel-app-factory-api.nolealtohka.workers.dev/download/3920af31-cb9c-443a-85de-cc7dafc30ba0/aab",
+  "testBuild": false,
+  "signing": false,
+  "testApkUrl": null,
+  "testAabUrl": null,
+  "apk": "TranspaResibo.apk",
+  "aab": "TranspaResibo.aab",
+  "updatedAt": "2026-12-12T04:51:09Z"
 }
