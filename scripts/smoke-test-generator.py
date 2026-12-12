@@ -112,6 +112,8 @@ def option_case():
             "internalHosts": ["accounts.example.com", "not a host"], "userAgentSuffix": "Check/1",
             "updateAlerts": True, "playUpdates": False, "updateFeedUrl": "https://example.com/app/update.json",
             "updateCheckHours": 500, "pageNotifications": True, "brandBadge": True,
+            "appLinks": False, "ratePrompt": True,
+            "contactButton": {"type": "whatsapp", "value": "+63 917 123 4567", "label": "Chat with us"},
         }), encoding="utf-8")
         env = os.environ.copy()
         env.update(BUILD_MANIFEST=str(manifest), BUILD_OUTPUT=str(output), SOURCE_FILE="", ICON_FILE="", SPLASH_FILE="")
@@ -127,6 +129,8 @@ def option_case():
             'START_URL = "http://plain.example.com/";',
             "UPDATE_ALERTS = true;", "PLAY_UPDATES = false;", 'UPDATE_FEED_URL = "https://example.com/app/update.json";',
             "UPDATE_CHECK_HOURS = 168;", "PAGE_NOTIFICATIONS = true;", "SPLASH_BADGE = true;",
+            "APP_LINKS = false;", "RATE_PROMPT = true;", 'CONTACT_TYPE = "whatsapp";',
+            'CONTACT_VALUE = "+63 917 123 4567";', 'CONTACT_LABEL = "Chat with us";',
         ):
             assert expected in text, f"generated MainActivity is missing: {expected}"
         manifest_xml = (output / "app" / "src" / "main" / "AndroidManifest.xml").read_text(encoding="utf-8")

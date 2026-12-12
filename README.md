@@ -137,6 +137,17 @@ On Google Play, the Data safety form should list **Device or other IDs** (collec
 
 Owner endpoints: `GET /admin/stats`, `GET|POST /admin/announcements`, `POST /admin/announcements/delete`, `GET|POST /admin/service`.
 
+### Update notices, feedback and the help center
+
+- **App update notice** (Console → News): set the newest version code of an app (for instApped itself, `com.instapped.app`). Its update feed, `GET /app-update/<package>`, is what built apps check (Settings → update alerts, with the feed URL `https://api.instapped.com/app-update/<package>`; the instApped presets already use it, checking every 6 hours). Only installs with a lower version code get the in-app notice and a phone notification, once per version; it clears after they update. An optional "must update below" version makes the notice impossible to dismiss for very old versions. Announcements marked "Also send as a phone notification" ride along in the same feed.
+- **Feedback** (Settings → Send feedback or report a problem): `POST /feedback`, at most 6 per hour per network, read in Console → Inbox (mark seen/done, reply by email, delete). Error cards and failed builds have a "Report this" button that fills in what happened.
+- **Help center**: the round Help button (glowing "Guide" for premium users). Free users get tips and answers plus the first two steps of the Google Play guide; premium users get every step, with ticks and a minimized mode to keep it handy while building. Console → News → Help center adds articles (`GET /help`); using a built-in article's ID (like `t-blank` or `g-test`) replaces it.
+- **Connection and errors**: an offline notice lists what still works and what needs internet and clears itself when the connection returns; errors explain why and what to do; builds show a percentage, the current phase and advice, then big download buttons or failure steps.
+- **Built apps**: a friendlier error screen with Try again, Wi-Fi settings and Open in browser (it stays up until a page really loads, so Android's own "Webpage not available" page never shows); maps, chat and social links open in their own apps; an optional floating contact button (WhatsApp, call, Messenger, email); an optional Google Play rating prompt.
+- **Downloadable HTML edition**: `node scripts/build-app-html.mjs [play-billing|play-lite]` writes `dist/instapped-app-<edition>.html`, a single file you can upload to instApped (Source → HTML or ZIP) with the Play preset to build the instApped app from it. The API accepts requests from the app's own pages (`https://appassets.androidplatform.net`). A new version means a new app release, so pair it with an App update notice.
+
+Public endpoints: `GET /app-update/<package>`, `GET /help`, `POST /feedback`. Owner endpoints: `GET|POST /admin/app-updates`, `POST /admin/app-updates/delete`, `GET /admin/feedback`, `POST /admin/feedback/update`, `POST /admin/feedback/delete`, `GET|POST /admin/help`, `POST /admin/help/delete`.
+
 ### Google Play Billing setup (Billing edition only)
 
 1. In Play Console → Monetize → Subscriptions, create the subscriptions `instapped_pro` and `instapped_business`. Give each one auto-renewing base plans with the IDs `monthly` and `annual`. Free-trial offers are optional; the app buys the base plan.

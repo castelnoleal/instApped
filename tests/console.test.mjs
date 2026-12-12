@@ -209,6 +209,6 @@ test("stats count codes, licenses, trials and live announcements", async () => {
   assert.deepEqual(s.codes, { total: 5, active: 2, redemptions: 3, disabled: 1 });
   assert.deepEqual(s.licenses, { website: 1, googlePlay: 2, complimentary: 1, trials: 1, revoked: 1 });
   assert.deepEqual(s.announcements, { total: 2, live: 1 });
-  assert.equal(s.revision, "instapped-console-v1");
+  assert.equal(s.revision, "instapped-help-v1");
   assert.equal(s.config.ownerToken, true);
 });

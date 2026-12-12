@@ -9,6 +9,7 @@ async function superviseBuild(env, context = {}) {
 
 import { handleMaster, handleConsole, isOwner, isOwnerSession, configStatus, adminIssue, adminRevoke, listLicenses } from "./owner.js";
 import { listAnnouncements, saveAnnouncement, deleteAnnouncement, publicAnnouncements, getService, setService, ownerStats } from "./announcements.js";
+import { listAppUpdates, saveAppUpdate, deleteAppUpdate, appUpdateFeed, submitFeedback, listFeedback, updateFeedback, deleteFeedback, listArticles, saveArticle, deleteArticle, publicArticles } from "./engagement.js";
 import { claimPlayPurchase } from "./play.js";
 import { trialStatus, trialNonce, startTrial } from "./trial.js";
 import { createCodes, listCodes, disableCode, redeemCode, updateCode } from "./codes.js";
@@ -24,7 +25,7 @@ const MAX_ICON_BASE64 = 8_000_000;
 const MAX_SPLASH_BASE64 = 11_000_000;
 const CHUNK_CHARS = 800_000;
 // Re-deploy to verify the live GitHub and signing secret configuration.
-const BUILD_BRIDGE_REVISION = "instapped-console-v1";
+const BUILD_BRIDGE_REVISION = "instapped-help-v1";
 const SIGNING_ACCESS_HEADER = "X-Castel-Signing-Access";
 
 async function signingTokenMatches(candidate, expected) {
@@ -45,6 +46,18 @@ function headers() {
   };
 }
 function reply(data, status=200) { return new Response(JSON.stringify(data), {status, headers: headers()}); }
+// Floating contact button in built apps: WhatsApp, call, Messenger or email.
+function cleanContact(c) {
+  if (!c || typeof c !== "object") return null;
+  const type = ["whatsapp", "call", "messenger", "email"].includes(c.type) ? c.type : "";
+  const value = String(c.value || "").trim().slice(0, 120);
+  if (!type || !value) return null;
+  if ((type === "whatsapp" || type === "call") && !/^\+?[0-9 ()-]{6,20}$/.test(value)) return null;
+  if (type === "email" && !/^[^\s@"]+@[^\s@"]+\.[^\s@"]+$/.test(value)) return null;
+  if (type === "messenger" && !/^[A-Za-z0-9.]{3,80}$/.test(value)) return null;
+  const label = String(c.label || "").replace(/["\\<>]/g, "").trim().slice(0, 24);
+  return { type, value, label };
+}
 function validPkg(v) { return typeof v === "string" && /^[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*)+$/.test(v); }
 function normalizeWebsiteUrl(v) { try { let raw=String(v||"").trim(); if (!raw) return null; if (!/^[a-z][a-z0-9+.-]*:\/\//i.test(raw)) raw=`https://${raw}`; const u=new URL(raw); return (u.protocol === "https:" || u.protocol === "http:") ? u.href : null; } catch { return null; } }
 function b64utf8(text) {
@@ -108,8 +121,26 @@ async function putFile(env, path, contentBase64, message, branch="main") {
 }
 async function getFile(env, path, ref="main") { return gh(env, repoPath(env, path) + "?ref=" + encodeURIComponent(ref)); }
 
+// Browser origins allowed to call the API with CORS: the website, and the
+// instApped app's own pages when its HTML is bundled inside the Android app.
+const ALLOWED_ORIGINS = new Set([ORIGIN, "https://appassets.androidplatform.net"]);
+export function withOrigin(response, request) {
+  const origin = request.headers.get("Origin") || "";
+  if (!origin || origin === ORIGIN || !ALLOWED_ORIGINS.has(origin)) return response;
+  if (response.headers.get("Access-Control-Allow-Origin") !== ORIGIN) return response;
+  const out = new Response(response.body, response);
+  out.headers.set("Access-Control-Allow-Origin", origin);
+  return out;
+}
+
 export default {
   async fetch(request, env) {
+    return withOrigin(await handle(request, env), request);
+  }
+};
+
+async function handle(request, env) {
+  {
     const u = new URL(request.url);
     if (request.method === "OPTIONS") return new Response(null,{status:204,headers:headers()});
     if (u.pathname === "/health" && request.method === "GET") {
@@ -159,7 +190,16 @@ export default {
         if (u.pathname === "/admin/announcements/delete" && request.method === "POST") return reply({ ok: true, ...(await deleteAnnouncement(env, b)) });
         if (u.pathname === "/admin/service" && request.method === "GET") return reply({ ok: true, service: await getService(env) });
         if (u.pathname === "/admin/service" && request.method === "POST") return reply({ ok: true, service: await setService(env, b) });
-        if (u.pathname === "/admin/stats" && request.method === "GET") return reply({ ok: true, revision: BUILD_BRIDGE_REVISION, config: configStatus(env), ...(await ownerStats(env)) });
+        if (u.pathname === "/admin/stats" && request.method === "GET") { const fb = await listFeedback(env, { limit: 200 }).catch(() => ({ unread: 0 })); return reply({ ok: true, revision: BUILD_BRIDGE_REVISION, config: configStatus(env), ...(await ownerStats(env)), feedback: { unread: fb.unread || 0 } }); }
+        if (u.pathname === "/admin/app-updates" && request.method === "GET") return reply({ ok: true, ...(await listAppUpdates(env)) });
+        if (u.pathname === "/admin/app-updates" && request.method === "POST") return reply({ ok: true, ...(await saveAppUpdate(env, b.update || b)) });
+        if (u.pathname === "/admin/app-updates/delete" && request.method === "POST") return reply({ ok: true, ...(await deleteAppUpdate(env, b)) });
+        if (u.pathname === "/admin/feedback" && request.method === "GET") return reply({ ok: true, ...(await listFeedback(env)) });
+        if (u.pathname === "/admin/feedback/update" && request.method === "POST") return reply({ ok: true, ...(await updateFeedback(env, b)) });
+        if (u.pathname === "/admin/feedback/delete" && request.method === "POST") return reply({ ok: true, ...(await deleteFeedback(env, b)) });
+        if (u.pathname === "/admin/help" && request.method === "GET") return reply({ ok: true, ...(await listArticles(env)) });
+        if (u.pathname === "/admin/help" && request.method === "POST") return reply({ ok: true, ...(await saveArticle(env, b.article || b)) });
+        if (u.pathname === "/admin/help/delete" && request.method === "POST") return reply({ ok: true, ...(await deleteArticle(env, b)) });
       } catch (e) { return reply({ ok: false, error: e.message || "Owner action failed." }, e.status || 500); }
       return reply({ ok: false, error: "Endpoint not found." }, 404);
     }
@@ -193,6 +233,24 @@ export default {
     if (u.pathname === "/announcements" && request.method === "GET") {
       const out = await publicAnnouncements(env, { edition: u.searchParams.get("edition"), plan: u.searchParams.get("plan") }).catch(() => ({ ok: true, announcements: [], service: { buildsPaused: false, message: "" } }));
       return new Response(JSON.stringify(out), { status: 200, headers: { ...headers(), "Access-Control-Allow-Origin": "*", "Cache-Control": "public, max-age=15" } });
+    }
+    // Update feed for apps built with instApped (the Android app's update checker reads it).
+    const feedMatch = u.pathname.match(/^\/app-update\/([a-z0-9_.]{3,150}?)(?:\.json)?$/i);
+    if (feedMatch && request.method === "GET") {
+      const out = await appUpdateFeed(env, feedMatch[1]).catch(() => ({ ok: true, versionCode: 0 }));
+      return new Response(JSON.stringify(out), { status: 200, headers: { ...headers(), "Access-Control-Allow-Origin": "*", "Cache-Control": "public, max-age=60" } });
+    }
+    // Help articles added by the owner (shown next to the factory's built-in ones).
+    if (u.pathname === "/help" && request.method === "GET") {
+      const out = await publicArticles(env).catch(() => ({ ok: true, articles: [] }));
+      return new Response(JSON.stringify(out), { status: 200, headers: { ...headers(), "Access-Control-Allow-Origin": "*", "Cache-Control": "public, max-age=60" } });
+    }
+    // Bug reports, ideas and questions from Settings → Feedback.
+    if (u.pathname === "/feedback" && request.method === "POST") {
+      try {
+        const b = await request.json().catch(() => ({}));
+        return reply(await submitFeedback(env, b, { ip: request.headers.get("CF-Connecting-IP") || "unknown" }));
+      } catch (e) { return reply({ ok: false, error: e.message || "Couldn't send your report.", ...(e.code ? { code: e.code } : {}) }, e.status || 500); }
     }
     // The top banner ad, set by the owner in the master edition. Public; empty when unset.
     if (u.pathname === "/ad" && request.method === "GET") {
@@ -340,7 +398,7 @@ export default {
         if (iconBase64) for (let i=0;i<iconBase64.length;i+=CHUNK_CHARS) iconChunks.push(iconBase64.slice(i,i+CHUNK_CHARS));
         const splashChunks = [];
         if (splashMode === "art") for (let i=0;i<splashBase64.length;i+=CHUNK_CHARS) splashChunks.push(splashBase64.slice(i,i+CHUNK_CHARS));
-        const manifest = {buildId, projectId, previousBuildId: /^[0-9a-f-]{36}$/i.test(previousBuildId) ? previousBuildId : "", appName, packageName, versionName, versionCode, sourceMode: sourceType, orientation: b.orientation || "unspecified", sourceType: sourceType === "website" ? "HTTPS website" : (sourceFileName.toLowerCase().endsWith(".zip") ? "Uploaded HTML/ZIP" : "Uploaded HTML"), sourceFileName, sourceUrl: websiteUrl, backNavigation: Boolean(b.backNavigation), zoom: Boolean(b.zoom), fullscreen: Boolean(b.fullscreen), externalLinks: Boolean(b.externalLinks), offlineStorage: Boolean(b.offlineStorage), autoUpdate: Boolean(b.autoUpdate), cacheMode: ["off","standard","offline","aggressive"].includes(String(b.cacheMode || "standard").toLowerCase()) ? String(b.cacheMode || "standard").toLowerCase() : "standard", signing, sourceChunkCount: chunks.length, iconChunkCount: iconChunks.length, iconFileName, splashChunkCount: splashChunks.length, splashFileName: splashMode === "art" ? splashFileName : "", splashMode, splashFit, splashMinMs, splashBackground, themeColor, tier, brandBadge: tier === "free", pullToRefresh: Boolean(b.pullToRefresh), keepAwake: Boolean(b.keepAwake), allowLocation: Boolean(b.allowLocation), allowCamera: Boolean(b.allowCamera), allowMicrophone: Boolean(b.allowMicrophone), allowCleartext: Boolean(b.allowCleartext), ...(b.mediaPlayer === true ? { mediaPlayer: true } : {}), updateAlerts: Boolean(b.updateAlerts), playUpdates: b.playUpdates !== false, updateFeedUrl, updateCheckHours, pageNotifications: Boolean(b.pageNotifications), playBilling: Boolean(b.playBilling), ...(b.deviceTrust === true && tierInfo.owner ? { deviceTrust: true } : {}), internalHosts, userAgentSuffix, testBuild, aiSupervisor: ai.enabled ? {enabled:true,model:ai.model,reason:ai.reason} : {enabled:false,reason:ai.reason}, createdAt: new Date().toISOString()};
+        const manifest = {buildId, projectId, previousBuildId: /^[0-9a-f-]{36}$/i.test(previousBuildId) ? previousBuildId : "", appName, packageName, versionName, versionCode, sourceMode: sourceType, orientation: b.orientation || "unspecified", sourceType: sourceType === "website" ? "HTTPS website" : (sourceFileName.toLowerCase().endsWith(".zip") ? "Uploaded HTML/ZIP" : "Uploaded HTML"), sourceFileName, sourceUrl: websiteUrl, backNavigation: Boolean(b.backNavigation), zoom: Boolean(b.zoom), fullscreen: Boolean(b.fullscreen), externalLinks: Boolean(b.externalLinks), offlineStorage: Boolean(b.offlineStorage), autoUpdate: Boolean(b.autoUpdate), cacheMode: ["off","standard","offline","aggressive"].includes(String(b.cacheMode || "standard").toLowerCase()) ? String(b.cacheMode || "standard").toLowerCase() : "standard", signing, sourceChunkCount: chunks.length, iconChunkCount: iconChunks.length, iconFileName, splashChunkCount: splashChunks.length, splashFileName: splashMode === "art" ? splashFileName : "", splashMode, splashFit, splashMinMs, splashBackground, themeColor, tier, brandBadge: tier === "free", pullToRefresh: Boolean(b.pullToRefresh), keepAwake: Boolean(b.keepAwake), allowLocation: Boolean(b.allowLocation), allowCamera: Boolean(b.allowCamera), allowMicrophone: Boolean(b.allowMicrophone), allowCleartext: Boolean(b.allowCleartext), ...(b.mediaPlayer === true ? { mediaPlayer: true } : {}), updateAlerts: Boolean(b.updateAlerts), playUpdates: b.playUpdates !== false, updateFeedUrl, updateCheckHours, pageNotifications: Boolean(b.pageNotifications), playBilling: Boolean(b.playBilling), appLinks: b.appLinks !== false, contactButton: cleanContact(b.contactButton), ratePrompt: Boolean(b.ratePrompt), ...(b.deviceTrust === true && tierInfo.owner ? { deviceTrust: true } : {}), internalHosts, userAgentSuffix, testBuild, aiSupervisor: ai.enabled ? {enabled:true,model:ai.model,reason:ai.reason} : {enabled:false,reason:ai.reason}, createdAt: new Date().toISOString()};
         await putFile(env, `${base}/manifest.json`, b64utf8(JSON.stringify(manifest,null,2)), `Queue build ${buildId} manifest`, buildBranch);
         await putFile(env, `${base}/status.json`, b64utf8(JSON.stringify({buildId,status:"queued",testBuild,aiSupervisor:manifest.aiSupervisor,updatedAt:new Date().toISOString()})), `Queue build ${buildId} status`, buildBranch);
         for (let i=0;i<chunks.length;i++) await putFile(env, `${base}/source-${String(i).padStart(4,"0")}.bin`, chunks[i], `Queue build ${buildId} source ${i+1}/${chunks.length}`, buildBranch);
@@ -393,4 +451,4 @@ export default {
     }
     return reply({ok:false,error:"Endpoint not found."},404);
   }
-};
+}
