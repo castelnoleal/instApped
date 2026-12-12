@@ -88,6 +88,15 @@ def lock_viewport_files(assets):
     return changed
 
 
+def clean_local_domain(raw):
+    """A plain host name like create.instapped.com, or "" (invalid ones are ignored)."""
+    host = str(raw or "").strip().lower().rstrip(".")
+    host = re.sub(r"^https?://", "", host).split("/")[0]
+    if not re.fullmatch(r"(?=.{4,253}$)([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}", host):
+        return ""
+    return host
+
+
 def clean_contact(raw):
     """Floating contact button: WhatsApp, call, Messenger or email. Anything invalid turns it off."""
     empty = {"type": "", "value": "", "label": ""}
@@ -546,6 +555,10 @@ def generate():
     except (TypeError, ValueError):
         check_hours = 12
     contact = clean_contact(cfg.get("contactButton"))
+    # Only apps built from HTML/ZIP may serve their files under another address;
+    # website apps always use the private local address.
+    local_host = clean_local_domain(cfg.get("localDomain")) if not web_source else ""
+    local_host = local_host or "appassets.androidplatform.net"
     java_options = {
         "OFFLINE_STORAGE": java_bool(cfg.get("offlineStorage", False)),
         "AUTO_UPDATE": java_bool(cfg.get("autoUpdate", False)),
@@ -582,6 +595,7 @@ def generate():
         "CONTACT_VALUE": java_string(contact["value"]),
         "CONTACT_LABEL": java_string(contact["label"]),
         "RATE_PROMPT": java_bool(cfg.get("ratePrompt", False)),
+        "LOCAL_HOST": java_string(local_host),
     }
 
     java_root = output / "app" / "src" / "main" / "java"
@@ -592,7 +606,7 @@ def generate():
         content = source.read_text(encoding="utf-8")
         content = re.sub(r"^package\s+[^;]+;", f"package {package_name};", content, count=1, flags=re.MULTILINE)
         # Local sites are served from the host root, like a normal web host.
-        target_url = source_url if web_source else "https://appassets.androidplatform.net/"
+        target_url = source_url if web_source else f"https://{local_host}/"
         java_url = target_url.replace("\\", "\\\\").replace('"', '\\"')
         content = content.replace("__TARGET_URL__", java_url)
         if source.name == "MainActivity.java":

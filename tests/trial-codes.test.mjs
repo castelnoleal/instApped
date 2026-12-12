@@ -301,3 +301,53 @@ test("the ad endpoint still answers without the store", async () => {
   assert.equal((await getAd()).json.ad, null);
   assert.equal((await owner("/admin/ad", { ad: { title: "x" } })).status, 503);
 });
+
+test("a phone's promo-code license comes back after an update or reinstall", async () => {
+  const code = (await owner("/admin/codes", { plan: "pro", days: 30, maxUses: 5, code: "KEEP-ME" })).json.codes[0].code;
+  assert.equal((await call("/license/restore", { device: device("x") })).json.found, false, "nothing to restore yet");
+  const r = await call("/license/redeem", { code, device: device("x") });
+  assert.equal(r.status, 200);
+  const back = await call("/license/restore", { device: device("x") });
+  assert.equal(back.json.found, true);
+  assert.equal(back.json.key, r.json.key, "the same license, with the same end date");
+  assert.equal(back.json.exp, r.json.exp);
+  assert.equal(back.json.plan, "pro");
+  assert.equal((await call("/license/restore", { device: device("other") })).json.found, false, "other phones get nothing");
+  assert.equal((await call("/license/restore", {})).json.found, false, "browsers without a phone ID get nothing");
+  const lic = await verifyLicense(SECRET, r.json.key);
+  await owner("/admin/revoke", { ref: lic.ref });
+  assert.equal((await call("/license/restore", { device: device("x") })).json.found, false, "revoked licenses don't come back");
+});
+
+test("a better promo replaces the remembered one; a lesser one doesn't", async () => {
+  const biz = (await owner("/admin/codes", { plan: "business", days: 30, code: "BIZ-30" })).json.codes[0].code;
+  const pro = (await owner("/admin/codes", { plan: "pro", days: 365, code: "PRO-365" })).json.codes[0].code;
+  await call("/license/redeem", { code: biz, device: device("y") });
+  await call("/license/redeem", { code: pro, device: device("y") });
+  assert.equal((await call("/license/restore", { device: device("y") })).json.plan, "business");
+});
+
+test("only HTML builds may keep another address's data (localDomain)", async () => {
+  const puts = [];
+  globalThis.fetch = async (url, opt = {}) => {
+    url = String(url);
+    if (url.startsWith("https://api.github.com")) {
+      if (url.includes("/git/ref/heads/main")) return new Response(JSON.stringify({ object: { sha: "abc" } }), { status: 200 });
+      if (opt.method === "PUT") puts.push({ path: url.split("/contents/")[1], body: JSON.parse(opt.body) });
+      return new Response("{}", { status: 201 });
+    }
+    throw new Error("unexpected fetch " + url);
+  };
+  const manifest = () => JSON.parse(Buffer.from(puts.find((p) => p.path.endsWith("manifest.json")).body.content, "base64").toString());
+  const html = Buffer.from("<!doctype html><title>x</title><p>hi</p>").toString("base64");
+  const base = { appName: "instApped", packageName: "com.instapped.create", versionName: "1.1.0", versionCode: 4 };
+  let r = await worker.fetch(new Request("https://api.instapped.com/build", { method: "POST", body: JSON.stringify({ ...base, sourceMode: "html", sourceBase64: html, sourceFileName: "instapped-app.html", localDomain: "https://Create.instapped.com/" }) }), env);
+  assert.equal(r.status, 202, await r.clone().text());
+  assert.equal(manifest().localDomain, "create.instapped.com");
+  puts.length = 0;
+  r = await worker.fetch(new Request("https://api.instapped.com/build", { method: "POST", body: JSON.stringify({ ...base, sourceMode: "html", sourceBase64: html, sourceFileName: "a.html", localDomain: "not a domain" }) }), env);
+  assert.equal(manifest().localDomain, undefined, "invalid addresses are dropped");
+  puts.length = 0;
+  r = await worker.fetch(new Request("https://api.instapped.com/build", { method: "POST", body: JSON.stringify({ ...base, sourceMode: "website", sourceUrl: "https://create.instapped.com/", localDomain: "create.instapped.com" }) }), env);
+  assert.equal(manifest().localDomain, undefined, "website apps never get it");
+});

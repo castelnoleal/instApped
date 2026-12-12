@@ -146,7 +146,11 @@ Owner endpoints: `GET /admin/stats`, `GET|POST /admin/announcements`, `POST /adm
 - **Built apps**: a friendlier error screen with Try again, Wi-Fi settings and Open in browser (it stays up until a page really loads, so Android's own "Webpage not available" page never shows); maps, chat and social links open in their own apps; an optional floating contact button (WhatsApp, call, Messenger, email); an optional Google Play rating prompt.
 - **Downloadable HTML edition**: `node scripts/build-app-html.mjs [play-billing|play-lite]` writes `dist/instapped-app-<edition>.html`, a single file you can upload to instApped (Source → HTML or ZIP) with the Play preset to build the instApped app from it. The API accepts requests from the app's own pages (`https://appassets.androidplatform.net`). A new version means a new app release, so pair it with an App update notice.
 
-Public endpoints: `GET /app-update/<package>`, `GET /help`, `POST /feedback`. Owner endpoints: `GET|POST /admin/app-updates`, `POST /admin/app-updates/delete`, `GET /admin/feedback`, `POST /admin/feedback/update`, `POST /admin/feedback/delete`, `GET|POST /admin/help`, `POST /admin/help/delete`.
+- **Premium that stays**: a promo code's license is kept on the device (local storage, IndexedDB and a cookie), so it survives refreshes. In apps that can identify the phone (presets with `trust`), the server also remembers the phone's promo license (`devlic:`), and `POST /license/restore {device}` brings it back after a reinstall or cleared data (never if revoked or expired).
+- **Same data after moving to the HTML edition**: an app built from HTML can serve its files under the website address an earlier version loaded (Source → "Moving from a website app? Keep its data", manifest `localDomain`, website apps never). Storage belongs to the address, so the update keeps people's projects, promo codes and settings. instApped's HTML edition carries `localDomain: create.instapped.com` and fills it in when uploaded.
+- **Prices in the Play app**: until Google Play subscriptions exist, the Play edition shows the regular prices (converted to the local currency) instead of empty ones.
+
+Public endpoints: `GET /app-update/<package>`, `GET /help`, `POST /feedback`. `POST /license/restore`. Owner endpoints: `GET|POST /admin/app-updates`, `POST /admin/app-updates/delete`, `GET /admin/feedback`, `POST /admin/feedback/update`, `POST /admin/feedback/delete`, `GET|POST /admin/help`, `POST /admin/help/delete`.
 
 ### Google Play Billing setup (Billing edition only)
 

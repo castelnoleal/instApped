@@ -448,6 +448,10 @@ textarea.inp{min-height:110px;font:12.5px/1.5 ui-monospace,Menlo,Consolas,monosp
     <div class="seg" data-k="stype"><button data-v="file" class="on">HTML or ZIP</button><button data-v="url">Website</button></div>
     <div id="s-file">
       <label class="drop" id="drop"><b id="dropT">Tap to upload your app</b><span id="dropS">HTML, HTM or ZIP</span><input type="file" id="srcFile" accept=".html,.htm,.zip"></label>
+      <details class="adv" id="ldBox" style="margin-top:12px"><summary style="cursor:pointer;font-size:13.5px;font-weight:600">Moving from a website app? Keep its data</summary>
+        <label class="f" style="margin-top:10px">Website address this app used before (optional)<input type="text" data-k="ldomain" inputmode="url" autocapitalize="none" spellcheck="false" placeholder="e.g. shop.example.com"></label>
+        <p class="sub" style="font-size:13px;margin:0">If an earlier version of this app (same package ID) opened your website, enter that address. The new version then keeps everything people saved in it: logins, settings and data. Leave it empty for a new app.</p>
+      </details>
     </div>
     <div id="s-url" hidden>
       <label class="f">Website address<input type="text" inputmode="url" data-k="url" placeholder="example.com"></label>
@@ -952,7 +956,7 @@ function base64Blob(data,type){const raw=atob(data),bytes=new Uint8Array(raw.len
 const isZipName=n=>/\.zip$/i.test(n||"");
 const storedInDb=p=>!!(p&&p.fileName&&(isZipName(p.fileName)||p.htmlInDb));
 
-function blank(){return{id:"p"+Date.now().toString(36),name:"",pkg:"",vname:"1.0.0",vcode:1,orient:"auto",back:true,zoom:false,full:false,ext:true,stype:"file",html:"",fileName:"",url:"",icon:"",offline:true,update:true,cache:"std",sign:false,status:"draft",updated:Date.now(),hosts:"",ptr:false,awake:false,cam:false,mic:false,loc:false,music:false,http:false,upd:false,playupd:true,feed:"",feedh:"12",pnotif:false,gbill:false,whatsnew:"",devName:"",devEmail:"",devSite:"",privUrl:"",cat:"",hasAds:"no",shortDesc:"",fullDesc:"",pAcct:false,pAnalytics:false,pPay:false,pContent:false,ua:"",splash:"icon",sfit:"cover",sbg:"#080B14",smin:"600",theme:"#080B14",splashName:"",splashW:0,splashH:0,appLinks:true,ctype:"",cval:"",clabel:"",rate:false}}
+function blank(){return{id:"p"+Date.now().toString(36),name:"",pkg:"",vname:"1.0.0",vcode:1,orient:"auto",back:true,zoom:false,full:false,ext:true,stype:"file",html:"",fileName:"",url:"",icon:"",offline:true,update:true,cache:"std",sign:false,status:"draft",updated:Date.now(),hosts:"",ptr:false,awake:false,cam:false,mic:false,loc:false,music:false,http:false,upd:false,playupd:true,feed:"",feedh:"12",pnotif:false,gbill:false,whatsnew:"",devName:"",devEmail:"",devSite:"",privUrl:"",cat:"",hasAds:"no",shortDesc:"",fullDesc:"",pAcct:false,pAnalytics:false,pPay:false,pContent:false,ua:"",splash:"icon",sfit:"cover",sbg:"#080B14",smin:"600",theme:"#080B14",splashName:"",splashW:0,splashH:0,appLinks:true,ctype:"",cval:"",clabel:"",rate:false,ldomain:""}}
 const HEX=/^#[0-9a-f]{6}$/i;
 const splashKey=id=>id+":splash";
 let splashURL="";
@@ -1062,6 +1066,8 @@ async function takeFile(f){
   if(zip||big){try{await putZip(S.id,f)}catch(e){return toast(zip?"Could not save this ZIP on your device. Try a smaller file or another browser.":"Could not save this HTML on your device. Try another browser.")}}
   else {try{await delZip(S.id)}catch{}}
   srcFile=f;S.fileName=f.name;S.html=(zip||big)?"":await f.text();S.htmlInDb=big;
+  // instApped's own HTML edition says which address it replaces, so people keep their data.
+  if(!zip){try{const head=(S.html||await f.slice(0,4000).text()).slice(0,4000);const m=head.match(/window\.INSTAPPED_BUNDLE=(\{[^<]*?\});/);const ld=m&&JSON.parse(m[1]).localDomain;if(ld&&!S.ldomain){S.ldomain=ld;$("#ldBox").open=true;setTimeout(()=>toast("Set to keep the data of "+ld+", so people keep their projects and premium after updating"),1200)}}catch{}}
   if(!S.name){S.name=niceName(f.name);if(!pkgTouched)S.pkg=suggestPkg(S.name)}
   bind();persist();await analyze(true);runCheck();preview(true);
   toast(zip?"ZIP saved for this project":"HTML added");
@@ -1363,6 +1369,7 @@ function checks(){
     if(f&&S.lastBuiltCode&&+S.vcode>S.lastBuiltCode)add("Update feed","ok","After this build, download the update feed and upload it so existing users are notified.",3);
   }
   if(S.cam||S.mic||S.loc)add("Permissions","ok","Requests "+[S.cam&&"camera",S.mic&&"microphone",S.loc&&"location"].filter(Boolean).join(", ")+". Google Play may ask you to explain why in the Data safety form.",1);
+  if(S.stype==="file"&&String(S.ldomain||"").trim()){const ok=/^(?=.{4,253}$)([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/i.test(String(S.ldomain).trim().replace(/^https?:\/\//i,"").split("/")[0]);add("Keeps data from",ok?"ok":"fail",ok?"":"Enter a plain website address like shop.example.com, or leave it empty.",0)}
   if(S.ctype){const v=String(S.cval||"").trim(),re={whatsapp:/^\+?[0-9 ()-]{6,20}$/,call:/^\+?[0-9 ()-]{6,20}$/,messenger:/^[A-Za-z0-9.]{3,80}$/,email:/^[^\s@"]+@[^\s@"]+\.[^\s@"]+$/}[S.ctype];const ok=!!re&&re.test(v);add("Contact button",ok?"ok":"fail",ok?"":"Enter a valid "+({whatsapp:"WhatsApp number with the country code",call:"phone number",messenger:"Facebook page username",email:"email address"})[S.ctype]+" for the contact button, or turn it off.",1)}
   if(S.music)add("Music player","ok","Adds access to the device's music and a media playback service. In Play Console, declare the foreground service as \"Media playback\"."+(S.stype==="url"?" Your website must use window.CastelMedia for this to do anything.":""),1);
   if(S.cache==="aggr"&&S.stype==="url")add("Cache mode","warn","Aggressive caching may show old content from your live site.",3);
@@ -1424,7 +1431,7 @@ $("#buildBtn").onclick=async()=>{
       themeColor:HEX.test(S.theme)?S.theme:"#080B14",splashBackground:HEX.test(S.sbg)?S.sbg:"#080B14",
       splashMode:S.splash==="art"&&S.splashName?"art":"icon",splashFit:S.sfit==="contain"?"contain":"cover",splashMinMs:Number(S.smin)||0,
       splashFileName:"",splashBase64:"",
-      pullToRefresh:Boolean(S.ptr),keepAwake:Boolean(S.awake),allowCamera:Boolean(S.cam),allowMicrophone:Boolean(S.mic),allowLocation:Boolean(S.loc),...(S.music?{mediaPlayer:true}:{}),allowCleartext:Boolean(S.http),updateAlerts:Boolean(S.upd),playUpdates:S.playupd!==false,updateFeedUrl:S.upd?String(S.feed||"").trim():"",updateCheckHours:Number(S.feedh)||12,pageNotifications:Boolean(S.pnotif),playBilling:Boolean(S.gbill),appLinks:S.appLinks!==false,contactButton:S.ctype&&String(S.cval||"").trim()?{type:S.ctype,value:String(S.cval).trim(),label:String(S.clabel||"").trim()}:null,ratePrompt:Boolean(S.rate),...(S.trust===true?{deviceTrust:true}:{}),
+      pullToRefresh:Boolean(S.ptr),keepAwake:Boolean(S.awake),allowCamera:Boolean(S.cam),allowMicrophone:Boolean(S.mic),allowLocation:Boolean(S.loc),...(S.music?{mediaPlayer:true}:{}),allowCleartext:Boolean(S.http),updateAlerts:Boolean(S.upd),playUpdates:S.playupd!==false,updateFeedUrl:S.upd?String(S.feed||"").trim():"",updateCheckHours:Number(S.feedh)||12,pageNotifications:Boolean(S.pnotif),playBilling:Boolean(S.gbill),appLinks:S.appLinks!==false,localDomain:S.stype==="file"?String(S.ldomain||"").trim():"",contactButton:S.ctype&&String(S.cval||"").trim()?{type:S.ctype,value:String(S.cval).trim(),label:String(S.clabel||"").trim()}:null,ratePrompt:Boolean(S.rate),...(S.trust===true?{deviceTrust:true}:{}),
       internalHosts:String(S.hosts||"").split(",").map(h=>h.trim().replace(/^https?:\/\//i,"").split("/")[0].toLowerCase()).filter(h=>/^(?=.{1,253}$)([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/.test(h)),
       userAgentSuffix:String(S.ua||"").trim()
     };
@@ -1874,6 +1881,18 @@ function takeTrial(d){
   // Use the trial's key only when there's no better license on this phone.
   if(d.active&&d.key&&basePlan()==="free"){LIC={key:d.key,plan:d.plan,exp:d.exp,owner:LIC.owner,checked:Date.now(),trial:true};saveLic()}
   applyPlanUI()}
+/** Brings back this phone's promo-code license (after an update, reinstall or cleared data). */
+async function restoreFromPhone(){
+  if(!TRUST||EDITION==="master")return;
+  if(LIC.key&&LIC.exp>Date.now()&&!LIC.trial)return;
+  try{
+    const d=await svc("/license/restore",{device:await deviceId()});
+    if(d.found&&d.key&&(!LIC.key||LIC.trial||LIC.exp<=Date.now()||rankOf(d.plan)>rankOf(LIC.plan))){
+      LIC={key:d.key,plan:d.plan,exp:d.exp,owner:LIC.owner,checked:Date.now(),trial:false};saveLic();applyPlanUI();
+      toast("Welcome back: instApped "+d.name+" from your promo code is active "+(d.lifetime?"for life":"until "+fmtDay(d.exp)));
+    }
+  }catch{}
+}
 async function trialCheck(){
   if(!TRUST||EDITION==="master")return;
   try{takeTrial(await svc("/trial/status",{device:await deviceId()}))}catch{TRIAL.state="error";renderTrial()}}
@@ -1991,7 +2010,9 @@ function passCard(p){
     <ul class="feat">${p.features.map(f=>`<li>${esc(f)}</li>`).join("")}</ul>${btn}</div>`;
 }
 function renderPlans(){
-  if(EDITION==="play-billing")return renderPlayPlans();
+  // The Play app shows Google Play's own prices once its subscriptions exist;
+  // until then (or if Play can't answer) it shows the regular prices.
+  if(EDITION==="play-billing"&&GB.products.length)return renderPlayPlans();
   const box=$("#planCards");if(!box)return;const cur=planNow();
   // No online checkout: paid plans are unlocked with a promo code or license key.
   const ordered=PLANS.plans;
@@ -2061,10 +2082,10 @@ function gbOffer(plan,period){
   return {productId:prod.productId,offerToken:pick.offerToken,price:r.price,trial:pick.phases.length>1&&first.priceMicros===0?first.period:""};
 }
 async function gbLoad(){
-  if(!window.CastelBilling){GB.error="Google Play Billing isn't available on this device.";return renderPlayPlans()}
+  if(!window.CastelBilling){GB.error="Google Play Billing isn't available on this device.";return renderPlans()}
   try{const d=await gbCall("products",JSON.stringify(Object.values(GP_PRODUCTS)));GB.products=d.products||[];GB.loaded=true;GB.error=GB.products.length?"":"Plans aren't available in Google Play yet."}
   catch(e){GB.error=e.message}
-  renderPlayPlans();
+  renderPlans();
 }
 const isoPeriod=p=>({P1W:"1 week",P3D:"3 days",P7D:"7 days",P14D:"14 days",P1M:"1 month",P3M:"3 months",P1Y:"1 year"})[p]||p;
 function renderPlayPlans(){
@@ -2950,7 +2971,7 @@ addEventListener("online",()=>scheduleCheck());
   if(EDITION==="master")verifyLicenseKey(LIC.key,{quiet:true});
   else if(LIC.key||ownerToken()){if(Date.now()-LIC.checked>6*3600e3||ownerToken())verifyLicenseKey(LIC.key,{quiet:true})}
   // Play app: restore this phone's trial after a reinstall, or learn that it has ended.
-  trialCheck();
+  restoreFromPhone().finally(trialCheck);
   // Play Billing: quietly pick up renewals, reinstalls and purchases from another device.
   if(EDITION==="play-billing"&&window.CastelBilling&&(planNow()==="free"||LIC.exp-Date.now()<3*86400e3||Date.now()-LIC.checked>24*3600e3))gbRestore({quiet:true}).catch(()=>{});
   const cur=localStorage.getItem(KEY.cur),last=P.find(p=>p.id===cur);

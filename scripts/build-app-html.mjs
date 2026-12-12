@@ -23,7 +23,11 @@ let commit = "";
 try { commit = execSync("git rev-parse --short HEAD", { cwd: root }).toString().trim(); } catch {}
 const d = new Date();
 const version = `${d.getUTCFullYear()}.${String(d.getUTCMonth() + 1).padStart(2, "0")}.${String(d.getUTCDate()).padStart(2, "0")}`;
-const marker = `<script>window.INSTAPPED_BUNDLE=${JSON.stringify({ edition, version, commit })};</script>`;
+// localDomain: the app serves this file as https://create.instapped.com/, the
+// address earlier versions of the instApped app loaded, so an update keeps every
+// person's projects, promo codes and settings (same storage). instApped fills
+// it in by itself when this file is uploaded.
+const marker = `<script>window.INSTAPPED_BUNDLE=${JSON.stringify({ edition, version, commit, localDomain: "create.instapped.com" })};</script>`;
 if (!/<head[^>]*>/i.test(html)) throw new Error("factory/index.html has no <head>");
 html = html.replace(/<head[^>]*>/i, (m) => `${m}\n${marker}`);
 await mkdir(dirname(out), { recursive: true });

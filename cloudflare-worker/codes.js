@@ -136,8 +136,35 @@ export async function redeemCode(env, { code, device, currentKey }) {
   const key = await issueLicense(env.LICENSE_SECRET, { plan: rec.plan, exp, ref });
   if ((rec.refs || []).length < MAX_REFS) (rec.refs = rec.refs || []).push(ref);
   await env.LICENSES.put("code:" + c, JSON.stringify(rec));
-  if (who) await env.LICENSES.put(`coderedeem:${c}:${who}`, String(now));
+  if (who) {
+    await env.LICENSES.put(`coderedeem:${c}:${who}`, String(now));
+    // Remember the phone's best promo license, so it comes back after an app
+    // update that starts with empty storage, a reinstall or cleared app data.
+    const prev = await readDeviceLicense(env, who);
+    const better = !prev || prev.exp <= now || tierRank(rec.plan) > tierRank(prev.plan) || (tierRank(rec.plan) === tierRank(prev.plan) && exp >= prev.exp);
+    if (better) await env.LICENSES.put(`devlic:${who}`, JSON.stringify({ key, plan: rec.plan, exp, ref, code: c, at: now }));
+  }
   return { ok: true, key, plan: rec.plan, name: PLAN_INFO[rec.plan].name, exp, lifetime: !rec.days, code: c };
+}
+
+async function readDeviceLicense(env, who) {
+  try { const raw = await env.LICENSES.get(`devlic:${who}`); return raw ? JSON.parse(raw) : null; } catch { return null; }
+}
+
+/**
+ * The promo-code license this phone redeemed, if it's still running and wasn't revoked.
+ * The app asks for it when it starts without a license on the phone.
+ */
+export async function restoreDeviceLicense(env, { device }, now = Date.now()) {
+  needStore(env);
+  if (!validDevice(device)) return { ok: true, found: false };
+  const who = "d" + (await deviceKey(env, device)).slice(0, 24);
+  const rec = await readDeviceLicense(env, who);
+  if (!rec) return { ok: true, found: false };
+  const lic = await verifyLicense(env.LICENSE_SECRET, rec.key);
+  if (!lic.valid || !(lic.exp > now)) return { ok: true, found: false, expired: lic.exp > 0 && lic.exp <= now };
+  if (await env.LICENSES.get("revoked:" + (lic.ref || rec.ref))) return { ok: true, found: false, revoked: true };
+  return { ok: true, found: true, key: rec.key, plan: lic.plan, name: PLAN_INFO[lic.plan].name, exp: lic.exp, lifetime: lic.exp >= APP_PASS_EXP };
 }
 
 /**
