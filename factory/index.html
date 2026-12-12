@@ -294,6 +294,8 @@ dialog.dlg.plansdlg{width:min(1000px,calc(100vw - 24px));max-width:none;max-heig
 .ad-x{position:absolute;right:calc(8px + env(safe-area-inset-right,0px));top:calc(50% + env(safe-area-inset-top,0px)/2);transform:translateY(-50%);width:30px;height:30px;border-radius:50%;border:0;background:rgba(255,255,255,.14);color:inherit;display:grid;place-items:center;font-size:18px;line-height:1}
 textarea.inp{min-height:110px;font:12.5px/1.5 ui-monospace,Menlo,Consolas,monospace;resize:vertical}
 @media(max-width:760px),(pointer:coarse) and (max-width:1024px){.has-ad header{padding-top:10px}.hbtn span{display:none}.hbtn{padding:5px 9px}}
+/* Short landscape phones: one slim line so the page keeps most of the height. */
+@media(orientation:landscape) and (max-height:500px){.ad{min-height:38px;padding-top:calc(4px + env(safe-area-inset-top,0px));padding-bottom:4px;gap:10px}.ad-body{flex-direction:row;align-items:center;gap:8px}.ad-body .ad-txt{display:none}.ad-body strong{font-size:14px}.ad-ico{width:26px;height:26px}.ad-cta{padding:5px 12px;font-size:12.5px}.ad-x{width:26px;height:26px}}
 @media(max-width:600px){.ad{gap:10px;min-height:52px;padding-right:44px}.ad-body .ad-txt{display:none}.ad-body strong{font-size:14px}.ad-ico{width:32px;height:32px}.ad-cta{font-size:12.5px;padding:7px 12px}}
 @media(max-width:340px){.ad-ico{display:none}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -387,7 +389,8 @@ textarea.inp{min-height:110px;font:12.5px/1.5 ui-monospace,Menlo,Consolas,monosp
    6. The JSON in <script id="instapped-ad"> below
   Ad fields: enabled, id (change it to re-show after dismissal), type "text"|"image"|"html",
    label, title, body, cta, url, newTab, image, imageMobile, alt, html (sandboxed iframe),
-   height, background, color, accent, dismissible, dismissHours, startAt, endAt (ISO dates),
+   height, background, color, accent, dismissible, returnMinutes (closing hides it only until
+   then, and never across a reload or a new open), startAt, endAt (ISO dates),
    impressionUrl, clickUrl, rotate:[{...}], rotateSeconds.
   Links must be https:, http:, mailto: or #anchor; images https: or data:image. Text is never
   parsed as HTML. The page fires window event "instapped:ad-render" on each change.
@@ -406,7 +409,7 @@ textarea.inp{min-height:110px;font:12.5px/1.5 ui-monospace,Menlo,Consolas,monosp
   "url": "#plans",
   "newTab": false,
   "dismissible": true,
-  "dismissHours": 24
+  "returnMinutes": 3
 }
 </script>
 <link rel="license" href="https://instapped.com/license.html">
@@ -661,7 +664,7 @@ CastelApp.checkForUpdate()          // check the update feed / Google Play now</
       <label class="f" style="margin:0;flex:1;min-width:180px">Note (who it's for)<input class="inp" id="oNote" maxlength="200" style="margin:0" placeholder="Client name"></label>
       <button class="btn pri" id="oIssue">Issue key</button></div>
     <div id="oOut" hidden style="margin-top:12px"><p class="okey" id="oKey"></p><p style="font-size:13px;color:var(--m)" id="oMeta"></p><button class="btn sm" id="oCopy">Copy key</button></div></div>
-  <div class="card" id="adEdCard"><h3>Top banner ad</h3><p class="h">The banner people on the Free plan see at the top of create.instapped.com and the instApped app. Saving it here changes it everywhere the next time each one opens. No app update needed.</p>
+  <div class="card" id="adEdCard"><h3>Top banner ad</h3><p class="h">The banner people on the Free plan see at the top of create.instapped.com and the instApped app. Paid plans never see it. People can close it, but it comes back after the minutes you set, and on every refresh or new open. Saving here updates every copy within a few minutes. No app update needed.</p>
     <div class="row" style="border-top:0;padding-top:0"><span><b>Show the banner</b><small>Turn off to hide it for everyone</small></span><input type="checkbox" class="sw" id="aeOn" checked></div>
     <div class="ogrid">
       <label class="f">Small label<input class="inp" id="aeLabel" maxlength="40" placeholder="instApped Pro"></label>
@@ -674,7 +677,7 @@ CastelApp.checkForUpdate()          // check the update feed / Google Play now</
       <label class="f">Button colour<input class="inp" id="aeAccent" type="color" value="#e0b050"></label>
       <label class="f">Starts (optional)<input class="inp" id="aeStart" type="date"></label>
       <label class="f">Ends (optional)<input class="inp" id="aeEnd" type="date"></label>
-      <label class="f">Hide for (hours) after closing<input class="inp" id="aeHours" type="number" min="1" max="2160" value="24"></label>
+      <label class="f">Comes back after closing (minutes)<input class="inp" id="aeBack" type="number" min="1" max="60" value="3"></label>
       <label class="ochk"><input type="checkbox" id="aeIcon" checked> Show the instApped icon</label>
     </div>
     <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn pri" id="aeSave">Save and publish</button><button class="btn" id="aePrev">Preview at the top</button><button class="btn" id="aeLoad">Load the live ad</button><button class="btn dng" id="aeReset">Back to the built-in ad</button></div>
@@ -1543,7 +1546,12 @@ $("#epReset").onclick=()=>{G.endpoint=DEFAULT_ENDPOINT;applyG();$('[data-g=endpo
 
 /* ============ ADS: injectable top banner ============ */
 const Ads=(()=>{
-  const LS_D="instapped.ad.dismissed",LS_L="instapped.ad.local",slot=$("#ad-slot");
+  const LS_L="instapped.ad.local",slot=$("#ad-slot");
+  // Closing the banner only hides it for this page load: it comes back after the
+  // owner's returnMinutes (default 3), on every reload and every new open.
+  const closed={};let backTimer=0;
+  try{localStorage.removeItem("instapped.ad.dismissed")}catch{}
+  const returnMs=c=>Math.min(Math.max(Number(c&&c.returnMinutes)||3,1),60)*60e3;
   const layers={inline:null,global:null,remote:null,runtime:null,local:null},seen=new Set();
   let hidden=false,rot=0,shown=null;
   const norm=c=>{if(typeof c==="string"){try{c=JSON.parse(c)}catch{return null}}return c&&typeof c==="object"&&!Array.isArray(c)?c:null};
@@ -1558,7 +1566,7 @@ const Ads=(()=>{
   function beacon(u){u=safeUrl(u);if(!u||u.startsWith("#"))return;try{if(!(navigator.sendBeacon&&navigator.sendBeacon(u)))fetch(u,{mode:"no-cors",keepalive:true}).catch(()=>{})}catch{}}
   const source=()=>["local","runtime","remote","global","inline"].find(k=>layers[k])||null;
   const eff=()=>{const s=source();return s?layers[s]:null};
-  const dismissed=()=>load(LS_D,{});
+  const dismissed=()=>closed;
   function active(c){
     if(!c||c.enabled===false)return false;const now=Date.now();
     if(c.startAt&&Date.parse(c.startAt)>now)return false;
@@ -1591,11 +1599,12 @@ const Ads=(()=>{
       if(ad.title){const s=document.createElement("strong");s.textContent=ad.title;body.appendChild(s)}
       if(ad.body){const s=document.createElement("span");s.className="ad-txt";s.textContent=ad.body;body.appendChild(s)}
       box.appendChild(body);
-      if(href){const c=link("ad-cta");c.textContent=ad.cta||"Learn more";box.appendChild(c)}
+      // The Play app without purchases never shows buy wording: a link to the plans reads "Learn more" there.
+      if(href){const c=link("ad-cta");c.textContent=EDITION==="play-lite"&&href.endsWith("#plans")?"Learn more":ad.cta||"Learn more";box.appendChild(c)}
     }
     if(root.dismissible!==false){
       const x=document.createElement("button");x.className="ad-x";x.type="button";x.setAttribute("aria-label","Close ad");x.textContent="×";
-      x.onclick=()=>{const d=dismissed();d[root.id||"default"]=Date.now()+(Number(root.dismissHours)||24)*3600e3;save(LS_D,d);render()};
+      x.onclick=()=>{const ms=returnMs(root);closed[root.id||"default"]=Date.now()+ms;clearTimeout(backTimer);backTimer=setTimeout(render,ms+500);render()};
       box.appendChild(x);
     }
     slot.replaceChildren(box);slot.hidden=false;$("#app").classList.add("has-ad");
@@ -1611,7 +1620,7 @@ const Ads=(()=>{
   }
   async function loadRemote(){
     // The owner's ad from the master edition (GET /ad on the build service), unless a page sets its own URL.
-    const src=CFG.adConfigUrl||(EDITION==="web"?endpoint()+"/ad":"");
+    const src=CFG.adConfigUrl||(EDITION==="master"?"":endpoint()+"/ad");
     if(!src)return;const ctl=new AbortController(),t=setTimeout(()=>ctl.abort(),6000);
     try{const u=new URL(src,location.href);u.searchParams.set("_",Math.floor(Date.now()/60000));const r=await fetch(u,{signal:ctl.signal});if(r.ok){const j=await r.json();layers.remote=norm(j&&typeof j==="object"&&"ok" in j?(j.ad||null):j);render()}}
     catch(e){console.warn("[instApped] remote ad failed",e)}finally{clearTimeout(t)}
@@ -1621,7 +1630,7 @@ const Ads=(()=>{
     layers.global=norm(window.INSTAPPED_AD);layers.local=norm(load(LS_L,null));
     render();loadRemote();
     setInterval(loadRemote,Math.max(1,Number(CFG.adRefreshMinutes)||5)*60e3);
-    {let lastLoad=Date.now();const l0=loadRemote;addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&Date.now()-lastLoad>60e3){lastLoad=Date.now();l0()}})}
+    {let lastLoad=Date.now();const l0=loadRemote;addEventListener("visibilitychange",()=>{if(document.visibilityState!=="visible")return;render();if(Date.now()-lastLoad>60e3){lastLoad=Date.now();l0()}})}
     addEventListener("message",e=>{
       const ok=Array.isArray(CFG.adAllowedOrigins)?CFG.adAllowedOrigins:[];
       if(!ok.includes(e.origin)&&!ok.includes("*"))return;
@@ -1633,7 +1642,7 @@ const Ads=(()=>{
   }
   return{init,source,
     setLocal(c){layers.local=norm(c);if(layers.local)save(LS_L,layers.local);else try{localStorage.removeItem(LS_L)}catch{}hidden=false;render()},
-    api:{set(c){layers.runtime=norm(c);hidden=false;render();return !!layers.runtime},hide(){hidden=true;render()},show(){hidden=false;render()},get(){return{source:source(),config:eff(),showing:shown}},clearDismissed(){save(LS_D,{});render()},reload(){return loadRemote()}}};
+    api:{set(c){layers.runtime=norm(c);hidden=false;render();return !!layers.runtime},hide(){hidden=true;render()},show(){hidden=false;render()},get(){return{source:source(),config:eff(),showing:shown}},clearDismissed(){for(const k in closed)delete closed[k];render()},reload(){return loadRemote()}}};
 })();
 window.instApped=Object.assign(window.instApped||{},{ads:Ads.api,project:()=>structuredClone(S)});
 
@@ -1791,9 +1800,9 @@ function applyPlanUI(){try{Care.Help.render()}catch{}
   $("#plansEntryNote").textContent=passActive()?"This app has a "+passName(passFor(S.pkg))+". Pro or Business unlock every app, and Business adds the publishing kit."
     :p==="free"?"You're on Free. Have a promo code or license key? Enter it below. Pro covers every app, and Business adds the publishing kit."
     :p==="pro"?"You're on Pro. Business adds the publishing kit and Google Play Billing for your apps.":"You're on Business, the top plan.";
-  // No factory ads on paid plans.
-  // No factory ads on paid plans, the master edition or the Play apps.
-  try{rankOf(p)>=1||EDITION!=="web"?Ads.api.hide():Ads.api.show()}catch{}
+  // The top banner shows on the Free plan in every edition (website and app).
+  // Paid plans, passes, trials, owner access and the master edition never see it.
+  try{rankOf(p)>=1||LIC.owner||EDITION==="master"?Ads.api.hide():Ads.api.show()}catch{}
   renderPlans();scheduleCheck();renderKit();
 }
 
@@ -2176,14 +2185,14 @@ function adForm(){
   const go=$("#aeGo").value,st=$("#aeStart").value,en=$("#aeEnd").value;
   return{enabled:$("#aeOn").checked,id:"owner-"+Date.now().toString(36),type:"text",label:$("#aeLabel").value.trim()||"instApped Pro",title:$("#aeTitle").value.trim(),
     body:$("#aeBody").value.trim(),cta:$("#aeCta").value.trim()||"Learn more",url:go==="url"?$("#aeUrl").value.trim():"#plans",newTab:go==="url",
-    background:$("#aeBg").value,accent:$("#aeAccent").value,icon:$("#aeIcon").checked,dismissible:true,dismissHours:Number($("#aeHours").value)||24,
+    background:$("#aeBg").value,accent:$("#aeAccent").value,icon:$("#aeIcon").checked,dismissible:true,returnMinutes:Math.min(Math.max(Number($("#aeBack").value)||3,1),60),
     ...(st?{startAt:new Date(st+"T00:00:00").toISOString()}:{}),...(en?{endAt:new Date(en+"T23:59:59").toISOString()}:{})};
 }
 function fillAd(a){
   a=a||{};$("#aeOn").checked=a.enabled!==false;$("#aeLabel").value=a.label||"";$("#aeTitle").value=a.title||"";$("#aeBody").value=a.body||"";$("#aeCta").value=a.cta||"";
   const url=a.url||"#plans";$("#aeGo").value=url==="#plans"?"#plans":"url";$("#aeUrl").value=url==="#plans"?"":url;$("#aeUrlBox").hidden=$("#aeGo").value!=="url";
   $("#aeBg").value=/^#[0-9a-f]{6}$/i.test(a.background||"")?a.background:"#101a2e";$("#aeAccent").value=/^#[0-9a-f]{6}$/i.test(a.accent||"")?a.accent:"#e0b050";
-  $("#aeIcon").checked=a.icon!==false;$("#aeHours").value=a.dismissHours||24;$("#aeStart").value=dateIn(a.startAt&&Date.parse(a.startAt));$("#aeEnd").value=dateIn(a.endAt&&Date.parse(a.endAt));
+  $("#aeIcon").checked=a.icon!==false;$("#aeBack").value=a.returnMinutes||3;$("#aeStart").value=dateIn(a.startAt&&Date.parse(a.startAt));$("#aeEnd").value=dateIn(a.endAt&&Date.parse(a.endAt));
 }
 $("#aeGo").onchange=()=>{$("#aeUrlBox").hidden=$("#aeGo").value!=="url"};
 $("#aeLoad").onclick=withBusy($("#aeLoad"),"Loading…",async()=>{
@@ -2197,7 +2206,7 @@ $("#aeSave").onclick=withBusy($("#aeSave"),"Publishing…",async()=>{
   const a=adForm();if(a.enabled&&!a.title)throw new Error("Add a headline first.");
   if(a.url!=="#plans"&&!/^https:\/\//i.test(a.url))throw new Error("The web address must start with https://");
   const d=await ownerApi("/admin/ad",{ad:a});fillAd(d.ad);
-  $("#aeMeta").textContent="Published "+new Date(d.ad.updatedAt).toLocaleString()+". Each copy shows it the next time it opens.";toast("Ad published");
+  $("#aeMeta").textContent="Published "+new Date(d.ad.updatedAt).toLocaleString()+". Every copy picks it up within 5 minutes or on its next open.";toast("Ad published");
 });
 $("#aeReset").onclick=withBusy($("#aeReset"),"Resetting…",async()=>{
   if(!confirm("Go back to the built-in ad everywhere?"))return;
