@@ -173,6 +173,9 @@ public class MainActivity extends ComponentActivity {
 
     private static final String TAG = "CastelAppFactory";
     private static final int SPLASH_MAX_MS = 8000;
+    // Address the app's own files are served from. An app built from HTML can use
+    // its website's address instead, so it keeps the storage (saved data, sign-ins,
+    // licenses) of an earlier version that loaded that website.
     private static final String LOCAL_HOST = "appassets.androidplatform.net";
 
     private FrameLayout root;
@@ -377,6 +380,7 @@ public class MainActivity extends ComponentActivity {
         registerNetworkCallback();
 
         assetLoader = new WebViewAssetLoader.Builder()
+                .setDomain(LOCAL_HOST)
                 .addPathHandler("/data/", path -> {
                     if (!OFFLINE_STORAGE) return null;
                     try {
@@ -1187,7 +1191,7 @@ public class MainActivity extends ComponentActivity {
         @JavascriptInterface public boolean enabled() { return OFFLINE_STORAGE; }
         @JavascriptInterface public boolean hasData(String key) { return OFFLINE_STORAGE && fileForKey(key).isFile(); }
         @JavascriptInterface public String dataUrl(String key) {
-            return hasData(key) ? "https://appassets.androidplatform.net/data/" + safeKey(key) : "";
+            return hasData(key) ? "https://" + LOCAL_HOST + "/data/" + safeKey(key) : "";
         }
         @JavascriptInterface public String metadata(String key) {
             File f = fileForKey(key);
@@ -1351,7 +1355,7 @@ public class MainActivity extends ComponentActivity {
             String path = relativePath == null ? "" : relativePath.replace("\\", "/");
             if (path.isEmpty() || path.startsWith("/") || path.contains("..")) return "";
             File f = new File(new File(offlineDataDir, safe), path);
-            return f.isFile() ? "https://appassets.androidplatform.net/data/" + safe + "/" + path : "";
+            return f.isFile() ? "https://" + LOCAL_HOST + "/data/" + safe + "/" + path : "";
         }
     }
 

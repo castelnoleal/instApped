@@ -194,6 +194,32 @@ zoom_case()
 print("Generator zoom checks passed")
 
 
+def local_domain_case():
+    """HTML apps can serve their files under the website address an earlier version used."""
+    for source, expected in ((("Uploaded HTML/ZIP", "index.html"), "create.instapped.com"), (("HTTPS website", ""), "appassets.androidplatform.net")):
+        with tempfile.TemporaryDirectory() as td:
+            tmp = Path(td)
+            manifest, output, src = tmp / "manifest.json", tmp / "generated", tmp / "index.html"
+            src.write_text("<!doctype html><title>x</title>", encoding="utf-8")
+            m = {"appName": "Domain Check", "packageName": "com.castel.domaincheck", "versionName": "1.0.0", "versionCode": 1,
+                 "sourceType": source[0], "sourceFileName": source[1], "localDomain": "create.instapped.com"}
+            if source[0] == "HTTPS website":
+                m["sourceUrl"] = "https://create.instapped.com/"
+            manifest.write_text(json.dumps(m), encoding="utf-8")
+            env = os.environ.copy()
+            env.update(BUILD_MANIFEST=str(manifest), BUILD_OUTPUT=str(output), SOURCE_FILE=str(src) if source[1] else "", ICON_FILE="", SPLASH_FILE="")
+            subprocess.run(["python3", str(GENERATOR)], cwd=ROOT, env=env, check=True)
+            main = next((output / "app" / "src" / "main" / "java").rglob("MainActivity.java")).read_text(encoding="utf-8")
+            assert f'LOCAL_HOST = "{expected}";' in main, (source, expected)
+            assert ".setDomain(LOCAL_HOST)" in main
+            if source[0] != "HTTPS website":
+                assert 'START_URL = "https://create.instapped.com/";' in main
+
+
+local_domain_case()
+print("Generator local address checks passed")
+
+
 def billing_case():
     """The playBilling option compiles Google Play Billing into the app (Play edition of the factory)."""
     with tempfile.TemporaryDirectory() as td:

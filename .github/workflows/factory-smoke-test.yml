@@ -18,6 +18,8 @@ on:
       - 'console/index.html'
       - 'tests/android-no-zoom.mjs'
       - 'tests/factory-care.mjs'
+      - 'tests/factory-keep-premium.mjs'
+      - 'scripts/build-app-html.mjs'
       - 'android-template/app/src/main/java/**'
       - 'cloudflare-worker/**'
       - '.github/workflows/factory-smoke-test.yml'
@@ -38,6 +40,8 @@ on:
       - 'console/index.html'
       - 'tests/android-no-zoom.mjs'
       - 'tests/factory-care.mjs'
+      - 'tests/factory-keep-premium.mjs'
+      - 'scripts/build-app-html.mjs'
       - 'android-template/app/src/main/java/**'
       - 'cloudflare-worker/**'
       - '.github/workflows/factory-smoke-test.yml'
@@ -85,3 +89,5 @@ jobs:
         run: node tests/android-no-zoom.mjs
       - name: Help center, offline notice, error help, build progress, feedback and update notice
         run: node tests/factory-care.mjs
+      - name: Premium stays after refresh, app update and reinstall; Play app prices
+        run: node tests/factory-keep-premium.mjs

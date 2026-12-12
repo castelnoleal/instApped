@@ -12,7 +12,7 @@ import { listAnnouncements, saveAnnouncement, deleteAnnouncement, publicAnnounce
 import { listAppUpdates, saveAppUpdate, deleteAppUpdate, appUpdateFeed, submitFeedback, listFeedback, updateFeedback, deleteFeedback, listArticles, saveArticle, deleteArticle, publicArticles } from "./engagement.js";
 import { claimPlayPurchase } from "./play.js";
 import { trialStatus, trialNonce, startTrial } from "./trial.js";
-import { createCodes, listCodes, disableCode, redeemCode, updateCode } from "./codes.js";
+import { createCodes, listCodes, disableCode, redeemCode, restoreDeviceLicense, updateCode } from "./codes.js";
 import { getAd, setAd, resetAd } from "./ads.js";
 import { listBuilds, describeBranches, deleteBuilds, deleteReleases, listArtifacts, deleteArtifacts, listBranches, deleteBranches, activity } from "./cleanup.js";
 import { localPricing } from "./currency.js";
@@ -46,6 +46,12 @@ function headers() {
   };
 }
 function reply(data, status=200) { return new Response(JSON.stringify(data), {status, headers: headers()}); }
+// HTML apps may serve their files under their website's address (to keep the
+// storage of an earlier version that loaded that website). A plain host name only.
+function cleanLocalDomain(v) {
+  const host = String(v || "").trim().toLowerCase().replace(/^https?:\/\//, "").split("/")[0].replace(/\.$/, "");
+  return /^(?=.{4,253}$)([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/.test(host) ? host : "";
+}
 // Floating contact button in built apps: WhatsApp, call, Messenger or email.
 function cleanContact(c) {
   if (!c || typeof c !== "object") return null;
@@ -212,7 +218,7 @@ async function handle(request, env) {
     }
 
     // ---------------- free trial (one per phone) and premium codes
-    if (u.pathname.startsWith("/trial/") || u.pathname === "/license/redeem") {
+    if (u.pathname.startsWith("/trial/") || u.pathname === "/license/redeem" || u.pathname === "/license/restore") {
       if (request.method !== "POST") return reply({ ok: false, error: "Use POST." }, 405);
       const b = await request.json().catch(() => ({}));
       try {
@@ -220,6 +226,7 @@ async function handle(request, env) {
         if (u.pathname === "/trial/nonce") return reply(await trialNonce(env, { device: b.device }));
         if (u.pathname === "/trial/start") return reply(await startTrial(env, { device: b.device, nonce: b.nonce, integrityToken: b.integrityToken, packageName: b.packageName, ip: request.headers.get("CF-Connecting-IP") || "unknown" }));
         if (u.pathname === "/license/redeem") return reply(await redeemCode(env, { code: b.code, device: b.device, currentKey: b.currentKey }));
+        if (u.pathname === "/license/restore") return reply(await restoreDeviceLicense(env, { device: b.device }));
       } catch (e) { return reply({ ok: false, error: e.message || "Request failed.", ...(e.code ? { code: e.code } : {}) }, e.status || 500); }
       return reply({ ok: false, error: "Endpoint not found." }, 404);
     }
@@ -398,7 +405,7 @@ async function handle(request, env) {
         if (iconBase64) for (let i=0;i<iconBase64.length;i+=CHUNK_CHARS) iconChunks.push(iconBase64.slice(i,i+CHUNK_CHARS));
         const splashChunks = [];
         if (splashMode === "art") for (let i=0;i<splashBase64.length;i+=CHUNK_CHARS) splashChunks.push(splashBase64.slice(i,i+CHUNK_CHARS));
-        const manifest = {buildId, projectId, previousBuildId: /^[0-9a-f-]{36}$/i.test(previousBuildId) ? previousBuildId : "", appName, packageName, versionName, versionCode, sourceMode: sourceType, orientation: b.orientation || "unspecified", sourceType: sourceType === "website" ? "HTTPS website" : (sourceFileName.toLowerCase().endsWith(".zip") ? "Uploaded HTML/ZIP" : "Uploaded HTML"), sourceFileName, sourceUrl: websiteUrl, backNavigation: Boolean(b.backNavigation), zoom: Boolean(b.zoom), fullscreen: Boolean(b.fullscreen), externalLinks: Boolean(b.externalLinks), offlineStorage: Boolean(b.offlineStorage), autoUpdate: Boolean(b.autoUpdate), cacheMode: ["off","standard","offline","aggressive"].includes(String(b.cacheMode || "standard").toLowerCase()) ? String(b.cacheMode || "standard").toLowerCase() : "standard", signing, sourceChunkCount: chunks.length, iconChunkCount: iconChunks.length, iconFileName, splashChunkCount: splashChunks.length, splashFileName: splashMode === "art" ? splashFileName : "", splashMode, splashFit, splashMinMs, splashBackground, themeColor, tier, brandBadge: tier === "free", pullToRefresh: Boolean(b.pullToRefresh), keepAwake: Boolean(b.keepAwake), allowLocation: Boolean(b.allowLocation), allowCamera: Boolean(b.allowCamera), allowMicrophone: Boolean(b.allowMicrophone), allowCleartext: Boolean(b.allowCleartext), ...(b.mediaPlayer === true ? { mediaPlayer: true } : {}), updateAlerts: Boolean(b.updateAlerts), playUpdates: b.playUpdates !== false, updateFeedUrl, updateCheckHours, pageNotifications: Boolean(b.pageNotifications), playBilling: Boolean(b.playBilling), appLinks: b.appLinks !== false, contactButton: cleanContact(b.contactButton), ratePrompt: Boolean(b.ratePrompt), ...(b.deviceTrust === true && tierInfo.owner ? { deviceTrust: true } : {}), internalHosts, userAgentSuffix, testBuild, aiSupervisor: ai.enabled ? {enabled:true,model:ai.model,reason:ai.reason} : {enabled:false,reason:ai.reason}, createdAt: new Date().toISOString()};
+        const manifest = {buildId, projectId, previousBuildId: /^[0-9a-f-]{36}$/i.test(previousBuildId) ? previousBuildId : "", appName, packageName, versionName, versionCode, sourceMode: sourceType, orientation: b.orientation || "unspecified", sourceType: sourceType === "website" ? "HTTPS website" : (sourceFileName.toLowerCase().endsWith(".zip") ? "Uploaded HTML/ZIP" : "Uploaded HTML"), sourceFileName, sourceUrl: websiteUrl, backNavigation: Boolean(b.backNavigation), zoom: Boolean(b.zoom), fullscreen: Boolean(b.fullscreen), externalLinks: Boolean(b.externalLinks), offlineStorage: Boolean(b.offlineStorage), autoUpdate: Boolean(b.autoUpdate), cacheMode: ["off","standard","offline","aggressive"].includes(String(b.cacheMode || "standard").toLowerCase()) ? String(b.cacheMode || "standard").toLowerCase() : "standard", signing, sourceChunkCount: chunks.length, iconChunkCount: iconChunks.length, iconFileName, splashChunkCount: splashChunks.length, splashFileName: splashMode === "art" ? splashFileName : "", splashMode, splashFit, splashMinMs, splashBackground, themeColor, tier, brandBadge: tier === "free", pullToRefresh: Boolean(b.pullToRefresh), keepAwake: Boolean(b.keepAwake), allowLocation: Boolean(b.allowLocation), allowCamera: Boolean(b.allowCamera), allowMicrophone: Boolean(b.allowMicrophone), allowCleartext: Boolean(b.allowCleartext), ...(b.mediaPlayer === true ? { mediaPlayer: true } : {}), updateAlerts: Boolean(b.updateAlerts), playUpdates: b.playUpdates !== false, updateFeedUrl, updateCheckHours, pageNotifications: Boolean(b.pageNotifications), playBilling: Boolean(b.playBilling), appLinks: b.appLinks !== false, contactButton: cleanContact(b.contactButton), ...(sourceType === "html" && cleanLocalDomain(b.localDomain) ? { localDomain: cleanLocalDomain(b.localDomain) } : {}), ratePrompt: Boolean(b.ratePrompt), ...(b.deviceTrust === true && tierInfo.owner ? { deviceTrust: true } : {}), internalHosts, userAgentSuffix, testBuild, aiSupervisor: ai.enabled ? {enabled:true,model:ai.model,reason:ai.reason} : {enabled:false,reason:ai.reason}, createdAt: new Date().toISOString()};
         await putFile(env, `${base}/manifest.json`, b64utf8(JSON.stringify(manifest,null,2)), `Queue build ${buildId} manifest`, buildBranch);
         await putFile(env, `${base}/status.json`, b64utf8(JSON.stringify({buildId,status:"queued",testBuild,aiSupervisor:manifest.aiSupervisor,updatedAt:new Date().toISOString()})), `Queue build ${buildId} status`, buildBranch);
         for (let i=0;i<chunks.length;i++) await putFile(env, `${base}/source-${String(i).padStart(4,"0")}.bin`, chunks[i], `Queue build ${buildId} source ${i+1}/${chunks.length}`, buildBranch);
