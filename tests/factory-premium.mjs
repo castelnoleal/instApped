@@ -48,12 +48,22 @@ try {
   const context = await browser.newContext({ acceptDownloads: true, viewport: { width: 1400, height: 950 } });
   await context.route('https://api.instapped.com/**', api);
   const page = await context.newPage();
+  await page.clock.install();
   page.on('pageerror', e => errors.push('pageerror: ' + e.message));
   page.on('console', m => { if (m.type() === 'error') errors.push('console: ' + m.text()); });
   await page.goto('http://127.0.0.1:4174/');
   await page.waitForTimeout(300);
   assert((await page.locator('#planChip').textContent()) === 'Free', 'new visitors are on the Free plan');
   assert((await page.locator('#ad-slot').textContent()).includes('See plans'), 'free users see the Pro house ad');
+  await page.click('#ad-slot .ad-x');
+  assert(await page.locator('#ad-slot').isHidden(), 'closing hides the banner');
+  assert(await page.evaluate(() => localStorage.getItem('instapped.ad.dismissed') === null), 'closing is not remembered');
+  await page.clock.fastForward('03:05');
+  await page.waitForTimeout(200);
+  assert(await page.locator('#ad-slot').isVisible(), 'the banner comes back after 3 minutes');
+  await page.click('#ad-slot .ad-x');
+  await page.reload(); await page.waitForTimeout(300);
+  assert(await page.locator('#ad-slot').isVisible(), 'the banner is back on every refresh');
 
   // Free plan: premium options open the upgrade prompt and stay off.
   await page.locator('.seg[data-k=stype] button[data-v=url]').click();

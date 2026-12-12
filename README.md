@@ -120,7 +120,7 @@ On Google Play, the Data safety form should list **Device or other IDs** (collec
 ### Master app, banner ad and code editing
 
 - `presets/instapped-master.json` builds the master edition as its own app (`com.instapped.master`, opens `https://api.instapped.com/master`). The owner sign-in lasts 90 days.
-- Owner tools → **Top banner ad** edits the banner Free users see on create.instapped.com and in the instApped app. It is saved on the build service (`config:ad` in `LICENSES`) and served at `GET /ad`; every copy picks it up the next time it opens. **Back to the built-in ad** removes it.
+- Owner tools → **Top banner ad** edits the banner Free users see on create.instapped.com and in the instApped app (paid plans, passes, trials and the master edition never see it). Closing it hides it only for the owner-set minutes (`returnMinutes`, 1–60, default 3); it is back on every refresh and every new open. The Console has the same control. It is saved on the build service (`config:ad` in `LICENSES`) and served at `GET /ad`; every copy picks it up the next time it opens. **Back to the built-in ad** removes it.
 - Owner tools → Promo codes → **Edit** changes a code's plan, length, redeem-by date, people allowed and note, or turns it back on. People who already redeemed keep what they got.
 - Licenses, codes and passes are kept in localStorage, IndexedDB and a small cookie, so a full storage (large project icons) or a partial clean-up never loses them.
 - Free-plan apps show a small, semi-transparent "made with instApped" mark in the bottom-left corner of every screen (`WATERMARK`, set from `brandBadge`). It never takes touches.

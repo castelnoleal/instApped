@@ -138,7 +138,11 @@ try {
     await page.click('nav button[data-view=settings]');
     assert(!(await page.locator('#plansEntry').isVisible()), 'play-lite has no Plans entry in Settings');
     await page.click('nav button[data-view=create]');
-    assert(!(await page.locator('#ad-slot').isVisible()), 'play-lite shows no Pro ad');
+    assert(await page.locator('#ad-slot').isVisible(), 'Free users of the Play app see the top banner');
+    await page.click('#ad-slot .ad-x');
+    assert(!(await page.locator('#ad-slot').isVisible()), 'closing hides the banner');
+    await page.reload(); await page.waitForTimeout(400);
+    assert(await page.locator('#ad-slot').isVisible(), 'the banner is back after a refresh in the app');
     const text = await page.evaluate(() => document.body.innerText);
     assert(!/₱|PayMongo|GCash|Subscribe|Get Pro|See plans/.test(text), 'play-lite shows no prices or buy links anywhere');
     await page.evaluate(() => { const el = document.querySelector('[data-k=upd]'); el.checked = true; el.dispatchEvent(new Event('change', { bubbles: true })); });

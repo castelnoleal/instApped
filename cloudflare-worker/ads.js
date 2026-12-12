@@ -1,7 +1,7 @@
 // The banner ad at the top of create.instapped.com and the instApped app.
 // The owner edits it in the master edition (Owner tools → Top banner ad); every
 // copy of the factory loads it from GET /ad, so a change shows everywhere
-// (website and app) on the next open, with no app update.
+// (website and app) within a few minutes, with no app update. Free plan only.
 //
 // KV (LICENSES): config:ad → the ad JSON. No KV or nothing saved → the built-in ad.
 
@@ -27,8 +27,9 @@ export function cleanAd(input) {
   out.icon = a.icon !== false;
   out.newTab = a.newTab === true;
   out.dismissible = a.dismissible !== false;
-  const hours = Math.round(Number(a.dismissHours));
-  out.dismissHours = hours >= 1 && hours <= 24 * 90 ? hours : 24;
+  // Closing hides the banner only for this many minutes (and never across a reload or new open).
+  const mins = Math.round(Number(a.returnMinutes));
+  out.returnMinutes = mins >= 1 && mins <= 60 ? mins : 3;
   for (const k of ["background", "color", "accent"]) if (isColor(a[k])) out[k] = a[k];
   for (const k of ["startAt", "endAt"]) if (a[k] && Number.isFinite(Date.parse(a[k]))) out[k] = new Date(Date.parse(a[k])).toISOString();
   if (a.audience && ["all", "free"].includes(a.audience)) out.audience = a.audience;

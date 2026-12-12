@@ -278,13 +278,14 @@ test("the owner's banner ad is served to every copy of the factory", async () =>
   assert.equal((await call("/admin/ad", { ad: { title: "x" } })).status, 401, "owner only");
   const bad = await owner("/admin/ad", { ad: { title: "Hi", url: "javascript:alert(1)" } });
   assert.equal(bad.status, 400);
-  const saved = await owner("/admin/ad", { ad: { title: "Holiday sale", label: "instApped Pro", cta: "See plans", url: "#plans", background: "#000000", accent: "#ff0000", html: "<script>x</script>", evil: 1, dismissHours: 48 } });
+  const saved = await owner("/admin/ad", { ad: { title: "Holiday sale", label: "instApped Pro", cta: "See plans", url: "#plans", background: "#000000", accent: "#ff0000", html: "<script>x</script>", evil: 1, returnMinutes: 5 } });
   assert.equal(saved.status, 200);
   assert.equal(saved.json.ad.html, undefined, "only known fields are kept");
   assert.equal(saved.json.ad.evil, undefined);
   a = await getAd();
   assert.equal(a.json.ad.title, "Holiday sale");
-  assert.equal(a.json.ad.dismissHours, 48);
+  assert.equal(a.json.ad.returnMinutes, 5);
+  assert.equal((await owner("/admin/ad", { ad: { title: "x", returnMinutes: 999 } })).json.ad.returnMinutes, 3, "out-of-range falls back to 3 minutes");
   assert.equal(a.json.ad.accent, "#ff0000");
   assert.ok(a.json.ad.id);
 
