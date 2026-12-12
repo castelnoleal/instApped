@@ -297,6 +297,82 @@ textarea.inp{min-height:110px;font:12.5px/1.5 ui-monospace,Menlo,Consolas,monosp
 @media(max-width:600px){.ad{gap:10px;min-height:52px;padding-right:44px}.ad-body .ad-txt{display:none}.ad-body strong{font-size:14px}.ad-ico{width:32px;height:32px}.ad-cta{font-size:12.5px;padding:7px 12px}}
 @media(max-width:340px){.ad-ico{display:none}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+/* ---- Connection notice, error help, build progress, downloads, help center ---- */
+.netbar{position:sticky;top:var(--hdr,64px);z-index:25;margin:0 0 14px;border-radius:14px;padding:12px 14px;background:#fff4dc;color:#5b3f05;border:1px solid #ecd08a;box-shadow:0 6px 18px -12px rgba(0,0,0,.35)}
+:root[data-theme=dark] .netbar{background:#2b220c;color:#f6dfa4;border-color:#6d5517}
+.netbar.open{position:relative;top:auto}
+.netbar.ok{background:#e4f5ec;color:#0f5132;border-color:#9fd6b8}:root[data-theme=dark] .netbar.ok{background:#11291e;color:#9fe0bf;border-color:#245a40}
+.netbar .nt{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.netbar .nt b{font-size:15px}.netbar .nt span{flex:1;min-width:160px;font-size:13.5px;opacity:.9}
+.netbar .dot{width:10px;height:10px;border-radius:50%;background:currentColor;flex:none}
+.netbar button{border:1px solid currentColor;background:none;color:inherit;border-radius:9px;padding:5px 11px;font-size:13px;font-weight:600}
+.netlists{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:10px;font-size:13.5px}.netlists b{font-size:13.5px}.netlists ul{margin:4px 0 0;padding-left:0;list-style:none}.netlists li{padding:2px 0 2px 22px;position:relative}
+.netlists li::before{position:absolute;left:0;font-weight:800}.netlists .y li::before{content:"✓"}.netlists .n li::before{content:"✕"}
+@media(max-width:520px){.netlists{grid-template-columns:1fr}}
+.errcard{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--nav) + var(--footh,0px) + 16px + env(safe-area-inset-bottom,0px));z-index:70;width:min(460px,calc(100vw - 24px));background:var(--s);color:var(--t);border:1px solid var(--b);border-left:5px solid var(--e);border-radius:14px;padding:14px 16px;box-shadow:0 18px 40px -16px rgba(0,0,0,.45)}
+.errcard h4{font-size:15.5px;margin:0 0 4px;padding-right:24px}.errcard p{font-size:13.5px;color:var(--m);margin:0 0 8px;overflow-wrap:anywhere}
+.errcard ol{margin:0 0 10px;padding-left:20px;font-size:13.5px}.errcard li{margin:2px 0}
+.errcard .x{position:absolute;right:8px;top:6px;border:0;background:none;font-size:22px;color:var(--m);line-height:1;padding:4px 8px}
+.errcard .acts{display:flex;gap:8px;flex-wrap:wrap}
+.progwrap{margin-top:16px}.progtop{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+#progPct{font-size:30px;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums;color:var(--t)}#progPhase{color:var(--m);font-size:14px;font-weight:600}
+.progwrap .prog{display:block;height:10px;margin-top:8px}
+.progtip{display:flex;gap:10px;align-items:flex-start;margin:10px 0 0;font-size:13.5px;color:var(--m);background:var(--s2);border-radius:10px;padding:10px 12px}
+.progtip.warn{color:var(--w)}.progtip svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;margin-top:1px}
+.donebox,.failbox{margin-top:16px;border-radius:14px;padding:16px}
+.donebox{background:rgba(23,114,79,.07);border:1px solid rgba(23,114,79,.35)}:root[data-theme=dark] .donebox{background:rgba(92,207,158,.08);border-color:rgba(92,207,158,.3)}
+.failbox{background:rgba(179,38,30,.06);border:1px solid rgba(179,38,30,.3)}:root[data-theme=dark] .failbox{background:rgba(255,138,128,.07);border-color:rgba(255,138,128,.3)}
+.donebox h4,.failbox h4{font-size:17px;margin:0 0 4px}.donebox>p,.failbox>p{font-size:13.5px;color:var(--m);margin:0 0 4px}
+.failbox ol{margin:8px 0 12px;padding-left:20px;font-size:14px}.failbox li{margin:3px 0}
+.bigdl{display:flex;align-items:center;gap:14px;width:100%;min-height:64px;padding:12px 18px;border-radius:14px;border:1px solid var(--b);background:var(--s);color:var(--t);text-align:left;margin-top:10px;font-size:16px}
+.bigdl.pri{background:var(--p);color:var(--pt);border-color:var(--p)}
+.bigdl svg{width:26px;height:26px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.bigdl b{display:block;font-size:16.5px}.bigdl small{display:block;font-size:13px;opacity:.8;font-weight:500}
+.bigdl:disabled{opacity:.6}
+.donebox .more{display:inline-block;margin-top:12px;font-size:14px;font-weight:600;color:var(--a);background:none;border:0;padding:0}
+#upd{margin:0 0 14px}
+.updcard{display:flex;gap:12px;align-items:center;flex-wrap:wrap;border-radius:14px;padding:14px;background:var(--s);border:1px solid var(--a);box-shadow:0 8px 24px -16px rgba(0,0,0,.4)}
+.updcard>div{flex:1;min-width:200px}.updcard b{display:block;font-size:15.5px}.updcard p{margin:2px 0 0;font-size:13.5px;color:var(--m)}
+.updcard .acts{display:flex;gap:8px}
+.contactrow{display:flex;gap:8px;flex-wrap:wrap}
+.contactrow a,.contactrow button{display:inline-flex;align-items:center;gap:8px;text-decoration:none}
+.contactrow svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.fbcnt{float:right;color:var(--m);font-size:12.5px;font-weight:400}
+.fbstatus{font-size:13.5px;margin-top:8px}.fbstatus:empty{display:none}.fbstatus.ok{color:var(--ok)}.fbstatus.err{color:var(--e)}
+.appver{font-size:12.5px;color:var(--m);margin-top:12px}.appver:empty{display:none}
+/* Help center */
+.helpfab{position:fixed;right:18px;bottom:calc(var(--nav) + var(--footh,0px) + 18px + env(safe-area-inset-bottom,0px));z-index:60;display:flex;align-items:center;gap:8px;height:52px;padding:0 18px 0 14px;border-radius:26px;border:1px solid var(--b);background:var(--s);color:var(--t);font-weight:700;font-size:14.5px;box-shadow:0 10px 26px -12px rgba(0,0,0,.45)}
+.helpfab svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.helpfab.glow{background:var(--p);color:var(--pt);border-color:var(--p);animation:helpglow 2.4s ease-in-out infinite}
+@keyframes helpglow{0%,100%{box-shadow:0 0 0 0 rgba(224,176,80,.55),0 10px 26px -12px rgba(0,0,0,.45)}50%{box-shadow:0 0 0 10px rgba(224,176,80,0),0 0 22px 4px rgba(224,176,80,.45)}}
+@media(prefers-reduced-motion:reduce){.helpfab.glow{animation:none;box-shadow:0 0 0 3px rgba(224,176,80,.5)}}
+@media(min-width:761px) and (pointer:fine){.helpfab,.errcard{bottom:24px}}
+.helppanel{position:fixed;right:16px;bottom:calc(var(--nav) + var(--footh,0px) + 80px + env(safe-area-inset-bottom,0px));z-index:61;width:min(410px,calc(100vw - 24px));height:min(72vh,640px);height:min(72dvh,640px);display:flex;flex-direction:column;background:var(--s);color:var(--t);border:1px solid var(--b);border-radius:18px;box-shadow:0 24px 60px -20px rgba(0,0,0,.55);overflow:hidden}
+@media(min-width:761px) and (pointer:fine){.helppanel{bottom:88px}}
+@media(max-width:520px){.helppanel{right:12px;left:12px;width:auto;height:min(64vh,600px);height:min(64dvh,600px)}}
+.helppanel.min{height:auto}
+.hph{display:flex;align-items:center;gap:8px;padding:12px 12px 12px 16px;border-bottom:1px solid var(--b)}.hph h3{flex:1;font-size:16px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hph button{border:0;background:var(--s2);color:var(--t);border-radius:9px;min-width:36px;height:36px;font-size:13.5px;font-weight:600;padding:0 10px}
+.helppanel.min .hpb,.helppanel.min .hptabs{display:none}.helppanel.min .hph{border-bottom:0;cursor:pointer}
+.hptabs{display:flex;gap:4px;margin:10px 12px 0;background:var(--s2);border-radius:11px;padding:4px}
+.hptabs button{flex:1;border:0;background:none;border-radius:8px;padding:8px;font-weight:600;font-size:13.5px;color:var(--m)}.hptabs button.on{background:var(--s);color:var(--t)}
+.hpb{flex:1;overflow:auto;padding:12px 16px 18px;font-size:14.5px}
+.hpb .lead{color:var(--m);font-size:13.5px;margin:2px 0 10px}
+.hlist{display:flex;flex-direction:column;gap:6px}
+.hitem{display:flex;gap:10px;align-items:flex-start;width:100%;text-align:left;border:1px solid var(--b);background:var(--s);color:var(--t);border-radius:12px;padding:11px 12px;font-size:14.5px}
+.hitem b{display:block;font-weight:650}.hitem small{display:block;color:var(--m);font-size:12.5px;margin-top:1px}
+.hitem .n{flex:none;display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--s2);font-size:13px;font-weight:700}
+.hitem.done .n{background:var(--ok);color:#fff}.hitem.locked{opacity:.6}
+.hart h4{font-size:17px;margin:4px 0 8px}.hart p{margin:0 0 10px;line-height:1.55}.hart ul,.hart ol{margin:0 0 10px;padding-left:20px}.hart li{margin:3px 0}
+.hart a{color:var(--a);font-weight:600}
+.hart .back{border:0;background:none;color:var(--a);font-weight:600;padding:0;margin-bottom:6px;font-size:14px}
+.hart .stepnav{display:flex;gap:8px;justify-content:space-between;margin-top:14px;flex-wrap:wrap}
+.hlock{border:1px dashed var(--a);border-radius:12px;padding:12px;margin:10px 0;font-size:13.5px}
+.gprog{height:6px;border-radius:6px;background:var(--s2);overflow:hidden;margin:6px 0 12px}.gprog div{height:100%;background:var(--ok)}
+/* Projects: easier to read and tap */
+.pc img,.pc .ph{width:58px;height:58px;border-radius:13px}
+.pc b{font-size:16.5px}.pc small{font-size:13.5px}
+.pc .acts .btn.sm{min-height:42px;padding:8px 15px;font-size:14px}
+.pc .acts .btn.dlb{background:var(--p);color:var(--pt);border-color:var(--p)}
 </style>
 <!--
   ==================== INJECTOR GUIDE: TOP AD SLOT ====================
@@ -353,6 +429,8 @@ textarea.inp{min-height:110px;font:12.5px/1.5 ui-monospace,Menlo,Consolas,monosp
   <button data-view="owner" class="mo"><svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg>Owner</button>
 </nav>
 <main>
+<div class="netbar" id="netbar" role="status" aria-live="polite" hidden></div>
+<div id="upd" hidden></div>
 <div id="news" aria-live="polite"></div>
 
 <!-- CREATE -->
@@ -390,6 +468,17 @@ textarea.inp{min-height:110px;font:12.5px/1.5 ui-monospace,Menlo,Consolas,monosp
     <label class="f" style="margin-top:6px">Keep these websites inside the app<input type="text" data-k="hosts" placeholder="accounts.example.com, shop.example.com" autocapitalize="none" spellcheck="false"><span class="hint2">Optional. Your app's own website always stays inside the app; list any other domains that should too (sign-in, payments, a second site).</span></label>
     <div class="row"><span><b>Pull to refresh</b><small>Swipe down at the top of a page to reload it</small></span><input type="checkbox" class="sw" data-k="ptr"></div>
     <div class="row"><span><b>Keep screen on</b><small>Stop the screen from sleeping while the app is open</small></span><input type="checkbox" class="sw" data-k="awake"></div>
+  </div>
+  <div class="card" id="featCard">
+    <h3>Popular app features</h3><p class="h">Extras most shop, restaurant, service and community apps use.</p>
+    <div class="row"><span><b>Open maps, chat and social links in their apps</b><small>Google Maps, Waze, WhatsApp, Messenger, Telegram, YouTube, Facebook, Instagram, TikTok and Play Store links open in their own apps, or in the browser if they aren't installed</small></span><input type="checkbox" class="sw" data-k="appLinks"></div>
+    <div class="row"><span><b>Floating contact button</b><small>A button in the corner so customers can reach you in one tap</small></span><select class="inp" data-k="ctype" style="max-width:160px;margin:0" aria-label="Contact button"><option value="">Off</option><option value="whatsapp">WhatsApp</option><option value="call">Phone call</option><option value="messenger">Messenger</option><option value="email">Email</option></select></div>
+    <div class="grid" id="ctBox" hidden>
+      <label class="f"><span id="ctValLabel">WhatsApp number</span><input type="text" data-k="cval" maxlength="120" autocapitalize="none" spellcheck="false" placeholder="+63 917 123 4567"><span class="hint2" id="ctHint">Include the country code.</span></label>
+      <label class="f">Button text (optional)<input type="text" data-k="clabel" maxlength="24" placeholder="WhatsApp us"></label>
+    </div>
+    <div class="row"><span><b>Ask for a rating</b><small>After a few days of use, politely ask people to rate the app on Google Play (once, and only for Play installs)</small></span><input type="checkbox" class="sw" data-k="rate"></div>
+    <p class="h" style="margin:10px 0 0">Maps and "near me" features: also turn on <b>Location</b> under Permissions. Camera and QR scanners: turn on <b>Camera</b>.</p>
   </div>
   <div class="card">
     <h3>Permissions</h3><p class="h">Only turn on what your pages actually use. Each one is listed on Google Play, and Android still asks the person first.</p>
@@ -496,9 +585,23 @@ CastelApp.checkForUpdate()          // check the update feed / Google Play now</
     <h3>Build</h3><p class="h">Creates an APK for testing and an AAB for Google Play.</p>
     <div class="row"><span><b>Sign the release AAB <i class="prochip" data-min="pro">Pro</i></b><small>Required for Google Play uploads</small></span><input type="checkbox" class="sw" data-k="sign"></div>
     <button class="btn pri" id="buildBtn" style="width:100%;margin-top:14px">Build APK and AAB</button>
-    <div class="prog" id="prog"><div id="progBar"></div></div>
+    <div class="progwrap" id="progWrap" hidden>
+      <div class="progtop"><b id="progPct">0%</b><span id="progPhase">Starting</span></div>
+      <div class="prog" id="prog"><div id="progBar"></div></div>
+      <p class="progtip" id="progTip"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16.5v.5"/></svg><span id="progTipText">Keep instApped open and stay connected. Building usually takes 3 to 6 minutes.</span></p>
+    </div>
+    <div class="donebox" id="dl" hidden>
+      <h4>Your app is ready</h4><p>Download the file you need. Both stay saved in Projects.</p>
+      <button class="bigdl pri" id="apk" hidden><svg viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span><b>Download APK</b><small>Install it on a phone to test or share</small></span></button>
+      <button class="bigdl" id="aab" hidden><svg viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span><b>Download AAB</b><small>The file you upload to Google Play</small></span></button>
+      <button class="more" id="dlGuide">How to publish it on Google Play →</button>
+    </div>
+    <div class="failbox" id="failBox" hidden>
+      <h4 id="failTitle">The build didn't finish</h4><p id="failWhy"></p>
+      <ol id="failSteps"></ol>
+      <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn pri" id="failRetry">Try again</button><button class="btn" id="failCheck">Run the check</button><button class="btn" id="failReport">Report this problem</button></div>
+    </div>
     <div class="log" id="log" aria-live="polite"></div>
-    <div class="dl" id="dl"><button class="btn pri" id="apk" hidden>APK</button><button class="btn" id="aab" hidden>AAB</button></div>
   </div>
   <div class="card" id="kitCard">
     <h3>Publishing kit <i class="prochip" data-min="business">Business</i></h3><p class="h">Everything Google Play asks for, prepared from this project: store graphics, listing text, a privacy policy, Data safety answers and a submission checklist.</p>
@@ -645,6 +748,22 @@ CastelApp.checkForUpdate()          // check the update feed / Google Play now</
     <input type="hidden" id="token">
     <p class="mo" style="font-size:13.5px;margin-top:12px">Signed in as the owner on the master edition. <a href="/master/logout" id="moOut">Sign out</a></p>
   </div>
+  <div class="card" id="contactCard"><h3>Help and contact</h3><p class="h">Guides, answers and ways to reach the instApped team.</p>
+    <div class="contactrow">
+      <button class="btn pri" id="openHelp"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .9-1 1.6v.6M12 17v.2"/></svg>Help center</button>
+      <a class="btn" href="https://facebook.com/instapped" target="_blank" rel="noopener" id="fbLink"><svg viewBox="0 0 24 24"><path d="M14 8h3V4h-3a4 4 0 0 0-4 4v3H7v4h3v6h4v-6h3l1-4h-4V8z"/></svg>Facebook</a>
+      <a class="btn" href="mailto:instapped@gmail.com?subject=instApped%20support" id="mailLink"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>instapped@gmail.com</a>
+    </div>
+    <p class="appver" id="appVer"></p>
+  </div>
+  <div class="card" id="fbCard"><h3>Send feedback or report a problem</h3><p class="h">Tell us what went wrong or what you'd like to see. We read every message.</p>
+    <div class="seg" id="fbKind"><button data-v="bug" class="on">Problem</button><button data-v="idea">Idea</button><button data-v="question">Question</button><button data-v="other">Other</button></div>
+    <label class="f">Your message <span class="fbcnt" id="fbCount">0 / 2000</span><textarea class="inp" id="fbMsg" maxlength="2000" rows="4" placeholder="What happened, and what were you trying to do?"></textarea></label>
+    <label class="f">Email for our reply (optional)<input type="email" class="inp" id="fbEmail" maxlength="120" autocapitalize="none" placeholder="you@example.com"></label>
+    <label style="display:flex;gap:8px;align-items:center;font-size:13.5px;color:var(--m)"><input type="checkbox" id="fbCtx" checked> Include app and device details (helps us fix problems faster)</label>
+    <button class="btn pri" id="fbSend" style="margin-top:12px">Send</button>
+    <p class="fbstatus" id="fbStatus" role="status"></p>
+  </div>
   <div class="card"><h3>Appearance</h3><p class="h">&nbsp;</p>
     <p style="color:var(--m);font-size:13.5px;margin-bottom:6px">Theme</p>
     <div class="seg" data-g="theme"><button data-v="system">System</button><button data-v="light">Light</button><button data-v="dark">Dark</button></div>
@@ -726,6 +845,17 @@ CastelApp.checkForUpdate()          // check the update feed / Google Play now</
   <p class="h" id="okRef" style="font-size:12.5px"></p>
   <div class="dlgacts"><button class="btn" id="okCopy">Copy key</button><button class="btn pri" id="okDone">Start building</button></div>
 </dialog>
+<div class="errcard" id="errcard" role="alert" hidden>
+  <button class="x" id="errX" aria-label="Close">×</button>
+  <h4 id="errTitle"></h4><p id="errWhy"></p><ol id="errSteps"></ol>
+  <div class="acts"><button class="btn sm pri" id="errOk">Got it</button><button class="btn sm" id="errReport">Report this</button></div>
+</div>
+<button class="helpfab" id="helpFab" aria-label="Help and guides"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .9-1 1.6v.6M12 17v.2"/></svg><span id="helpFabText">Help</span></button>
+<section class="helppanel" id="helpPanel" aria-label="Help center" hidden>
+  <div class="hph" id="helpHead"><h3 id="helpTitle">Help center</h3><button id="helpMin" aria-label="Minimize help">Minimize</button><button id="helpClose" aria-label="Close help">✕</button></div>
+  <div class="hptabs" id="helpTabs"><button data-t="guide" class="on">Publish on Google Play</button><button data-t="tips">Tips and answers</button></div>
+  <div class="hpb" id="helpBody"></div>
+</section>
 <div class="toast" id="toast" role="status"></div>
 
 <script>
@@ -745,7 +875,10 @@ const EDITION=(()=>{
   if(/\binstApped-Play\/billing\b/.test(ua))return "play-billing";
   if(/\binstApped-Play\/lite\b/.test(ua))return "play-lite";
   const q=new URLSearchParams(location.search).get("edition");
-  return q==="play-lite"||q==="play-billing"?q:"web";
+  if(q==="play-lite"||q==="play-billing")return q;
+  // The downloadable HTML edition (scripts/build-app-html.mjs) runs inside the Android app.
+  const bundled=window.INSTAPPED_BUNDLE&&window.INSTAPPED_BUNDLE.edition;
+  return bundled==="play-lite"||bundled==="play-billing"?bundled:"web";
 })();
 const IS_PLAY=EDITION.startsWith("play-");
 const endpoint=()=>EDITION==="master"?location.origin:String(G.endpoint||DEFAULT_ENDPOINT).trim().replace(/\/+$/,"");
@@ -816,7 +949,7 @@ function base64Blob(data,type){const raw=atob(data),bytes=new Uint8Array(raw.len
 const isZipName=n=>/\.zip$/i.test(n||"");
 const storedInDb=p=>!!(p&&p.fileName&&(isZipName(p.fileName)||p.htmlInDb));
 
-function blank(){return{id:"p"+Date.now().toString(36),name:"",pkg:"",vname:"1.0.0",vcode:1,orient:"auto",back:true,zoom:false,full:false,ext:true,stype:"file",html:"",fileName:"",url:"",icon:"",offline:true,update:true,cache:"std",sign:false,status:"draft",updated:Date.now(),hosts:"",ptr:false,awake:false,cam:false,mic:false,loc:false,music:false,http:false,upd:false,playupd:true,feed:"",feedh:"12",pnotif:false,gbill:false,whatsnew:"",devName:"",devEmail:"",devSite:"",privUrl:"",cat:"",hasAds:"no",shortDesc:"",fullDesc:"",pAcct:false,pAnalytics:false,pPay:false,pContent:false,ua:"",splash:"icon",sfit:"cover",sbg:"#080B14",smin:"600",theme:"#080B14",splashName:"",splashW:0,splashH:0}}
+function blank(){return{id:"p"+Date.now().toString(36),name:"",pkg:"",vname:"1.0.0",vcode:1,orient:"auto",back:true,zoom:false,full:false,ext:true,stype:"file",html:"",fileName:"",url:"",icon:"",offline:true,update:true,cache:"std",sign:false,status:"draft",updated:Date.now(),hosts:"",ptr:false,awake:false,cam:false,mic:false,loc:false,music:false,http:false,upd:false,playupd:true,feed:"",feedh:"12",pnotif:false,gbill:false,whatsnew:"",devName:"",devEmail:"",devSite:"",privUrl:"",cat:"",hasAds:"no",shortDesc:"",fullDesc:"",pAcct:false,pAnalytics:false,pPay:false,pContent:false,ua:"",splash:"icon",sfit:"cover",sbg:"#080B14",smin:"600",theme:"#080B14",splashName:"",splashW:0,splashH:0,appLinks:true,ctype:"",cval:"",clabel:"",rate:false}}
 const HEX=/^#[0-9a-f]{6}$/i;
 const splashKey=id=>id+":splash";
 let splashURL="";
@@ -880,7 +1013,7 @@ function bind(){
     else if(el.type==="checkbox")el.checked=!!S[k];
     else el.value=S[k]??"";
   });
-  $("#s-file").hidden=S.stype!=="file";$("#s-url").hidden=S.stype!=="url";
+  $("#s-file").hidden=S.stype!=="file";$("#s-url").hidden=S.stype!=="url";try{Care.contactUI()}catch{}
   $("#dropT").textContent=S.fileName||"Tap to upload your app";
   $("#dropS").textContent=S.fileName?"Tap to replace":"HTML, HTM or ZIP";
   $("#ptitle").textContent=S.name||"New app";
@@ -1227,6 +1360,7 @@ function checks(){
     if(f&&S.lastBuiltCode&&+S.vcode>S.lastBuiltCode)add("Update feed","ok","After this build, download the update feed and upload it so existing users are notified.",3);
   }
   if(S.cam||S.mic||S.loc)add("Permissions","ok","Requests "+[S.cam&&"camera",S.mic&&"microphone",S.loc&&"location"].filter(Boolean).join(", ")+". Google Play may ask you to explain why in the Data safety form.",1);
+  if(S.ctype){const v=String(S.cval||"").trim(),re={whatsapp:/^\+?[0-9 ()-]{6,20}$/,call:/^\+?[0-9 ()-]{6,20}$/,messenger:/^[A-Za-z0-9.]{3,80}$/,email:/^[^\s@"]+@[^\s@"]+\.[^\s@"]+$/}[S.ctype];const ok=!!re&&re.test(v);add("Contact button",ok?"ok":"fail",ok?"":"Enter a valid "+({whatsapp:"WhatsApp number with the country code",call:"phone number",messenger:"Facebook page username",email:"email address"})[S.ctype]+" for the contact button, or turn it off.",1)}
   if(S.music)add("Music player","ok","Adds access to the device's music and a media playback service. In Play Console, declare the foreground service as \"Media playback\"."+(S.stype==="url"?" Your website must use window.CastelMedia for this to do anything.":""),1);
   if(S.cache==="aggr"&&S.stype==="url")add("Cache mode","warn","Aggressive caching may show old content from your live site.",3);
   if(S.cache==="first"&&!S.offline)add("Offline storage","warn","Offline first works best with Offline storage turned on.",3);
@@ -1257,18 +1391,19 @@ $("#runCheck").onclick=async()=>{await analyze(true);toast(runCheck()?"Ready to 
 /* ============ BUILD ============ */
 const b64=f=>new Promise(r=>{const x=new FileReader();x.onload=()=>r(x.result.split(",")[1]);x.readAsDataURL(f)});
 function log(m,c){const l=$("#log");l.insertAdjacentHTML("beforeend",`<div class="${c||""}">${esc(m)}</div>`);l.scrollTop=1e9}
-function resetBuildUI(){$("#log").innerHTML="";$("#dl").style.display="none";$("#apk").hidden=$("#aab").hidden=true;$("#prog").style.display="none";$("#progBar").style.width="0"}
+function resetBuildUI(){$("#log").innerHTML="";$("#dl").hidden=true;$("#apk").hidden=$("#aab").hidden=true;$("#progWrap").hidden=true;$("#failBox").hidden=true;$("#progBar").style.width="0";try{Care.Progress.stop()}catch{}}
 $("#apk").onclick=e=>{e.preventDefault();if(S.buildId)downloadBuildArtifact(S.buildId,"apk",e.currentTarget,S.name)};
 $("#aab").onclick=e=>{e.preventDefault();if(S.buildId)downloadBuildArtifact(S.buildId,"aab",e.currentTarget,S.name)};
 $("#buildBtn").onclick=async()=>{
   if(building)return;
   await analyze();
   if(!runCheck()){go(5);return toast("Fix the items marked × first")}
-  if(!navigator.onLine)return toast("You're offline. Connect to the internet to build.");
+  if(!navigator.onLine||Care.Net.offline)return Care.showError(new Error("You're offline."),"build");
   building=true;const btn=$("#buildBtn");btn.disabled=true;btn.textContent="Building…";
   resetBuildUI();
-  $("#prog").style.display="block";$("#status").textContent="Building";$("#status").className="pill run";
-  let shown=0;const setP=v=>{shown=Math.max(shown,Math.min(99,v));$("#progBar").style.width=shown+"%"};setP(6);
+  $("#status").textContent="Building";$("#status").className="pill run";
+  Care.Progress.start();
+  let shown=0;const setP=v=>{shown=Math.max(shown,Math.min(99,v));Care.Progress.set(shown)};setP(6);
   const tick=setInterval(()=>setP(shown<60?shown+2:shown+.25),1500);
   try{
     const blob=S.stype==="file"?await sourceBlob():null;
@@ -1286,20 +1421,20 @@ $("#buildBtn").onclick=async()=>{
       themeColor:HEX.test(S.theme)?S.theme:"#080B14",splashBackground:HEX.test(S.sbg)?S.sbg:"#080B14",
       splashMode:S.splash==="art"&&S.splashName?"art":"icon",splashFit:S.sfit==="contain"?"contain":"cover",splashMinMs:Number(S.smin)||0,
       splashFileName:"",splashBase64:"",
-      pullToRefresh:Boolean(S.ptr),keepAwake:Boolean(S.awake),allowCamera:Boolean(S.cam),allowMicrophone:Boolean(S.mic),allowLocation:Boolean(S.loc),...(S.music?{mediaPlayer:true}:{}),allowCleartext:Boolean(S.http),updateAlerts:Boolean(S.upd),playUpdates:S.playupd!==false,updateFeedUrl:S.upd?String(S.feed||"").trim():"",updateCheckHours:Number(S.feedh)||12,pageNotifications:Boolean(S.pnotif),playBilling:Boolean(S.gbill),...(S.trust===true?{deviceTrust:true}:{}),
+      pullToRefresh:Boolean(S.ptr),keepAwake:Boolean(S.awake),allowCamera:Boolean(S.cam),allowMicrophone:Boolean(S.mic),allowLocation:Boolean(S.loc),...(S.music?{mediaPlayer:true}:{}),allowCleartext:Boolean(S.http),updateAlerts:Boolean(S.upd),playUpdates:S.playupd!==false,updateFeedUrl:S.upd?String(S.feed||"").trim():"",updateCheckHours:Number(S.feedh)||12,pageNotifications:Boolean(S.pnotif),playBilling:Boolean(S.gbill),appLinks:S.appLinks!==false,contactButton:S.ctype&&String(S.cval||"").trim()?{type:S.ctype,value:String(S.cval).trim(),label:String(S.clabel||"").trim()}:null,ratePrompt:Boolean(S.rate),...(S.trust===true?{deviceTrust:true}:{}),
       internalHosts:String(S.hosts||"").split(",").map(h=>h.trim().replace(/^https?:\/\//i,"").split("/")[0].toLowerCase()).filter(h=>/^(?=.{1,253}$)([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/.test(h)),
       userAgentSuffix:String(S.ua||"").trim()
     };
     if(payload.splashMode==="art"){const sb=await splashBlob();if(sb){payload.splashBase64=await b64(sb);payload.splashFileName=S.splashName}else payload.splashMode="icon"}
     const res=await buildBridge(payload,log,setP);
-    $("#progBar").style.width="100%";
+    Care.Progress.set(100,"Done");Care.Progress.stop();
     if(res.apkUrl){$("#apk").hidden=false}
     if(res.aabUrl&&S.sign){$("#aab").hidden=false}
-    if(res.apkUrl||res.aabUrl){$("#dl").style.display="flex";log("Build complete","ok")}
+    if(res.apkUrl||res.aabUrl){Care.buildDone();log("Build complete","ok")}
     S.status="built";S.vcode=+S.vcode;S.lastBuiltCode=S.vcode;S.pendingBuildId="";S.buildId=res.buildId||"";S.apkUrl=res.apkUrl||"";S.aabUrl=res.aabUrl||"";
     if(G.bumpCode){S.vcode=S.lastBuiltCode+1;log("Version code raised to "+S.vcode+" for your next build","ok")}
     persist();bind();
-  }catch(e){log(e.message,"err");if(e.code==="builds_paused")News.load();if(e.code==="upgrade_required"||e.code==="free_limit")upgrade(e.code==="free_limit"?"Unlimited builds":"This build",e.requiredPlan==="business"?"business":"pro");if(e.pendingBuildId){S.pendingBuildId=e.pendingBuildId;S.status=S.buildId?"built":"pending";persist();bind();$("#status").textContent=S.buildId?"Previous build ready · update pending":"Build pending";$("#status").className=S.buildId?"pill ok":"pill run";log("Saved build ID: "+e.pendingBuildId+" — check status from Projects without restarting.","ok")}else if(S.buildId){S.status="built";persist();$("#status").textContent="Update failed · previous build kept";$("#status").className="pill ok";log("Previous successful build is preserved and remains downloadable.","ok")}else{S.status="failed";persist();$("#status").textContent="Failed";$("#status").className="pill err"}}
+  }catch(e){log(e.message,"err");Care.Progress.stop();if(!e.pendingBuildId)Care.buildFailed(e);else{$("#progPhase").textContent="Still building on our server";$("#progTipText").textContent="We lost track of the build, but it keeps going. Open Projects and tap Check build in a few minutes. Don't start a new build yet."}if(e.code==="builds_paused")News.load();if(e.code==="upgrade_required"||e.code==="free_limit")upgrade(e.code==="free_limit"?"Unlimited builds":"This build",e.requiredPlan==="business"?"business":"pro");if(e.pendingBuildId){S.pendingBuildId=e.pendingBuildId;S.status=S.buildId?"built":"pending";persist();bind();$("#status").textContent=S.buildId?"Previous build ready · update pending":"Build pending";$("#status").className=S.buildId?"pill ok":"pill run";log("Saved build ID: "+e.pendingBuildId+" — check status from Projects without restarting.","ok")}else if(S.buildId){S.status="built";persist();$("#status").textContent="Update failed · previous build kept";$("#status").className="pill ok";log("Previous successful build is preserved and remains downloadable.","ok")}else{S.status="failed";persist();$("#status").textContent="Failed";$("#status").className="pill err"}}
   clearInterval(tick);building=false;btn.disabled=false;btn.textContent="Build APK and AAB";
 };
 
@@ -1311,7 +1446,7 @@ function renderProjects(){
   if(!list.length){el.innerHTML='<p style="color:var(--m)">No projects match your search.</p>';return}
   el.innerHTML=list.map(p=>`<div class="pc" data-id="${esc(p.id)}">${p.icon?`<img src="${esc(p.icon)}" alt="">`:'<div class="ph"></div>'}
   <div class="i"><b>${esc(p.name||"Untitled")}${p.id===S.id?'<span class="tag">Open</span>':""}${p.status==="built"?'<span class="tag ok">Built</span>':p.status==="failed"?'<span class="tag err">Failed</span>':p.status==="pending"?'<span class="tag">Pending</span>':""}</b><small>${esc(p.pkg||"No package ID")} · v${esc(p.vname)} (${esc(p.vcode)}) · ${new Date(p.updated).toLocaleDateString()}</small></div>
-  <div class="acts"><button class="btn sm" data-a="open">Open</button>${p.buildId&&p.status==="built"?`<button class="btn sm" data-a="apk">APK</button><button class="btn sm" data-a="aab">AAB</button>`:""}${p.pendingBuildId?`<button class="btn sm" data-a="check">Check build</button>`:""}<button class="btn sm" data-a="dup">Duplicate</button><button class="btn sm dng" data-a="del">Delete</button></div></div>`).join("");
+  <div class="acts"><button class="btn sm" data-a="open">Open</button>${p.buildId&&p.status==="built"?`<button class="btn sm dlb" data-a="apk">Download APK</button>${p.aabUrl?`<button class="btn sm dlb" data-a="aab">Download AAB</button>`:""}`:""}${p.pendingBuildId?`<button class="btn sm" data-a="check">Check build</button>`:""}<button class="btn sm" data-a="dup">Duplicate</button><button class="btn sm dng" data-a="del">Delete</button></div></div>`).join("");
 }
 $("#psearch").oninput=debounce(renderProjects,120);
 async function checkProjectBuild(p){
@@ -1331,12 +1466,13 @@ async function checkProjectBuild(p){
     }
     if(d.status==="failed"||d.status==="error"){p.pendingBuildId="";if(!p.buildId)p.status="failed";save(KEY.p,P);renderProjects();return toast(d.error||"This build failed. Any previous successful build is preserved.")}
     toast(d.message||"Build is still running. Check again shortly.");
-  }catch(e){toast("Could not confirm build yet. It is saved; retry Check build later.")}
+  }catch(e){Care.showError(e,"check")}
 }
 async function downloadBuildArtifact(buildId,kind,button,name){
   const ep=endpoint();
   const url=ep+"/download/"+encodeURIComponent(buildId)+"/"+kind;
-  if(button){button.disabled=true;button.textContent="Preparing…"}
+  const oldHTML=button?button.innerHTML:"";
+  if(button){button.disabled=true;const lb=button.querySelector("b");if(lb)lb.textContent="Preparing…";else button.textContent="Preparing…"}
   try{
     const fileName=(name||S?.name||"app").replace(/[^a-z0-9._-]+/gi,"_")+"."+(kind==="apk"?"apk":"aab");
     // Android WebView's DownloadListener only supports HTTP(S), not blob: URLs.
@@ -1369,9 +1505,9 @@ async function downloadBuildArtifact(buildId,kind,button,name){
     toast((kind==="apk"?"APK":"AAB")+" download started");
   }catch(error){
     console.error("Artifact download failed",error);
-    toast(/installed version/.test(error.message)?error.message:"Download could not start. Check the API download endpoint and CORS settings, then try again.");
+    if(/installed version/.test(error.message))toast(error.message);else Care.showError(error,"download");
   }finally{
-    if(button){button.disabled=false;button.textContent=kind.toUpperCase()}
+    if(button){button.disabled=false;button.innerHTML=oldHTML}
   }
 }
 async function openProject(p){
@@ -1635,7 +1771,7 @@ document.body.classList.add("ed-"+EDITION.replace("play-",""));
 if(IS_PLAY)document.body.classList.add("ed-play");
 if(EDITION==="master")LIC.owner=true;
 
-function applyPlanUI(){
+function applyPlanUI(){try{Care.Help.render()}catch{}
   const p=planNow();
   document.body.classList.toggle("paid",rankOf(p)>=1);
   document.body.classList.toggle("biz",rankOf(p)>=2);
@@ -2462,11 +2598,344 @@ function navStart(){
   if(navTop())navSync();
 }
 
+/* ============ CONNECTION, ERRORS, PROGRESS, UPDATES, FEEDBACK, HELP ============ */
+const Care=(()=>{
+  const SITE_FB="https://facebook.com/instapped",SITE_MAIL="instapped@gmail.com";
+  const nativeInfo=()=>{try{return window.CastelApp&&typeof window.CastelApp.appInfo==="function"?JSON.parse(window.CastelApp.appInfo())||{}:{}}catch{return {}}};
+  const openOut=url=>{try{if(window.CastelApp&&typeof window.CastelApp.openExternal==="function"){window.CastelApp.openExternal(url);return}}catch{}window.open(url,"_blank","noopener")};
+  const isPremium=()=>{try{return !!LIC.owner||basePlan()!=="free"||hasPlan("pro")}catch{return false}};
+  let lastError="";
+
+  /* ---------- connection notice: what works offline, what needs internet ---------- */
+  const Net=(()=>{
+    let off=false,shown=false,okTimer=0,open=false;
+    const bar=()=>$("#netbar");
+    const nativeOnline=()=>{try{return window.CastelApp&&typeof window.CastelApp.isOnline==="function"?window.CastelApp.isOnline():null}catch{return null}};
+    const isOff=()=>nativeOnline()===false||navigator.onLine===false;
+    function paintOffline(){
+      const b=bar();b.className="netbar"+(open?" open":"");b.hidden=false;shown=true;
+      b.innerHTML=`<div class="nt"><i class="dot"></i><b>You're offline</b><span>Your projects are safe. Some things work without internet.</span><button type="button" id="netMore">${open?"Hide":"What works?"}</button></div>
+        <div class="netlists" ${open?"":"hidden"}><div class="y"><b>Works offline</b><ul><li>Your saved projects and settings</li><li>Editing app details, icon and options</li><li>Previewing uploaded HTML or ZIP apps</li><li>The pre-build check</li><li>Help articles</li></ul></div>
+        <div class="n"><b>Needs internet</b><ul><li>Building your app</li><li>Downloading APK and AAB files</li><li>Promo codes, licenses and plans</li><li>Previewing website (link) apps</li><li>Sending feedback</li></ul></div></div>`;
+      $("#netMore").onclick=()=>{open=!open;paintOffline()};
+    }
+    function paintBack(){
+      const b=bar();b.className="netbar ok";b.hidden=false;
+      b.innerHTML='<div class="nt"><i class="dot"></i><b>Back online</b><span>Everything works again.</span></div>';
+      clearTimeout(okTimer);okTimer=setTimeout(()=>{if(!off){b.hidden=true;shown=false}},2600);
+    }
+    function update(){
+      const now=isOff();
+      if(now===off)return;
+      off=now;
+      if(off)paintOffline();else if(shown)paintBack();
+      Progress.refreshTip();
+      document.dispatchEvent(new CustomEvent("instapped:net",{detail:{offline:off}}));
+    }
+    function init(){
+      const hdr=document.querySelector("header");
+      const setH=()=>{if(hdr)document.documentElement.style.setProperty("--hdr",hdr.offsetHeight+"px")};setH();addEventListener("resize",debounce(setH,150));
+      addEventListener("online",update);addEventListener("offline",update);
+      setInterval(update,8000);update();
+    }
+    return {init,update,get offline(){return off}};
+  })();
+
+  /* ---------- friendly error explanations ---------- */
+  function explain(err,ctx=""){
+    const msg=String(err&&err.message||err||"").trim();
+    const code=err&&err.code||"";
+    const status=Number(err&&err.status)||0;
+    const net=(Net.offline||navigator.onLine===false||/failed to fetch|networkerror|load failed|network request failed|err_internet|err_name_not_resolved|connection (was )?(lost|interrupted|unavailable)/i.test(msg));
+    if(net)return {title:"Can't reach instApped right now",why:"Your phone or computer couldn't connect to the build service.",steps:["Check that Wi-Fi or mobile data is on","Turn off a VPN or data saver if one is blocking sites","Try again. Your project is saved"]};
+    if(code==="builds_paused")return {title:"Building is paused for a moment",why:msg||"We're doing maintenance on the build service.",steps:["Your project is saved, nothing is lost","Try again a little later. A notice shows when building is back"]};
+    if(code==="upgrade_required")return {title:"This build uses premium options",why:msg,steps:["Turn off the options marked Pro or Business, or","Unlock Pro with a promo code or a plan in Settings"]};
+    if(code==="free_limit")return {title:"Daily free builds used up",why:msg||"The free plan includes a few builds a day.",steps:["Try again tomorrow, or","Unlock unlimited builds with Pro (Settings → Plans or a promo code)"]};
+    if(code==="rate_limited"||status===429)return {title:"Too many tries in a short time",why:msg||"Please slow down a little.",steps:["Wait a few minutes, then try again"]};
+    if(/QuotaExceeded|quota|storage is full/i.test(msg))return {title:"Your device storage is full",why:"instApped couldn't save to this device.",steps:["Free up space on your phone or computer","Delete old projects you no longer need (Projects → Delete)","Export a backup first in Settings → Backup"]};
+    if(status===413||/too large|under about/i.test(msg))return {title:"Your files are too big",why:msg||"The upload is over the size limit.",steps:["Remove large videos or unused images from the ZIP","Compress images (WebP or smaller JPGs)","Keep the ZIP under about 20 MB"]};
+    if(/package id/i.test(msg))return {title:"The package ID isn't valid",why:msg,steps:["Use lowercase letters, numbers and dots, like com.yourname.myapp","Start each part with a letter","Open Details and fix the Package ID"]};
+    if(/version (name|code)/i.test(msg))return {title:"The version number isn't valid",why:msg,steps:["Version name looks like 1.0.0","Version code is a whole number, higher than your last upload"]};
+    if(/icon/i.test(msg)&&ctx==="build")return {title:"There's a problem with the app icon",why:msg,steps:["Use a square PNG, JPG or WebP image","1024 × 1024 pixels works best","Upload it again in Icon & splash"]};
+    if(/source is missing|website source/i.test(msg))return {title:"Your app's source is missing",why:msg,steps:["Open Source and upload your HTML/ZIP again, or enter your website address"]};
+    if(status>=500||/temporar|unavailable|HTTP 5\d\d|busy/i.test(msg))return {title:"The build service is busy",why:msg||"Our server had a hiccup.",steps:["Wait a minute and try again","If it keeps happening, tap Report this"]};
+    if(ctx==="build")return {title:"The build didn't finish",why:msg||"The Android build stopped with an error.",steps:["Run the pre-build check and fix anything marked ×","Try building again (it often works the second time)","If it fails twice, tap Report this problem. The build ID in the log helps us find it"]};
+    if(ctx==="download")return {title:"The download didn't start",why:msg||"The file couldn't be downloaded.",steps:["Check your connection and try again","You can also download it later from Projects","On a phone, check that Downloads isn't full"]};
+    if(ctx==="check")return {title:"Couldn't check the build yet",why:msg||"The build status didn't load.",steps:["Your build ID is saved","Try Check build again in a minute"]};
+    if(ctx==="feedback")return {title:"Your message wasn't sent",why:msg,steps:["Check your connection and try again","Or email us at "+SITE_MAIL]};
+    return {title:"Something went wrong",why:msg||"An unexpected error happened.",steps:["Try again","Reload instApped if something looks stuck","If it keeps happening, tap Report this"]};
+  }
+  let errHide=0;
+  function showError(err,ctx){
+    const e=explain(err,ctx);
+    lastError=(e.title+": "+(e.why||"")).slice(0,380);
+    $("#errTitle").textContent=e.title;$("#errWhy").textContent=e.why||"";$("#errWhy").hidden=!e.why;
+    $("#errSteps").innerHTML=e.steps.map(x=>`<li>${esc(x)}</li>`).join("");
+    const c=$("#errcard");c.hidden=false;
+    clearTimeout(errHide);errHide=setTimeout(()=>{c.hidden=true},30000);
+    return e;
+  }
+  const hideError=()=>{$("#errcard").hidden=true};
+
+  /* ---------- build progress: percent, phase and advice ---------- */
+  const Progress=(()=>{
+    let pct=0,active=false;
+    const phase=p=>p<10?"Sending your project":p<25?"Waiting for a build server":p<55?"Creating the Android project":p<85?"Building your app":p<97?"Signing and packing":p<100?"Finishing up":"Done";
+    function refreshTip(){
+      if(!active)return;
+      const t=$("#progTip"),x=$("#progTipText");
+      if(Net.offline){t.classList.add("warn");x.textContent="Connection lost. Your build keeps going on our server. We'll reconnect by ourselves when you're back online, or check it later in Projects."}
+      else{t.classList.remove("warn");x.textContent=pct<97?"Keep instApped open and stay connected. Building usually takes 3 to 6 minutes. If you leave, the build keeps going and you can check it in Projects.":"Almost there. Your download buttons appear in a moment."}
+    }
+    function start(){active=true;pct=0;$("#progWrap").hidden=false;set(3)}
+    function set(v,label){
+      pct=Math.max(0,Math.min(100,Math.round(v)));
+      $("#progPct").textContent=pct+"%";$("#progBar").style.width=pct+"%";
+      $("#progPhase").textContent=label||phase(pct);
+      $("#prog").setAttribute("role","progressbar");$("#prog").setAttribute("aria-valuenow",pct);
+      refreshTip();
+    }
+    function stop(){active=false}
+    return {start,set,stop,refreshTip};
+  })();
+
+  function buildFailed(err){
+    const e=explain(err,"build");
+    lastError=(e.title+": "+(e.why||"")).slice(0,380);
+    $("#failTitle").textContent=e.title;$("#failWhy").textContent=e.why||"";
+    $("#failSteps").innerHTML=e.steps.map(x=>`<li>${esc(x)}</li>`).join("");
+    $("#failBox").hidden=false;$("#progWrap").hidden=true;
+    try{$("#failBox").scrollIntoView({behavior:"smooth",block:"center"})}catch{}
+  }
+  function buildDone(){
+    $("#progWrap").hidden=true;$("#failBox").hidden=true;$("#dl").hidden=false;
+    try{$("#dl").scrollIntoView({behavior:"smooth",block:"center"})}catch{}
+  }
+
+  /* ---------- update notice for the instApped app (older versions only) ---------- */
+  const AppUpdate=(()=>{
+    let lastCheck=0;
+    const snoozeKey=v=>"instapped.updSnooze."+v;
+    function hide(){const u=$("#upd");u.hidden=true;u.innerHTML=""}
+    async function check(){
+      const info=nativeInfo();
+      if(!info.packageName||!(Number(info.versionCode)>0))return;
+      lastCheck=Date.now();
+      try{
+        const r=await fetch(endpoint()+"/app-update/"+encodeURIComponent(info.packageName),{cache:"no-store"});
+        const d=await r.json();
+        const installed=Number(info.versionCode);
+        if(!(Number(d.versionCode)>installed)){hide();return}
+        const required=Number(d.minVersionCode)>installed;
+        let snoozed=0;try{snoozed=Number(localStorage.getItem(snoozeKey(d.versionCode)))||0}catch{}
+        if(!required&&snoozed>Date.now()){hide();return}
+        const url=/^https:\/\//i.test(d.url||"")?d.url:"https://play.google.com/store/apps/details?id="+encodeURIComponent(info.packageName);
+        const u=$("#upd");u.hidden=false;
+        u.innerHTML=`<div class="updcard"><div><b>${esc(d.title||"A new version of instApped is ready")}</b><p>${esc(d.message||((d.versionName?"Version "+d.versionName+" is out. ":"")+"Update to get the latest fixes and features."))}${required?" This version is no longer supported, so please update to keep building.":""}</p></div>
+          <div class="acts">${required?"":'<button class="btn sm" id="updLater">Later</button>'}<button class="btn pri sm" id="updGo">Update</button></div></div>`;
+        $("#updGo").onclick=()=>openOut(url);
+        if(!required)$("#updLater").onclick=()=>{try{localStorage.setItem(snoozeKey(d.versionCode),String(Date.now()+24*3600e3))}catch{}hide()};
+      }catch{}
+    }
+    function init(){
+      if(!window.CastelApp)return;
+      check();setInterval(check,6*3600e3);
+      document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&Date.now()-lastCheck>30*60e3)check()});
+      document.addEventListener("instapped:net",e=>{if(!e.detail.offline)check()});
+    }
+    return {init,check};
+  })();
+
+  /* ---------- feedback and reports ---------- */
+  function feedbackInit(){
+    let kind="bug";
+    $$("#fbKind button").forEach(b=>b.onclick=()=>{kind=b.dataset.v;$$("#fbKind button").forEach(x=>x.classList.toggle("on",x===b))});
+    const msg=$("#fbMsg"),count=()=>{$("#fbCount").textContent=msg.value.length+" / 2000"};
+    msg.addEventListener("input",count);
+    $("#fbSend").onclick=async()=>{
+      const st=$("#fbStatus"),btn=$("#fbSend");st.className="fbstatus";st.textContent="";
+      const text=msg.value.trim();
+      if(text.length<5){st.className="fbstatus err";st.textContent="Write a few words first.";msg.focus();return}
+      const email=$("#fbEmail").value.trim();
+      if(email&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){st.className="fbstatus err";st.textContent="That email address doesn't look right.";return}
+      const info=nativeInfo(),withCtx=$("#fbCtx").checked;
+      const context=withCtx?{edition:EDITION,plan:(()=>{try{return basePlan()}catch{return ""}})(),appVersion:info.versionName?info.versionName+" ("+info.versionCode+")":"web",device:navigator.userAgent.slice(0,200),screen:innerWidth+"x"+innerHeight,lastError,project:(typeof S!=="undefined"&&S&&S.name)||"",online:!Net.offline}:{edition:EDITION};
+      btn.disabled=true;btn.textContent="Sending…";
+      try{
+        const r=await fetch(endpoint()+"/feedback",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({kind,message:text,email,context})});
+        const d=await r.json().catch(()=>({}));
+        if(!r.ok||!d.ok){const e=new Error(d.error||("The server answered "+r.status));e.status=r.status;e.code=d.code;throw e}
+        msg.value="";count();st.className="fbstatus ok";st.textContent="Thank you! Your message reached the instApped team."+(email?" We'll reply by email.":"");
+      }catch(e){st.className="fbstatus err";st.textContent=explain(e,"feedback").title+". "+(e.message||"");showError(e,"feedback")}
+      finally{btn.disabled=false;btn.textContent="Send"}
+    };
+  }
+  function report(prefill){
+    view("settings");
+    const msg=$("#fbMsg");
+    $$("#fbKind button").forEach(b=>b.classList.toggle("on",b.dataset.v==="bug"));
+    $("#fbKind button[data-v=bug]").click();
+    if(prefill&&!msg.value.trim())msg.value="What happened: "+prefill+"\n\nWhat I was doing: ";
+    msg.dispatchEvent(new Event("input"));
+    setTimeout(()=>{try{$("#fbCard").scrollIntoView({behavior:"smooth",block:"start"});msg.focus()}catch{}},120);
+  }
+
+  /* ---------- help center ---------- */
+  const GUIDE=[
+    {id:"g-account",title:"Create your Google Play developer account",body:"Go to [play.google.com/console](https://play.google.com/console) and sign in with the Google account you want to publish with.\n\n- Choose **Personal** (just you) or **Organization** (a registered business). An organization account needs a free D-U-N-S number, which can take up to 30 days to get.\n- Pay the one-time **US$25** registration fee.\n- Verify your identity with a government ID. It can take a few days.\n- Personal accounts also confirm they have an Android phone, using the Play Console app."},
+    {id:"g-build",title:"Build a signed release in instApped",body:"Open your project and work through every step.\n\n1. In **Details**, pick a package ID you'll keep forever, like com.yourname.myapp. Google Play never lets you change it.\n2. On the **Build** step, turn on **Sign the release AAB**.\n3. Tap **Build APK and AAB**.\n4. Install the **APK** on your phone and test everything.\n5. Keep the **AAB**: that's the file you upload to Google Play."},
+    {id:"g-create",title:"Create the app in Play Console",body:"In Play Console, tap **Create app**.\n\n- Enter the app name and default language.\n- Choose **App** (or Game) and **Free** or Paid. A free app can't become paid later.\n- Accept the declarations, then tap **Create app**."},
+    {id:"g-listing",title:"Fill in the store listing",body:"Open **Store presence → Main store listing** (Play Console may call it Store listing).\n\n- Short description (up to 80 characters) and full description (up to 4,000).\n- App icon: 512 × 512 PNG.\n- Feature graphic: 1024 × 500.\n- At least 2 phone screenshots.\n\nTip: the Publishing kit (Business) on the Build step prepares the graphics and text for you."},
+    {id:"g-policy",title:"Add a privacy policy",body:"Every app needs one, even simple ones.\n\n1. Put a privacy policy page on your website (the Publishing kit writes one for you).\n2. In Play Console, open **Policy → App content → Privacy policy** and paste its link."},
+    {id:"g-content",title:"Answer the App content questions",body:"Still in **App content**, finish every section until each has a green check:\n\n- **App access**: if people must log in, give Google a test account.\n- **Ads**: say whether the app shows ads.\n- **Content rating**: fill in the questionnaire.\n- **Target audience**: the age groups the app is for.\n- **Data safety**: what data the app collects and why (the Publishing kit suggests answers).\n- Any other sections Play Console lists for your app."},
+    {id:"g-signing",title:"Let Google manage app signing",body:"When you create your first release, Play Console asks about app signing. Choose to **let Google manage and protect your app signing key** (Play App Signing).\n\ninstApped signs your AAB with its upload key, so always build updates for this app with instApped. Updates signed any other way are rejected."},
+    {id:"g-test",title:"Run a closed test (new personal accounts)",body:"If your **personal** account was created after 13 November 2023, Google requires a **closed test with at least 12 testers who stay opted in for 14 days in a row** before you can publish to everyone. Organization accounts skip this.\n\n1. Open **Testing → Closed testing** and create a track.\n2. Upload your AAB in a new release.\n3. Add your testers' Gmail addresses (or a Google Group) and share the opt-in link.\n4. Keep at least 12 of them opted in for the full 14 days.\n\nTip: use **Internal testing** first to try the app on your own phone within minutes."},
+    {id:"g-release",title:"Upload your AAB and create the release",body:"1. Open the track (Closed testing, then Production later) and tap **Create new release**.\n2. Upload the .aab file from instApped.\n3. Write release notes (\"What's new\").\n4. Tap **Next**, fix anything marked as an error, then **Save** and send it for review."},
+    {id:"g-production",title:"Apply for production and go live",body:"After your 14-day closed test, open the **Dashboard** and tap **Apply for production**. Answer the questions about your test.\n\nOnce approved, create a **Production** release (you can reuse the tested AAB) and send it for review. Reviews usually take a few days, sometimes longer for new accounts. Google emails you when the app is live."},
+    {id:"g-update",title:"Publish updates later",body:"1. Open the same project in instApped (same package ID).\n2. Raise the **version code** (Settings → Raise version code after each build does this for you).\n3. Build, then upload the new AAB as a new release in Play Console.\n\nWebsite apps show your latest website content by themselves. Rebuild only to change the name, icon or app settings."},
+  ];
+  const TIPS=[
+    {id:"t-apk-aab",title:"APK or AAB: which file do I need?",body:"- **APK** installs straight onto a phone. Use it to test or share with friends.\n- **AAB** is the file Google Play requires for uploads.\n\nOne build gives you both. The AAB needs signing (Pro) to be accepted by Google Play."},
+    {id:"t-blank",title:"My app shows a blank or white screen",body:"**Website apps:** open the address in your phone's browser. If it's slow or broken there, it will be in the app too. Use an address that starts with https://.\n\n**Uploaded HTML/ZIP:** put index.html at the top level of the ZIP (not inside a folder) and use relative paths like images/logo.png, not /images/logo.png or C:\\\\...\n\nRun the pre-build check: it catches most of these."},
+    {id:"t-build-failed",title:"My build failed. What now?",body:"1. Run the **pre-build check** and fix anything marked ×.\n2. Try again: temporary server issues often clear on the second try.\n3. Big uploads fail more often. Keep the ZIP under about 20 MB.\n4. Still failing? Use **Settings → Send feedback** and include the build ID from the log."},
+    {id:"t-offline",title:"Make my app work without internet",body:"Turn on **Offline storage** in the Offline step and pick a cache mode.\n\n- Uploaded HTML/ZIP apps work fully offline.\n- Website apps show pages people have already opened.\n- Anything that needs your server (logins, forms, new posts) still needs a connection."},
+    {id:"t-update",title:"How do I update my app?",body:"Use the same project and package ID, raise the version code, build, and upload the new AAB to Google Play.\n\nWebsite apps update their content by themselves when you change your website."},
+    {id:"t-package",title:"Choosing a package ID",body:"A package ID is your app's permanent name on Google Play, like com.yourname.myapp.\n\n- Lowercase letters, numbers and dots only.\n- It must be unique, and it can never change after you publish.\n- Use a different one for each app."},
+    {id:"t-icon",title:"Getting a sharp, nicely cropped icon",body:"- Use a square image, ideally 1024 × 1024 pixels (PNG).\n- Keep the important part in the middle: phones crop icons into circles and rounded squares.\n- Avoid thin text; it becomes unreadable when small."},
+    {id:"t-login",title:"Will logins and sign-in work?",body:"Usually, yes. instApped keeps people signed in between visits.\n\nOne exception: Google blocks its own sign-in page inside apps made from websites. If your site offers \"Sign in with Google\", also offer email sign-in or another option."},
+    {id:"t-maps",title:"Maps, location, camera and WhatsApp",body:"- Turn on **Location** (Permissions) for maps and \"near me\" features. Android asks people first.\n- Turn on **Camera** for QR scanners and photo uploads.\n- **Open maps, chat and social links in their apps** sends Google Maps, WhatsApp, Messenger and similar links to their own apps.\n- Add a **Floating contact button** so customers can WhatsApp, call or email you in one tap."},
+    {id:"t-promo",title:"Promo codes and plans",body:"Have a promo code? Open **Settings → Plan and license**, paste it and tap Activate.\n\nPro unlocks signed AABs for Google Play, splash art, update alerts and unlimited builds. Business adds the Publishing kit and Google Play billing."},
+    {id:"t-contact",title:"Contact the instApped team",body:"- Facebook: [facebook.com/instapped](https://facebook.com/instapped)\n- Email: [instapped@gmail.com](mailto:instapped@gmail.com)\n- Or use **Settings → Send feedback or report a problem**."},
+  ];
+  const md=src=>{
+    const inline=t=>esc(t).replace(/\*\*([^*]+)\*\*/g,"<b>$1</b>").replace(/\[([^\]]+)\]\(((?:https:\/\/|mailto:)[^)\s]+)\)/g,(m,a,u)=>`<a href="${u}" target="_blank" rel="noopener" data-ext="1">${a}</a>`);
+    return String(src||"").split(/\n{2,}/).map(block=>{
+      const lines=block.split("\n");
+      if(lines.every(l=>/^\s*-\s+/.test(l)))return "<ul>"+lines.map(l=>"<li>"+inline(l.replace(/^\s*-\s+/,""))+"</li>").join("")+"</ul>";
+      if(lines.every(l=>/^\s*\d+\.\s+/.test(l)))return "<ol>"+lines.map(l=>"<li>"+inline(l.replace(/^\s*\d+\.\s+/,""))+"</li>").join("")+"</ol>";
+      return "<p>"+lines.map(inline).join("<br>")+"</p>";
+    }).join("");
+  };
+  const Help=(()=>{
+    const ST="instapped.help";
+    let st={open:false,min:false,tab:"guide",art:"",done:{}};
+    try{st=Object.assign(st,JSON.parse(localStorage.getItem(ST)||"{}"))}catch{}
+    let remote=[];try{remote=JSON.parse(localStorage.getItem(ST+".remote")||"[]")||[]}catch{}
+    let loaded=false;
+    const save=()=>{try{localStorage.setItem(ST,JSON.stringify(st))}catch{}};
+    const merge=(base,cat)=>{const out=base.map(a=>{const o=remote.find(r=>r.id===a.id);return o?Object.assign({},a,o):a});for(const r of remote)if(r.category===cat&&!out.some(a=>a.id===r.id))out.push(r);return out.filter(a=>a.enabled!==false)};
+    const guide=()=>merge(GUIDE.map(g=>Object.assign({category:"guide",audience:"premium"},g)),"guide");
+    const tips=()=>merge(TIPS.map(t=>Object.assign({category:"tip",audience:"all"},t)),"tip");
+    async function load(){
+      if(loaded)return;loaded=true;
+      try{const r=await fetch(endpoint()+"/help",{cache:"no-store"});const d=await r.json();if(Array.isArray(d.articles)){remote=d.articles;try{localStorage.setItem(ST+".remote",JSON.stringify(remote))}catch{}render()}}catch{}
+    }
+    // Free users read the first 2 guide steps and every tip not marked premium.
+    const locked=(a,i,tab)=>a.audience==="premium"&&!isPremium()&&!(tab==="guide"&&i<2);
+    function paintFab(){const f=$("#helpFab");f.classList.toggle("glow",isPremium());$("#helpFabText").textContent=isPremium()?"Guide":"Help";f.hidden=st.open&&!st.min}
+    function render(){
+      const panel=$("#helpPanel");panel.hidden=!st.open;panel.classList.toggle("min",st.min);paintFab();
+      if(!st.open)return;
+      $$("#helpTabs button").forEach(b=>b.classList.toggle("on",b.dataset.t===st.tab));
+      $("#helpMin").textContent=st.min?"Open":"Minimize";$("#helpMin").setAttribute("aria-label",st.min?"Open help":"Minimize help");
+      const g=guide(),done=g.filter(x=>st.done[x.id]).length;
+      if(st.min){
+        const next=st.art?(g.concat(tips()).find(a=>a.id===st.art)):g.find(x=>!st.done[x.id]);
+        $("#helpTitle").textContent=next?(st.tab==="guide"&&g.includes(next)?"Step "+(g.indexOf(next)+1)+": ":"")+next.title:"Help center";
+        return;
+      }
+      $("#helpTitle").textContent="Help center";
+      const body=$("#helpBody");
+      const list=st.tab==="guide"?g:tips();
+      const art=st.art&&list.find(a=>a.id===st.art);
+      if(art){
+        const i=list.indexOf(art),isLocked=locked(art,i,st.tab);
+        body.innerHTML=`<div class="hart"><button class="back" id="hBack">← ${st.tab==="guide"?"All steps":"All articles"}</button>
+          <h4>${st.tab==="guide"?"Step "+(i+1)+". ":""}${esc(art.title)}</h4>
+          ${isLocked?`<div class="hlock"><b>Part of instApped Pro.</b> The step-by-step Google Play guide comes with every premium plan. Free tips and answers are always open.<div style="margin-top:8px"><button class="btn pri sm" id="hUnlock">Unlock with Pro</button></div></div>`:md(art.body)}
+          ${st.tab==="guide"&&!isLocked?`<label style="display:flex;gap:8px;align-items:center;margin-top:6px;font-weight:600"><input type="checkbox" id="hDone" ${st.done[art.id]?"checked":""}> I've done this step</label>`:""}
+          <div class="stepnav">${i>0?`<button class="btn sm" id="hPrev">← Previous</button>`:"<span></span>"}${i<list.length-1?`<button class="btn sm ${st.tab==="guide"?"pri":""}" id="hNext">Next →</button>`:""}</div></div>`;
+        $("#hBack").onclick=()=>{st.art="";save();render()};
+        if($("#hPrev"))$("#hPrev").onclick=()=>{st.art=list[i-1].id;save();render();body.scrollTop=0};
+        if($("#hNext"))$("#hNext").onclick=()=>{st.art=list[i+1].id;save();render();body.scrollTop=0};
+        if($("#hDone"))$("#hDone").onchange=e=>{if(e.target.checked)st.done[art.id]=1;else delete st.done[art.id];save()};
+        if($("#hUnlock"))$("#hUnlock").onclick=()=>upgrade("The Google Play publishing guide","pro");
+        return;
+      }
+      if(st.tab==="guide"){
+        const prem=isPremium();
+        body.innerHTML=`<p class="lead">${prem?"Every step to get your app on Google Play, in order. Tick steps off as you go, and minimize this panel to keep it handy while you build.":"The exact steps to publish on Google Play come with instApped Pro. You can read the first steps now."}</p>
+          ${prem?`<div class="gprog" aria-label="${done} of ${g.length} steps done"><div style="width:${Math.round(done/g.length*100)}%"></div></div><p class="lead" style="margin-top:-6px">${done} of ${g.length} steps done</p>`:""}
+          <div class="hlist">${g.map((a,i)=>{const lock=locked(a,i,"guide");return `<button class="hitem ${st.done[a.id]&&prem?"done":""} ${lock?"locked":""}" data-a="${esc(a.id)}"><span class="n">${st.done[a.id]&&prem?"✓":i+1}</span><span><b>${esc(a.title)}</b>${lock?"<small>Pro</small>":""}</span></button>`}).join("")}</div>
+          ${prem?"":`<div class="hlock"><b>Get the full guide with Pro.</b> Every step from developer account to live on Google Play, including closed testing and updates.<div style="margin-top:8px"><button class="btn pri sm" id="hUnlock2">See Pro</button></div></div>`}`;
+        if($("#hUnlock2"))$("#hUnlock2").onclick=()=>upgrade("The Google Play publishing guide","pro");
+      }else{
+        const t=tips();
+        body.innerHTML=`<p class="lead">Quick answers to the most common questions.</p><div class="hlist">${t.map(a=>`<button class="hitem" data-a="${esc(a.id)}"><span><b>${esc(a.title)}</b>${a.audience==="premium"&&!isPremium()?"<small>Pro</small>":""}</span></button>`).join("")}</div>`;
+      }
+      body.querySelectorAll("[data-a]").forEach(b=>b.onclick=()=>{
+        const g2=guide(),idx=g2.findIndex(x=>x.id===b.dataset.a);
+        if(st.tab==="guide"&&idx>=0&&locked(g2[idx],idx,"guide"))return upgrade("The Google Play publishing guide","pro");
+        st.art=b.dataset.a;save();render();body.scrollTop=0;
+      });
+    }
+    function open(tab,art){st.open=true;st.min=false;if(tab)st.tab=tab;if(art!==undefined)st.art=art;save();render();load()}
+    function init(){
+      $("#helpFab").onclick=()=>open();
+      $("#helpClose").onclick=()=>{st.open=false;save();render()};
+      $("#helpMin").onclick=e=>{e.stopPropagation();st.min=!st.min;save();render()};
+      $("#helpHead").onclick=e=>{if(st.min&&!e.target.closest("#helpClose")){st.min=false;save();render()}};
+      $$("#helpTabs button").forEach(b=>b.onclick=()=>{st.tab=b.dataset.t;st.art="";save();render()});
+      $("#helpBody").addEventListener("click",e=>{const a=e.target.closest("a[data-ext]");if(a&&window.CastelApp&&/^https:/i.test(a.href)){e.preventDefault();openOut(a.href)}});
+      $("#openHelp").onclick=()=>open("tips","");
+      $("#dlGuide").onclick=()=>open("guide","");
+      render();if(st.open)load();
+    }
+    return {init,open,render,paintFab};
+  })();
+
+  /* ---------- floating contact button option ---------- */
+  function contactUI(){
+    const t=(typeof S!=="undefined"&&S&&S.ctype)||"";
+    $("#ctBox").hidden=!t;
+    const meta={whatsapp:["WhatsApp number","Include the country code, like +63 917 123 4567.","+63 917 123 4567","WhatsApp us"],call:["Phone number","Include the country code if people call from abroad.","+63 2 8123 4567","Call us"],messenger:["Facebook page username","The part after facebook.com/, like instapped.","instapped","Message us"],email:["Email address","Where messages should go.","hello@example.com","Email us"]}[t];
+    if(meta){$("#ctValLabel").textContent=meta[0];$("#ctHint").textContent=meta[1];$("#ctBox [data-k=cval]").placeholder=meta[2];$("#ctBox [data-k=clabel]").placeholder=meta[3]}
+  }
+
+  // On phones the Back/Next bar is fixed above the tab bar: keep floating things above it.
+  function placeFloating(){
+    const f=document.querySelector("#v-create.on>.foot");
+    let h=0;
+    if(f){const cs=getComputedStyle(f);if(cs.position==="fixed"&&cs.display!=="none")h=f.offsetHeight}
+    document.documentElement.style.setProperty("--footh",h+"px");
+  }
+  function init(){
+    Net.init();AppUpdate.init();feedbackInit();Help.init();
+    let raf=0;const later=()=>{cancelAnimationFrame(raf);raf=requestAnimationFrame(placeFloating)};
+    new MutationObserver(later).observe(document.body,{subtree:true,attributes:true,attributeFilter:["class"]});
+    addEventListener("resize",later);placeFloating();
+    $("#errOk").onclick=hideError;$("#errX").onclick=hideError;
+    $("#errReport").onclick=()=>{hideError();report(lastError)};
+    $("#failRetry").onclick=()=>{$("#failBox").hidden=true;$("#buildBtn").click()};
+    $("#failCheck").onclick=()=>{go(5);$("#runCheck").click()};
+    $("#failReport").onclick=()=>report(lastError);
+    const info=nativeInfo();
+    $("#appVer").textContent="instApped"+(EDITION==="web"?" on the web":EDITION==="master"?" master edition":" app")+(info.versionName?" · version "+info.versionName+" ("+info.versionCode+")":"")+(window.INSTAPPED_BUNDLE&&window.INSTAPPED_BUNDLE.version?" · build "+window.INSTAPPED_BUNDLE.version:"");
+    document.querySelector("#featCard [data-k=ctype]").addEventListener("change",contactUI);
+    // A last line of defence: an unexpected script error gets a short explanation instead of silence.
+    let lastAuto=0;
+    const auto=(m)=>{if(!m||/ResizeObserver|Script error|AbortError|Non-Error promise|cancel/i.test(m)||Date.now()-lastAuto<30000)return;lastAuto=Date.now();showError(new Error(m),"")};
+    const page=u=>String(u||"").split("#")[0].split("?")[0];
+    addEventListener("error",e=>{if(e.filename&&page(e.filename)!==page(location.href))return;auto(e.message)});
+    addEventListener("unhandledrejection",e=>auto(e.reason&&e.reason.message||""));
+  }
+  return {init,showError,explain,buildFailed,buildDone,Progress,Net,Help,AppUpdate,contactUI,report,get lastError(){return lastError}};
+})();
+
 /* ============ INIT ============ */
 addEventListener("online",()=>scheduleCheck());
-addEventListener("offline",()=>toast("You're offline. Editing still works; building needs a connection."));
 (async()=>{
-  Ads.init();applyG();News.init();
+  Ads.init();applyG();News.init();Care.init();
   applyPlanUI();loadPlans();
   if(ownerToken())$("#token").value=ownerToken();
   if(EDITION==="master")verifyLicenseKey(LIC.key,{quiet:true});

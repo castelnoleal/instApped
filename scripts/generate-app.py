@@ -88,6 +88,25 @@ def lock_viewport_files(assets):
     return changed
 
 
+def clean_contact(raw):
+    """Floating contact button: WhatsApp, call, Messenger or email. Anything invalid turns it off."""
+    empty = {"type": "", "value": "", "label": ""}
+    if not isinstance(raw, dict):
+        return empty
+    kind = str(raw.get("type", "")).strip().lower()
+    value = str(raw.get("value", "")).strip()[:120]
+    label = re.sub(r'["\\<>]', "", str(raw.get("label", "")))[:24].strip()
+    checks = {
+        "whatsapp": r"\+?[0-9 ()-]{6,20}",
+        "call": r"\+?[0-9 ()-]{6,20}",
+        "messenger": r"[A-Za-z0-9.]{3,80}",
+        "email": r"[^\s@\"]+@[^\s@\"]+\.[^\s@\"]+",
+    }
+    if kind not in checks or not re.fullmatch(checks[kind], value):
+        return empty
+    return {"type": kind, "value": value, "label": label}
+
+
 def normalize_local_site(assets):
     index = find_index(assets)
     if index is None:
@@ -526,6 +545,7 @@ def generate():
         check_hours = max(1, min(168, int(cfg.get("updateCheckHours", 12))))
     except (TypeError, ValueError):
         check_hours = 12
+    contact = clean_contact(cfg.get("contactButton"))
     java_options = {
         "OFFLINE_STORAGE": java_bool(cfg.get("offlineStorage", False)),
         "AUTO_UPDATE": java_bool(cfg.get("autoUpdate", False)),
@@ -557,6 +577,11 @@ def generate():
         "MEDIA_PLAYER": java_bool(media_player),
         "LOCAL_FILES": java_bool(local_files),
         "DEVICE_TRUST": java_bool(device_trust),
+        "APP_LINKS": java_bool(cfg.get("appLinks", True)),
+        "CONTACT_TYPE": java_string(contact["type"]),
+        "CONTACT_VALUE": java_string(contact["value"]),
+        "CONTACT_LABEL": java_string(contact["label"]),
+        "RATE_PROMPT": java_bool(cfg.get("ratePrompt", False)),
     }
 
     java_root = output / "app" / "src" / "main" / "java"

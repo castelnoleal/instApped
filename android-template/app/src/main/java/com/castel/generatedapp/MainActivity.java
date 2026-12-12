@@ -31,6 +31,12 @@ import android.print.PrintDocumentAdapter;
 import android.print.PrintManager;
 import android.os.SystemClock;
 import android.provider.MediaStore;
+import android.provider.Settings;
+import android.graphics.Canvas;
+import android.graphics.Paint;
+import android.graphics.RectF;
+import android.graphics.drawable.GradientDrawable;
+import android.widget.ProgressBar;
 import android.util.Base64;
 import android.util.Log;
 import android.util.TypedValue;
@@ -50,6 +56,7 @@ import android.webkit.WebResourceRequest;
 import android.webkit.WebResourceResponse;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
+import android.webkit.WebViewClient;
 import android.widget.Button;
 import android.widget.FrameLayout;
 import android.widget.ImageView;
@@ -156,6 +163,11 @@ public class MainActivity extends ComponentActivity {
     private static final boolean MEDIA_PLAYER = false;
     private static final boolean LOCAL_FILES = false;
     private static final boolean DEVICE_TRUST = false;
+    private static final boolean APP_LINKS = true;
+    private static final String CONTACT_TYPE = "";
+    private static final String CONTACT_VALUE = "";
+    private static final String CONTACT_LABEL = "";
+    private static final boolean RATE_PROMPT = false;
     private static final String START_URL = "__TARGET_URL__";
     // ---- End of build options ----
 
@@ -170,6 +182,18 @@ public class MainActivity extends ComponentActivity {
     private View errorView;
     private TextView errorTitle;
     private TextView errorBody;
+    private TextView errorSteps;
+    private TextView errorDetail;
+    private TextView errorStatus;
+    private ProgressBar errorSpinner;
+    private Button errorRetry;
+    private Button errorSettings;
+    private Button errorBrowser;
+    private ErrorIcon errorIcon;
+    private boolean loadFailed = false;
+    private boolean retrying = false;
+    private int failedCode = 0;
+    private String failedDescription = "";
     private FrameLayout videoContainer;
     private View customView;
     private WebChromeClient.CustomViewCallback customViewCallback;
@@ -211,6 +235,8 @@ public class MainActivity extends ComponentActivity {
     protected void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         Log.i(TAG, "APP_CREATE");
+        UpdateFeed.clearIfUpdated(getApplicationContext());
+        if (RATE_PROMPT) countLaunch();
         Window window = getWindow();
         try {
             configureWindow(window);
@@ -281,6 +307,11 @@ public class MainActivity extends ComponentActivity {
             content.addView(swipe, match());
         } else {
             content.addView(webView, match());
+        }
+        if (!CONTACT_TYPE.isEmpty() && !CONTACT_VALUE.isEmpty()) {
+            FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, dp(48), Gravity.BOTTOM | Gravity.END);
+            lp.setMargins(dp(16), dp(16), dp(16), dp(24));
+            content.addView(buildContactButton(), lp);
         }
         errorView = buildErrorView();
         errorView.setVisibility(View.GONE);
@@ -404,6 +435,7 @@ public class MainActivity extends ComponentActivity {
                 super.onPageStarted(view, url, favicon);
                 Log.i("CastelAppFactory", "PAGE_STARTED:" + url);
                 zoomBaseScale = 0f;
+                loadFailed = false;
                 if (!isOnline() && CACHE_MODE != WebSettings.LOAD_NO_CACHE) loadedWhileOffline = true;
             }
             @Override
@@ -424,6 +456,9 @@ public class MainActivity extends ComponentActivity {
                 super.onPageFinished(view, url);
                 Log.i("CastelAppFactory", "PAGE_LOADED:" + url);
                 if (swipe != null) swipe.setRefreshing(false);
+                // The error screen stays up until a page really loads, so the
+                // WebView's own "Webpage not available" page is never seen.
+                if (errorShowing && !loadFailed && url != null && !url.startsWith("about:") && !url.startsWith("data:")) hideError();
                 // WebView's native DownloadListener cannot handle blob: URLs used by
                 // canvas/image exports. Capture download links and hand their bytes
                 // to the native bridge so exports save to Android Downloads.
@@ -444,6 +479,7 @@ public class MainActivity extends ComponentActivity {
                     contentReady = true;
                     maybeHideSplash();
                     if (first && UPDATE_ALERTS) root.postDelayed(MainActivity.this::startUpdateChecks, SPLASH_MIN_MS + 1500);
+                    if (first && RATE_PROMPT) root.postDelayed(MainActivity.this::maybeAskForRating, SPLASH_MIN_MS + 6000);
                 }
             }
             @Override
@@ -459,7 +495,11 @@ public class MainActivity extends ComponentActivity {
             public void onReceivedError(@NonNull WebView view, @NonNull WebResourceRequest request, @NonNull WebResourceErrorCompat error) {
                 super.onReceivedError(view, request, error);
                 if (request.isForMainFrame()) {
-                    Log.e("CastelAppFactory", "PAGE_ERROR:" + request.getUrl() + ":" + error.getErrorCode());
+                    loadFailed = true;
+                    failedCode = WebViewFeature.isFeatureSupported(WebViewFeature.WEB_RESOURCE_ERROR_GET_CODE) ? error.getErrorCode() : 0;
+                    CharSequence desc = WebViewFeature.isFeatureSupported(WebViewFeature.WEB_RESOURCE_ERROR_GET_DESCRIPTION) ? error.getDescription() : null;
+                    failedDescription = desc == null ? "" : desc.toString();
+                    Log.e("CastelAppFactory", "PAGE_ERROR:" + request.getUrl() + ":" + failedCode + ":" + failedDescription);
                     showError(request.getUrl().toString());
                 }
             }
@@ -714,43 +754,202 @@ public class MainActivity extends ComponentActivity {
 
     // ------------------------------------------------------------ offline/error
 
+    /** A friendly error screen with what happened, what to do, and buttons for it. */
     private View buildErrorView() {
         boolean light = isLightColor(THEME_COLOR);
         int fg = light ? Color.rgb(16, 26, 46) : Color.WHITE;
+        android.widget.ScrollView scroll = new android.widget.ScrollView(this);
+        scroll.setFillViewport(true);
+        scroll.setBackgroundColor(THEME_COLOR);
+        scroll.setClickable(true);
         LinearLayout box = new LinearLayout(this);
         box.setOrientation(LinearLayout.VERTICAL);
         box.setGravity(Gravity.CENTER);
-        box.setBackgroundColor(THEME_COLOR);
-        box.setPadding(dp(32), dp(32), dp(32), dp(32));
-        box.setClickable(true);
+        box.setPadding(dp(28), dp(40), dp(28), dp(32));
+        errorIcon = new ErrorIcon(this, fg);
+        LinearLayout.LayoutParams iconLp = new LinearLayout.LayoutParams(dp(72), dp(72));
+        iconLp.bottomMargin = dp(18);
+        box.addView(errorIcon, iconLp);
         errorTitle = new TextView(this);
         errorTitle.setTextColor(fg);
-        errorTitle.setTextSize(TypedValue.COMPLEX_UNIT_SP, 20);
+        errorTitle.setTextSize(TypedValue.COMPLEX_UNIT_SP, 22);
+        errorTitle.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
         errorTitle.setGravity(Gravity.CENTER);
         errorBody = new TextView(this);
         errorBody.setTextColor(fg);
-        errorBody.setAlpha(0.75f);
-        errorBody.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15);
+        errorBody.setAlpha(0.82f);
+        errorBody.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15.5f);
         errorBody.setGravity(Gravity.CENTER);
-        errorBody.setPadding(0, dp(8), 0, dp(20));
-        Button retry = new Button(this);
-        retry.setText("Try again");
-        retry.setAllCaps(false);
-        retry.setOnClickListener(v -> retry());
-        box.addView(errorTitle, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
-        box.addView(errorBody, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
-        box.addView(retry, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
-        return box;
+        errorBody.setLineSpacing(0, 1.15f);
+        errorBody.setPadding(0, dp(8), 0, dp(14));
+        errorSteps = new TextView(this);
+        errorSteps.setTextColor(fg);
+        errorSteps.setAlpha(0.9f);
+        errorSteps.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14.5f);
+        errorSteps.setLineSpacing(dp(3), 1f);
+        GradientDrawable stepsBg = new GradientDrawable();
+        stepsBg.setCornerRadius(dp(14));
+        stepsBg.setColor(light ? 0x0F101A2E : 0x1AFFFFFF);
+        errorSteps.setBackground(stepsBg);
+        errorSteps.setPadding(dp(16), dp(12), dp(16), dp(12));
+        errorRetry = errorButton("Try again", fg, true);
+        errorRetry.setOnClickListener(v -> retry());
+        errorSettings = errorButton("Wi-Fi and mobile data settings", fg, false);
+        errorSettings.setOnClickListener(v -> openConnectionSettings());
+        errorBrowser = errorButton("Open in browser", fg, false);
+        errorBrowser.setOnClickListener(v -> { if (failedUrl != null && failedUrl.matches("(?i)https?://.+")) openOutside(Uri.parse(failedUrl)); });
+        LinearLayout status = new LinearLayout(this);
+        status.setOrientation(LinearLayout.HORIZONTAL);
+        status.setGravity(Gravity.CENTER);
+        errorSpinner = new ProgressBar(this, null, android.R.attr.progressBarStyleSmall);
+        errorSpinner.setIndeterminateTintList(android.content.res.ColorStateList.valueOf(fg));
+        errorStatus = new TextView(this);
+        errorStatus.setTextColor(fg);
+        errorStatus.setAlpha(0.8f);
+        errorStatus.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13.5f);
+        errorStatus.setPadding(dp(8), 0, 0, 0);
+        status.addView(errorSpinner, new LinearLayout.LayoutParams(dp(18), dp(18)));
+        status.addView(errorStatus);
+        errorDetail = new TextView(this);
+        errorDetail.setTextColor(fg);
+        errorDetail.setAlpha(0.55f);
+        errorDetail.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12);
+        errorDetail.setGravity(Gravity.CENTER);
+        errorDetail.setPadding(0, dp(14), 0, 0);
+        LinearLayout.LayoutParams wrap = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        LinearLayout.LayoutParams full = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        full.topMargin = dp(10);
+        LinearLayout.LayoutParams stepsLp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        stepsLp.bottomMargin = dp(10);
+        LinearLayout.LayoutParams statusLp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        statusLp.topMargin = dp(14);
+        box.addView(errorTitle, wrap);
+        box.addView(errorBody, wrap);
+        box.addView(errorSteps, stepsLp);
+        box.addView(errorRetry, full);
+        box.addView(errorSettings, new LinearLayout.LayoutParams(full));
+        box.addView(errorBrowser, new LinearLayout.LayoutParams(full));
+        box.addView(status, statusLp);
+        box.addView(errorDetail, wrap);
+        LinearLayout column = new LinearLayout(this);
+        column.setGravity(Gravity.CENTER);
+        column.addView(box, new LinearLayout.LayoutParams(Math.min(dp(420), getResources().getDisplayMetrics().widthPixels), ViewGroup.LayoutParams.WRAP_CONTENT));
+        scroll.addView(column, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        return scroll;
+    }
+
+    private Button errorButton(String label, int fg, boolean primary) {
+        Button b = new Button(this);
+        b.setText(label);
+        b.setAllCaps(false);
+        b.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15.5f);
+        b.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
+        b.setMinHeight(dp(52));
+        b.setStateListAnimator(null);
+        GradientDrawable bg = new GradientDrawable();
+        bg.setCornerRadius(dp(14));
+        if (primary) {
+            bg.setColor(fg);
+            b.setTextColor(THEME_COLOR | 0xFF000000);
+        } else {
+            bg.setColor(Color.TRANSPARENT);
+            bg.setStroke(dp(1), (fg & 0x00FFFFFF) | 0x66000000);
+            b.setTextColor(fg);
+        }
+        b.setBackground(bg);
+        return b;
+    }
+
+    /** Small line icon: Wi-Fi with a slash when offline, otherwise an exclamation mark. */
+    static final class ErrorIcon extends View {
+        private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private boolean offline = true;
+        ErrorIcon(Context c, int color) {
+            super(c);
+            paint.setColor(color);
+            paint.setStyle(Paint.Style.STROKE);
+            paint.setStrokeCap(Paint.Cap.ROUND);
+        }
+        void setOffline(boolean value) { offline = value; invalidate(); }
+        @Override protected void onDraw(Canvas canvas) {
+            float w = getWidth(), h = getHeight(), s = Math.min(w, h);
+            paint.setStrokeWidth(s * 0.07f);
+            paint.setAlpha(255);
+            if (offline) {
+                float cx = w / 2f, cy = h * 0.74f;
+                for (int i = 1; i <= 3; i++) {
+                    float r = s * 0.15f * i;
+                    canvas.drawArc(new RectF(cx - r, cy - r, cx + r, cy + r), 225, 90, false, paint);
+                }
+                paint.setStyle(Paint.Style.FILL);
+                canvas.drawCircle(cx, cy, s * 0.05f, paint);
+                paint.setStyle(Paint.Style.STROKE);
+                canvas.drawLine(w * 0.2f, h * 0.18f, w * 0.8f, h * 0.86f, paint);
+            } else {
+                float r = s * 0.42f;
+                canvas.drawCircle(w / 2f, h / 2f, r, paint);
+                canvas.drawLine(w / 2f, h / 2f - r * 0.5f, w / 2f, h / 2f + r * 0.12f, paint);
+                paint.setStyle(Paint.Style.FILL);
+                canvas.drawCircle(w / 2f, h / 2f + r * 0.45f, s * 0.045f, paint);
+                paint.setStyle(Paint.Style.STROKE);
+            }
+        }
     }
 
     private void showError(String url) {
         failedUrl = url;
         errorShowing = true;
+        retrying = false;
         boolean online = isOnline();
-        errorTitle.setText(online ? "This page couldn't load" : "You're offline");
-        errorBody.setText(online
-                ? "Something went wrong while loading. Check your connection and try again."
-                : "Connect to the internet and the app will try again automatically.");
+        String d = failedDescription == null ? "" : failedDescription.toUpperCase(Locale.ROOT);
+        int c = failedCode;
+        String title, body, steps;
+        boolean showSettings = true;
+        if (!online) {
+            title = "You're offline";
+            body = "This app needs the internet to load this page.";
+            steps = "\u2022  Turn on Wi-Fi or mobile data\n\u2022  Turn off airplane mode\n\u2022  The app reloads by itself when you're back online";
+        } else if (c == WebViewClient.ERROR_HOST_LOOKUP || d.contains("NAME_NOT_RESOLVED") || d.contains("INTERNET_DISCONNECTED")) {
+            title = "Can't reach the server";
+            body = "The address couldn't be found. Your connection may be weak, or the site may be down for a moment.";
+            steps = "\u2022  Check that your Wi-Fi or data is working\n\u2022  Try again in a minute\n\u2022  If other apps work, the site may be down. Try later";
+        } else if (c == WebViewClient.ERROR_FAILED_SSL_HANDSHAKE || d.contains("SSL") || d.contains("CERT")) {
+            title = "Secure connection failed";
+            body = "The page couldn't be loaded safely.";
+            steps = "\u2022  Make sure your phone's date and time are set automatically\n\u2022  On public Wi-Fi, open the browser and sign in to the network first\n\u2022  Try again on mobile data";
+        } else if (c == WebViewClient.ERROR_TIMEOUT || c == WebViewClient.ERROR_CONNECT || c == WebViewClient.ERROR_IO
+                || d.contains("ABORTED") || d.contains("RESET") || d.contains("CLOSED") || d.contains("TIMED_OUT") || d.contains("NETWORK_CHANGED") || d.contains("REFUSED")) {
+            title = "The connection dropped";
+            body = "The connection was interrupted before the page finished loading.";
+            steps = "\u2022  Move to a spot with a stronger signal\n\u2022  Switch between Wi-Fi and mobile data\n\u2022  Tap Try again";
+        } else if (c == WebViewClient.ERROR_FILE_NOT_FOUND || c == WebViewClient.ERROR_BAD_URL || c == WebViewClient.ERROR_UNSUPPORTED_SCHEME) {
+            title = "Page not found";
+            body = "This page doesn't exist or can't be opened in the app.";
+            steps = "\u2022  Tap Try again\n\u2022  Go back and open it from the menu\n\u2022  If it keeps happening, contact the app's developer";
+            showSettings = false;
+        } else if (c == WebViewClient.ERROR_TOO_MANY_REQUESTS) {
+            title = "Too many requests";
+            body = "The site is busy right now.";
+            steps = "\u2022  Wait a minute, then tap Try again";
+            showSettings = false;
+        } else {
+            title = "This page couldn't load";
+            body = "Something went wrong while loading.";
+            steps = "\u2022  Check your connection\n\u2022  Tap Try again\n\u2022  If it keeps happening, open it in the browser";
+        }
+        errorIcon.setOffline(!online || showSettings);
+        errorTitle.setText(title);
+        errorBody.setText(body);
+        errorSteps.setText(steps);
+        errorSettings.setVisibility(showSettings ? View.VISIBLE : View.GONE);
+        errorBrowser.setVisibility(online && url != null && url.matches("(?i)https?://.+") ? View.VISIBLE : View.GONE);
+        errorRetry.setEnabled(true);
+        errorRetry.setAlpha(1f);
+        errorSpinner.setVisibility(View.GONE);
+        errorStatus.setText(online ? "" : "Waiting for a connection\u2026");
+        errorStatus.setVisibility(online ? View.GONE : View.VISIBLE);
+        String detail = failedDescription == null || failedDescription.isEmpty() ? (c != 0 ? "Error code " + c : "") : failedDescription.replace("net::", "");
+        errorDetail.setText(detail.isEmpty() ? "" : "Details: " + detail);
         errorView.setVisibility(View.VISIBLE);
         if (swipe != null) swipe.setRefreshing(false);
         forceHideSplash();
@@ -758,15 +957,108 @@ public class MainActivity extends ComponentActivity {
 
     private void hideError() {
         errorShowing = false;
+        retrying = false;
         errorView.setVisibility(View.GONE);
     }
 
     private void retry() {
         if (webView == null) return;
         String target = failedUrl;
-        hideError();
+        if (!errorShowing) { webView.reload(); return; }
+        // Keep the error screen up while trying; it goes away once the page loads.
+        retrying = true;
+        errorRetry.setEnabled(false);
+        errorRetry.setAlpha(0.6f);
+        errorSpinner.setVisibility(View.VISIBLE);
+        errorStatus.setText("Trying again\u2026");
+        errorStatus.setVisibility(View.VISIBLE);
         applyCacheMode();
+        loadFailed = false;
         if (target != null && !target.isEmpty()) webView.loadUrl(target); else webView.reload();
+        root.postDelayed(() -> {
+            if (errorShowing && retrying) {
+                retrying = false;
+                errorRetry.setEnabled(true);
+                errorRetry.setAlpha(1f);
+                errorSpinner.setVisibility(View.GONE);
+                errorStatus.setText("Still trying. Check your connection, then tap Try again.");
+            }
+        }, 20000);
+    }
+
+    private void openConnectionSettings() {
+        Intent panel = Build.VERSION.SDK_INT >= 29 ? new Intent(Settings.Panel.ACTION_INTERNET_CONNECTIVITY) : new Intent(Settings.ACTION_WIRELESS_SETTINGS);
+        try {
+            startActivity(panel);
+        } catch (Exception e) {
+            try { startActivity(new Intent(Settings.ACTION_SETTINGS)); } catch (Exception ignored) { }
+        }
+    }
+
+    // ------------------------------------------------------- contact button
+
+    private View buildContactButton() {
+        String type = CONTACT_TYPE;
+        int color = type.equals("whatsapp") ? 0xFF1FA855 : type.equals("messenger") ? 0xFF0A7CFF : (THEME_COLOR | 0xFF000000);
+        int text = isLightColor(color) ? Color.rgb(16, 26, 46) : Color.WHITE;
+        String label = !CONTACT_LABEL.isEmpty() ? CONTACT_LABEL
+                : type.equals("whatsapp") ? "WhatsApp us" : type.equals("call") ? "Call us" : type.equals("messenger") ? "Message us" : "Email us";
+        TextView b = new TextView(this);
+        b.setText(label);
+        b.setTextColor(text);
+        b.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15);
+        b.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
+        b.setGravity(Gravity.CENTER);
+        b.setPadding(dp(20), 0, dp(20), 0);
+        GradientDrawable bg = new GradientDrawable();
+        bg.setCornerRadius(dp(24));
+        bg.setColor(color);
+        if (isLightColor(color)) bg.setStroke(dp(1), 0x33101A2E);
+        b.setBackground(bg);
+        b.setElevation(dp(6));
+        b.setContentDescription(label);
+        b.setOnClickListener(v -> {
+            String value = CONTACT_VALUE.trim();
+            Uri target;
+            if (type.equals("whatsapp")) target = Uri.parse("https://wa.me/" + value.replaceAll("[^0-9]", ""));
+            else if (type.equals("call")) target = Uri.parse("tel:" + value.replaceAll("[^0-9+]", ""));
+            else if (type.equals("messenger")) target = Uri.parse("https://m.me/" + Uri.encode(value));
+            else target = Uri.parse("mailto:" + value);
+            openOutside(target);
+        });
+        return b;
+    }
+
+    // ------------------------------------------------------- rating prompt
+
+    private void countLaunch() {
+        android.content.SharedPreferences prefs = getSharedPreferences("instapped.rate", MODE_PRIVATE);
+        android.content.SharedPreferences.Editor e = prefs.edit();
+        if (prefs.getLong("first", 0) == 0) e.putLong("first", System.currentTimeMillis());
+        e.putInt("launches", prefs.getInt("launches", 0) + 1).apply();
+    }
+
+    /** After a few days and launches, asks once (politely) for a Google Play rating. */
+    private void maybeAskForRating() {
+        if (!RATE_PROMPT || isFinishing() || isDestroyed() || errorShowing || updatePromptShown) return;
+        android.content.SharedPreferences prefs = getSharedPreferences("instapped.rate", MODE_PRIVATE);
+        if (prefs.getBoolean("never", false)) return;
+        int launches = prefs.getInt("launches", 0);
+        long first = prefs.getLong("first", System.currentTimeMillis());
+        if (launches < prefs.getInt("nextAt", 5) || System.currentTimeMillis() - first < 3L * 24 * 3600 * 1000) return;
+        if (!installedFromPlay()) return;
+        String name = String.valueOf(getApplicationInfo().loadLabel(getPackageManager()));
+        new AlertDialog.Builder(this)
+                .setTitle("Enjoying " + name + "?")
+                .setMessage("A quick rating on Google Play helps other people find it.")
+                .setPositiveButton("Rate now", (d, w) -> {
+                    prefs.edit().putBoolean("never", true).apply();
+                    try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse("market://details?id=" + getPackageName()))); }
+                    catch (Exception ex) { openOutside(Uri.parse("https://play.google.com/store/apps/details?id=" + getPackageName())); }
+                })
+                .setNeutralButton("Later", (d, w) -> prefs.edit().putInt("nextAt", launches + 5).apply())
+                .setNegativeButton("No thanks", (d, w) -> prefs.edit().putBoolean("never", true).apply())
+                .show();
     }
 
     private boolean isOnline() {
@@ -1777,6 +2069,28 @@ public class MainActivity extends ComponentActivity {
         return h.equals(s) || h.endsWith("." + s) || s.endsWith("." + h);
     }
 
+    /** Links that work best in the app made for them. Sign-in pages stay in the app. */
+    static boolean isAppLink(Uri uri) {
+        String host = uri.getHost() == null ? "" : uri.getHost().toLowerCase(Locale.ROOT);
+        String path = uri.getPath() == null ? "" : uri.getPath().toLowerCase(Locale.ROOT);
+        if (host.startsWith("www.")) host = host.substring(4);
+        if (host.startsWith("m.") && !host.equals("m.me")) host = host.substring(2);
+        if (path.matches(".*/(dialog|login|oauth|oauth2|plugins|sharer|share|signin|auth)(/.*)?")) return false;
+        if (host.equals("maps.google.com") || host.equals("maps.app.goo.gl") || host.equals("ul.waze.com")) return true;
+        if ((host.equals("google.com") || host.matches("google\\.[a-z.]{2,6}")) && path.startsWith("/maps")) return true;
+        if (host.equals("goo.gl") && path.startsWith("/maps")) return true;
+        if (host.equals("waze.com") && (path.startsWith("/ul") || path.startsWith("/live-map"))) return true;
+        if (host.equals("play.google.com") && path.startsWith("/store")) return true;
+        switch (host) {
+            case "wa.me": case "api.whatsapp.com": case "chat.whatsapp.com": case "m.me": case "t.me": case "telegram.me":
+            case "youtube.com": case "youtu.be": case "music.youtube.com": case "instagram.com": case "facebook.com": case "fb.com": case "fb.me":
+            case "tiktok.com": case "vt.tiktok.com": case "x.com": case "twitter.com": case "messenger.com": case "invite.viber.com": case "linkedin.com":
+                return true;
+            default:
+                return false;
+        }
+    }
+
     private static String stripWww(String host) { return host.startsWith("www.") ? host.substring(4) : host; }
 
     private boolean handleNavigation(Uri uri, boolean userGesture, boolean redirect) {
@@ -1787,6 +2101,9 @@ public class MainActivity extends ComponentActivity {
         if (scheme.equals("http") || scheme.equals("https")) {
             // App pages, the app's own website and listed domains stay in the app.
             if (isInternalHost(uri.getHost())) return false;
+            // Maps, chat apps, app stores and social links open in their own apps
+            // (Google Maps, WhatsApp, Messenger...), or the browser if not installed.
+            if (APP_LINKS && !redirect && isAppLink(uri)) { openOutside(uri); return true; }
             // "Open external links" off: every link opens inside the app.
             if (!ALLOW_EXTERNAL_LINKS) return false;
             // Redirects and script navigations without a tap (sign-in flows,

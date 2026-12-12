@@ -17,6 +17,7 @@ on:
       - 'tests/console-app.mjs'
       - 'console/index.html'
       - 'tests/android-no-zoom.mjs'
+      - 'tests/factory-care.mjs'
       - 'android-template/app/src/main/java/**'
       - 'cloudflare-worker/**'
       - '.github/workflows/factory-smoke-test.yml'
@@ -36,6 +37,7 @@ on:
       - 'tests/console-app.mjs'
       - 'console/index.html'
       - 'tests/android-no-zoom.mjs'
+      - 'tests/factory-care.mjs'
       - 'android-template/app/src/main/java/**'
       - 'cloudflare-worker/**'
       - '.github/workflows/factory-smoke-test.yml'
@@ -81,3 +83,5 @@ jobs:
         run: node tests/console-app.mjs
       - name: Built apps can't zoom when zoom is off
         run: node tests/android-no-zoom.mjs
+      - name: Help center, offline notice, error help, build progress, feedback and update notice
+        run: node tests/factory-care.mjs

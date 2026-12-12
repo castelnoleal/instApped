@@ -30,8 +30,8 @@
     "http": false,
     "upd": true,
     "playupd": true,
-    "feed": "",
-    "feedh": "12",
+    "feed": "https://api.instapped.com/app-update/com.instapped.app",
+    "feedh": "6",
     "pnotif": false,
     "gbill": false,
     "whatsnew": "",
@@ -56,6 +56,7 @@
     "splashName": "",
     "splashW": 0,
     "splashH": 0,
-    "trust": true
+    "trust": true,
+    "appLinks": true
   }
 ]

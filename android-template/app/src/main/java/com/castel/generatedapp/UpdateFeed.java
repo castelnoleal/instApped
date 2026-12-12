@@ -121,9 +121,27 @@ final class UpdateFeed {
         return message.isEmpty() ? base + " Tap to update." : message;
     }
 
+    /**
+     * Removes the "update available" notification once the installed version has
+     * caught up (the person updated), so it never lingers after an update.
+     */
+    static void clearIfUpdated(Context context) {
+        try {
+            SharedPreferences prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
+            long notified = prefs.getLong("notifiedVersion", 0);
+            if (notified > 0 && installedVersionCode(context) >= notified) {
+                NotificationManager manager = (NotificationManager) context.getSystemService(Context.NOTIFICATION_SERVICE);
+                if (manager != null) manager.cancel(1001);
+            }
+        } catch (Exception e) {
+            Log.w(TAG, "UPDATE_NOTIFICATION_CLEAR_FAILED", e);
+        }
+    }
+
     /** Posts an update and/or announcement notification once per version / announcement id. */
     void notifyIfNew(Context context) {
         SharedPreferences prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
+        clearIfUpdated(context);
         if (hasUpdate(context) && prefs.getLong("notifiedVersion", 0) < versionCode) {
             if (post(context, CHANNEL_UPDATES, "Updates", 1001, updateTitle(), updateMessage(), updateUrl(context))) {
                 prefs.edit().putLong("notifiedVersion", versionCode).apply();

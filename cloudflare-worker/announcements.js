@@ -63,6 +63,7 @@ export function cleanAnnouncement(input) {
     where: Array.isArray(a.where) ? WHERE.filter((w) => a.where.includes(w)) : WHERE.slice(),
     enabled: a.enabled !== false,
     pinned: a.pinned === true,
+    push: a.push === true,
     startAt: isoOrEmpty(a.startAt),
     endAt: isoOrEmpty(a.endAt),
   };

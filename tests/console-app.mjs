@@ -212,6 +212,48 @@ try {
   assert(JSON.parse(kv.get('config:ad')).title === 'Try instApped Pro', 'the banner ad is saved');
   await snap(page, '5-more');
 
+  // App update notice for older app versions
+  await page.click('#tabs [data-tab=ann]');
+  await page.click('#uNew');
+  await page.locator('#dUpd[open]').waitFor();
+  assert((await page.locator('#uPkg').inputValue()) === 'com.instapped.app', 'the update notice starts with the instApped app');
+  await page.fill('#uCode', '7');
+  await page.fill('#uName', '1.2.0');
+  await page.fill('#uMsg', 'New help center and faster builds.');
+  await page.click('#uSave');
+  await toast('Update notice saved');
+  const feed = await (await realFetch(`http://localhost:${PORT}/app-update/com.instapped.app`)).json();
+  assert(feed.versionCode === 7 && feed.versionName === '1.2.0', 'the app update feed reports the new version');
+  await page.locator('#uList [data-u=toggle]').click();
+  await toast('Turned off');
+  assert((await (await realFetch(`http://localhost:${PORT}/app-update/com.instapped.app`)).json()).versionCode === 0, 'turning it off stops the notice');
+
+  // Help center article
+  await page.click('#hNew');
+  await page.locator('#dArt[open]').waitFor();
+  await page.fill('#hTitle', 'Connect a custom domain');
+  await page.fill('#hBody', 'Point your domain to your host first.\n\n- Then rebuild your app.');
+  await page.click('#hCat [data-v=guide]');
+  await page.click('#hAud [data-v=premium]');
+  await page.click('#hSave');
+  await toast('Article added');
+  const help = await (await realFetch(`http://localhost:${PORT}/help`)).json();
+  assert(help.articles.length === 1 && help.articles[0].category === 'guide' && help.articles[0].audience === 'premium', 'the article reaches the help center');
+
+  // Feedback inbox
+  await realFetch(`http://localhost:${PORT}/feedback`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ kind: 'idea', message: 'Please add iOS builds too.', email: 'fan@example.com', context: { edition: 'web', appVersion: 'web' } }) });
+  await page.click('#tabs [data-tab=home]');
+  await page.locator('#fBadge:not([hidden])').waitFor({ timeout: 5000 });
+  assert((await page.locator('#sFeedback').textContent()) === '1', 'home shows new feedback');
+  await page.click('#tabs [data-tab=inbox]');
+  await page.locator('#fList .item').first().waitFor();
+  assert((await page.locator('#fList').textContent()).includes('Please add iOS builds too.'), 'the inbox shows the message');
+  assert(await page.locator('#fList a[href^="mailto:fan@example.com"]').count() >= 1, 'with a way to reply by email');
+  await page.click('#fList [data-f=done]');
+  await page.locator('#fList .empty').waitFor();
+  const reports = [...kv.entries()].filter(([k]) => k.startsWith('feedback:')).map(([, v]) => JSON.parse(v));
+  assert(reports[0].status === 'done', 'reports can be marked done');
+
   // Home reflects it all; no horizontal scroll on a phone
   await page.click('#tabs [data-tab=home]');
   await page.locator('#pauseNote:not([hidden])').waitFor();

@@ -89,6 +89,9 @@ dialog .df{display:flex;gap:8px;justify-content:flex-end;padding:12px 16px;borde
 .bar .inp{flex:1;min-width:0}
 .sub{font-size:12.5px;color:var(--m)}
 .hide{display:none!important}
+.badge{position:absolute;top:4px;right:calc(50% - 22px);min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--bad);color:#fff;font-size:11px;font-weight:700;line-height:18px;text-align:center}
+.msg{white-space:pre-wrap;word-break:break-word;margin-top:6px;font-size:14.5px}
+details.ctx{margin-top:8px;font-size:12.5px;color:var(--m)}details.ctx summary{cursor:pointer}details.ctx div{margin-top:4px;word-break:break-word}
 </style>
 </head>
 <body>
@@ -112,6 +115,9 @@ dialog .df{display:flex;gap:8px;justify-content:flex-end;padding:12px 16px;borde
   </div>
   <div class="card"><h3>Licenses</h3>
     <div class="grid g4"><div class="stat"><b id="sWeb">–</b><span>Earlier web purchases</span></div><div class="stat"><b id="sPlay">–</b><span>Google Play</span></div><div class="stat"><b id="sComp">–</b><span>Free keys you gave</span></div><div class="stat"><b id="sTrials">–</b><span>Free trials</span></div></div>
+  </div>
+  <div class="card" id="fbHome"><h3>Feedback</h3>
+    <div class="grid"><div class="stat"><b id="sFeedback">–</b><span>New reports and ideas</span></div><div class="stat" style="display:flex;align-items:center"><button class="btn sm" data-go="inbox">Open inbox</button></div></div>
   </div>
   <div class="card"><h3>Quick actions</h3>
     <div class="btns"><button class="btn pri" data-go="codes" data-focus="cPlan">New promo code</button><button class="btn" data-act="newAnn">Post announcement</button><button class="btn" data-go="keys">Give a license key</button><button class="btn" data-go="more">Pause builds</button></div>
@@ -175,6 +181,22 @@ dialog .df{display:flex;gap:8px;justify-content:flex-end;padding:12px 16px;borde
   <div class="bar" style="margin-top:6px"><h2 style="flex:1;margin:0">Announcements</h2><button class="btn pri" data-act="newAnn">New</button></div>
   <p class="h" style="margin:0 0 14px">Messages shown inside instApped on the website and the Play app. Changes reach everyone within a few minutes, no app update needed.</p>
   <div class="list" id="aList"><div class="empty">Loading…</div></div>
+
+  <div class="bar" style="margin-top:26px"><h2 style="flex:1;margin:0">App update notice</h2><button class="btn pri" id="uNew">New</button></div>
+  <p class="h" style="margin:0 0 14px">Tell people using an older version of an app to update: a notice inside the app and a phone notification. Only people below the version you set see it, and it goes away once they update. For the instApped app use com.instapped.app.</p>
+  <div class="list" id="uList"><div class="empty">Loading…</div></div>
+
+  <div class="bar" style="margin-top:26px"><h2 style="flex:1;margin:0">Help center</h2><button class="btn pri" id="hNew">New article</button></div>
+  <p class="h" style="margin:0 0 14px">Articles in the help panel of instApped (the round Help button). Add tips for everyone, or steps for the premium Google Play guide. Use the same ID as a built-in article (like t-blank or g-test) to replace it.</p>
+  <div class="list" id="hList"><div class="empty">Loading…</div></div>
+</section>
+
+<!-- INBOX -->
+<section data-tab="inbox">
+  <h2>Feedback inbox</h2>
+  <p class="h" style="margin:-6px 0 12px">Problems, ideas and questions sent from Settings in instApped.</p>
+  <div class="seg" id="fSeg"><button class="on" data-v="new">New</button><button data-v="seen">Seen</button><button data-v="done">Done</button><button data-v="all">All</button></div>
+  <div class="list" id="fList"><div class="empty">Loading…</div></div>
 </section>
 
 <!-- MORE -->
@@ -207,6 +229,7 @@ dialog .df{display:flex;gap:8px;justify-content:flex-end;padding:12px 16px;borde
   <button data-tab="codes"><svg viewBox="0 0 24 24"><path d="M3 8a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-2a2 2 0 0 0 0-4z"/><path d="M14 6v12" stroke-dasharray="2 2"/></svg>Codes</button>
   <button data-tab="keys"><svg viewBox="0 0 24 24"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M17 6l3 3M15 8l2 2"/></svg>Keys</button>
   <button data-tab="ann"><svg viewBox="0 0 24 24"><path d="M4 10v4a1 1 0 0 0 1 1h3l6 4V5L8 9H5a1 1 0 0 0-1 1z"/><path d="M18 9a4 4 0 0 1 0 6"/></svg>News</button>
+  <button data-tab="inbox" style="position:relative"><svg viewBox="0 0 24 24"><path d="M4 13l2.5-7h11L20 13v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1z"/><path d="M4 13h5l1 2h4l1-2h5"/></svg>Inbox<span class="badge" id="fBadge" hidden></span></button>
   <button data-tab="more"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg>More</button>
 </nav>
 
@@ -235,11 +258,41 @@ dialog .df{display:flex;gap:8px;justify-content:flex-end;padding:12px 16px;borde
     <div class="row"><label class="f">Button text (optional)<input id="anCtaL" maxlength="30" placeholder="Learn more"></label><label class="f">Button link<input id="anCtaU" inputmode="url" placeholder="https://"></label></div>
     <div class="row"><label class="f">Starts (empty = now)<input id="anStart" type="datetime-local"></label><label class="f">Ends (empty = never)<input id="anEnd" type="datetime-local"></label></div>
     <label class="sw"><input type="checkbox" id="anPin"> Pinned (always on top, can't be closed)</label>
+    <label class="sw"><input type="checkbox" id="anPush"> Also send as a phone notification (Play app, everyone, once)</label>
     <label class="sw"><input type="checkbox" id="anOn" checked> Turned on</label>
     <label class="f">Preview</label>
     <div class="prev tone-info" id="anPrev"><div><b></b><p></p></div><span class="cta hide"></span></div>
   </div>
   <div class="df"><button class="btn dng hide" id="anDel" style="margin-right:auto">Delete</button><button class="btn" data-close>Cancel</button><button class="btn pri" id="anSave">Publish</button></div>
+</dialog>
+
+<!-- Update notice editor -->
+<dialog id="dUpd"><div class="dh"><h3 id="uHead">New update notice</h3><button class="x" data-close>×</button></div>
+  <div class="db">
+    <label class="f">App package ID<input id="uPkg" class="mono" value="com.instapped.app" autocapitalize="off" spellcheck="false"></label>
+    <div class="row"><label class="f">Newest version code<input id="uCode" type="number" min="1" inputmode="numeric" placeholder="e.g. 12"></label><label class="f">Version name (shown)<input id="uName" maxlength="30" placeholder="e.g. 1.4.0"></label></div>
+    <p class="h" style="margin:-4px 0 12px">The version code of the build you published on Google Play. People with a lower version code see the notice.</p>
+    <label class="f">Must update below version code (optional)<input id="uMin" type="number" min="0" inputmode="numeric" placeholder="Leave empty to never force"></label>
+    <p class="h" style="margin:-4px 0 12px">Versions below this can't close the notice. Use it only when old versions stop working.</p>
+    <label class="f">Title<input id="uTitle" maxlength="80" placeholder="A new version of instApped is ready"></label>
+    <label class="f">Message<textarea id="uMsg" maxlength="300" placeholder="Faster builds, new help center and bug fixes. Update now."></textarea></label>
+    <label class="f">Update link (optional)<input id="uUrl" inputmode="url" placeholder="Empty opens the app's Google Play page"></label>
+    <label class="sw"><input type="checkbox" id="uOn" checked> Turned on</label>
+  </div>
+  <div class="df"><button class="btn dng hide" id="uDel" style="margin-right:auto">Delete</button><button class="btn" data-close>Cancel</button><button class="btn pri" id="uSave">Save</button></div>
+</dialog>
+
+<!-- Help article editor -->
+<dialog id="dArt"><div class="dh"><h3 id="hHead">New article</h3><button class="x" data-close>×</button></div>
+  <div class="db">
+    <label class="f">Title<input id="hTitle" maxlength="100" placeholder="How to add a custom domain"></label>
+    <label class="f">Article<textarea id="hBody" maxlength="6000" rows="9" placeholder="Write in plain text. Blank line = new paragraph. Lines starting with - make a list, 1. makes numbered steps, **bold**, [link text](https://...)"></textarea></label>
+    <label class="f">Where</label><div class="chips" id="hCat" data-one><button class="chip on" data-v="tip">Tips and answers</button><button class="chip" data-v="guide">Google Play guide</button></div>
+    <label class="f">Who can read it</label><div class="chips" id="hAud" data-one><button class="chip on" data-v="all">Everyone</button><button class="chip" data-v="premium">Premium only</button></div>
+    <div class="row"><label class="f">Position (lower shows first)<input id="hOrder" type="number" value="100"></label><label class="f">ID (optional)<input id="hId" class="mono" maxlength="41" placeholder="auto" autocapitalize="off" spellcheck="false"></label></div>
+    <label class="sw"><input type="checkbox" id="hOn" checked> Showing</label>
+  </div>
+  <div class="df"><button class="btn dng hide" id="hDel" style="margin-right:auto">Delete</button><button class="btn" data-close>Cancel</button><button class="btn pri" id="hSave">Save</button></div>
 </dialog>
 
 <!-- Confirm -->
@@ -288,7 +341,7 @@ $$("dialog [data-close]").forEach(b=>b.onclick=()=>b.closest("dialog").close());
 
 /* tabs */
 const loaded={};
-function go(tab){$$("section[data-tab]").forEach(s=>s.classList.toggle("on",s.dataset.tab===tab));$$("#tabs button").forEach(b=>b.classList.toggle("on",b.dataset.tab===tab));scrollTo(0,0);try{sessionStorage.setItem("console.tab",tab)}catch{}if(!loaded[tab]){loaded[tab]=1;LOAD[tab]?.()}}
+function go(tab){$$("section[data-tab]").forEach(s=>s.classList.toggle("on",s.dataset.tab===tab));$$("#tabs button").forEach(b=>b.classList.toggle("on",b.dataset.tab===tab));scrollTo(0,0);try{sessionStorage.setItem("console.tab",tab)}catch{}if(!loaded[tab]||tab==="home"||tab==="inbox"){loaded[tab]=1;LOAD[tab]?.()}}
 $("#tabs").onclick=e=>{const b=e.target.closest("button");if(b)go(b.dataset.tab)};
 document.addEventListener("click",e=>{const g=e.target.closest("[data-go]");if(g){go(g.dataset.go)}const a=e.target.closest("[data-act=newAnn]");if(a){go("ann");openAnn(null)}});
 
@@ -299,6 +352,7 @@ async function loadStats(){
   try{const d=await api("/admin/stats");SERVICE=d.service||SERVICE;showService();
     const n=v=>v==null?"–":Number(v).toLocaleString();
     $("#sCodesActive").textContent=n(d.codes?.active);$("#sRedeemed").textContent=n(d.codes?.redemptions);$("#sCodesTotal").textContent=n(d.codes?.total);$("#sCodesOff").textContent=n(d.codes?.disabled);
+    {const nf=d.feedback?.unread||0;$("#sFeedback").textContent=n(nf);$("#fBadge").hidden=!nf;$("#fBadge").textContent=nf>99?"99+":nf}
     $("#sWeb").textContent=n(d.licenses?.website);$("#sPlay").textContent=n(d.licenses?.googlePlay);$("#sComp").textContent=n(d.licenses?.complimentary);$("#sTrials").textContent=n(d.licenses?.trials);
     $("#revText").textContent="Version "+(d.revision||"unknown")+(d.available===false?" · the license store isn't connected yet, so promo codes, the banner ad and announcements can't be saved.":"");
     $("#storeWarn").hidden=!(d.available===false||(d.config&&d.config.licenseStore===false));
@@ -406,12 +460,12 @@ async function loadAnn(){try{const d=await api("/admin/announcements");ANN=d.ann
 function openAnn(a){
   annEdit=a;$("#anHead").textContent=a?"Edit announcement":"New announcement";$("#anSave").textContent=a?"Save":"Publish";$("#anDel").classList.toggle("hide",!a);
   $("#anTitle").value=a?.title||"";$("#anBody").value=a?.body||"";setChip("anTone",a?.tone||"info");setChip("anStyle",a?.style||"banner");setChip("anAud",a?.audience||"all");setChip("anWhere",a?.where||["web","play"]);
-  $("#anCtaL").value=a?.ctaLabel||"";$("#anCtaU").value=a?.ctaUrl||"";$("#anStart").value=toLocalInput(a?.startAt);$("#anEnd").value=toLocalInput(a?.endAt);$("#anPin").checked=!!a?.pinned;$("#anOn").checked=a?a.enabled!==false:true;
+  $("#anCtaL").value=a?.ctaLabel||"";$("#anCtaU").value=a?.ctaUrl||"";$("#anStart").value=toLocalInput(a?.startAt);$("#anEnd").value=toLocalInput(a?.endAt);$("#anPin").checked=!!a?.pinned;$("#anPush").checked=!!a?.push;$("#anOn").checked=a?a.enabled!==false:true;
   annPreview();$("#dAnn").showModal();if(!loaded.ann){loaded.ann=1;loadAnn()}
 }
 function annPreview(){const p=$("#anPrev");p.className="prev tone-"+chipVal("anTone");$("b",p).textContent=$("#anTitle").value||"";$("p",p).textContent=$("#anBody").value||(!$("#anTitle").value?"Your message appears here.":"");const l=$("#anCtaL").value.trim()||($("#anCtaU").value.trim()?"Learn more":"");const c=$(".cta",p);c.textContent=l;c.classList.toggle("hide",!l)}
 $("#dAnn").addEventListener("input",annPreview);$("#dAnn").addEventListener("change",annPreview);
-function annBody(){return{id:annEdit?.id,title:$("#anTitle").value,body:$("#anBody").value,tone:chipVal("anTone"),style:chipVal("anStyle"),audience:chipVal("anAud"),where:chipVal("anWhere"),ctaLabel:$("#anCtaL").value,ctaUrl:$("#anCtaU").value.trim(),startAt:fromLocalInput($("#anStart").value),endAt:fromLocalInput($("#anEnd").value),pinned:$("#anPin").checked,enabled:$("#anOn").checked}}
+function annBody(){return{push:$("#anPush").checked,id:annEdit?.id,title:$("#anTitle").value,body:$("#anBody").value,tone:chipVal("anTone"),style:chipVal("anStyle"),audience:chipVal("anAud"),where:chipVal("anWhere"),ctaLabel:$("#anCtaL").value,ctaUrl:$("#anCtaU").value.trim(),startAt:fromLocalInput($("#anStart").value),endAt:fromLocalInput($("#anEnd").value),pinned:$("#anPin").checked,enabled:$("#anOn").checked}}
 $("#anSave").onclick=()=>busy($("#anSave"),"Saving…",async()=>{const d=await api("/admin/announcements",{announcement:annBody()});$("#dAnn").close();toast(d.created?"Announcement published":"Announcement saved");await loadAnn();loadStats()});
 $("#anDel").onclick=async()=>{if(!annEdit)return;const r=await ask({title:"Delete this announcement?",body:"It disappears for everyone.",yes:"Delete",danger:true});if(!r)return;busy($("#anDel"),"…",async()=>{await api("/admin/announcements/delete",{id:annEdit.id});$("#dAnn").close();toast("Deleted");await loadAnn();loadStats()})};
 $("#aList").onclick=e=>{const b=e.target.closest("[data-a]");if(!b)return;const a=ANN.find(x=>x.id===b.closest("[data-id]").dataset.id);if(!a)return;
@@ -430,7 +484,65 @@ async function loadBuilds(){try{const d=await api("/admin/activity");const b=d.b
   $("#bList").innerHTML=(d.actions?.blocked?`<div class="item" style="border-color:var(--bad)"><b style="color:var(--bad)">GitHub Actions is blocked</b><div class="l2">${esc(d.actions.message)}</div></div>`:"")+(b.length?b.map(x=>{const st=x.status!=="completed"?["info","Building"]:x.conclusion==="success"?["ok","Built"]:["bad",x.conclusion||"Failed"];return`<div class="item"><div class="l1"><span class="pill ${st[0]}">${esc(st[1])}</span><b>${esc(x.appName||"App build")}</b><span class="sub">${esc(x.versionName||"")}</span></div><div class="l2">${esc(x.packageName||x.id)} · ${fmtTime(x.createdAt)}${x.reason?" · "+esc(x.reason):""} · <a href="${esc(x.url)}" target="_blank" rel="noopener">Details</a></div></div>`}).join(""):'<div class="empty">No builds yet.</div>')}
   catch(e){$("#bList").innerHTML=`<div class="empty">${esc(e.message)}</div>`}}
 
-const LOAD={home:loadStats,codes:loadCodes,keys:loadKeys,ann:loadAnn,more:()=>{loadAd();loadBuilds()}};
+/* ===== APP UPDATE NOTICES ===== */
+let UPD=[],updEdit=null;
+async function loadUpd(){try{const d=await api("/admin/app-updates");UPD=d.updates||[];renderUpd()}catch(e){$("#uList").innerHTML=`<div class="empty">${esc(e.message)}</div>`}}
+function renderUpd(){
+  if(!UPD.length){$("#uList").innerHTML='<div class="empty">No update notices. After you publish a new version on Google Play, add one here.</div>';return}
+  $("#uList").innerHTML=UPD.map(u=>`<div class="item" data-pkg="${esc(u.pkg)}"><div class="l1"><span class="pill ${u.enabled?"ok":""}">${u.enabled?"On":"Off"}</span><b class="mono" style="flex:1;min-width:140px">${esc(u.pkg)}</b><span class="pill gold">${u.versionName?esc(u.versionName)+" · ":""}code ${u.versionCode}</span>${u.minVersionCode?`<span class="pill warn">must update below ${u.minVersionCode}</span>`:""}</div>
+    <div class="l2">${esc(u.title||"Update available")}${u.message?" · "+esc(u.message):""}${u.updatedAt?" · saved "+fmtTime(u.updatedAt):""}</div>
+    <div class="btns"><button class="btn sm" data-u="edit">Edit</button><button class="btn sm" data-u="toggle">${u.enabled?"Turn off":"Turn on"}</button></div></div>`).join("");
+}
+function openUpd(u){
+  updEdit=u;$("#uHead").textContent=u?"Edit update notice":"New update notice";$("#uDel").classList.toggle("hide",!u);$("#uPkg").disabled=!!u;
+  $("#uPkg").value=u?.pkg||"com.instapped.app";$("#uCode").value=u?.versionCode||"";$("#uName").value=u?.versionName||"";$("#uMin").value=u?.minVersionCode||"";
+  $("#uTitle").value=u?.title||"";$("#uMsg").value=u?.message||"";$("#uUrl").value=u?.url||"";$("#uOn").checked=u?u.enabled!==false:true;$("#dUpd").showModal();
+}
+$("#uNew").onclick=()=>openUpd(null);
+$("#uSave").onclick=()=>busy($("#uSave"),"Saving…",async()=>{await api("/admin/app-updates",{update:{pkg:$("#uPkg").value.trim(),versionCode:Number($("#uCode").value),versionName:$("#uName").value,minVersionCode:Number($("#uMin").value)||0,title:$("#uTitle").value,message:$("#uMsg").value,url:$("#uUrl").value.trim(),enabled:$("#uOn").checked}});$("#dUpd").close();toast("Update notice saved. Older versions see it within minutes");loadUpd()});
+$("#uDel").onclick=async()=>{if(!updEdit)return;const r=await ask({title:"Delete this update notice?",body:"People stop seeing it.",yes:"Delete",danger:true});if(!r)return;busy($("#uDel"),"…",async()=>{await api("/admin/app-updates/delete",{pkg:updEdit.pkg});$("#dUpd").close();toast("Deleted");loadUpd()})};
+$("#uList").onclick=e=>{const b=e.target.closest("[data-u]");if(!b)return;const u=UPD.find(x=>x.pkg===b.closest("[data-pkg]").dataset.pkg);if(!u)return;
+  if(b.dataset.u==="edit")return openUpd(u);
+  busy(b,"…",async()=>{const{updatedAt,...rest}=u;await api("/admin/app-updates",{update:{...rest,enabled:!u.enabled}});toast(u.enabled?"Turned off":"Turned on");loadUpd()})};
+
+/* ===== HELP ARTICLES ===== */
+let ART=[],artEdit=null;
+async function loadArt(){try{const d=await api("/admin/help");ART=d.articles||[];renderArt()}catch(e){$("#hList").innerHTML=`<div class="empty">${esc(e.message)}</div>`}}
+function renderArt(){
+  if(!ART.length){$("#hList").innerHTML='<div class="empty">No extra articles yet. instApped already has its own Google Play guide and tips; add yours here.</div>';return}
+  $("#hList").innerHTML=ART.map(a=>`<div class="item" data-id="${esc(a.id)}"><div class="l1"><span class="pill ${a.enabled?"ok":""}">${a.enabled?"Showing":"Hidden"}</span><span class="pill">${a.category==="guide"?"Play guide":"Tip"}</span>${a.audience==="premium"?'<span class="pill gold">Premium</span>':""}<b style="flex:1;min-width:140px">${esc(a.title)}</b></div>
+    <div class="l2"><span class="mono">${esc(a.id)}</span> · position ${a.order} · ${esc(a.body.slice(0,90))}${a.body.length>90?"…":""}</div>
+    <div class="btns"><button class="btn sm" data-h="edit">Edit</button><button class="btn sm" data-h="toggle">${a.enabled?"Hide":"Show"}</button></div></div>`).join("");
+}
+function openArt(a){
+  artEdit=a;$("#hHead").textContent=a?"Edit article":"New article";$("#hDel").classList.toggle("hide",!a);$("#hId").disabled=!!a;
+  $("#hTitle").value=a?.title||"";$("#hBody").value=a?.body||"";setChip("hCat",a?.category||"tip");setChip("hAud",a?.audience||"all");$("#hOrder").value=a?.order??100;$("#hId").value=a?.id||"";$("#hOn").checked=a?a.enabled!==false:true;$("#dArt").showModal();
+}
+$("#hNew").onclick=()=>openArt(null);
+$("#hSave").onclick=()=>busy($("#hSave"),"Saving…",async()=>{const id=$("#hId").value.trim();const d=await api("/admin/help",{article:{...(id?{id}:{}),title:$("#hTitle").value,body:$("#hBody").value,category:chipVal("hCat"),audience:chipVal("hAud"),order:Number($("#hOrder").value),enabled:$("#hOn").checked}});$("#dArt").close();toast(d.created?"Article added to the help center":"Article saved");loadArt()});
+$("#hDel").onclick=async()=>{if(!artEdit)return;const r=await ask({title:"Delete this article?",body:"It disappears from the help center.",yes:"Delete",danger:true});if(!r)return;busy($("#hDel"),"…",async()=>{await api("/admin/help/delete",{id:artEdit.id});$("#dArt").close();toast("Deleted");loadArt()})};
+$("#hList").onclick=e=>{const b=e.target.closest("[data-h]");if(!b)return;const a=ART.find(x=>x.id===b.closest("[data-id]").dataset.id);if(!a)return;
+  if(b.dataset.h==="edit")return openArt(a);
+  busy(b,"…",async()=>{const{createdAt,updatedAt,...rest}=a;await api("/admin/help",{article:{...rest,enabled:!a.enabled}});toast(a.enabled?"Hidden":"Showing");loadArt()})};
+
+/* ===== FEEDBACK INBOX ===== */
+let FB=[],fSeg="new";
+const KIND={bug:["bad","Problem"],idea:["gold","Idea"],question:["info","Question"],other:["","Other"]};
+async function loadInbox(){try{const d=await api("/admin/feedback");FB=d.feedback||[];renderInbox();const nf=FB.filter(x=>x.status==="new").length;$("#fBadge").hidden=!nf;$("#fBadge").textContent=nf}catch(e){$("#fList").innerHTML=`<div class="empty">${esc(e.message)}</div>`}}
+function renderInbox(){
+  const rows=FB.filter(r=>fSeg==="all"||r.status===fSeg);
+  if(!rows.length){$("#fList").innerHTML=`<div class="empty">${FB.length?"Nothing here.":"No feedback yet. People send it from Settings in instApped."}</div>`;return}
+  $("#fList").innerHTML=rows.map(r=>{const k=KIND[r.kind]||KIND.other,c=r.context||{};return`<div class="item" data-id="${esc(r.id)}"><div class="l1"><span class="pill ${k[0]}">${k[1]}</span>${r.status!=="new"?`<span class="pill">${r.status==="done"?"Done":"Seen"}</span>`:'<span class="pill ok">New</span>'}<span class="sub">${fmtTime(r.at)}</span>${r.email?`<a class="sub" href="mailto:${esc(r.email)}">${esc(r.email)}</a>`:""}</div>
+    <div class="msg">${esc(r.message)}</div>
+    <details class="ctx"><summary>Details</summary><div>${[c.edition&&"Edition: "+c.edition,c.plan&&"Plan: "+c.plan,c.appVersion&&"Version: "+c.appVersion,c.project&&"Project: "+c.project,c.screen&&"Screen: "+c.screen,c.online===false&&"Was offline",c.lastError&&"Last error: "+c.lastError,c.device&&"Device: "+c.device].filter(Boolean).map(esc).join("<br>")||"No details shared."}</div></details>
+    <div class="btns">${r.email?`<a class="btn sm" href="mailto:${esc(r.email)}?subject=${encodeURIComponent("Re: your instApped "+(k[1]||"").toLowerCase())}">Reply by email</a>`:""}${r.status!=="seen"?'<button class="btn sm" data-f="seen">Mark seen</button>':""}${r.status!=="done"?'<button class="btn sm" data-f="done">Done</button>':""}<button class="btn sm dng" data-f="del">Delete</button></div></div>`}).join("");
+}
+$("#fSeg").onclick=e=>{const b=e.target.closest("button");if(!b)return;fSeg=b.dataset.v;$$("#fSeg button").forEach(x=>x.classList.toggle("on",x===b));renderInbox()};
+$("#fList").onclick=async e=>{const b=e.target.closest("[data-f]");if(!b)return;const r=FB.find(x=>x.id===b.closest("[data-id]").dataset.id);if(!r)return;
+  if(b.dataset.f==="del"){const ok=await ask({title:"Delete this report?",yes:"Delete",danger:true});if(!ok)return;return busy(b,"…",async()=>{await api("/admin/feedback/delete",{id:r.id});FB=FB.filter(x=>x!==r);renderInbox();toast("Deleted");loadStats()})}
+  busy(b,"…",async()=>{await api("/admin/feedback/update",{id:r.id,status:b.dataset.f});r.status=b.dataset.f;renderInbox();loadStats()})};
+
+const LOAD={home:loadStats,codes:loadCodes,keys:loadKeys,ann:()=>{loadAnn();loadUpd();loadArt()},inbox:loadInbox,more:()=>{loadAd();loadBuilds()}};
 loaded.home=1;loadStats();
 let start="home";try{start=sessionStorage.getItem("console.tab")||"home"}catch{}
 if(start!=="home")go(start);
