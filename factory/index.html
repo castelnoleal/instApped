@@ -325,6 +325,7 @@ textarea.inp{min-height:110px;font:12.5px/1.5 ui-monospace,Menlo,Consolas,monosp
 .failbox{background:rgba(179,38,30,.06);border:1px solid rgba(179,38,30,.3)}:root[data-theme=dark] .failbox{background:rgba(255,138,128,.07);border-color:rgba(255,138,128,.3)}
 .donebox h4,.failbox h4{font-size:17px;margin:0 0 4px}.donebox>p,.failbox>p{font-size:13.5px;color:var(--m);margin:0 0 4px}
 .failbox ol{margin:8px 0 12px;padding-left:20px;font-size:14px}.failbox li{margin:3px 0}
+.comcard{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.comcard>div{min-width:0;flex:1 1 220px}.comcard small{display:block;color:var(--m);margin-top:2px}
 .bigdl{display:flex;align-items:center;gap:14px;width:100%;min-height:64px;padding:12px 18px;border-radius:14px;border:1px solid var(--b);background:var(--s);color:var(--t);text-align:left;margin-top:10px;font-size:16px}
 .bigdl.pri{background:var(--p);color:var(--pt);border-color:var(--p)}
 .bigdl svg{width:26px;height:26px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
@@ -444,7 +445,7 @@ textarea.inp{min-height:110px;font:12.5px/1.5 ui-monospace,Menlo,Consolas,monosp
   <div class="bar"><div id="bar"></div></div>
 
   <div class="step" data-s="0"><div class="card">
-    <h3>Where does your app come from?</h3><p class="h">Upload files or point to a live website.</p>
+    <h3>Where does your app come from?</h3><p class="h">Upload files or point to a live website/PWA.</p>
     <div class="seg" data-k="stype"><button data-v="file" class="on">HTML or ZIP</button><button data-v="url">Website</button></div>
     <div id="s-file">
       <label class="drop" id="drop"><b id="dropT">Tap to upload your app</b><span id="dropS">HTML, HTM or ZIP</span><input type="file" id="srcFile" accept=".html,.htm,.zip"></label>
@@ -601,6 +602,7 @@ CastelApp.checkForUpdate()          // check the update feed / Google Play now</
       <h4>Your app is ready</h4><p>Download the file you need. Both stay saved in Projects.</p>
       <button class="bigdl pri" id="apk" hidden><svg viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span><b>Download APK</b><small>Install it on a phone to test or share</small></span></button>
       <button class="bigdl" id="aab" hidden><svg viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span><b>Download AAB</b><small>The file you upload to Google Play</small></span></button>
+      <button class="bigdl" id="shareBuilt"><svg viewBox="0 0 24 24"><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="M8.2 10.8l7.6-3.6M8.2 13.2l7.6 3.6"/></svg><span><b>Share on Community</b><small>Let other makers test it and send feedback</small></span></button>
       <button class="more" id="dlGuide">How to publish it on Google Play →</button>
     </div>
     <div class="failbox" id="failBox" hidden>
@@ -645,6 +647,7 @@ CastelApp.checkForUpdate()          // check the update feed / Google Play now</
 <!-- PROJECTS -->
 <section class="view" id="v-projects">
   <h2>Projects</h2><p class="sub">Your drafts and past builds, saved on this device.</p>
+  <div class="card comcard"><div><b>Share on instApped Community</b><small>Get testers and feedback from other makers. People who join your test can download your newest build.</small></div><button class="btn sm pri" id="shareCom">Share on Community</button></div>
   <input class="inp psearch" type="search" id="psearch" placeholder="Search by name or package ID" aria-label="Search projects">
   <div class="card" id="plist"></div>
   <button class="btn pri" id="newProj">New project</button>
@@ -1456,7 +1459,7 @@ function renderProjects(){
   if(!list.length){el.innerHTML='<p style="color:var(--m)">No projects match your search.</p>';return}
   el.innerHTML=list.map(p=>`<div class="pc" data-id="${esc(p.id)}">${p.icon?`<img src="${esc(p.icon)}" alt="">`:'<div class="ph"></div>'}
   <div class="i"><b>${esc(p.name||"Untitled")}${p.id===S.id?'<span class="tag">Open</span>':""}${p.status==="built"?'<span class="tag ok">Built</span>':p.status==="failed"?'<span class="tag err">Failed</span>':p.status==="pending"?'<span class="tag">Pending</span>':""}</b><small>${esc(p.pkg||"No package ID")} · v${esc(p.vname)} (${esc(p.vcode)}) · ${new Date(p.updated).toLocaleDateString()}</small></div>
-  <div class="acts"><button class="btn sm" data-a="open">Open</button>${p.buildId&&p.status==="built"?`<button class="btn sm dlb" data-a="apk">Download APK</button>${p.aabUrl?`<button class="btn sm dlb" data-a="aab">Download AAB</button>`:""}`:""}${p.pendingBuildId?`<button class="btn sm" data-a="check">Check build</button>`:""}<button class="btn sm" data-a="dup">Duplicate</button><button class="btn sm dng" data-a="del">Delete</button></div></div>`).join("");
+  <div class="acts"><button class="btn sm" data-a="open">Open</button>${p.buildId&&p.status==="built"?`<button class="btn sm dlb" data-a="apk">Download APK</button>${p.aabUrl?`<button class="btn sm dlb" data-a="aab">Download AAB</button>`:""}`:""}${p.pendingBuildId?`<button class="btn sm" data-a="check">Check build</button>`:""}${p.name?`<button class="btn sm" data-a="share">Share</button>`:""}<button class="btn sm" data-a="dup">Duplicate</button><button class="btn sm dng" data-a="del">Delete</button></div></div>`).join("");
 }
 $("#psearch").oninput=debounce(renderProjects,120);
 async function checkProjectBuild(p){
@@ -1520,6 +1523,36 @@ async function downloadBuildArtifact(buildId,kind,button,name){
     if(button){button.disabled=false;button.innerHTML=oldHTML}
   }
 }
+/* Share on instApped Community: opens instapped.com/community with this device's projects (name, version,
+   website, a small icon and the newest build ID) in the address fragment, which never reaches a server.
+   Nothing is uploaded here; the person signs in on Community and picks what to share. Testers who join
+   download the build through Community, which keeps only the build ID. */
+const COMMUNITY_URL="https://instapped.com/community/";
+function smallIcon(src){return new Promise(res=>{src=String(src||"");if(!/^data:image\//.test(src))return res("");const img=new Image(),t=setTimeout(()=>res(""),3000);img.onload=()=>{clearTimeout(t);try{const c=document.createElement("canvas");c.width=c.height=96;c.getContext("2d").drawImage(img,0,0,96,96);const d=c.toDataURL("image/png");res(d.length<60000?d:c.toDataURL("image/jpeg",.85))}catch{res("")}};img.onerror=()=>{clearTimeout(t);res("")};img.src=src})}
+function communityPayload(list,focusId,icons){
+  const id=v=>String(v||"").replace(/[^A-Za-z0-9_-]/g,"").slice(0,40);
+  return {v:1,from:"instapped",focus:id(focusId),apps:list.map((p,i)=>({pid:id(p.id),name:String(p.name||"").slice(0,80),pkg:String(p.pkg||"").slice(0,150),version:String(p.vname||"").slice(0,30),
+    build:p.status==="built"&&/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(String(p.buildId||""))?String(p.buildId):"",
+    url:p.stype==="url"?(normUrl(p.url)||""):"",short:String(p.shortDesc||"").slice(0,180),desc:String(p.fullDesc||"").slice(0,4000),icon:icons?icons[i]||"":""}))};
+}
+const b64url=str=>btoa(unescape(encodeURIComponent(str))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
+async function shareToCommunity(focusId){
+  const list=[...P].filter(p=>p.name&&p.id).sort((a,b)=>(b.id===focusId)-(a.id===focusId)||(b.updated||0)-(a.updated||0)).slice(0,30);
+  if(!list.length)return toast("Make a project first, then share it on Community.");
+  const inApp=!!(window.CastelApp&&typeof window.CastelApp.openExternal==="function");
+  // Open the tab while the tap still counts, so pop-up blockers allow it; fill in the address once ready.
+  let win=null;if(!inApp){try{win=window.open("about:blank","_blank");if(win)win.opener=null}catch{}}
+  toast("Opening instApped Community…");
+  const icons=[];for(const p of list)icons.push(await smallIcon(p.icon));
+  let enc=b64url(JSON.stringify(communityPayload(list,focusId,icons)));
+  if(enc.length>300000)enc=b64url(JSON.stringify(communityPayload(list,focusId,null)));
+  const url=COMMUNITY_URL+"#/import="+enc;
+  if(inApp){try{window.CastelApp.openExternal(url);return}catch{}}
+  if(win&&!win.closed){try{win.location.replace(url);return}catch{}}
+  location.href=url;
+}
+$("#shareCom").onclick=()=>shareToCommunity("");
+$("#shareBuilt").onclick=()=>{if(S.name){persist();shareToCommunity(S.id)}};
 async function openProject(p){
   S=Object.assign(blank(),structuredClone(p));srcFile=null;pkgTouched=true;A=emptyA();pvKey="";resetBuildUI();lastPlanPkg=S.pkg;try{applyPlanUI()}catch{}
   bind();await loadSplash();
@@ -1532,6 +1565,7 @@ $("#plist").onclick=async e=>{
   const a=btn.dataset.a,id=btn.closest(".pc")?.dataset.id;const p=P.find(x=>x.id===id);if(!p)return;
   if(a==="apk"||a==="aab"){if(!p.buildId)return toast("This project has no saved successful build.");downloadBuildArtifact(p.buildId,a,btn,p.name);return}
   if(a==="check"){checkProjectBuild(p);return}
+  if(a==="share"){shareToCommunity(p.id);return}
   if(a==="open"){go(0);view("create");await openProject(p)}
   if(a==="dup"){const c=structuredClone(p),oldId=c.id;c.id="p"+Date.now().toString(36)+Math.random().toString(36).slice(2,5);c.name=(c.name||"Untitled")+" copy";c.status="draft";c.updated=Date.now();["buildId","pendingBuildId","apkUrl","aabUrl","lastBuiltCode"].forEach(k=>delete c[k]);try{const blob=await getZip(oldId);if(blob)await putZip(c.id,blob);const sb=await getZip(splashKey(oldId));if(sb)await putZip(splashKey(c.id),sb)}catch(e){toast("Project copied, but some of its files could not be copied.")}P.unshift(c);save(KEY.p,P);renderProjects();toast("Duplicated. Give it its own package ID before publishing.")}
   if(a==="del"&&confirm("Delete "+(p.name||"this project")+"?")){P=P.filter(x=>x.id!==id);save(KEY.p,P);try{await delZip(id);await delZip(splashKey(id))}catch{}if(S.id===id){S=blank();srcFile=null;pkgTouched=false;A=emptyA();bind();try{localStorage.removeItem(KEY.cur)}catch{}}renderProjects();toast("Project deleted")}

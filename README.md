@@ -37,6 +37,10 @@ The exact versions are centralized so the build template can be upgraded deliber
 - `presets/` — importable projects for the Google Play editions of instApped.
 - `tests/` — unit and browser tests run in CI.
 
+## Share on instApped Community
+
+Projects and the build-ready screen have **Share on Community**. It opens https://instapped.com/community with this device's projects (name, version, website, a small icon and the newest build ID) in the address fragment, so nothing is uploaded from the factory. The person signs in there, picks what to share, and testers who join download the build through Community, which keeps only the build ID and streams the APK from `api.instapped.com/download/<id>/apk`. In the Android app the link opens through `CastelApp.openExternal`.
+
 ## Music apps (window.CastelMedia)
 
 Apps built from HTML/ZIP that use `window.CastelMedia` get music support automatically. For any app, including website builds, turn on **Music player** under Permissions in the factory (it sends `"mediaPlayer": true`). Other apps never get the extra permissions.
