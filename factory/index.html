@@ -325,7 +325,11 @@ textarea.inp{min-height:110px;font:12.5px/1.5 ui-monospace,Menlo,Consolas,monosp
 .failbox{background:rgba(179,38,30,.06);border:1px solid rgba(179,38,30,.3)}:root[data-theme=dark] .failbox{background:rgba(255,138,128,.07);border-color:rgba(255,138,128,.3)}
 .donebox h4,.failbox h4{font-size:17px;margin:0 0 4px}.donebox>p,.failbox>p{font-size:13.5px;color:var(--m);margin:0 0 4px}
 .failbox ol{margin:8px 0 12px;padding-left:20px;font-size:14px}.failbox li{margin:3px 0}
-.comcard{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.comcard>div{min-width:0;flex:1 1 220px}.comcard small{display:block;color:var(--m);margin-top:2px}
+.comcard{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.comart{width:92px;height:46px;flex:none;overflow:visible}.comart .b{fill:#e0b050}.comart .s{fill:#b8862b}.comart .t{fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round}.comart .tr{fill:none;stroke:#b8862b;stroke-width:1.5;stroke-dasharray:2 4;opacity:.6}.comart .hub{fill:rgba(224,176,80,.18)}.comart .pp{fill:currentColor;opacity:.85}
+@media (prefers-reduced-motion:no-preference){.comart .pc{offset-path:path('M22 18 Q46 -4 70 16');offset-rotate:0deg;animation:comfly 3.2s cubic-bezier(.45,0,.4,1) infinite}.comart .pp{transform-box:fill-box;transform-origin:50% 100%;animation:comcheer 3.2s ease infinite}.comart .pp.q{animation-delay:.12s}}
+@keyframes comfly{0%,10%{offset-distance:0%;opacity:0}20%{opacity:1}65%{offset-distance:100%;opacity:1}75%,100%{offset-distance:100%;opacity:0}}
+@keyframes comcheer{0%,65%,85%,100%{transform:none}74%{transform:translateY(-3px)}}.comcard>div{min-width:0;flex:1 1 220px}.comcard small{display:block;color:var(--m);margin-top:2px}
 .bigdl{display:flex;align-items:center;gap:14px;width:100%;min-height:64px;padding:12px 18px;border-radius:14px;border:1px solid var(--b);background:var(--s);color:var(--t);text-align:left;margin-top:10px;font-size:16px}
 .bigdl.pri{background:var(--p);color:var(--pt);border-color:var(--p)}
 .bigdl svg{width:26px;height:26px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
@@ -647,7 +651,7 @@ CastelApp.checkForUpdate()          // check the update feed / Google Play now</
 <!-- PROJECTS -->
 <section class="view" id="v-projects">
   <h2>Projects</h2><p class="sub">Your drafts and past builds, saved on this device.</p>
-  <div class="card comcard"><div><b>Share on instApped Community</b><small>Get testers and feedback from other makers. People who join your test can download your newest build.</small></div><button class="btn sm pri" id="shareCom">Share on Community</button></div>
+  <div class="card comcard"><svg class="comart" viewBox="0 0 92 46" aria-hidden="true"><rect class="b" x="2" y="20" width="22" height="20" rx="3"/><rect class="s" x="18" y="20" width="6" height="20" rx="2"/><path class="t" d="M11 21v18"/><path class="tr" d="M22 18 Q46 -4 70 16"/><circle class="hub" cx="74" cy="30" r="16"/><g class="pp"><circle cx="68" cy="29" r="3.5"/><path d="M62 41a6 6 0 0 1 12 0z"/></g><g class="pp q"><circle cx="80" cy="29" r="3.5"/><path d="M74 41a6 6 0 0 1 12 0z"/></g><g class="pc"><rect class="b" x="-5" y="-4" width="10" height="8" rx="1.5"/></g></svg><div><b>Share on instApped Community</b><small>Get testers and feedback from other makers. People who join your test can download your newest build.</small></div><button class="btn sm pri" id="shareCom">Share on Community</button></div>
   <input class="inp psearch" type="search" id="psearch" placeholder="Search by name or package ID" aria-label="Search projects">
   <div class="card" id="plist"></div>
   <button class="btn pri" id="newProj">New project</button>
