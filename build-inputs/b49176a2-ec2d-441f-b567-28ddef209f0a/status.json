@@ -1,9 +1,17 @@
 {
   "buildId": "b49176a2-ec2d-441f-b567-28ddef209f0a",
-  "status": "running",
-  "message": "Verifying generated APK and AAB",
-  "progress": 92,
+  "status": "success",
   "runId": 49141804986,
   "runUrl": "https://github.com/castelnoleal/instApped/actions/runs/49141804986",
-  "updatedAt": "2026-12-13T17:42:29Z"
+  "artifactId": 16688311105,
+  "artifactUrl": "https://github.com/castelnoleal/instApped/actions/runs/49141804986/artifacts/16688311105",
+  "buildApkUrl": "https://castel-app-factory-api.nolealtohka.workers.dev/download/b49176a2-ec2d-441f-b567-28ddef209f0a/apk",
+  "buildAabUrl": "https://castel-app-factory-api.nolealtohka.workers.dev/download/b49176a2-ec2d-441f-b567-28ddef209f0a/aab",
+  "testBuild": false,
+  "signing": false,
+  "testApkUrl": null,
+  "testAabUrl": null,
+  "apk": "Holy Words.apk",
+  "aab": "Holy Words.aab",
+  "updatedAt": "2026-12-13T17:42:34Z"
 }
