@@ -130,3 +130,6 @@ a{color:var(--accent)}
 /* Specificity fixes: keep doc-nav and footer brand out of article/list defaults */
 .doc .doc-nav ul{padding:0}
 .foot-grid .brand{color:var(--text)}
+
+/* Official app icon in place of the old box mark */
+img.logo{background:none;object-fit:cover;border-radius:9px;box-shadow:0 1px 2px rgba(16,26,46,.12)}
