@@ -73,6 +73,7 @@ try {
   await page.click('#helpTabs [data-t=tips]');
   const tips = await page.locator('#helpBody .hitem b').allTextContents();
   assert(tips.includes('APK or AAB: which file do I need?') && tips.includes('Custom domains for your app'), 'tips include built-in answers and the owner\'s articles');
+  assert(tips.includes('Find testers and users on instApped Community'), 'tips explain instApped Community');
   await page.locator('#helpBody .hitem', { hasText: 'APK or AAB' }).click();
   assert((await page.locator('#helpBody').textContent()).includes('Google Play requires'), 'tips open for everyone');
   await page.click('#helpMin');
@@ -182,6 +183,16 @@ try {
   await old.page.click('#updLater');
   assert(await old.page.locator('#upd').isHidden(), 'Later hides it');
   assert((await old.page.locator('#appVer').textContent()).includes('1.0.3 (3)'), 'Settings shows the app version for support');
+  // Community: link in Settings, a tip, and sharing from the app hands Android a link it can open
+  assert(await old.page.locator('#comLink[href="https://instapped.com/community/"]').count() === 1, 'Settings links to instApped Community');
+  await old.page.getByRole('button', { name: 'Create', exact: true }).click();
+  const bigIcon = 'data:image/png;base64,' + 'A'.repeat(200000);
+  await old.page.evaluate((icon) => { for (let i = 0; i < 12; i++) P.push(Object.assign(blank(), { id: 'p' + i, name: 'Shop ' + i, pkg: 'com.shop.s' + i, icon, fullDesc: 'x'.repeat(3500) })); }, bigIcon);
+  await old.page.getByRole('button', { name: 'Projects', exact: true }).click();
+  await old.page.click('#shareCom');
+  await old.page.waitForFunction(() => window.__opened.some((u) => u.startsWith('https://instapped.com/community/#/import=')), null, { timeout: 8000 });
+  const shared = await old.page.evaluate(() => window.__opened.find((u) => u.includes('/community/')));
+  assert(shared.length < 61000, 'sharing from the app keeps the Community link short enough for Android (' + shared.length + ' characters)');
   await old.ctx.close();
   const current = await open({ init: fakeApp(5) });
   await current.page.waitForTimeout(1000);
