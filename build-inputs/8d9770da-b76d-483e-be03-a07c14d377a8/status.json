@@ -1,9 +1,17 @@
 {
   "buildId": "8d9770da-b76d-483e-be03-a07c14d377a8",
-  "status": "running",
-  "message": "Verifying generated APK and AAB",
-  "progress": 92,
+  "status": "success",
   "runId": 51276674099,
   "runUrl": "https://github.com/castelnoleal/instApped/actions/runs/51276674099",
-  "updatedAt": "2026-12-23T07:34:29Z"
+  "artifactId": 17638688565,
+  "artifactUrl": "https://github.com/castelnoleal/instApped/actions/runs/51276674099/artifacts/17638688565",
+  "buildApkUrl": "https://castel-app-factory-api.nolealtohka.workers.dev/download/8d9770da-b76d-483e-be03-a07c14d377a8/apk",
+  "buildAabUrl": "https://castel-app-factory-api.nolealtohka.workers.dev/download/8d9770da-b76d-483e-be03-a07c14d377a8/aab",
+  "testBuild": false,
+  "signing": true,
+  "testApkUrl": null,
+  "testAabUrl": null,
+  "apk": "METANOIA.apk",
+  "aab": "METANOIA.aab",
+  "updatedAt": "2026-12-23T07:34:36Z"
 }
