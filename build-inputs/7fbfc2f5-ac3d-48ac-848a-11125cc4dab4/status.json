@@ -1,9 +1,18 @@
 {
   "buildId": "7fbfc2f5-ac3d-48ac-848a-11125cc4dab4",
-  "status": "running",
-  "message": "Signing and testing your app on an Android emulator",
-  "progress": 78,
+  "status": "success",
   "runId": 51864508184,
   "runUrl": "https://github.com/castelnoleal/instApped/actions/runs/51864508184",
-  "updatedAt": "2026-12-25T23:35:52Z"
+  "artifactId": 17880000324,
+  "artifactUrl": "https://github.com/castelnoleal/instApped/actions/runs/51864508184/artifacts/17880000324",
+  "buildApkUrl": "https://castel-app-factory-api.nolealtohka.workers.dev/download/7fbfc2f5-ac3d-48ac-848a-11125cc4dab4/apk",
+  "buildAabUrl": "https://castel-app-factory-api.nolealtohka.workers.dev/download/7fbfc2f5-ac3d-48ac-848a-11125cc4dab4/aab",
+  "testBuild": false,
+  "signing": false,
+  "testApkUrl": null,
+  "testAabUrl": null,
+  "apk": "Flutter Test.apk",
+  "aab": "Flutter Test.aab",
+  "framework": "flutter",
+  "updatedAt": "2026-12-25T23:37:59Z"
 }
