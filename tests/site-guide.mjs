@@ -49,6 +49,8 @@ try {
     assert((await s.locator(".snum").textContent()).includes("Step " + i + " of 11"), "step " + i + " is numbered");
     assert(await s.locator(".do li").count() >= 3, "step " + i + " has at least 3 instructions");
     assert(await s.locator(".scene").count() === 1, "step " + i + " has an animation");
+    const box = await s.locator(".stage").boundingBox();
+    assert(box && box.width > 300 && box.height > 180, "step " + i + " animation is drawn at a visible size");
   }
   for (let i = 1; i <= 10; i++) assert(await page.locator("#step-" + i + " .snav a.primary").getAttribute("href") === "#step-" + (i + 1), "step " + i + " has a Next button to step " + (i + 1));
   assert(await page.locator(".overview a").count() === 12, "overview links to every step");

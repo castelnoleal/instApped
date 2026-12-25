@@ -83,7 +83,8 @@
    Each scene is drawn in em units on a 56 × 36 em stage that scales with its width.
    Every animation in a scene shares the scene's cycle (--dur), so pausing or freezing
    at one moment keeps all its parts in step. */
-.mock{container-type:inline-size;width:100%;max-width:600px}
+.scene{width:100%}
+.mock{container-type:inline-size;width:100%;max-width:600px;margin:0 auto}
 .stage{--dur:8s;--p:#3157D5;--a:#F2A93B;position:relative;width:100%;aspect-ratio:56/36;font-size:calc(100cqw / 56);background:#fff;border-radius:1.2em;box-shadow:var(--shadow);border:1px solid var(--line);overflow:hidden;color:#141a2e;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.3}
 .stage,.stage *{box-sizing:border-box;animation-duration:var(--dur);animation-iteration-count:infinite;animation-timing-function:ease-in-out;animation-play-state:paused;animation-fill-mode:both}
 .scene.play .stage,.scene.play .stage *{animation-play-state:running}
@@ -967,7 +968,7 @@
   var frame=document.getElementById("lframe"),chips=document.getElementById("tchips"),info=document.getElementById("tinfo");
   if(!R||!T||!C||!frame)return;
   var runtimeText=null,ready=false,pending=null;
-  function frameDoc(){return "<!doctype html><html><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><style id=\"s\"></style></head><body><div id=\"ia-root\"></div><script>"+runtimeText.replace(/<\/script/gi,"<\\/script")+"<\/script><script>(function(){var app=null,R=window.IABuilderRuntime;window.addEventListener('message',function(e){var d=e.data||{};if(d.type!=='render')return;document.getElementById('s').textContent=R.css(d.project);if(app)app.destroy();app=R.render(document.getElementById('ia-root'),d.project,{noHash:true})});parent.postMessage({type:'ia-ready'},'*')})();<\/script></body></html>"}
+  function frameDoc(){return "<!doctype html><html><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><style>html{scrollbar-width:none}::-webkit-scrollbar{display:none}</style><style id=\"s\"></style></head><body><div id=\"ia-root\"></div><script>"+runtimeText.replace(/<\/script/gi,"<\\/script")+"<\/script><script>(function(){var app=null,R=window.IABuilderRuntime;window.addEventListener('message',function(e){var d=e.data||{};if(d.type!=='render')return;document.getElementById('s').textContent=R.css(d.project);if(app)app.destroy();app=R.render(document.getElementById('ia-root'),d.project,{noHash:true})});parent.postMessage({type:'ia-ready'},'*')})();<\/script></body></html>"}
   addEventListener("message",function(e){if(e.source===frame.contentWindow&&e.data&&e.data.type==="ia-ready"){ready=true;if(pending){frame.contentWindow.postMessage(pending,"*");pending=null}}});
   function show(id){
     var t=T.TEMPLATES.filter(function(x){return x.id===id})[0];if(!t)return;
