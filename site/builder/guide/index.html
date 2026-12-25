@@ -978,11 +978,14 @@
     document.getElementById("tuse").href="/builder/#/new/templates/"+t.id;
     var msg={type:"render",project:C.appData(C.fromTemplate(t))};
     if(ready)frame.contentWindow.postMessage(msg,"*");else pending=msg;
+    if(!started)pending=msg;
   }
   chips.innerHTML=T.TEMPLATES.map(function(t){return "<button type=\"button\" role=\"tab\" data-id=\""+t.id+"\">"+R.esc(t.name)+"</button>"}).join("");
   chips.addEventListener("click",function(e){var b=e.target.closest("button");if(b)show(b.getAttribute("data-id"))});
   var started=false;
-  function start(){if(started)return;started=true;fetch("/builder/runtime.js").then(function(r){return r.text()}).then(function(t){runtimeText=t;frame.srcdoc=frameDoc();show(T.TEMPLATES[0].id)})}
+  // The words and buttons show at once, so nothing below moves; the phone loads when it comes near.
+  show(T.TEMPLATES[0].id);
+  function start(){if(started)return;started=true;fetch("/builder/runtime.js").then(function(r){return r.text()}).then(function(t){runtimeText=t;frame.srcdoc=frameDoc()})}
   if("IntersectionObserver" in window){var lio=new IntersectionObserver(function(es){if(es[0].isIntersecting){start();lio.disconnect()}},{rootMargin:"400px"});lio.observe(frame)}else start();
 })();
 </script>
