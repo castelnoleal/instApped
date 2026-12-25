@@ -261,3 +261,36 @@ test("the Music player switch reaches the build manifest; off leaves auto-detect
   await call("/build", { method: "POST", body: { ...baseBuild, mediaPlayer: false } });
   assert.equal("mediaPlayer" in manifestOf(), false);
 });
+
+// ------------------------------------------------------------ Create an App builder (instapped.com/builder)
+
+test("the builder on instapped.com may call the API, and its HTML builds use the normal HTML path", async () => {
+  const { createRequire } = await import("node:module");
+  const require = createRequire(import.meta.url);
+  const core = require("../site/builder/core.js");
+  const templates = require("../site/builder/templates.js");
+  const { readFileSync } = await import("node:fs");
+  const runtime = readFileSync(new URL("../site/builder/runtime.js", import.meta.url), "utf8");
+  const verify = await worker.fetch(new Request("https://api.instapped.com/license/verify", { method: "POST", headers: { Origin: "https://instapped.com", "Content-Type": "application/json" }, body: JSON.stringify({ key: "nope" }) }), env);
+  assert.equal(verify.headers.get("Access-Control-Allow-Origin"), "https://instapped.com");
+  const other = await worker.fetch(new Request("https://api.instapped.com/license/verify", { method: "POST", headers: { Origin: "https://instapped.com.evil.example" }, body: "{}" }), env);
+  assert.equal(other.headers.get("Access-Control-Allow-Origin"), "https://create.instapped.com");
+  const p = core.fromTemplate(templates.TEMPLATES.find((t) => t.id === "cafe"), "Harbor Café");
+  p.app.packageName = "com.castel.harbor";
+  const body = core.buildRequest(p, { runtime, licenseKey: "", premium: false, autoIcon: "data:image/png;base64,iVBORw0KGgo=" });
+  const r = await worker.fetch(new Request("https://api.instapped.com/build", { method: "POST", headers: { Origin: "https://instapped.com", "Content-Type": "application/json" }, body: JSON.stringify(body) }), env);
+  assert.equal(r.status, 202);
+  assert.equal(r.headers.get("Access-Control-Allow-Origin"), "https://instapped.com");
+  const m = manifestOf();
+  assert.equal(m.sourceMode, "html");
+  assert.equal(m.sourceFileName, "index.html");
+  assert.equal(m.packageName, "com.castel.harbor");
+  assert.equal(m.tier, "free");
+  assert.equal(m.brandBadge, true);
+  assert.equal(m.offlineStorage, true);
+  const source = githubPuts.filter((x) => /source-\d+\.bin$/.test(x.path)).map((x) => x.body.content).join("");
+  const html = Buffer.from(source, "base64").toString("utf8");
+  assert.match(html, /IABuilderRuntime/);
+  assert.match(html, /Fresh every morning/);
+  assert.match(html, /Content-Security-Policy/);
+});

@@ -1,0 +1,1048 @@
+/* instApped builder app (instapped.com/builder). © 2026 instApped. All rights reserved.
+ *
+ * Accounts are instApped Community accounts: on instapped.com the builder shares the Community
+ * sign-in (same site), so someone signed in there is signed in here. Projects of signed-in members
+ * are saved to their account through /community/api/builder; everyone else saves on this device.
+ * Builds go to the instApped build service as one HTML file, the same path the HTML upload uses.
+ */
+(function () {
+  "use strict";
+  var R = window.IABuilderRuntime, T = window.IABuilderTemplates, C = window.IABuilderCore;
+  var CFG = window.IAB_CONFIG || {};
+  var API = CFG.communityApi || (location.origin + "/community/api");
+  var BUILD_API = CFG.buildApi || "https://api.instapped.com";
+  var TOKEN_KEY = "ic_session";
+  var LOCAL_INDEX = "iab.local.index", LOCAL_PREFIX = "iab.local.", BACKUP_PREFIX = "iab.backup.", LICENSE_KEY = "iab.license", AI_PREF = "iab.ai";
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+  var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+  var esc = R.esc;
+  var EXTRA_ICONS = { undo: "M9 14L4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3", redo: "M15 14l5-5-5-5M20 9H10a6 6 0 0 0 0 12h3", up: "M6 15l6-6 6 6", down: "M6 9l6 6 6-6", copy: "M9 9h11v11H9zM5 15H4V4h11v1", eye: "M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z", palette: "M12 3a9 9 0 1 0 0 18c1 0 1.5-.8 1.5-1.5 0-1-.8-1.3-.8-2.2 0-.8.7-1.3 1.5-1.3H17a4 4 0 0 0 4-4c0-5-4-9-9-9zM7.5 12h.01M10 7.5h.01M15 7.5h.01", phone2: "M7 2h10v20H7zM11 18h2", history: "M3 12a9 9 0 1 0 3-6.7M3 4v5h5M12 7v5l3 2", share: "M18 8a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM6 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM18 22a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM8.6 13.5l6.8 4M15.4 6.5l-6.8 4", file2: "M6 3h8l5 5v13H6zM14 3v5h5M9 13h6M9 17h6", download: "M12 3v12M7 10l5 5 5-5M4 21h16", upload: "M12 21V9M7 14l5-5 5 5M4 3h16", key: "M15 7a4 4 0 1 1-3.9 5H9v2H7v2H4v-3l6.1-6.1A4 4 0 0 1 15 7zM16 9h.01" };
+  function ic(name, size) {
+    if (EXTRA_ICONS[name]) return '<svg width="' + (size || 20) + '" height="' + (size || 20) + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + EXTRA_ICONS[name] + '"/></svg>';
+    return R.icon(name, size || 20);
+  }
+  function paintIcons(root) { $$("[data-ic]", root).forEach(function (el) { if (!el.firstChild) el.innerHTML = ic(el.getAttribute("data-ic")); }); }
+  function toast(m) { var t = $("#toast"); t.textContent = m; t.classList.add("on"); clearTimeout(toast.t); toast.t = setTimeout(function () { t.classList.remove("on"); }, 2600); }
+  function debounce(fn, ms) { var t; return function () { var a = arguments, s = this; clearTimeout(t); t = setTimeout(function () { fn.apply(s, a); }, ms); }; }
+  function when(iso) { if (!iso) return ""; var d = new Date(iso); if (isNaN(d)) return ""; var s = (Date.now() - d) / 1000; if (s < 60) return "just now"; if (s < 3600) return Math.floor(s / 60) + " min ago"; if (s < 86400) return Math.floor(s / 3600) + " h ago"; return d.toLocaleDateString(); }
+  function lsGet(k, d) { try { var v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } }
+  function lsSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } }
+  function blockLabel(t) { return (R.BLOCKS[t] && R.BLOCKS[t].label) || t; }
+
+  /* ---------- state ---------- */
+  var S = {
+    token: localStorage.getItem(TOKEN_KEY) || "", user: null, projects: null,
+    proj: null, meta: null, role: "owner", cloud: false, rev: 0,
+    page: null, sel: null, tab: "pages", hist: [], fut: [], lastMerge: "", lastMergeAt: 0,
+    saving: false, dirty: false, saveErr: "", aiProposal: null, aiPreviewing: false, chat: [], runtimeText: ""
+  };
+
+  /* ---------- network ---------- */
+  function api(path, opts) {
+    opts = opts || {};
+    var headers = { accept: "application/json" };
+    if (S.token) headers.authorization = "Bearer " + S.token;
+    if (opts.body !== undefined) headers["content-type"] = "application/json";
+    return fetch(API + "/" + path, { method: opts.method || "GET", headers: headers, body: opts.body !== undefined ? JSON.stringify(opts.body) : undefined }).then(function (r) {
+      return r.json().catch(function () { return {}; }).then(function (j) {
+        if (!r.ok) { var e = new Error((j && j.error && j.error.message) || "Something went wrong (" + r.status + ")."); e.status = r.status; e.data = j; throw e; }
+        return j;
+      });
+    }, function () { var e = new Error("Can't connect right now. Check your internet connection."); e.offline = true; throw e; });
+  }
+  function loadRuntime() {
+    if (S.runtimeText) return Promise.resolve(S.runtimeText);
+    return fetch("/builder/runtime.js", { cache: "no-cache" }).then(function (r) { return r.text(); }).then(function (t) { S.runtimeText = t; return t; });
+  }
+
+  /* ---------- account ---------- */
+  function refreshUser() {
+    if (!S.token) { S.user = null; paintAccount(); return Promise.resolve(null); }
+    return api("auth/session").then(function (j) {
+      S.user = j.user || null;
+      if (!S.user) { S.token = ""; localStorage.removeItem(TOKEN_KEY); }
+      paintAccount(); return S.user;
+    }).catch(function (e) { if (e.status === 401) { S.token = ""; localStorage.removeItem(TOKEN_KEY); } S.user = null; paintAccount(); return null; });
+  }
+  function paintAccount() {
+    var b = $("#acctBtn");
+    b.textContent = S.user ? "Sign out" : "Sign in";
+    b.title = S.user ? "Signed in as " + (S.user.email || "") : "";
+  }
+  $("#acctBtn").onclick = function () {
+    if (S.user) { ask("Sign out?", "<p>You'll stay signed in to Community on other devices. Projects in your account stay there.</p>", [["Cancel"], ["Sign out", "primary", function () { localStorage.removeItem(TOKEN_KEY); S.token = ""; S.user = null; S.projects = null; paintAccount(); route(); }]]); return; }
+    signIn();
+  };
+  function signIn(after) {
+    var body = '<div class="signin"><p class="note" style="margin-top:0">Use your instApped Community account. New here? <a href="/community/" target="_blank" rel="noopener">Create an account</a> or use Google sign-in there, then come back.</p>' +
+      '<div class="fld"><label for="siEmail">Email</label><input class="in-t" id="siEmail" type="email" autocomplete="username"></div>' +
+      '<div class="fld"><label for="siPw">Password</label><input class="in-t" id="siPw" type="password" autocomplete="current-password"></div><p class="err-t" id="siErr" hidden></p></div>';
+    ask("Sign in to instApped", body, [["Cancel"], ["Sign in", "primary", function () {
+      var email = $("#siEmail").value.trim(), pw = $("#siPw").value;
+      if (!email || !pw) { $("#siErr").textContent = "Enter your email and password."; $("#siErr").hidden = false; return false; }
+      api("auth/login", { method: "POST", body: { email: email, password: pw } }).then(function (j) {
+        S.token = j.session.access_token; localStorage.setItem(TOKEN_KEY, S.token); S.user = j.user; S.projects = null;
+        closeAsk(); paintAccount(); toast("Signed in"); if (after) after(); else route();
+      }).catch(function (e) { $("#siErr").textContent = e.message; $("#siErr").hidden = false; });
+      return false;
+    }]]);
+    setTimeout(function () { var e = $("#siEmail"); if (e) e.focus(); }, 50);
+  }
+
+  /* ---------- dialogs ---------- */
+  function ask(title, html, buttons) {
+    var d = $("#askDlg");
+    $("#askTitle").textContent = title;
+    $("#askBody").innerHTML = html;
+    var f = $("#askFoot"); f.innerHTML = "";
+    (buttons || [["OK", "primary"]]).forEach(function (b) {
+      var el = document.createElement("button"); el.type = "button"; el.className = "btn sm " + (b[1] || ""); el.textContent = b[0];
+      el.onclick = function () { var keep = b[2] ? b[2]() === false : false; if (!keep) closeAsk(); };
+      f.appendChild(el);
+    });
+    if (!d.open) d.showModal();
+  }
+  function closeAsk() { var d = $("#askDlg"); if (d.open) d.close(); }
+  $$("dialog").forEach(function (d) {
+    d.addEventListener("click", function (e) { if (e.target.closest("[data-close]")) d.close(); });
+  });
+
+  /* ---------- routing ---------- */
+  function showView(id) {
+    ["v-home", "v-templates", "v-aistart", "v-edit"].forEach(function (v) { $("#" + v).hidden = v !== id; });
+    $("#siteHead").hidden = id === "v-edit";
+    window.scrollTo(0, 0);
+  }
+  function route() {
+    var h = location.hash || "#/";
+    var m;
+    if ((m = h.match(/^#\/p\/(prj_[a-z0-9]+)$/))) return openCloud(m[1]);
+    if ((m = h.match(/^#\/local\/([A-Za-z0-9_-]+)$/))) return openLocal(m[1]);
+    if (S.proj && S.dirty) flushSave();
+    leaveEditor();
+    if (h === "#/new/templates") { showView("v-templates"); renderTemplates(); return; }
+    if (h === "#/new/ai") { showView("v-aistart"); renderAiStart(); return; }
+    showView("v-home"); renderHome();
+  }
+  window.addEventListener("hashchange", route);
+  document.addEventListener("click", function (e) { var g = e.target.closest("[data-go]"); if (g) { e.preventDefault(); location.hash = g.getAttribute("data-go"); } });
+
+  /* ---------- dashboard ---------- */
+  function avatar(app, name) { var c = (app && app.color) || "#3157D5"; return '<span class="av" style="background:' + esc(c) + '">' + esc(String((app && app.name) || name || "A").trim().charAt(0).toUpperCase() || "A") + "</span>"; }
+  function buildTag(b) { if (!b) return ""; return b.status === "success" ? '<span class="tag ok">Built</span>' : b.status === "failed" ? '<span class="tag err">Build failed</span>' : b.status === "replaced" ? "" : '<span class="tag run">Building</span>'; }
+  function renderHome() {
+    paintIcons($("#v-home"));
+    var box = $("#cloudBox");
+    if (!S.user) {
+      box.innerHTML = '<div class="empty">Sign in to see your projects and save new ones to your instApped account. <button class="btn xs primary" type="button" id="homeSignIn" style="margin-left:8px">Sign in</button></div>';
+      $("#homeSignIn").onclick = function () { signIn(); };
+    } else if (!S.projects) {
+      box.innerHTML = '<div class="empty">Loading your projects…</div>';
+      api("builder/projects").then(function (j) { S.projects = j.projects || []; if (location.hash === "" || location.hash === "#/") renderHome(); }).catch(function (e) { box.innerHTML = '<div class="empty">' + esc(e.message) + "</div>"; });
+    } else if (!S.projects.length) {
+      box.innerHTML = '<div class="empty">No projects in your account yet. Start one above.</div>';
+    } else {
+      box.innerHTML = '<div class="plist">' + S.projects.map(function (p) {
+        var role = p.role === "owner" ? (p.shared ? '<span class="tag">Shared</span>' : "") : '<span class="tag">' + (p.role === "editor" ? "Editor" : "View only") + "</span>";
+        return '<div class="pcard">' + avatar(p.app, p.name) + '<div class="tx"><b>' + esc(p.name) + role + buildTag(p.last_build) + "</b><small>" + esc((p.app && p.app.versionName ? "v" + p.app.versionName + " · " : "") + "Saved " + when(p.updated_at)) + (p.role !== "owner" && p.owner_name ? " · by " + esc(p.owner_name) : "") + '</small><div class="acts"><a class="btn xs primary" href="#/p/' + esc(p.id) + '">Open</a>' + (p.role === "owner" ? '<button class="btn xs ghost danger" type="button" data-del="' + esc(p.id) + '">Delete</button>' : "") + "</div></div></div>";
+      }).join("") + "</div>";
+      $$("[data-del]", box).forEach(function (b) { b.onclick = function () { var id = b.getAttribute("data-del"); var p = S.projects.filter(function (x) { return x.id === id; })[0]; ask("Delete \u201c" + (p ? p.name : "") + "\u201d?", "<p>This deletes the project, its saved versions and its build history from your account. Apps already installed on phones keep working. This can't be undone.</p>", [["Cancel"], ["Delete project", "danger", function () { api("builder/projects/" + id, { method: "DELETE" }).then(function () { S.projects = S.projects.filter(function (x) { return x.id !== id; }); renderHome(); toast("Project deleted"); }).catch(function (e) { toast(e.message); }); }]]); }; });
+    }
+    var locals = lsGet(LOCAL_INDEX, []);
+    $("#localWrap").hidden = !locals.length;
+    $("#localList").innerHTML = locals.map(function (l) {
+      return '<div class="pcard">' + avatar(l.app, l.name) + '<div class="tx"><b>' + esc(l.name) + '</b><small>Saved ' + esc(when(l.updated_at)) + '</small><div class="acts"><a class="btn xs primary" href="#/local/' + esc(l.id) + '">Open</a>' + (S.user ? '<button class="btn xs" type="button" data-up="' + esc(l.id) + '">Save to account</button>' : "") + '<button class="btn xs ghost danger" type="button" data-ldel="' + esc(l.id) + '">Delete</button></div></div></div>';
+    }).join("");
+    $$("[data-up]").forEach(function (b) { b.onclick = function () { uploadLocal(b.getAttribute("data-up")); }; });
+    $$("[data-ldel]").forEach(function (b) { b.onclick = function () { var id = b.getAttribute("data-ldel"); ask("Delete this draft?", "<p>It's only saved in this browser, so it can't be brought back.</p>", [["Cancel"], ["Delete", "danger", function () { removeLocal(id); renderHome(); }]]); }; });
+  }
+  $$("[data-start]").forEach(function (b) {
+    b.onclick = function () {
+      var k = b.getAttribute("data-start");
+      if (k === "templates") location.hash = "#/new/templates";
+      else if (k === "ai") location.hash = "#/new/ai";
+      else createProject(C.fromTemplate(null, "My app"));
+    };
+  });
+
+  /* ---------- local drafts ---------- */
+  function saveLocal(p) {
+    var idx = lsGet(LOCAL_INDEX, []).filter(function (x) { return x.id !== p.id; });
+    idx.unshift({ id: p.id, name: p.name, app: { name: p.app.name, color: p.theme.primary, versionName: p.app.versionName }, updated_at: new Date().toISOString() });
+    if (!lsSet(LOCAL_PREFIX + p.id, p)) return false;
+    lsSet(LOCAL_INDEX, idx);
+    return true;
+  }
+  function removeLocal(id) { localStorage.removeItem(LOCAL_PREFIX + id); localStorage.removeItem(LOCAL_PREFIX + id + ".builds"); lsSet(LOCAL_INDEX, lsGet(LOCAL_INDEX, []).filter(function (x) { return x.id !== id; })); }
+  function uploadLocal(id) {
+    var p = lsGet(LOCAL_PREFIX + id, null);
+    if (!p) return toast("That draft wasn't found.");
+    p = C.normalize(p, { blockTypes: Object.keys(R.BLOCKS) });
+    api("builder/projects", { method: "POST", body: { project: p } }).then(function (j) { removeLocal(id); S.projects = null; toast("Saved to your account"); location.hash = "#/p/" + j.id; }).catch(function (e) { toast(e.message); });
+  }
+
+  /* ---------- creating projects ---------- */
+  function createProject(p) {
+    p = C.normalize(p, { blockTypes: Object.keys(R.BLOCKS) });
+    if (S.user) {
+      return api("builder/projects", { method: "POST", body: { project: p } }).then(function (j) { S.projects = null; location.hash = "#/p/" + j.id; }).catch(function (e) {
+        if (e.status === 401) { S.user = null; paintAccount(); }
+        saveLocal(p); toast("Saved on this device for now: " + e.message); location.hash = "#/local/" + p.id;
+      });
+    }
+    saveLocal(p); location.hash = "#/local/" + p.id;
+    return Promise.resolve();
+  }
+
+  /* ---------- templates ---------- */
+  var tplCat = "all", tplPick = null;
+  function renderTemplates() {
+    var cats = $("#tcats");
+    cats.innerHTML = '<button class="chip' + (tplCat === "all" ? " on" : "") + '" data-cat="all" type="button">All</button>' + T.CATEGORIES.map(function (c) { return '<button type="button" class="chip' + (tplCat === c.id ? " on" : "") + '" data-cat="' + c.id + '">' + esc(c.label) + "</button>"; }).join("");
+    $$("[data-cat]", cats).forEach(function (b) { b.onclick = function () { tplCat = b.getAttribute("data-cat"); renderTemplates(); }; });
+    var q = $("#tq").value.trim().toLowerCase();
+    var list = T.TEMPLATES.filter(function (t) {
+      if (tplCat !== "all" && t.category !== tplCat) return false;
+      if (!q) return true;
+      var cat = T.CATEGORIES.filter(function (c) { return c.id === t.category; })[0];
+      return (t.name + " " + t.description + " " + t.features.join(" ") + " " + t.keywords + " " + (cat ? cat.label : "")).toLowerCase().indexOf(q) >= 0;
+    });
+    $("#tgrid").innerHTML = list.length ? list.map(function (t) {
+      var cat = T.CATEGORIES.filter(function (c) { return c.id === t.category; })[0];
+      return '<button type="button" class="tcard" data-tpl="' + t.id + '"><span class="sw" style="background:linear-gradient(135deg,' + t.theme.primary + "," + t.theme.accent + ')"><i>' + R.icon(t.icon, 24) + '</i><small style="opacity:.9">' + esc(cat ? cat.label : "") + '</small></span><span class="bd"><b>' + esc(t.name) + "</b><p>" + esc(t.description) + "</p><ul>" + t.features.map(function (f) { return "<li>" + esc(f) + "</li>"; }).join("") + "</ul></span></button>";
+    }).join("") : '<div class="empty" style="grid-column:1/-1">No templates match. Try another word, or start blank.</div>';
+    $$("[data-tpl]").forEach(function (b) { b.onclick = function () { openTemplate(b.getAttribute("data-tpl")); }; });
+  }
+  $("#tq").oninput = debounce(renderTemplates, 120);
+  function openTemplate(id) {
+    var t = T.TEMPLATES.filter(function (x) { return x.id === id; })[0];
+    if (!t) return;
+    tplPick = t;
+    $("#tplTitle").textContent = t.name;
+    $("#tplDesc").textContent = t.description;
+    $("#tplFeat").innerHTML = t.features.map(function (f) { return "<li>" + esc(f) + "</li>"; }).join("") + "<li>" + t.pages.length + " pages: " + esc(t.pages.map(function (p) { return p.title; }).join(", ")) + "</li>";
+    $("#tplName").value = t.pages[0].title;
+    $("#tplWhere").textContent = S.user ? "It will be saved to your instApped account as a private draft." : "You're not signed in, so it will be saved in this browser. You can move it to your account later.";
+    $("#tplDlg").showModal();
+    loadRuntime().then(function () { frameRender($("#tplFrame"), C.fromTemplate(t), { editing: false }); });
+  }
+  $("#tplUse").onclick = function () {
+    if (!tplPick) return;
+    var p = C.fromTemplate(tplPick, $("#tplName").value.trim() || tplPick.pages[0].title);
+    $("#tplDlg").close();
+    createProject(p);
+  };
+
+  /* ---------- the sandboxed app frame ---------- */
+  // Every phone in the builder runs the app runtime in a sandboxed frame with no access to this page.
+  var frameState = new WeakMap();
+  function frameDoc() {
+    return "<!doctype html><html><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><style id=\"s\"></style></head><body><div id=\"ia-root\"></div><script>" + S.runtimeText.replace(/<\/script/gi, "<\\/script") + "<\/script><script>(function(){var app=null,R=window.IABuilderRuntime;window.addEventListener('message',function(e){var d=e.data||{};if(d.type!=='render')return;document.getElementById('s').textContent=R.css(d.project);if(app)app.destroy();var root=document.getElementById('ia-root');app=R.render(root,d.project,{editing:d.editing,noHash:true,page:d.page,selected:d.selected,onSelect:function(p,b){parent.postMessage({type:'ia-select',page:p,block:b},'*')},onNavigate:function(p){parent.postMessage({type:'ia-nav',page:p},'*')}});if(d.selected){var el=root.querySelector('[data-bid=\"'+String(d.selected).replace(/[^A-Za-z0-9_-]/g,'')+'\"]');if(el&&el.scrollIntoView)el.scrollIntoView({block:'nearest'})}});parent.postMessage({type:'ia-ready'},'*')})();<\/script></body></html>";
+  }
+  function frameRender(frame, project, opts) {
+    var st = frameState.get(frame);
+    var msg = { type: "render", project: C.appData(project), editing: !!opts.editing, page: opts.page || null, selected: opts.selected || null };
+    if (!st || opts.reload) {
+      st = { ready: false, pending: msg };
+      frameState.set(frame, st);
+      frame.srcdoc = frameDoc();
+      return;
+    }
+    if (!st.ready) { st.pending = msg; return; }
+    frame.contentWindow.postMessage(msg, "*");
+  }
+  window.addEventListener("message", function (e) {
+    var d = e.data || {};
+    $$("iframe").forEach(function (f) {
+      if (e.source !== f.contentWindow) return;
+      var st = frameState.get(f);
+      if (d.type === "ia-ready" && st) { st.ready = true; if (st.pending) { f.contentWindow.postMessage(st.pending, "*"); st.pending = null; } }
+      if (f.id === "canvas" && d.type === "ia-select" && typeof d.block === "string") { S.page = d.page; selectBlock(d.block); }
+      if (f.id === "canvas" && d.type === "ia-nav" && typeof d.page === "string" && d.page !== S.page) { S.page = d.page; S.sel = null; paintPageSel(); if (S.tab === "pages" || S.tab === "edit") renderPanel(); }
+    });
+  });
+
+  /* ---------- opening projects ---------- */
+  function openCloud(id) {
+    if (S.proj && S.proj.id === id && S.cloud) { showView("v-edit"); return; }
+    if (!S.token) { showView("v-home"); renderHome(); signIn(function () { openCloud(id); }); return; }
+    showView("v-edit"); $("#panel").innerHTML = '<p class="hint">Opening…</p>';
+    Promise.all([api("builder/projects/" + id), loadRuntime(), S.user ? null : refreshUser()]).then(function (r) {
+      var j = r[0];
+      if (!j.project) throw new Error("This project has nothing saved yet.");
+      var backup = lsGet(BACKUP_PREFIX + id, null);
+      startEditor(C.normalize(j.project, { blockTypes: Object.keys(R.BLOCKS) }), { cloud: true, meta: j.meta, role: j.role, rev: j.rev });
+      // A save that couldn't reach the server (offline) is kept on the device and offered back.
+      if (backup && backup.rev === j.rev && backup.project && JSON.stringify(backup.project) !== JSON.stringify(j.project) && (j.role === "owner" || j.role === "editor")) {
+        ask("Unsaved changes found", "<p>This device has changes from " + esc(when(backup.at)) + " that didn't reach your account. Keep them?</p>", [["Discard them", "", function () { localStorage.removeItem(BACKUP_PREFIX + id); }], ["Keep my changes", "primary", function () { mutate(function () { S.proj = C.normalize(backup.project, { blockTypes: Object.keys(R.BLOCKS) }); }); }]]);
+      }
+    }).catch(function (e) {
+      if (e.status === 401) { S.token = ""; localStorage.removeItem(TOKEN_KEY); S.user = null; paintAccount(); showView("v-home"); renderHome(); signIn(function () { openCloud(id); }); return; }
+      showView("v-home"); renderHome(); ask("Couldn't open the project", "<p>" + esc(e.message) + "</p>");
+    });
+  }
+  function openLocal(id) {
+    if (S.proj && S.proj.id === id && !S.cloud) { showView("v-edit"); return; }
+    var p = lsGet(LOCAL_PREFIX + id, null);
+    if (!p) { location.hash = "#/"; toast("That draft wasn't found on this device."); return; }
+    showView("v-edit");
+    loadRuntime().then(function () { startEditor(C.normalize(p, { blockTypes: Object.keys(R.BLOCKS) }), { cloud: false, role: "owner", meta: null, rev: 0 }); });
+  }
+  function startEditor(p, o) {
+    S.proj = p; S.cloud = o.cloud; S.meta = o.meta; S.role = o.role || "owner"; S.rev = o.rev || 0;
+    S.page = p.pages[0].id; S.sel = null; S.hist = []; S.fut = []; S.dirty = false; S.saveErr = ""; S.aiProposal = null; S.aiPreviewing = false; S.chat = [];
+    if (!canEdit() && S.tab !== "versions" && S.tab !== "share") S.tab = "pages";
+    $("#edName").value = p.name; $("#edName").disabled = !canEdit();
+    frameState.delete($("#canvas"));
+    paintRail(); renderPanel(); paintPageSel(); renderCanvas(true); paintUndo(); paintSave();
+    $("#stageNote").textContent = canEdit() ? "Tap a block on the phone to edit it. This is the editing view: links and buttons don't act here. Use Try it or Preview to use the app." : "View only: you can look around and preview, but not change this project.";
+  }
+  function leaveEditor() { if (S.proj && S.dirty) flushSave(); S.proj = null; }
+  function canEdit() { return S.role === "owner" || S.role === "editor"; }
+
+  /* ---------- editing core: changes, undo/redo, autosave ---------- */
+  function snap() { return JSON.stringify(S.proj); }
+  // Applies a change. Typing in the same field within a moment counts as one undo step.
+  function mutate(fn, mergeKey) {
+    if (!S.proj || !canEdit()) return;
+    var now = Date.now();
+    var merge = mergeKey && mergeKey === S.lastMerge && now - S.lastMergeAt < 1200;
+    if (!merge) { S.hist.push(snap()); if (S.hist.length > 150) S.hist.shift(); S.fut = []; }
+    S.lastMerge = mergeKey || ""; S.lastMergeAt = now;
+    fn();
+    changed();
+  }
+  function changed(opts) {
+    S.dirty = true; S.saveErr = "";
+    paintUndo(); paintSave(); scheduleSave();
+    renderCanvas();
+    if (!(opts && opts.keepPanel)) { /* panel re-render handled by caller when needed */ }
+  }
+  function undo() { if (!S.hist.length || !canEdit()) return; S.fut.push(snap()); S.proj = JSON.parse(S.hist.pop()); S.lastMerge = ""; fixSelection(); changed(); renderPanel(); paintPageSel(); $("#edName").value = S.proj.name; }
+  function redo() { if (!S.fut.length || !canEdit()) return; S.hist.push(snap()); S.proj = JSON.parse(S.fut.pop()); S.lastMerge = ""; fixSelection(); changed(); renderPanel(); paintPageSel(); $("#edName").value = S.proj.name; }
+  function fixSelection() { if (!pageOf(S.page)) S.page = S.proj.pages[0].id; if (S.sel && !blockOf(S.sel)) S.sel = null; }
+  function paintUndo() { $("#undoBtn").disabled = !S.hist.length || !canEdit(); $("#redoBtn").disabled = !S.fut.length || !canEdit(); }
+  $("#undoBtn").onclick = undo; $("#redoBtn").onclick = redo;
+  document.addEventListener("keydown", function (e) {
+    if ($("#v-edit").hidden || !(e.ctrlKey || e.metaKey)) return;
+    var typing = e.target.closest && e.target.closest("input,textarea,select,[contenteditable]");
+    var k = e.key.toLowerCase();
+    if (k === "s") { e.preventDefault(); flushSave(); return; }
+    if (typing) return;
+    if (k === "z" && !e.shiftKey) { e.preventDefault(); undo(); }
+    else if ((k === "z" && e.shiftKey) || k === "y") { e.preventDefault(); redo(); }
+  });
+  function paintSave() {
+    var el = $("#saveSt");
+    el.classList.toggle("err", !!S.saveErr);
+    if (!canEdit()) el.textContent = "View only";
+    else if (S.saveErr) el.textContent = S.saveErr;
+    else if (S.saving) el.textContent = "Saving…";
+    else if (S.dirty) el.textContent = "Unsaved changes";
+    else el.textContent = S.cloud ? "Saved to your account" : "Saved on this device";
+  }
+  var scheduleSave = debounce(function () { flushSave(); }, 1400);
+  function flushSave() {
+    if (!S.proj || !S.dirty || !canEdit()) return Promise.resolve();
+    var p = S.proj;
+    if (!S.cloud) {
+      if (saveLocal(p)) { S.dirty = false; S.saveErr = ""; } else S.saveErr = "This browser's storage is full. Export the project or use smaller images.";
+      paintSave(); return Promise.resolve();
+    }
+    if (S.saving) { S.again = true; return Promise.resolve(); }
+    S.saving = true; paintSave();
+    var body = { project: p, base_rev: S.rev };
+    var sentJson = JSON.stringify(p);
+    return api("builder/projects/" + p.id, { method: "PUT", body: body }).then(function (j) {
+      S.rev = j.rev; S.saving = false;
+      if (JSON.stringify(S.proj) === sentJson) S.dirty = false;
+      localStorage.removeItem(BACKUP_PREFIX + p.id);
+      S.saveErr = ""; paintSave();
+      if (S.again || S.dirty) { S.again = false; scheduleSave(); }
+    }).catch(function (e) {
+      S.saving = false;
+      if (e.status === 409) { conflict(e.data || {}); paintSave(); return; }
+      lsSet(BACKUP_PREFIX + p.id, { rev: S.rev, at: new Date().toISOString(), project: p });
+      S.saveErr = e.offline ? "Offline: saved on this device, will sync" : "Not saved: " + e.message;
+      paintSave();
+      if (e.offline) setTimeout(function () { if (S.dirty) flushSave(); }, 8000);
+    });
+  }
+  window.addEventListener("online", function () { if (S.dirty) flushSave(); });
+  window.addEventListener("beforeunload", function (e) { if (S.proj && S.dirty) { flushSave(); if (S.cloud) { e.preventDefault(); e.returnValue = ""; } } });
+  function conflict(d) {
+    ask("Changed somewhere else", "<p>" + esc(d.saved_by_name || "Someone") + " saved this project " + esc(when(d.saved_at)) + ", after you opened it. Which version should stay?</p><p class=\"note\">Keeping yours replaces their changes. Loading theirs replaces the changes you made since then.</p>", [
+      ["Load their version", "", function () { var id = S.proj.id; S.proj = null; S.dirty = false; openCloud(id); }],
+      ["Keep mine", "primary", function () { S.rev = d.rev; flushSave(); }]
+    ]);
+  }
+  $("#edName").oninput = function () { var v = this.value; mutate(function () { S.proj.name = v.slice(0, 80); }, "name"); };
+  $("#edBack").onclick = function () { flushSave(); S.projects = null; location.hash = "#/"; };
+
+  /* ---------- canvas ---------- */
+  function pageOf(id) { return S.proj.pages.filter(function (p) { return p.id === id; })[0] || null; }
+  function blockOf(id) { for (var i = 0; i < S.proj.pages.length; i++) for (var j = 0; j < S.proj.pages[i].blocks.length; j++) if (S.proj.pages[i].blocks[j].id === id) return S.proj.pages[i].blocks[j]; return null; }
+  function curPage() { return pageOf(S.page) || S.proj.pages[0]; }
+  var renderCanvas = function (reload) {
+    if (!S.proj) return;
+    var shown = S.aiPreviewing && S.aiProposal ? S.aiProposal.project : S.proj;
+    var page = pageOf.call(null, S.page) ? S.page : shown.pages[0].id;
+    if (S.aiPreviewing && !shown.pages.some(function (p) { return p.id === page; })) page = shown.pages[0].id;
+    frameRender($("#canvas"), shown, { editing: !S.aiPreviewing, page: page, selected: S.aiPreviewing ? null : S.sel, reload: reload === true });
+    $("#stageNote").classList.toggle("aiprev", !!S.aiPreviewing);
+    if (S.aiPreviewing) $("#stageNote").textContent = "Previewing the AI's proposal. Nothing has changed in your project yet.";
+  };
+  function paintPageSel() {
+    var sel = $("#pageSel");
+    sel.innerHTML = S.proj.pages.map(function (p) { return '<option value="' + esc(p.id) + '"' + (p.id === S.page ? " selected" : "") + ">" + esc(p.title) + "</option>"; }).join("");
+  }
+  $("#pageSel").onchange = function () { S.page = this.value; S.sel = null; renderCanvas(); if (S.tab === "pages" || S.tab === "edit") renderPanel(); };
+  function selectBlock(id) {
+    if (!blockOf(id)) return;
+    S.sel = id;
+    for (var i = 0; i < S.proj.pages.length; i++) if (S.proj.pages[i].blocks.some(function (b) { return b.id === id; })) S.page = S.proj.pages[i].id;
+    paintPageSel();
+    if (canEdit()) setTab("edit"); else renderPanel();
+    renderCanvas();
+  }
+  $("#phoneToggle").onclick = function () { var ed = $("#ed"); ed.classList.toggle("show-phone"); this.textContent = ed.classList.contains("show-phone") ? "Edit" : "Phone"; };
+
+  /* ---------- panel tabs ---------- */
+  var TABS = [["pages", "Pages", "file2"], ["add", "Add", "plus"], ["edit", "Edit", "edit"], ["theme", "Theme", "palette"], ["nav", "Menu", "menu"], ["app", "App", "settings"], ["ai", "AI", "sparkle"], ["versions", "Versions", "history"], ["share", "Share", "share"]];
+  function paintRail() {
+    var tabs = TABS.filter(function (t) { return canEdit() || ["pages", "versions", "share"].indexOf(t[0]) >= 0; });
+    $("#rail").innerHTML = tabs.map(function (t) { return '<button type="button" data-tab="' + t[0] + '" class="' + (S.tab === t[0] ? "on" : "") + '" aria-pressed="' + (S.tab === t[0]) + '">' + ic(t[2]) + "<span>" + t[1] + "</span></button>"; }).join("");
+    $$("[data-tab]", $("#rail")).forEach(function (b) { b.onclick = function () { setTab(b.getAttribute("data-tab")); }; });
+  }
+  function setTab(t) { S.tab = t; paintRail(); renderPanel(); var ed = $("#ed"); if (ed.classList.contains("show-phone")) { ed.classList.remove("show-phone"); $("#phoneToggle").textContent = "Phone"; } }
+  function renderPanel() {
+    if (!S.proj) return;
+    var p = $("#panel");
+    var fn = { pages: panelPages, add: panelAdd, edit: panelEdit, theme: panelTheme, nav: panelNav, app: panelApp, ai: panelAi, versions: panelVersions, share: panelShare }[S.tab] || panelPages;
+    fn(p);
+    paintIcons(p);
+  }
+
+  /* Pages and blocks */
+  function panelPages(el) {
+    var pg = curPage();
+    var ro = !canEdit();
+    el.innerHTML = '<h3>Pages</h3><p class="hint">Pick a page to edit it. ' + (ro ? "" : "Use the arrows to change the order.") + '</p><div class="items" id="pgList">' + S.proj.pages.map(function (p, i) {
+      return '<div class="it' + (p.id === pg.id ? " on" : "") + '" data-pg="' + esc(p.id) + '"><span class="lab" data-a="open">' + R.icon(p.icon, 18) + "<span>" + esc(p.title) + "</span><small>" + p.blocks.length + "</small></span>" + (ro ? "" : '<button class="iconbtn" data-a="up" aria-label="Move up"' + (i ? "" : " disabled") + ">" + ic("up") + '</button><button class="iconbtn" data-a="down" aria-label="Move down"' + (i < S.proj.pages.length - 1 ? "" : " disabled") + ">" + ic("down") + '</button><button class="iconbtn" data-a="del" aria-label="Delete page"' + (S.proj.pages.length > 1 ? "" : " disabled") + ">" + R.icon("trash", 16) + "</button>") + "</div>";
+    }).join("") + "</div>" + (ro ? "" : '<button class="btn sm" type="button" id="addPage" style="margin-top:10px">' + ic("plus", 16) + " Add page</button>") +
+      (ro ? "" : '<h4>This page</h4><div class="fld"><label for="pgTitle">Title</label><input class="in-t" id="pgTitle" maxlength="40" value="' + esc(pg.title) + '"></div><div class="fld"><span class="lbl">Icon</span>' + iconPicker("pgIcon", pg.icon) + '</div><label class="chk"><input type="checkbox" id="pgHide"' + (pg.hideTitle ? " checked" : "") + "> Hide the title bar on this page</label>") +
+      '<h4>Blocks on \u201c' + esc(pg.title) + '\u201d</h4><div class="items" id="blkList">' + (pg.blocks.length ? pg.blocks.map(function (b, i) {
+        return '<div class="it' + (b.id === S.sel ? " on" : "") + '" data-b="' + esc(b.id) + '"><span class="lab" data-a="sel">' + R.icon((R.BLOCKS[b.type] || {}).icon || "star", 18) + "<span>" + esc(blockLabel(b.type)) + '</span><small>' + esc(blockSnippet(b)) + "</small></span>" + (ro ? "" : '<button class="iconbtn" data-a="up" aria-label="Move up"' + (i ? "" : " disabled") + ">" + ic("up") + '</button><button class="iconbtn" data-a="down" aria-label="Move down"' + (i < pg.blocks.length - 1 ? "" : " disabled") + ">" + ic("down") + '</button><button class="iconbtn" data-a="dup" aria-label="Duplicate">' + ic("copy") + '</button><button class="iconbtn" data-a="del" aria-label="Delete block">' + R.icon("trash", 16) + "</button>") + "</div>";
+      }).join("") : '<p class="note">No blocks yet.' + (ro ? "" : " Open Add to put some on this page.") + "</p>") + "</div>";
+    $$("#pgList .it").forEach(function (row) {
+      var id = row.getAttribute("data-pg");
+      row.onclick = function (e) {
+        var a = e.target.closest("[data-a]"); if (!a) return;
+        var act = a.getAttribute("data-a"), i = S.proj.pages.findIndex(function (p) { return p.id === id; });
+        if (act === "open") { S.page = id; S.sel = null; paintPageSel(); renderCanvas(); renderPanel(); return; }
+        if (act === "up" || act === "down") { mutate(function () { var ps = S.proj.pages, j = act === "up" ? i - 1 : i + 1; var t = ps[i]; ps[i] = ps[j]; ps[j] = t; }); paintPageSel(); renderPanel(); }
+        if (act === "del") { var pgx = S.proj.pages[i]; ask("Delete the page \u201c" + pgx.title + "\u201d?", "<p>It has " + pgx.blocks.length + " block" + (pgx.blocks.length === 1 ? "" : "s") + ". You can undo this.</p>", [["Cancel"], ["Delete page", "danger", function () { mutate(function () { S.proj.pages.splice(i, 1); S.proj.nav.items = S.proj.nav.items.filter(function (n) { return n.page !== id; }); }); fixSelection(); paintPageSel(); renderPanel(); }]]); }
+      };
+    });
+    if (!ro) {
+      $("#addPage").onclick = function () {
+        var n = S.proj.pages.length + 1, id = "page-" + C.rid("").slice(0, 5);
+        mutate(function () { S.proj.pages.push({ id: id, title: "Page " + n, icon: "star", hideTitle: false, blocks: [{ id: C.rid("b"), type: "heading", props: { text: "Page " + n, size: "l" } }] }); if (S.proj.nav.items.length) S.proj.nav.items.push({ page: id, label: "Page " + n, icon: "star" }); });
+        S.page = id; S.sel = null; paintPageSel(); renderCanvas(); renderPanel();
+      };
+      $("#pgTitle").oninput = function () { var v = this.value; mutate(function () { curPage().title = v.slice(0, 40); }, "pgtitle:" + pg.id); paintPageSel(); };
+      $("#pgTitle").onchange = function () { renderPanel(); };
+      bindIconPicker("pgIcon", function (v) { mutate(function () { curPage().icon = v; }); renderPanel(); });
+      $("#pgHide").onchange = function () { var v = this.checked; mutate(function () { curPage().hideTitle = v; }); };
+    }
+    $$("#blkList .it").forEach(function (row) {
+      var id = row.getAttribute("data-b");
+      row.onclick = function (e) {
+        var a = e.target.closest("[data-a]"); if (!a) return;
+        var act = a.getAttribute("data-a"), bl = curPage().blocks, i = bl.findIndex(function (b) { return b.id === id; });
+        if (act === "sel") { selectBlock(id); return; }
+        if (act === "up" || act === "down") mutate(function () { var j = act === "up" ? i - 1 : i + 1; var t = bl[i]; bl[i] = bl[j]; bl[j] = t; });
+        if (act === "dup") mutate(function () { var c = JSON.parse(JSON.stringify(bl[i])); c.id = C.rid("b"); bl.splice(i + 1, 0, c); S.sel = c.id; });
+        if (act === "del") mutate(function () { bl.splice(i, 1); if (S.sel === id) S.sel = null; });
+        renderPanel();
+      };
+    });
+  }
+  function blockSnippet(b) { var p = b.props || {}; var s = p.title || p.text || p.label || p.q || ""; return String(s).replace(/\*/g, "").slice(0, 28); }
+
+  /* Add blocks */
+  function panelAdd(el) {
+    var pg = curPage();
+    el.innerHTML = '<h3>Add a block</h3><p class="hint">Blocks go on \u201c' + esc(pg.title) + '\u201d' + (S.sel ? ", after the selected block" : ", at the end") + ".</p>" + R.GROUPS.map(function (g) {
+      return "<h4>" + esc(g) + '</h4><div class="pal">' + Object.keys(R.BLOCKS).filter(function (k) { return R.BLOCKS[k].group === g; }).map(function (k) { return '<button type="button" data-add="' + k + '">' + R.icon(R.BLOCKS[k].icon, 19) + "<span>" + esc(R.BLOCKS[k].label) + "</span></button>"; }).join("") + "</div>";
+    }).join("");
+    $$("[data-add]", el).forEach(function (b) {
+      b.onclick = function () {
+        var type = b.getAttribute("data-add"), nb = { id: C.rid("b"), type: type, props: R.BLOCKS[type].defaults() };
+        mutate(function () { var bl = curPage().blocks, i = S.sel ? bl.findIndex(function (x) { return x.id === S.sel; }) : -1; if (i >= 0) bl.splice(i + 1, 0, nb); else bl.push(nb); });
+        S.sel = nb.id; setTab("edit"); renderCanvas(); toast(R.BLOCKS[type].label + " added");
+      };
+    });
+  }
+
+  /* Block inspector */
+  var ACTION_TYPES = [["", "Nothing"], ["page", "Another page"], ["url", "A website"], ["call", "Phone call"], ["sms", "Text message"], ["whatsapp", "WhatsApp"], ["email", "Email"], ["map", "Map (address)"]];
+  var F = {
+    hero: [["title", "text", "Title"], ["subtitle", "textarea", "Subtitle"], ["image", "image", "Background picture"], ["align", "select", "Text position", [["left", "Left"], ["center", "Centre"]]], ["buttonLabel", "text", "Button label (leave empty for no button)"], ["action", "action", "Button opens"]],
+    heading: [["text", "text", "Text"], ["size", "select", "Size", [["l", "Large"], ["m", "Medium"], ["s", "Small label"]]]],
+    text: [["text", "textarea", "Text (use **bold** and *italic*)"], ["card", "bool", "Show it on a card"]],
+    image: [["src", "image", "Picture"], ["caption", "text", "Caption"]],
+    button: [["label", "text", "Label"], ["style", "select", "Style", [["primary", "Filled"], ["secondary", "Outline"]]], ["action", "action", "Opens"]],
+    divider: [], spacer: [["size", "number", "Height in pixels"]],
+    list: [["items", "list", "Items", [["title", "text", "Title"], ["subtitle", "text", "Description"], ["meta", "text", "Price or note"], ["icon", "icon", "Icon"], ["image", "image", "Picture (instead of the icon)"], ["action", "action", "Tapping opens"]], { title: "New item", subtitle: "", meta: "", icon: "star", image: "", action: { type: "", value: "" } }]],
+    cards: [["columns", "select", "Columns", [[1, "1"], [2, "2"], [3, "3"]]], ["items", "list", "Cards", [["title", "text", "Title"], ["text", "text", "Text"], ["icon", "icon", "Icon"], ["image", "image", "Picture"], ["action", "action", "Tapping opens"]], { title: "New card", text: "", icon: "star", image: "", action: { type: "", value: "" } }]],
+    gallery: [["images", "list", "Pictures", [["src", "image", "Picture"], ["caption", "text", "Caption"]], { src: "", caption: "" }]],
+    stats: [["items", "list", "Numbers", [["value", "text", "Number"], ["label", "text", "Label"]], { value: "1", label: "Label" }]],
+    faq: [["items", "list", "Questions", [["q", "text", "Question"], ["a", "textarea", "Answer"]], { q: "New question", a: "" }]],
+    schedule: [["items", "list", "Times", [["time", "text", "Time"], ["title", "text", "What"], ["detail", "text", "Where or detail"]], { time: "12:00", title: "New item", detail: "" }]],
+    contact: [["phone", "text", "Phone"], ["whatsapp", "text", "WhatsApp number"], ["email", "text", "Email"], ["address", "textarea", "Address (opens the map)"], ["hours", "text", "Opening hours"]],
+    links: [["items", "list", "Links", [["label", "text", "Label"], ["icon", "icon", "Icon"], ["action", "action", "Opens"]], { label: "New link", icon: "link", action: { type: "url", value: "https://" } }]],
+    media: [["kind", "select", "Type", [["video", "Video"], ["audio", "Audio"]]], ["src", "text", "File link (https://…)"], ["title", "text", "Title"]],
+    form: [["title", "text", "Title"], ["fields", "list", "Fields", [["label", "text", "Label"], ["type", "select", "Type", [["text", "Short text"], ["textarea", "Long text"], ["email", "Email"], ["tel", "Phone"], ["number", "Number"], ["date", "Date"], ["select", "Choice"]]], ["options", "text", "Choices, separated by commas (for Choice)"], ["required", "bool", "Required"]], { label: "New field", type: "text", options: "", required: false }], ["submitLabel", "text", "Button label"], ["sendTo", "text", "Also email answers to (opens the phone's email app)"], ["successText", "text", "Thank-you message"]],
+    todo: [["title", "text", "Title"], ["items", "strings", "Starting items"], ["allowAdd", "bool", "People can add their own items"]],
+    notes: [["title", "text", "Title"], ["placeholder", "text", "Hint in the empty box"]],
+    habits: [["title", "text", "Title"], ["habits", "strings", "Habits"]],
+    expenses: [["title", "text", "Title"], ["currency", "text", "Currency sign"], ["categories", "text", "Categories, separated by commas"]],
+    quiz: [["title", "text", "Title"], ["questions", "list", "Questions", [["q", "text", "Question"], ["options", "text", "Answers, separated by commas"], ["answer", "number", "Number of the right answer (1 = first)"]], { q: "New question", options: "Yes, No", answer: 1 }]],
+    countdown: [["title", "text", "Title"], ["date", "datetime", "Counts down to"], ["doneText", "text", "Message when it's time"]],
+    timer: [["title", "text", "Title"], ["minutes", "number", "Minutes"]],
+    memory: [["title", "text", "Title"], ["icons", "text", "Card pictures (icon names, separated by commas)"]]
+  };
+  function getPath(obj, path) { return path.reduce(function (o, k) { return o == null ? o : o[k]; }, obj); }
+  function setPath(obj, path, v) { var o = obj; for (var i = 0; i < path.length - 1; i++) { if (o[path[i]] == null || typeof o[path[i]] !== "object") o[path[i]] = typeof path[i + 1] === "number" ? [] : {}; o = o[path[i]]; } o[path[path.length - 1]] = v; }
+  function fieldHtml(f, base, val) {
+    var key = f[0], type = f[1], label = f[2], id = "f_" + base.concat(key).join("_"), dp = esc(JSON.stringify(base.concat(key)));
+    if (type === "bool") return '<label class="chk"><input type="checkbox" data-p="' + dp + '" data-t="bool"' + (val ? " checked" : "") + "> " + esc(label) + "</label>";
+    var h = '<div class="fld"><label for="' + id + '">' + esc(label) + "</label>";
+    if (type === "text") h += '<input class="in-t" id="' + id + '" data-p="' + dp + '" value="' + esc(val == null ? "" : val) + '">';
+    else if (type === "textarea") h += '<textarea class="in-t" id="' + id + '" data-p="' + dp + '">' + esc(val == null ? "" : val) + "</textarea>";
+    else if (type === "number") h += '<input class="in-t" type="number" id="' + id + '" data-p="' + dp + '" data-t="num" value="' + esc(val == null ? "" : val) + '">';
+    else if (type === "datetime") h += '<input class="in-t" type="datetime-local" id="' + id + '" data-p="' + dp + '" value="' + esc(val || "") + '">';
+    else if (type === "select") h += '<select class="in-t" id="' + id + '" data-p="' + dp + '"' + (typeof f[3][0][0] === "number" ? ' data-t="num"' : "") + ">" + f[3].map(function (o) { return '<option value="' + esc(o[0]) + '"' + (String(o[0]) === String(val) ? " selected" : "") + ">" + esc(o[1]) + "</option>"; }).join("") + "</select>";
+    else if (type === "image") { var s = R.safeImg(val || ""); h += '<div class="imgf">' + (s ? '<img class="th" src="' + esc(s) + '" alt="">' : '<span class="th">' + R.icon("image", 20) + "</span>") + '<button class="btn xs" type="button" data-img="' + dp + '">' + (s ? "Change" : "Upload") + "</button>" + (s ? '<button class="btn xs ghost" type="button" data-imgclear="' + dp + '">Remove</button>' : "") + '</div><input class="in-t" style="margin-top:6px" placeholder="…or paste an https:// picture link" data-p="' + dp + '" value="' + esc(/^https:/.test(val || "") ? val : "") + '">'; }
+    else if (type === "icon") h = '<div class="fld"><span class="lbl">' + esc(label) + "</span>" + iconPicker(id, val || "star", dp);
+    else if (type === "action") {
+      var a = val || {}, at = a.type || "";
+      h += '<select class="in-t" id="' + id + '" data-p="' + esc(JSON.stringify(base.concat(key, "type"))) + '" data-rerender="1">' + ACTION_TYPES.map(function (o) { return '<option value="' + o[0] + '"' + (o[0] === at ? " selected" : "") + ">" + o[1] + "</option>"; }).join("") + "</select>";
+      var vp = esc(JSON.stringify(base.concat(key, "value")));
+      if (at === "page") h += '<select class="in-t" style="margin-top:6px" data-p="' + vp + '"><option value="">Choose a page</option>' + S.proj.pages.map(function (p) { return '<option value="' + esc(p.id) + '"' + (p.id === a.value ? " selected" : "") + ">" + esc(p.title) + "</option>"; }).join("") + "</select>";
+      else if (at) h += '<input class="in-t" style="margin-top:6px" data-p="' + vp + '" value="' + esc(a.value || "") + '" placeholder="' + esc({ url: "https://…", call: "+63 912 345 6789", sms: "+63 912 345 6789", whatsapp: "+63 912 345 6789", email: "name@example.com", map: "Street, city" }[at] || "") + '">';
+    }
+    else if (type === "strings") h += '<textarea class="in-t" id="' + id + '" data-p="' + dp + '" data-t="lines">' + esc((val || []).join("\n")) + '</textarea><small class="note">One per line.</small>';
+    else if (type === "list") {
+      var arr = Array.isArray(val) ? val : [];
+      h = '<div class="fld"><span class="lbl">' + esc(label) + '</span><div class="sub-list">' + arr.map(function (it, i) {
+        return '<div class="sub-it"><div class="row head"><b>' + (i + 1) + ". " + esc(String((it && (it.title || it.label || it.q || it.value || it.caption)) || "").slice(0, 30)) + '</b><button class="iconbtn" type="button" data-li="up" data-lp="' + dp + '" data-i="' + i + '" aria-label="Move up"' + (i ? "" : " disabled") + ">" + ic("up") + '</button><button class="iconbtn" type="button" data-li="down" data-lp="' + dp + '" data-i="' + i + '" aria-label="Move down"' + (i < arr.length - 1 ? "" : " disabled") + ">" + ic("down") + '</button><button class="iconbtn" type="button" data-li="del" data-lp="' + dp + '" data-i="' + i + '" aria-label="Remove">' + R.icon("trash", 16) + "</button></div>" + f[3].map(function (sf) { return fieldHtml(sf, base.concat(key, i), it ? it[sf[0]] : ""); }).join("") + "</div>";
+      }).join("") + '<button class="btn xs" type="button" data-li="add" data-lp="' + dp + '">' + ic("plus", 14) + " Add</button></div>";
+      return h + "</div>";
+    }
+    return h + "</div>";
+  }
+  function iconPicker(id, val, dp) {
+    return '<div class="iconpick" id="' + id + '"' + (dp ? ' data-pi="' + dp + '"' : "") + ">" + Object.keys(R.ICONS).map(function (n) { return '<button type="button" data-icon="' + n + '" class="' + (n === val ? "on" : "") + '" title="' + n + '" aria-label="' + n + '">' + R.icon(n, 18) + "</button>"; }).join("") + "</div></div>";
+  }
+  function bindIconPicker(id, fn) { var el = document.getElementById(id); if (el) el.onclick = function (e) { var b = e.target.closest("[data-icon]"); if (b) fn(b.getAttribute("data-icon")); }; }
+  function panelEdit(el) {
+    var b = S.sel && blockOf(S.sel);
+    if (!b) { el.innerHTML = '<h3>Edit</h3><p class="hint">Tap a block on the phone, or pick one under Pages, to edit it here.</p>'; return; }
+    var def = R.BLOCKS[b.type] || {};
+    el.innerHTML = '<div class="row" style="margin-bottom:4px">' + R.icon(def.icon || "star", 20) + '<h3 class="grow">' + esc(blockLabel(b.type)) + '</h3><button class="btn xs ghost" type="button" id="blkDup">' + ic("copy", 14) + ' Duplicate</button><button class="btn xs ghost danger" type="button" id="blkDel">Delete</button></div><p class="hint">Changes show on the phone straight away.</p><div id="flds">' + (F[b.type] || []).map(function (f) { return fieldHtml(f, [], b.props[f[0]]); }).join("") + "</div>" + ((F[b.type] || []).length ? "" : '<p class="note">This block has no settings.</p>');
+    var flds = $("#flds", el);
+    flds.addEventListener("input", function (e) { onField(e, b, false); });
+    flds.addEventListener("change", function (e) { onField(e, b, true); });
+    flds.addEventListener("click", function (e) {
+      var ib = e.target.closest("[data-icon]");
+      if (ib && ib.parentNode.getAttribute("data-pi")) { var path = JSON.parse(ib.parentNode.getAttribute("data-pi")); mutate(function () { setPath(b.props, path, ib.getAttribute("data-icon")); }); renderPanel(); return; }
+      var li = e.target.closest("[data-li]");
+      if (li) {
+        var lp = JSON.parse(li.getAttribute("data-lp")), act = li.getAttribute("data-li"), i = Number(li.getAttribute("data-i"));
+        var spec = (F[b.type] || []).filter(function (f) { return f[0] === lp[lp.length - 1]; })[0] || findSpec(F[b.type], lp);
+        mutate(function () {
+          var arr = getPath(b.props, lp); if (!Array.isArray(arr)) { arr = []; setPath(b.props, lp, arr); }
+          if (act === "add") arr.push(JSON.parse(JSON.stringify((spec && spec[4]) || {})));
+          else if (act === "del") arr.splice(i, 1);
+          else { var j = act === "up" ? i - 1 : i + 1; var t = arr[i]; arr[i] = arr[j]; arr[j] = t; }
+        });
+        renderPanel(); return;
+      }
+      var im = e.target.closest("[data-img]");
+      if (im) { pickImage(function (data) { mutate(function () { setPath(b.props, JSON.parse(im.getAttribute("data-img")), data); }); renderPanel(); }); return; }
+      var ic2 = e.target.closest("[data-imgclear]");
+      if (ic2) { mutate(function () { setPath(b.props, JSON.parse(ic2.getAttribute("data-imgclear")), ""); }); renderPanel(); }
+    });
+    $("#blkDel", el).onclick = function () { mutate(function () { var bl = curPage().blocks; bl.splice(bl.findIndex(function (x) { return x.id === b.id; }), 1); S.sel = null; }); renderPanel(); };
+    $("#blkDup", el).onclick = function () { mutate(function () { var bl = curPage().blocks, i = bl.findIndex(function (x) { return x.id === b.id; }); var c = JSON.parse(JSON.stringify(b)); c.id = C.rid("b"); bl.splice(i + 1, 0, c); S.sel = c.id; }); renderPanel(); };
+  }
+  function findSpec(list, path) { var key = path[path.length - 1]; var found = null; (function walk(l) { (l || []).forEach(function (f) { if (f[0] === key && f[1] === "list") found = f; if (f[1] === "list") walk(f[3]); }); })(list); return found; }
+  function onField(e, b, isChange) {
+    var t = e.target; if (!t.hasAttribute("data-p")) return;
+    if (t.type === "checkbox" ? !isChange : (isChange && t.tagName !== "SELECT" && t.type !== "datetime-local")) return;
+    if (t.tagName === "SELECT" && !isChange) return;
+    var path = JSON.parse(t.getAttribute("data-p")), kind = t.getAttribute("data-t"), v;
+    if (kind === "bool") v = t.checked;
+    else if (kind === "num") v = t.value === "" ? "" : Number(t.value);
+    else if (kind === "lines") v = t.value.split("\n").map(function (x) { return x.trim(); }).filter(Boolean);
+    else v = t.value;
+    mutate(function () { setPath(b.props, path, v); }, "f:" + b.id + ":" + path.join("."));
+    if (t.getAttribute("data-rerender") || t.tagName === "SELECT" && path[path.length - 1] === "type") renderPanel();
+  }
+
+  /* Images: resized in the browser so projects stay small. */
+  function pickImage(cb, opts) {
+    opts = opts || {};
+    var inp = document.createElement("input"); inp.type = "file"; inp.accept = "image/png,image/jpeg,image/webp";
+    inp.onchange = function () {
+      var f = inp.files && inp.files[0]; if (!f) return;
+      if (f.size > 15e6) return toast("Use a picture under 15 MB.");
+      var rd = new FileReader();
+      rd.onload = function () {
+        var img = new Image();
+        img.onload = function () {
+          var max = opts.max || 1400, w = img.width, h = img.height;
+          if (opts.square) { var s = Math.min(w, h), c0 = document.createElement("canvas"); c0.width = c0.height = 512; c0.getContext("2d").drawImage(img, (w - s) / 2, (h - s) / 2, s, s, 0, 0, 512, 512); return cb(c0.toDataURL("image/png")); }
+          var k = Math.min(1, max / Math.max(w, h)), c = document.createElement("canvas"); c.width = Math.round(w * k); c.height = Math.round(h * k);
+          c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+          var png = f.type === "image/png" && c.width * c.height < 400000;
+          cb(c.toDataURL(png ? "image/png" : "image/jpeg", 0.85));
+        };
+        img.onerror = function () { toast("That picture couldn't be opened."); };
+        img.src = rd.result;
+      };
+      rd.readAsDataURL(f);
+    };
+    inp.click();
+  }
+
+  /* Theme */
+  var PALETTES = [["#3157D5", "#F2A93B", "#F6F7FB"], ["#7A4B2A", "#E0A458", "#FBF6F0"], ["#16794A", "#FFB020", "#F2F7F4"], ["#6A3FB5", "#FF7A59", "#F7F4FC"], ["#B23A48", "#F2C14E", "#FBF5F6"], ["#111111", "#E5484D", "#F4F4F4"], ["#2E7D9A", "#F28C8C", "#F1F7F9"], ["#E4572E", "#29B6F6", "#FFF6EF"]];
+  function panelTheme(el) {
+    var t = S.proj.theme;
+    var cols = [["primary", "Main colour"], ["onPrimary", "Text on main colour"], ["background", "Background"], ["surface", "Cards"], ["text", "Text"], ["muted", "Secondary text"], ["accent", "Accent"]];
+    var fonts = [["system", "Clean (phone default)"], ["rounded", "Rounded"], ["serif", "Classic serif"], ["condensed", "Condensed"], ["mono", "Typewriter"]];
+    el.innerHTML = "<h3>Theme</h3><p class=\"hint\">Colours, fonts and corners for the whole app.</p><h4>Quick palettes</h4><div class=\"presets\">" + PALETTES.map(function (p, i) { return '<button type="button" data-pal="' + i + '" style="background:linear-gradient(135deg,' + p[0] + " 50%," + p[1] + ' 50%)" aria-label="Palette ' + (i + 1) + '"></button>'; }).join("") + '</div><h4>Colours</h4><div class="colors">' + cols.map(function (c) { return '<label><input type="color" data-col="' + c[0] + '" value="' + esc(t[c[0]]) + '">' + esc(c[1]) + "</label>"; }).join("") + '</div><h4>Fonts</h4><div class="fld"><label for="thFont">Body text</label><select class="in-t" id="thFont">' + fonts.map(function (f) { return '<option value="' + f[0] + '"' + (t.font === f[0] ? " selected" : "") + ">" + f[1] + "</option>"; }).join("") + '</select></div><div class="fld"><label for="thHead">Headings</label><select class="in-t" id="thHead">' + fonts.map(function (f) { return '<option value="' + f[0] + '"' + (t.headingFont === f[0] ? " selected" : "") + ">" + f[1] + "</option>"; }).join("") + '</select></div><div class="fld"><label for="thR">Corner roundness: <span id="thRv">' + t.radius + '</span></label><input type="range" id="thR" min="0" max="28" value="' + t.radius + '"></div><p class="note">Fonts use what the phone already has, so the app needs no download.</p>';
+    $$("[data-pal]", el).forEach(function (b) { b.onclick = function () { var p = PALETTES[+b.getAttribute("data-pal")]; mutate(function () { t.primary = p[0]; t.accent = p[1]; t.background = p[2]; t.onPrimary = "#FFFFFF"; t.surface = "#FFFFFF"; }); renderPanel(); }; });
+    $$("[data-col]", el).forEach(function (inp) { inp.oninput = function () { var k = inp.getAttribute("data-col"), v = inp.value.toUpperCase(); mutate(function () { t[k] = v; }, "col:" + k); }; });
+    $("#thFont").onchange = function () { var v = this.value; mutate(function () { t.font = v; }); };
+    $("#thHead").onchange = function () { var v = this.value; mutate(function () { t.headingFont = v; }); };
+    $("#thR").oninput = function () { var v = Number(this.value); $("#thRv").textContent = v; mutate(function () { t.radius = v; }, "radius"); };
+  }
+
+  /* Navigation */
+  function panelNav(el) {
+    var n = S.proj.nav;
+    var items = n.items.length ? n.items : S.proj.pages.map(function (p) { return { page: p.id, label: p.title, icon: p.icon }; });
+    var inMenu = {}; items.forEach(function (i) { inMenu[i.page] = i; });
+    el.innerHTML = '<h3>Menu</h3><p class="hint">How people move between pages.</p><div class="fld"><label for="navType">Style</label><select class="in-t" id="navType"><option value="tabs"' + (n.type === "tabs" ? " selected" : "") + '>Tabs at the bottom (up to 5)</option><option value="drawer"' + (n.type === "drawer" ? " selected" : "") + '>Side menu</option><option value="none"' + (n.type === "none" ? " selected" : "") + ">No menu (use buttons to link pages)</option></select></div>" +
+      (n.type === "none" ? "" : "<h4>Pages in the menu</h4>" + '<div class="items">' + S.proj.pages.map(function (p) { var it = inMenu[p.id]; return '<div class="it"><label class="chk" style="margin:0;flex:1"><input type="checkbox" data-nav="' + esc(p.id) + '"' + (it ? " checked" : "") + "> " + esc(p.title) + "</label>" + (it ? '<input class="in-t" style="width:120px;padding:6px 8px" data-navlabel="' + esc(p.id) + '" value="' + esc(it.label) + '" aria-label="Menu label for ' + esc(p.title) + '" maxlength="24">' : "") + "</div>"; }).join("") + "</div>" + (n.type === "tabs" && items.length > 5 ? '<p class="err-t">Only the first 5 fit in the tabs.</p>' : "") + '<p class="note">Menu icons use each page\u2019s icon. Change them under Pages.</p>');
+    $("#navType").onchange = function () { var v = this.value; mutate(function () { n.type = v; }); renderPanel(); };
+    function commitItems(fn) { mutate(function () { if (!n.items.length) n.items = items.map(function (i) { return { page: i.page, label: i.label, icon: i.icon }; }); fn(); n.items.forEach(function (i) { var p = pageOf(i.page); if (p) i.icon = p.icon; }); }); }
+    $$("[data-nav]", el).forEach(function (c) { c.onchange = function () { var id = c.getAttribute("data-nav"), on = c.checked; commitItems(function () { if (on) { var p = pageOf(id); var order = S.proj.pages.map(function (x) { return x.id; }); n.items.push({ page: id, label: p.title.slice(0, 24), icon: p.icon }); n.items.sort(function (a, b) { return order.indexOf(a.page) - order.indexOf(b.page); }); } else n.items = n.items.filter(function (i) { return i.page !== id; }); }); renderPanel(); }; });
+    $$("[data-navlabel]", el).forEach(function (inp) { inp.oninput = function () { var id = inp.getAttribute("data-navlabel"), v = inp.value; commitItems(function () { n.items.forEach(function (i) { if (i.page === id) i.label = v.slice(0, 24) || "Page"; }); }); }; });
+  }
+
+  /* App settings */
+  function autoIcon(p) {
+    var c = document.createElement("canvas"); c.width = c.height = 512;
+    var x = c.getContext("2d");
+    var g = x.createLinearGradient(0, 0, 512, 512); g.addColorStop(0, p.theme.primary); g.addColorStop(1, p.theme.accent);
+    x.fillStyle = g; x.fillRect(0, 0, 512, 512);
+    x.fillStyle = p.theme.onPrimary; x.font = "700 260px system-ui,-apple-system,Segoe UI,Roboto,sans-serif"; x.textAlign = "center"; x.textBaseline = "middle";
+    x.fillText((String(p.app.name || "A").trim().charAt(0) || "A").toUpperCase(), 256, 270);
+    return c.toDataURL("image/png");
+  }
+  function panelApp(el) {
+    var a = S.proj.app;
+    var icon = a.icon || autoIcon(S.proj);
+    el.innerHTML = '<h3>App settings</h3><p class="hint">What Android shows for your app, and how it behaves.</p>' +
+      '<div class="fld"><label for="apName">App name on the phone</label><input class="in-t" id="apName" maxlength="40" value="' + esc(a.name) + '"></div>' +
+      '<div class="fld"><label for="apPkg">Package name</label><input class="in-t" id="apPkg" value="' + esc(a.packageName) + '" spellcheck="false" autocapitalize="off"><small class="note">Your app\u2019s permanent ID, like com.yourbusiness.app. It can\u2019t change after you publish.</small></div>' +
+      '<div class="row"><div class="fld grow"><label for="apVn">Version name</label><input class="in-t" id="apVn" value="' + esc(a.versionName) + '"></div><div class="fld grow"><label for="apVc">Version code</label><input class="in-t" type="number" min="1" id="apVc" value="' + esc(a.versionCode) + '"></div></div>' +
+      (a.lastBuiltCode ? '<p class="note" style="margin-top:-6px">Last built with version code ' + a.lastBuiltCode + ". Each update needs a higher code.</p>" : "") +
+      '<h4>Icon</h4><div class="imgf"><img class="th" src="' + esc(icon) + '" alt="App icon" style="width:64px;height:64px;border-radius:16px"><div><button class="btn xs" type="button" id="apIcon">Upload icon</button>' + (a.icon ? ' <button class="btn xs ghost" type="button" id="apIconClear">Use the automatic icon</button>' : '<p class="note" style="margin:6px 0 0">Automatic icon from your app name and colours.</p>') + "</div></div>" +
+      '<h4>Splash screen</h4><div class="fld"><select class="in-t" id="apSplash"><option value="icon"' + (a.splash.mode === "icon" ? " selected" : "") + '>Show the icon</option><option value="art"' + (a.splash.mode === "art" ? " selected" : "") + ">Show a picture (Pro)</option></select></div>" + (a.splash.mode === "art" ? '<div class="imgf" style="margin-bottom:12px">' + (a.splash.image ? '<img class="th" src="' + esc(a.splash.image) + '" alt="">' : '<span class="th">' + R.icon("image", 20) + "</span>") + '<button class="btn xs" type="button" id="apSplashImg">' + (a.splash.image ? "Change picture" : "Upload picture") + "</button></div>" : "") +
+      '<h4>Behaviour</h4><div class="fld"><label for="apOr">Screen orientation</label><select class="in-t" id="apOr"><option value="portrait"' + (a.orientation === "portrait" ? " selected" : "") + '>Portrait</option><option value="landscape"' + (a.orientation === "landscape" ? " selected" : "") + '>Landscape</option><option value="auto"' + (a.orientation === "auto" ? " selected" : "") + '>Follow the phone</option><option value="any"' + (a.orientation === "any" ? " selected" : "") + ">Any, including upside down</option></select></div>" +
+      '<label class="chk"><input type="checkbox" id="apOff"' + (a.offline ? " checked" : "") + "> Works offline (recommended)</label>" +
+      '<label class="chk"><input type="checkbox" id="apBack"' + (a.backNavigation ? " checked" : "") + "> Phone\u2019s back button goes to the previous page</label>" +
+      '<label class="chk"><input type="checkbox" id="apAwake"' + (a.keepAwake ? " checked" : "") + "> Keep the screen on while the app is open</label>" +
+      '<label class="chk"><input type="checkbox" id="apCol"' + (a.androidColors ? " checked" : "") + "> Use my main colour for the status bar and splash (Pro)</label>";
+    function bind(id, ev, fn, merge) { var e = $("#" + id, el); if (e) e[ev] = function () { var v = e.type === "checkbox" ? e.checked : e.value; mutate(function () { fn(v); }, merge); }; }
+    bind("apName", "oninput", function (v) { a.name = v.slice(0, 40); }, "apname");
+    bind("apPkg", "oninput", function (v) { a.packageName = v.trim().toLowerCase(); }, "appkg");
+    bind("apVn", "oninput", function (v) { a.versionName = v.trim(); }, "apvn");
+    bind("apVc", "oninput", function (v) { a.versionCode = Math.max(0, Math.floor(Number(v) || 0)); }, "apvc");
+    bind("apOr", "onchange", function (v) { a.orientation = v; });
+    bind("apOff", "onchange", function (v) { a.offline = v; a.cacheMode = v ? "offline" : "standard"; });
+    bind("apBack", "onchange", function (v) { a.backNavigation = v; });
+    bind("apAwake", "onchange", function (v) { a.keepAwake = v; });
+    bind("apCol", "onchange", function (v) { a.androidColors = v; });
+    $("#apSplash", el).onchange = function () { var v = this.value; mutate(function () { a.splash.mode = v; }); renderPanel(); };
+    $("#apIcon", el).onclick = function () { pickImage(function (d) { mutate(function () { a.icon = d; }); renderPanel(); }, { square: true }); };
+    if ($("#apIconClear", el)) $("#apIconClear", el).onclick = function () { mutate(function () { a.icon = ""; }); renderPanel(); };
+    if ($("#apSplashImg", el)) $("#apSplashImg", el).onclick = function () { pickImage(function (d) { mutate(function () { a.splash.image = d; }); renderPanel(); }, { max: 1600 }); };
+    $("#apName", el).onchange = function () { renderPanel(); };
+  }
+
+  /* Versions */
+  function panelVersions(el) {
+    if (!S.cloud) { el.innerHTML = '<h3>Versions</h3><p class="hint">Saved versions live in your instApped account. ' + (S.user ? 'Save this draft to your account to keep versions.</p><button class="btn sm primary" type="button" id="toAcct">Save to my account</button>' : 'Sign in, then save this draft to your account.</p><button class="btn sm primary" type="button" id="toAcct">Sign in</button>') + exportBlock(); $("#toAcct").onclick = function () { if (!S.user) return signIn(function () { location.hash = "#/local/" + S.proj.id; }); flushSave(); uploadLocal(S.proj.id); }; bindExport(el); return; }
+    el.innerHTML = '<h3>Versions</h3><p class="hint">Every build keeps the exact project it was built from. You can also save a version yourself before a big change.</p>' + (canEdit() ? '<div class="row"><input class="in-t grow" id="verLabel" placeholder="Name this version (optional)" maxlength="80"><button class="btn sm" type="button" id="verSave">Save version</button></div>' : "") + '<div class="items" id="verList" style="margin-top:12px"><p class="note">Loading…</p></div>' + exportBlock();
+    bindExport(el);
+    if ($("#verSave", el)) $("#verSave", el).onclick = function () { var label = $("#verLabel").value.trim() || "Saved version"; flushSave().then(function () { return api("builder/projects/" + S.proj.id + "/versions", { method: "POST", body: { label: label } }); }).then(function () { toast("Version saved"); renderPanel(); }).catch(function (e) { toast(e.message); }); };
+    api("builder/projects/" + S.proj.id + "/versions").then(function (j) {
+      var list = $("#verList"); if (!list) return;
+      list.innerHTML = (j.versions || []).length ? j.versions.map(function (v) { return '<div class="it"><span class="lab"><span>' + esc(v.label) + "</span><small>" + esc(when(v.at)) + (v.by_name ? " · " + esc(v.by_name) : "") + "</small></span>" + (canEdit() ? '<button class="btn xs" type="button" data-ver="' + esc(v.id) + '">Restore</button>' : "") + "</div>"; }).join("") : '<p class="note">No versions yet.</p>';
+      $$("[data-ver]", list).forEach(function (b) { b.onclick = function () { restoreVersion(b.getAttribute("data-ver")); }; });
+    }).catch(function (e) { var l = $("#verList"); if (l) l.innerHTML = '<p class="err-t">' + esc(e.message) + "</p>"; });
+  }
+  function restoreVersion(vid) {
+    api("builder/projects/" + S.proj.id + "/versions/" + vid).then(function (j) {
+      var old = C.normalize(j.version.project, { blockTypes: Object.keys(R.BLOCKS) });
+      old.id = S.proj.id; old.app.lastBuiltCode = S.proj.app.lastBuiltCode; old.app.versionCode = Math.max(old.app.versionCode, S.proj.app.versionCode);
+      var changes = C.summarizeChanges(S.proj, old, blockLabel);
+      ask("Restore \u201c" + j.version.label + "\u201d?", "<p>Your project goes back to this version. You can undo this.</p>" + (changes.length ? "<ul>" + changes.slice(0, 12).map(function (c) { return "<li>" + esc(c) + "</li>"; }).join("") + "</ul>" : "<p class=\"note\">It matches what you have now.</p>") + "<p class=\"note\">The version code stays at " + old.app.versionCode + " so the next build still updates installed apps.</p>", [["Cancel"], ["Restore", "primary", function () { mutate(function () { S.proj = old; }); fixSelection(); paintPageSel(); renderPanel(); toast("Version restored"); }]]);
+    }).catch(function (e) { toast(e.message); });
+  }
+  function exportBlock() { return '<h4>Export and import</h4><p class="note">Take your project anywhere. The project file opens again in the builder; the HTML file is the finished app, which you can also upload in instApped\u2019s Website or HTML builder.</p><div class="row" style="flex-wrap:wrap"><button class="btn xs" type="button" id="exProj">' + ic("download", 14) + ' Project file</button><button class="btn xs" type="button" id="exHtml">' + ic("download", 14) + ' App as HTML</button>' + (canEdit() ? '<button class="btn xs" type="button" id="imProj">' + ic("upload", 14) + " Replace from file</button>" : "") + "</div>"; }
+  function download(name, text, type) { var a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([text], { type: type })); a.download = name; document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1000); }
+  function fileBase() { return (S.proj.app.name || "app").replace(/[^A-Za-z0-9._-]+/g, "-").replace(/^-|-$/g, "") || "app"; }
+  function bindExport(el) {
+    $("#exProj", el).onclick = function () { download(fileBase() + ".instapped.json", JSON.stringify(C.exportFile(S.proj), null, 2), "application/json"); };
+    $("#exHtml", el).onclick = function () { loadRuntime().then(function (rt) { download(fileBase() + ".html", C.compile(S.proj, rt), "text/html"); }); };
+    if ($("#imProj", el)) $("#imProj", el).onclick = function () { importInto = "replace"; $("#importFile").click(); };
+  }
+  var importInto = "new";
+  $("#importBtn").onclick = function () { importInto = "new"; $("#importFile").click(); };
+  $("#importFile").onchange = function () {
+    var f = this.files && this.files[0]; this.value = "";
+    if (!f) return;
+    if (f.size > 20e6) return toast("That file is too large.");
+    f.text().then(function (txt) {
+      var raw; try { raw = JSON.parse(txt); } catch (e) { return toast("That isn't an instApped project file."); }
+      if (!raw || (raw.format !== C.FORMAT && !Array.isArray(raw.pages))) return toast("That isn't an instApped project file.");
+      var p = C.normalize(raw, { blockTypes: Object.keys(R.BLOCKS) });
+      if (importInto === "replace" && S.proj) {
+        var keep = S.proj;
+        p.id = keep.id; p.app.lastBuiltCode = keep.app.lastBuiltCode; p.app.versionCode = Math.max(p.app.versionCode, keep.app.versionCode);
+        var changes = C.summarizeChanges(keep, p, blockLabel);
+        ask("Replace this project?", "<p>The file replaces what's in the editor. You can undo this.</p><ul>" + changes.slice(0, 12).map(function (c) { return "<li>" + esc(c) + "</li>"; }).join("") + "</ul>", [["Cancel"], ["Replace", "primary", function () { mutate(function () { S.proj = p; }); fixSelection(); paintPageSel(); renderPanel(); $("#edName").value = p.name; }]]);
+      } else { p.id = C.rid("prj_"); p.app.lastBuiltCode = 0; createProject(p); toast("Project imported"); }
+    });
+  };
+
+  /* Sharing and Community */
+  function panelShare(el) {
+    if (!S.cloud) { el.innerHTML = '<h3>Share</h3><p class="hint">To share a project with other people or on Community, save it to your instApped account first.</p>' + (S.user ? '<button class="btn sm primary" type="button" id="toAcct2">Save to my account</button>' : '<button class="btn sm primary" type="button" id="toAcct2">Sign in</button>'); $("#toAcct2").onclick = function () { if (!S.user) return signIn(function () { location.hash = "#/local/" + S.proj.id; }); flushSave(); uploadLocal(S.proj.id); }; return; }
+    var m = S.meta, owner = S.role === "owner";
+    el.innerHTML = '<h3>Share</h3><p class="hint">' + (owner ? "Projects are private until you add people here." : "Shared with you by " + esc(m.owner_name || "the owner") + ".") + "</p>" +
+      (owner ? '<div class="fld"><label for="visSel">Who can open it</label><select class="in-t" id="visSel"><option value="private"' + (m.visibility !== "members" ? " selected" : "") + '>Only me and people I add</option><option value="members"' + (m.visibility === "members" ? " selected" : "") + ">Any signed-in instApped member with the link (view only)</option></select></div>" : "") +
+      "<h4>People</h4>" + ((m.collaborators || []).length ? '<div class="items">' + m.collaborators.map(function (c) { return '<div class="it"><span class="lab"><span>' + esc(c.name) + "</span><small>" + (c.role === "editor" ? "Can edit" : "Can view") + (c.email ? " · " + esc(c.email) : "") + "</small></span>" + (owner || (S.user && c.user_id === S.user.id) ? '<button class="btn xs ghost" type="button" data-rm="' + esc(c.user_id) + '">' + (owner ? "Remove" : "Leave") + "</button>" : "") + "</div>"; }).join("") + "</div>" : '<p class="note">Nobody else yet.</p>') +
+      (owner ? '<div class="row" style="margin-top:10px;flex-wrap:wrap"><input class="in-t grow" id="shEmail" type="email" placeholder="Their instApped account email"><select class="in-t" id="shRole" style="width:auto"><option value="viewer">Can view</option><option value="editor">Can edit</option></select><button class="btn sm" type="button" id="shAdd">Add</button></div><p class="note">They need an instApped Community account. Editors can change and build the app; only you can delete it or share it.</p>' : "") +
+      '<h4>Link</h4><div class="row"><input class="in-t grow" readonly id="shLink" value="' + esc(location.origin + "/builder/#/p/" + S.proj.id) + '"><button class="btn xs" type="button" id="shCopy">Copy</button></div>' +
+      "<h4>Testing on Community</h4>" + communityBlock();
+    if (owner) {
+      $("#visSel").onchange = function () { var v = this.value; api("builder/projects/" + S.proj.id, { method: "PATCH", body: { visibility: v } }).then(function (j) { S.meta = j.meta; toast(v === "members" ? "Members with the link can view it" : "Only people you add can open it"); }).catch(function (e) { toast(e.message); renderPanel(); }); };
+      $("#shAdd").onclick = function () { var email = $("#shEmail").value.trim(), role = $("#shRole").value; if (!email) return; api("builder/projects/" + S.proj.id + "/collaborators", { method: "POST", body: { email: email, role: role } }).then(function (j) { S.meta = j.meta; toast("Shared"); renderPanel(); }).catch(function (e) { toast(e.message); }); };
+    }
+    $$("[data-rm]", el).forEach(function (b) { b.onclick = function () { var uid = b.getAttribute("data-rm"); api("builder/projects/" + S.proj.id + "/collaborators/" + uid, { method: "DELETE" }).then(function (j) { if (!owner) { S.projects = null; location.hash = "#/"; return; } S.meta = j.meta; renderPanel(); }).catch(function (e) { toast(e.message); }); }; });
+    $("#shCopy").onclick = function () { var i = $("#shLink"); i.select(); try { navigator.clipboard.writeText(i.value); } catch (e) { document.execCommand("copy"); } toast("Link copied"); };
+    bindCommunity(el);
+  }
+  function latestOkBuild() { var b = ((S.meta && S.meta.builds) || []).filter(function (x) { return x.status === "success"; }); return b[b.length - 1] || null; }
+  function communityBlock() {
+    var b = latestOkBuild();
+    if (S.role !== "owner") return '<p class="note">The owner can share finished builds on Community.</p>';
+    if (!b) return '<p class="note">Once a build succeeds, you can share it on instApped Community so testers can install it. Nothing is shared until you choose to.</p>';
+    return '<p class="note">' + (S.meta.community_app_id ? "This app is listed on Community. Share again to give testers your newest build." : "Share version " + esc(b.versionName) + " so Community testers can install it. You choose whether it shows publicly.") + '</p><div class="fld"><label for="cmShort">Short description</label><input class="in-t" id="cmShort" maxlength="200" placeholder="What the app does, in one line"></div><label class="chk"><input type="checkbox" id="cmPub" checked> Show it on Community and accept testers</label><button class="btn sm" type="button" id="cmShare">' + (S.meta.community_app_id ? "Share newest build" : "Share for testing") + "</button>" + (S.meta.community_app_id ? ' <a class="btn sm ghost" href="/community/" target="_blank" rel="noopener">Open Community</a>' : "");
+  }
+  function bindCommunity(el) {
+    var btn = $("#cmShare", el); if (!btn) return;
+    btn.onclick = function () {
+      var b = latestOkBuild(); if (!b) return;
+      var pub = $("#cmPub", el).checked;
+      ask(pub ? "Share on Community?" : "Save the Community listing?", pub ? "<p>Your app and its newest test build will show on instApped Community, and members can ask to test it. You can unpublish it there anytime.</p>" : "<p>The listing is saved as a hidden draft on Community.</p>", [["Cancel"], [pub ? "Share for testing" : "Save draft", "primary", function () {
+        api("builder/projects/" + S.proj.id + "/share-test", { method: "POST", body: { build_id: b.id, short_description: $("#cmShort", el).value.trim(), publish: pub, testing_open: pub } }).then(function (j) { S.meta = j.meta; toast(j.published ? "Shared on Community" : "Saved on Community as a draft"); renderPanel(); }).catch(function (e) { toast(e.message); });
+      }]]);
+    };
+  }
+
+  /* ---------- AI ---------- */
+  var AI = { providers: null, models: {}, pref: lsGet(AI_PREF, { provider: "anthropic", model: {} }) };
+  function aiLoad() {
+    if (!S.user) return Promise.resolve(null);
+    return api("builder/ai").then(function (j) { AI.providers = j.providers; return j.providers; });
+  }
+  function aiModels(provider) {
+    if (AI.models[provider]) return Promise.resolve(AI.models[provider]);
+    return api("builder/ai/models/" + provider).then(function (j) { AI.models[provider] = j; if (!AI.pref.model[provider]) AI.pref.model[provider] = j.default_model; lsSet(AI_PREF, AI.pref); return j; });
+  }
+  var COSTS = '<div class="callout"><b>About charges</b>AI requests go to your own OpenAI or Anthropic account through their official API, and they bill that account for each request by the amount of text sent and received. A ChatGPT Plus or Claude Pro subscription doesn\u2019t include API access, so you need an API key and credit from the provider\u2019s developer platform. instApped doesn\u2019t charge for AI. Each change here sends your project\u2019s text (not your pictures) to the provider.</div>';
+  function aiConnectForm(provider) {
+    var label = provider === "openai" ? "OpenAI" : "Anthropic";
+    var where = provider === "openai" ? "platform.openai.com, under API keys" : "console.anthropic.com, under API keys";
+    return '<div class="card"><b>Connect ' + label + '</b><p class="note" style="margin:4px 0 10px">Create an API key at ' + where + '. Your key is stored encrypted on instApped\u2019s server and only used for your own requests. It never goes into your app, its files, exports or anyone else\u2019s project, and it\u2019s never shown again. You can remove it anytime.</p><div class="row"><input class="in-t grow" type="password" id="aiKey" autocomplete="off" spellcheck="false" placeholder="Paste your ' + label + ' API key"><button class="btn sm primary" type="button" id="aiKeySave">Connect</button></div><p class="err-t" id="aiKeyErr" hidden></p></div>';
+  }
+  function aiHeader(el, after) {
+    if (!S.user) { el.innerHTML += COSTS + '<p class="hint">Sign in to connect an AI provider. Templates and the visual editor work without AI.</p><button class="btn sm primary" type="button" id="aiSignIn">Sign in</button>'; $("#aiSignIn").onclick = function () { signIn(function () { route(); }); }; return; }
+    if (!AI.providers) { el.innerHTML += '<p class="note">Loading…</p>'; aiLoad().then(function () { renderAiAgain(); }).catch(function (e) { el.innerHTML += '<p class="err-t">' + esc(e.message) + "</p>"; }); return; }
+    var pv = AI.pref.provider in AI.providers ? AI.pref.provider : "anthropic";
+    var conn = AI.providers[pv] && AI.providers[pv].connected;
+    el.innerHTML += '<div class="row" style="margin-bottom:10px"><select class="in-t" id="aiProv" style="width:auto"><option value="anthropic"' + (pv === "anthropic" ? " selected" : "") + '>Anthropic (Claude)</option><option value="openai"' + (pv === "openai" ? " selected" : "") + '>OpenAI</option></select>' + (conn ? '<select class="in-t grow" id="aiModel" aria-label="Model"><option>Loading models…</option></select><button class="iconbtn" type="button" id="aiKeyDel" title="Remove this key" aria-label="Remove this key">' + R.icon("trash", 16) + "</button>" : "") + "</div>" + (conn ? "" : COSTS + aiConnectForm(pv));
+    $("#aiProv").onchange = function () { AI.pref.provider = this.value; lsSet(AI_PREF, AI.pref); renderAiAgain(); };
+    if (!conn) {
+      $("#aiKeySave").onclick = function () {
+        var k = $("#aiKey").value.trim(); if (!k) return;
+        this.disabled = true; this.textContent = "Checking…";
+        api("builder/ai/keys/" + pv, { method: "PUT", body: { api_key: k } }).then(function (j) { AI.providers[pv] = { connected: true, added_at: j.added_at }; AI.models[pv] = { models: j.models, default_model: j.default_model }; AI.pref.model[pv] = j.default_model; lsSet(AI_PREF, AI.pref); toast("Connected"); renderAiAgain(); }).catch(function (e) { var er = $("#aiKeyErr"); if (er) { er.textContent = e.message; er.hidden = false; } var b = $("#aiKeySave"); if (b) { b.disabled = false; b.textContent = "Connect"; } });
+      };
+      return;
+    }
+    $("#aiKeyDel").onclick = function () { ask("Remove your " + (pv === "openai" ? "OpenAI" : "Anthropic") + " key?", "<p>The builder won't be able to use AI with this provider until you connect a key again.</p>", [["Cancel"], ["Remove", "danger", function () { api("builder/ai/keys/" + pv, { method: "DELETE" }).then(function () { AI.providers[pv].connected = false; delete AI.models[pv]; renderAiAgain(); }); }]]); };
+    aiModels(pv).then(function (j) {
+      var sel = $("#aiModel"); if (!sel) return;
+      var cur = AI.pref.model[pv] || j.default_model;
+      sel.innerHTML = (j.models || []).map(function (m) { return '<option' + (m === cur ? " selected" : "") + ">" + esc(m) + "</option>"; }).join("") || '<option value="">No models available</option>';
+      sel.onchange = function () { AI.pref.model[pv] = sel.value; lsSet(AI_PREF, AI.pref); };
+    }).catch(function (e) { var sel = $("#aiModel"); if (sel) sel.innerHTML = '<option value="">' + esc(e.message) + "</option>"; });
+    after(pv);
+  }
+  var renderAiAgain = function () { if (!$("#v-edit").hidden) renderPanel(); else renderAiStart(); };
+  // Pictures stay on the device: they are swapped for short tokens before anything goes to a provider.
+  function stripImages(p) {
+    var map = {}, n = 0;
+    var copy = JSON.parse(JSON.stringify(p, function (k, v) { if (typeof v === "string" && /^data:image\//.test(v)) { var t = "img:" + (++n); map[t] = v; return t; } return v; }));
+    delete copy.app.icon; if (copy.app.splash) delete copy.app.splash.image;
+    return { project: { app: { name: copy.app.name }, theme: copy.theme, nav: copy.nav, pages: copy.pages }, map: map };
+  }
+  function restoreImages(obj, map) { return JSON.parse(JSON.stringify(obj), function (k, v) { if (typeof v === "string" && /^img:\d+$/.test(v)) return map[v] || ""; return v; }); }
+  function aiSend(pv, text, mode, base) {
+    var model = AI.pref.model[pv] || (AI.models[pv] && AI.models[pv].default_model) || "";
+    var stripped = base ? stripImages(base) : { project: null, map: {} };
+    S.chat.push({ role: "user", content: text });
+    return api("builder/ai/chat", { method: "POST", body: { provider: pv, model: model, mode: mode, project: stripped.project, messages: S.chat } }).then(function (j) {
+      S.chat.push({ role: "assistant", content: j.reply || "Done." });
+      if (!j.project) return { reply: j.reply, project: null, summary: [] };
+      var merged = restoreImages(j.project, stripped.map);
+      var next = base ? JSON.parse(JSON.stringify(base)) : C.fromTemplate(null, (merged.app && merged.app.name) || "My app");
+      next.theme = merged.theme || next.theme; next.nav = merged.nav || next.nav; next.pages = merged.pages || next.pages;
+      if (merged.app && merged.app.name) { next.app.name = String(merged.app.name).slice(0, 40); if (!base) { next.name = next.app.name; next.app.packageName = C.packageFromName(next.app.name); } }
+      var clean = C.normalize(next, { blockTypes: Object.keys(R.BLOCKS) });
+      if (base) { clean.id = base.id; clean.app = base.app; clean.app.name = next.app.name; clean.name = base.name; }
+      var diff = base ? C.summarizeChanges(base, clean, blockLabel) : [];
+      return { reply: j.reply, project: clean, summary: j.summary || [], diff: diff };
+    }).catch(function (e) { S.chat.pop(); throw e; });
+  }
+  function panelAi(el) {
+    el.innerHTML = '<h3>AI workspace</h3><p class="hint">Ask for pages, features or changes. You see a summary and a preview before anything changes, and you can edit everything by hand afterwards.</p>';
+    aiHeader(el, function (pv) {
+      var box = document.createElement("div");
+      box.innerHTML = '<div class="chat" id="aiChat">' + S.chat.map(function (m) { return '<div class="msg ' + (m.role === "user" ? "me" : "ai") + '">' + esc(m.content) + "</div>"; }).join("") + "</div>" + (S.aiProposal ? proposalHtml(S.aiProposal) : "") + '<textarea class="in-t" id="aiIn" placeholder="For example: add a page with our opening hours and a booking form"></textarea><div class="row" style="margin-top:8px"><button class="btn sm primary" type="button" id="aiGo">Send</button><span class="note" id="aiSt"></span></div><p class="note">Each request is billed by ' + (pv === "openai" ? "OpenAI" : "Anthropic") + " to your account.</p>";
+      el.appendChild(box);
+      bindProposal(el);
+      $("#aiGo").onclick = function () {
+        var text = $("#aiIn").value.trim(); if (!text) return;
+        if (S.aiProposal) { S.aiProposal = null; S.aiPreviewing = false; renderCanvas(); }
+        var btn = this; btn.disabled = true; $("#aiSt").textContent = "Thinking… this can take a minute.";
+        $("#aiChat").insertAdjacentHTML("beforeend", '<div class="msg me">' + esc(text) + "</div>");
+        $("#aiIn").value = "";
+        aiSend(pv, text, "edit", S.proj).then(function (r) {
+          if (r.project && (r.diff.length || r.summary.length)) S.aiProposal = r;
+          renderPanel();
+        }).catch(function (e) { btn.disabled = false; $("#aiSt").textContent = ""; toast(e.message); $("#aiIn").value = text; renderPanel(); });
+      };
+    });
+  }
+  function proposalHtml(p) {
+    var items = p.diff && p.diff.length ? p.diff : p.summary;
+    return '<div class="prop" id="aiProp"><b>Proposed changes</b><ul>' + items.slice(0, 20).map(function (s) { return "<li>" + esc(s) + "</li>"; }).join("") + '</ul><div class="row" style="flex-wrap:wrap"><button class="btn xs" type="button" id="aiPrev">' + (S.aiPreviewing ? "Stop previewing" : "Preview on the phone") + '</button><button class="btn xs primary" type="button" id="aiApply">Apply changes</button><button class="btn xs ghost" type="button" id="aiDrop">Discard</button></div></div>';
+  }
+  function bindProposal(el) {
+    if (!$("#aiProp", el)) return;
+    $("#aiPrev").onclick = function () { S.aiPreviewing = !S.aiPreviewing; renderCanvas(); renderPanel(); if (S.aiPreviewing && window.matchMedia("(max-width:980px)").matches) $("#phoneToggle").click(); };
+    $("#aiApply").onclick = function () { var p = S.aiProposal.project; S.aiProposal = null; S.aiPreviewing = false; mutate(function () { S.proj = p; }); fixSelection(); paintPageSel(); renderPanel(); toast("Changes applied. Undo is available."); };
+    $("#aiDrop").onclick = function () { S.aiProposal = null; S.aiPreviewing = false; renderCanvas(); renderPanel(); };
+  }
+  // The "Describe it to AI" start: nothing is saved until the person accepts the result.
+  var aiStartResult = null;
+  function renderAiStart() {
+    var el = $("#aiStartBox");
+    el.innerHTML = "";
+    aiHeader(el, function (pv) {
+      var w = document.createElement("div");
+      w.innerHTML = '<div class="fld"><label for="aiDesc">What should the app do?</label><textarea class="in-t" id="aiDesc" style="min-height:120px" placeholder="For example: an app for my bakery in Cebu with our menu and prices, opening hours, a way to pre-order for pickup, and a page about us"></textarea></div><div class="row"><button class="btn sm primary" type="button" id="aiMake">Create my app</button><span class="note" id="aiMakeSt"></span></div><div id="aiResult" style="margin-top:18px"></div>';
+      el.appendChild(w);
+      if (aiStartResult) showAiStartResult();
+      $("#aiMake").onclick = function () {
+        var d = $("#aiDesc").value.trim(); if (d.length < 10) return toast("Describe the app in a sentence or two.");
+        var b = this; b.disabled = true; $("#aiMakeSt").textContent = "Designing your app… this can take a minute.";
+        S.chat = [];
+        aiSend(pv, d, "create", null).then(function (r) {
+          b.disabled = false; $("#aiMakeSt").textContent = "";
+          if (!r.project) { $("#aiResult").innerHTML = '<p class="msg ai">' + esc(r.reply || "The AI couldn't make an app from that. Try describing it differently.") + "</p>"; return; }
+          aiStartResult = r; showAiStartResult();
+        }).catch(function (e) { b.disabled = false; $("#aiMakeSt").textContent = ""; toast(e.message); });
+      };
+    });
+  }
+  function showAiStartResult() {
+    var r = aiStartResult, box = $("#aiResult"); if (!box) return;
+    box.innerHTML = '<div class="tdlg"><div><p class="msg ai" style="max-width:none">' + esc(r.reply || "Here's a first version.") + "</p>" + (r.summary.length ? "<ul>" + r.summary.map(function (s) { return "<li>" + esc(s) + "</li>"; }).join("") + "</ul>" : "") + "<p class=\"note\">" + r.project.pages.length + " pages: " + esc(r.project.pages.map(function (p) { return p.title; }).join(", ")) + '</p><div class="row" style="flex-wrap:wrap"><button class="btn sm primary" type="button" id="aiKeep">Use this app</button><button class="btn sm" type="button" id="aiAgain">Try again</button></div><p class="note">After this you can keep refining it in the AI tab, or change anything by hand.</p></div><div class="phone sm"><iframe id="aiStartFrame" title="AI result preview" sandbox="allow-scripts"></iframe></div></div>';
+    loadRuntime().then(function () { frameRender($("#aiStartFrame"), r.project, { editing: false, reload: true }); });
+    $("#aiKeep").onclick = function () { var p = r.project; var chat = S.chat.slice(); aiStartResult = null; createProject(p).then(function () { S.chat = chat; }); };
+    $("#aiAgain").onclick = function () { aiStartResult = null; box.innerHTML = ""; };
+  }
+
+  /* ---------- preview ---------- */
+  function openPreview() {
+    if (!S.proj) return;
+    $("#prevDlg").showModal();
+    frameState.delete($("#prevFrame"));
+    loadRuntime().then(function () { frameRender($("#prevFrame"), S.proj, { editing: false, page: S.proj.pages[0].id, reload: true }); });
+  }
+  $("#previewBtn").onclick = openPreview;
+  $("#stagePreview").onclick = openPreview;
+  $("#prevRestart").onclick = function () { frameState.delete($("#prevFrame")); frameRender($("#prevFrame"), S.proj, { editing: false, reload: true }); };
+  $("#prevBuild").onclick = function () { $("#prevDlg").close(); openBuild(); };
+
+  /* ---------- build ---------- */
+  var B = { plan: null, planKey: null, running: false };
+  function licenseKey() { return String(localStorage.getItem(LICENSE_KEY) || "").trim(); }
+  function checkPlan() {
+    var key = licenseKey();
+    if (!key) { B.plan = { plan: "free" }; B.planKey = ""; return Promise.resolve(B.plan); }
+    if (B.planKey === key && B.plan) return Promise.resolve(B.plan);
+    return fetch(BUILD_API + "/license/verify", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ key: key }) }).then(function (r) { return r.json(); }).then(function (j) { B.plan = j && j.valid ? { plan: j.plan, name: j.name } : { plan: "free", error: (j && j.reason) || "This license key isn't valid." }; B.planKey = key; return B.plan; }).catch(function () { B.plan = { plan: "free", error: "Couldn't check the license key right now." }; return B.plan; });
+  }
+  function buildHistory() {
+    if (S.cloud) return ((S.meta && S.meta.builds) || []).slice().reverse();
+    return lsGet(LOCAL_PREFIX + S.proj.id + ".builds", []).slice().reverse();
+  }
+  function openBuild() {
+    if (!S.proj) return;
+    flushSave();
+    $("#buildDlg").showModal();
+    paintBuild();
+  }
+  $("#buildBtn").onclick = openBuild;
+  function paintBuild() {
+    var body = $("#buildBody");
+    body.innerHTML = '<p class="note">Checking your app…</p>';
+    checkPlan().then(function (plan) {
+      var premium = plan.plan && plan.plan !== "free";
+      var issues = C.validate(S.proj, { premium: premium });
+      var errors = issues.filter(function (i) { return i.level === "error"; }), warns = issues.filter(function (i) { return i.level === "warning"; });
+      var hist = buildHistory();
+      body.innerHTML = '<div class="callout"><b>A test APK, not a release</b>This builds an APK you can install on an Android phone to test. Nothing is published to Google Play or Community. Builds usually take a few minutes.</div>' +
+        "<h4 style=\"margin-top:0\">Checks</h4>" + (issues.length ? issues.map(function (i, k) { return '<div class="iss ' + i.level + '"><span class="dot"></span><span>' + esc(i.message) + "</span>" + (i.fix ? '<button class="btn xs" type="button" data-fix="' + k + '">' + (i.fix.action === "bumpVersion" ? "Raise it" : "Fix") + "</button>" : "") + "</div>"; }).join("") : '<div class="iss"><span class="dot" style="background:var(--ok)"></span><span>Everything looks ready.</span></div>') +
+        '<h4>Plan</h4><div class="row"><input class="in-t grow" id="licIn" placeholder="License key or promo license (optional)" value="' + esc(licenseKey()) + '" spellcheck="false" autocomplete="off"><button class="btn xs" type="button" id="licSave">Save</button></div><p class="note">' + (premium ? "Using " + esc(plan.name || plan.plan) + ". Pro features are on." : (plan.error ? esc(plan.error) + " " : "") + "Free plan: up to 5 builds a day, and the app shows a small \u201cmade with instApped\u201d mark. Get a license in instApped under Plans.") + "</p>" +
+        '<div id="bRun" style="margin:16px 0"><button class="btn primary" type="button" id="bGo"' + (errors.length || B.running ? " disabled" : "") + ">Build test APK</button>" + (errors.length ? '<p class="err-t">Fix the ' + errors.length + " item" + (errors.length === 1 ? "" : "s") + " marked in red first.</p>" : warns.length ? '<p class="note">' + warns.length + " suggestion" + (warns.length === 1 ? "" : "s") + " above won\u2019t stop the build.</p>" : "") + '</div><div id="bProg" hidden><div class="row" style="justify-content:space-between"><b id="bPhase">Starting</b><span class="note" id="bPct">0%</span></div><div class="prog" style="margin:8px 0"><i id="bBar"></i></div><p class="note" id="bTip"></p></div><div id="bDone"></div>' +
+        "<h4>Build history</h4>" + (hist.length ? '<div class="bhist">' + hist.slice(0, 10).map(histRow).join("") + "</div>" : '<p class="note">No builds yet.</p>') +
+        '<h4>Publishing</h4><p class="note">Publishing is a separate step you take when your test build works. A signed, Play-ready AAB needs instApped Pro.</p><button class="btn sm" type="button" id="bPlay"' + (errors.length || B.running ? " disabled" : "") + ">Build for Google Play (signed AAB)</button>";
+      $$("[data-fix]", body).forEach(function (b) { b.onclick = function () { var i = issues[+b.getAttribute("data-fix")]; applyFix(i.fix); }; });
+      $("#licSave").onclick = function () { var v = $("#licIn").value.trim(); if (v) localStorage.setItem(LICENSE_KEY, v); else localStorage.removeItem(LICENSE_KEY); B.plan = null; paintBuild(); };
+      $("#bGo").onclick = function () { startBuild(false, premium); };
+      $("#bPlay").onclick = function () {
+        if (!premium) { ask("Google Play builds need Pro", "<p>A signed AAB for Google Play is part of instApped Pro. Add a license key above, then try again. Test APKs stay free.</p>"); return; }
+        ask("Build for Google Play?", "<p>This makes a signed AAB of version " + esc(S.proj.app.versionName) + " (" + S.proj.app.versionCode + ") for you to upload to Google Play Console yourself. Nothing is published automatically.</p>", [["Cancel"], ["Build signed AAB", "primary", function () { startBuild(true, premium); }]]);
+      };
+    });
+  }
+  function histRow(h) {
+    var st = h.status === "success" ? '<span class="tag ok">Ready</span>' : h.status === "failed" ? '<span class="tag err">Failed</span>' : h.status === "replaced" ? '<span class="tag">Replaced by a newer build</span>' : '<span class="tag run">Building</span>';
+    return '<div class="bh"><div class="tx"><b>Version ' + esc(h.versionName || "") + " (" + esc(h.versionCode || "") + ")</b> " + st + "<small>" + esc(when(h.at)) + (h.by_name ? " · " + esc(h.by_name) : "") + (h.error ? " · " + esc(h.error) : "") + "</small></div>" + (h.status === "success" ? '<a class="btn xs" href="' + esc(BUILD_API + "/download/" + h.id + "/apk") + '" rel="noopener">' + ic("download", 14) + " APK</a>" : h.status !== "failed" && h.status !== "replaced" ? '<button class="btn xs" type="button" data-resume="' + esc(h.id) + '">Check</button>' : "") + "</div>";
+  }
+  document.addEventListener("click", function (e) { var r = e.target.closest("[data-resume]"); if (r) { var h = buildHistory().filter(function (x) { return x.id === r.getAttribute("data-resume"); })[0]; if (h) trackBuild(h.id, h, false); } });
+  function applyFix(fix) {
+    if (fix.action === "bumpVersion") { mutate(function () { S.proj.app.versionCode = S.proj.app.lastBuiltCode + 1; }); paintBuild(); if (S.tab === "app") renderPanel(); return; }
+    $("#buildDlg").close();
+    if (fix.page) { S.page = fix.page; paintPageSel(); }
+    if (fix.block) { selectBlock(fix.block); return; }
+    setTab(fix.tab === "nav" ? "nav" : fix.tab === "pages" ? "pages" : "app");
+    renderCanvas();
+  }
+  function recordBuild(entry) {
+    if (S.cloud) return api("builder/projects/" + S.proj.id + "/builds", { method: "POST", body: { build_id: entry.id, versionName: entry.versionName, versionCode: entry.versionCode } }).then(function (j) { S.meta = j.meta; }).catch(function () {});
+    var list = lsGet(LOCAL_PREFIX + S.proj.id + ".builds", []); list.push(entry); lsSet(LOCAL_PREFIX + S.proj.id + ".builds", list.slice(-30)); return Promise.resolve();
+  }
+  function updateBuild(id, status, error) {
+    if (S.cloud) return api("builder/projects/" + S.proj.id + "/builds/" + id, { method: "PATCH", body: { status: status, error: error || "" } }).then(function (j) { S.meta = j.meta; }).catch(function () {});
+    var list = lsGet(LOCAL_PREFIX + S.proj.id + ".builds", []);
+    list.forEach(function (x, i) { if (x.id === id) { x.status = status; x.error = error || ""; } else if (status === "success" && x.status === "success") x.status = "replaced"; });
+    lsSet(LOCAL_PREFIX + S.proj.id + ".builds", list); return Promise.resolve();
+  }
+  function b64(s) { var bytes = new TextEncoder().encode(s), out = ""; for (var i = 0; i < bytes.length; i += 0x8000) out += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000)); return btoa(out); }
+  function startBuild(signed, premium) {
+    if (B.running) return;
+    B.running = true;
+    $("#bGo").disabled = true; $("#bPlay").disabled = true;
+    $("#bProg").hidden = false; $("#bDone").innerHTML = "";
+    setProg(4, "Preparing your app", "Turning your project into an app file.");
+    var p = S.proj;
+    var prev = buildHistory().filter(function (h) { return h.status === "success"; })[0];
+    loadRuntime().then(function (rt) {
+      var req = C.buildRequest(p, { runtime: rt, base64: b64, licenseKey: licenseKey(), premium: premium, previousBuildId: prev ? prev.id : "", autoIcon: p.app.icon ? "" : autoIcon(p) });
+      if (signed) req.signing = true;
+      setProg(8, "Sending to the build service", "");
+      return fetch(BUILD_API + "/build", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(req) }).then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok || j.ok === false) { var e = new Error(j.error || "The build service returned an error (" + r.status + ")."); e.code = j.code; throw e; } return j; }); });
+    }).then(function (j) {
+      var entry = { id: j.buildId, at: new Date().toISOString(), versionName: p.app.versionName, versionCode: p.app.versionCode, status: "queued", by_name: S.user ? (S.user.display_name || "") : "" };
+      return recordBuild(entry).then(function () { trackBuild(j.buildId, entry, signed); });
+    }).catch(function (e) {
+      B.running = false;
+      var hint = e.code === "free_limit" ? " Free builds reset each day." : e.code === "upgrade_required" ? " Turn off the Pro features in App settings, or add a license key." : e.code === "builds_paused" ? "" : "";
+      setProg(0, "The build didn't start", e.message + hint);
+      $("#bBar").style.width = "0";
+      $("#bGo").disabled = false; $("#bPlay").disabled = false;
+    });
+  }
+  function setProg(pct, phase, tip) { var b = $("#bBar"); if (!b) return; b.style.width = pct + "%"; $("#bPct").textContent = Math.round(pct) + "%"; $("#bPhase").textContent = phase; if (tip != null) $("#bTip").textContent = tip; }
+  function trackBuild(id, entry, signed) {
+    B.running = true;
+    if ($("#bProg")) $("#bProg").hidden = false;
+    var started = Date.parse(entry.at) || Date.now(), tries = 0, reported = "";
+    function tick() {
+      if (!$("#buildDlg").open) { B.running = false; return; }
+      tries++;
+      fetch(BUILD_API + "/build/" + id + "?t=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.json(); }).then(function (s) {
+        var st = s.status || "running";
+        if (st === "success" || st === "completed") {
+          B.running = false;
+          setProg(100, "Your app is ready", "");
+          var bumped = S.proj.app.versionCode;
+          mutate(function () { S.proj.app.lastBuiltCode = entry.versionCode; if (S.proj.app.versionCode <= entry.versionCode) S.proj.app.versionCode = entry.versionCode + 1; });
+          updateBuild(id, "success").then(function () {
+            $("#bDone").innerHTML = '<div class="card" style="border-color:var(--ok)"><b>Test APK ready</b><p class="note" style="margin:4px 0 10px">Install it on an Android phone to try it. You may need to allow installs from your browser. The version code is now ' + S.proj.app.versionCode + " for your next build.</p>" + '<div class="row" style="flex-wrap:wrap"><a class="btn sm primary" id="apkLink" href="' + esc(BUILD_API + "/download/" + id + "/apk") + '">' + ic("download", 16) + " Download test APK</a>" + (signed ? '<a class="btn sm" href="' + esc(BUILD_API + "/download/" + id + "/aab") + '">' + ic("download", 16) + " Download AAB</a>" : "") + (S.cloud && S.role === "owner" ? '<button class="btn sm" type="button" id="toShare">Share for testing\u2026</button>' : "") + "</div></div>";
+            var ts = $("#toShare"); if (ts) ts.onclick = function () { $("#buildDlg").close(); setTab("share"); };
+            if (bumped !== S.proj.app.versionCode && S.tab === "app") renderPanel();
+          });
+          return;
+        }
+        if (st === "failed" || s.ok === false && tries > 3) {
+          B.running = false;
+          var msg = s.error || "The build failed.";
+          setProg(100, "The build failed", msg);
+          $("#bBar").style.width = "100%"; $("#bBar").style.background = "#d23c3c";
+          updateBuild(id, "failed", msg);
+          $("#bDone").innerHTML = '<p class="note">Check the items above, then try again. If it keeps failing, use Send feedback in instApped with the time of this build.</p><button class="btn sm" type="button" id="bRetry">Try again</button>';
+          $("#bRetry").onclick = function () { $("#bBar").style.background = ""; paintBuild(); };
+          return;
+        }
+        if (st !== reported && (st === "running" || st === "queued")) { reported = st; if (st === "running") updateBuild(id, "running"); }
+        var mins = (Date.now() - started) / 60000;
+        var pct = s.progress ? Math.max(10, Math.min(97, Number(s.progress))) : Math.min(95, 10 + mins * 14);
+        setProg(pct, st === "queued" ? "Waiting for a build machine" : (s.message || "Building your Android app"), mins > 12 ? "This is taking longer than usual. You can close this window; the build keeps going and shows up in Build history." : "You can keep editing while it builds.");
+        setTimeout(tick, tries < 6 ? 5000 : 8000);
+      }).catch(function () { setTimeout(tick, 10000); });
+    }
+    tick();
+  }
+
+  /* ---------- start ---------- */
+  paintIcons(document);
+  paintAccount();
+  refreshUser().then(route);
+})();

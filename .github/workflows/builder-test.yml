@@ -1,0 +1,133 @@
+name: Create an App builder tests
+on:
+  push:
+    branches: [main, builder]
+    paths:
+      - 'site/builder/**'
+      - 'tests/builder-*.mjs'
+      - 'tests/factory-builder-link.mjs'
+      - 'tests/worker.test.mjs'
+      - 'scripts/builder-sample.mjs'
+      - 'scripts/ci/builder-emulator.sh'
+      - 'scripts/generate-app.py'
+      - 'factory/index.html'
+      - 'cloudflare-worker/**'
+      - '.github/workflows/builder-test.yml'
+  pull_request:
+    paths:
+      - 'site/builder/**'
+      - 'tests/builder-*.mjs'
+      - 'tests/factory-builder-link.mjs'
+      - 'scripts/builder-sample.mjs'
+      - 'scripts/ci/builder-emulator.sh'
+      - 'factory/index.html'
+      - 'cloudflare-worker/**'
+      - '.github/workflows/builder-test.yml'
+  workflow_dispatch:
+    inputs:
+      community_ref:
+        description: instApped-Community branch with the builder API
+        required: false
+        default: ''
+permissions:
+  contents: read
+jobs:
+  builder-browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      # The builder's accounts and project storage live in the instApped Community Worker.
+      - name: Checkout instApped Community
+        uses: actions/checkout@v4
+        with:
+          repository: castelnoleal/instApped-Community
+          ref: ${{ inputs.community_ref || (github.ref_name == 'builder' && 'builder') || (github.head_ref == 'builder' && 'builder') || 'main' }}
+          path: community
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Builder core and build service unit tests
+        run: node --test tests/builder-core.test.mjs tests/worker.test.mjs
+      - name: Install Playwright
+        run: |
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+      - name: Template to APK, AI, sharing, versions and phone layout (browser)
+        env:
+          COMMUNITY_WORKER: ${{ github.workspace }}/community/worker/src/index.js
+        run: node tests/builder-e2e.mjs
+      - name: Factory links to the builder and keeps its HTML and website paths
+        run: node tests/factory-builder-link.mjs
+      - name: Factory smoke test (HTML upload path)
+        run: node tests/factory-smoke.mjs
+
+  builder-android:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Set up Java 17
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v4
+        with:
+          packages: 'platform-tools emulator'
+      - name: Install Android API 36
+        run: |
+          set -euo pipefail
+          sdkmanager "platform-tools" "platforms;android-36" "build-tools;36.0.0"
+          yes | sdkmanager --licenses >/dev/null 2>&1 || true
+      - name: Set up Gradle 9.3.1
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '9.3.1'
+      - name: Make a builder app the way the builder compiles it
+        run: node scripts/builder-sample.mjs builder-test cafe
+      - name: Generate the Android project (same generator as the build service)
+        env:
+          BUILD_MANIFEST: builder-test/manifest.json
+          BUILD_OUTPUT: generated-app
+          SOURCE_FILE: builder-test/index.html
+          ICON_FILE: ''
+        run: |
+          set -euo pipefail
+          python3 scripts/generate-app.py
+          grep -F 'IABuilderRuntime' generated-app/app/src/main/assets/index.html
+      - name: Build the test APK
+        run: |
+          set -euo pipefail
+          gradle -p generated-app assembleDebug --no-daemon --stacktrace
+          test -s generated-app/app/build/outputs/apk/debug/app-debug.apk
+      - name: Enable KVM for the Android emulator
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: The app opens, switches pages and works offline
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          arch: x86_64
+          profile: pixel_2
+          force-avd-creation: true
+          emulator-options: '-no-window -no-audio -no-boot-anim -gpu swiftshader_indirect -no-snapshot-save'
+          emulator-boot-timeout: 900
+          script: bash scripts/ci/builder-emulator.sh
+      - name: Keep screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: builder-emulator
+          path: builder-emulator/
+          if-no-files-found: ignore

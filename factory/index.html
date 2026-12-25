@@ -433,6 +433,7 @@ textarea.inp{min-height:110px;font:12.5px/1.5 ui-monospace,Menlo,Consolas,monosp
 <nav aria-label="Main">
   <button data-view="create" class="on"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Create</button>
   <button data-view="projects"><svg viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>Projects</button>
+  <button id="navBuilder" type="button" title="Design a new app without code"><svg viewBox="0 0 24 24"><path d="M12 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2z"/></svg>Create an App</button>
   <button data-view="settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19 12a7 7 0 0 0-.1-1.2l2-1.5-2-3.4-2.3 1a7 7 0 0 0-2-1.2L14.2 3h-4l-.4 2.7a7 7 0 0 0-2 1.2l-2.3-1-2 3.4 2 1.5a7 7 0 0 0 0 2.4l-2 1.5 2 3.4 2.3-1a7 7 0 0 0 2 1.2l.4 2.7h4l.4-2.7a7 7 0 0 0 2-1.2l2.3 1 2-3.4-2-1.5c.1-.4.1-.8.1-1.2z"/></svg>Settings</button>
   <button data-view="owner" class="mo"><svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg>Owner</button>
 </nav>
@@ -450,6 +451,7 @@ textarea.inp{min-height:110px;font:12.5px/1.5 ui-monospace,Menlo,Consolas,monosp
 
   <div class="step" data-s="0"><div class="card">
     <h3>Where does your app come from?</h3><p class="h">Upload files or point to a live website/PWA.</p>
+    <p class="h" id="builderTip" style="margin-top:-4px">No website or HTML yet? <a href="https://instapped.com/builder/" id="builderLink">Create an app</a> with templates, a visual editor or AI, then build it here.</p>
     <div class="seg" data-k="stype"><button data-v="file" class="on">HTML or ZIP</button><button data-v="url">Website</button></div>
     <div id="s-file">
       <label class="drop" id="drop"><b id="dropT">Tap to upload your app</b><span id="dropS">HTML, HTM or ZIP</span><input type="file" id="srcFile" accept=".html,.htm,.zip"></label>
@@ -1006,6 +1008,10 @@ matchMedia("(prefers-color-scheme:dark)").addEventListener("change",applyG);
 /* ============ NAVIGATION ============ */
 function view(v){if(v==="plans"){if(EDITION!=="play-lite")return openPlans();v="settings"}if(v==="owner"&&EDITION!=="master")v="create";$$(".view").forEach(e=>e.classList.toggle("on",e.id==="v-"+v));$$("nav button").forEach(b=>b.classList.toggle("on",b.dataset.view===v));if(v==="projects")renderProjects();if(v==="owner")ownerStatus();curView=v;navSync();scrollTo(0,0)}
 $$("nav button").forEach(b=>b.onclick=()=>view(b.dataset.view));
+// Create an App: the guided builder lives at instapped.com/builder (the Android app opens it in the browser).
+const BUILDER_URL="https://instapped.com/builder/";
+function openBuilder(e){if(e)e.preventDefault();try{if(window.CastelApp&&typeof window.CastelApp.openExternal==="function"){window.CastelApp.openExternal(BUILDER_URL);return}}catch{}location.href=BUILDER_URL}
+$("#navBuilder").onclick=openBuilder;$("#builderLink").onclick=openBuilder;
 function go(n){
   step=Math.max(0,Math.min(STEPS.length-1,n));
   $$(".step").forEach(e=>e.classList.toggle("on",+e.dataset.s===step));
