@@ -1,9 +1,17 @@
 {
   "buildId": "a650f408-d99e-4ff8-91fd-7f5923d1a599",
-  "status": "running",
-  "message": "Verifying generated APK and AAB",
-  "progress": 92,
+  "status": "success",
   "runId": 51832563719,
   "runUrl": "https://github.com/castelnoleal/instApped/actions/runs/51832563719",
-  "updatedAt": "2026-12-25T19:00:26Z"
+  "artifactId": 17866773907,
+  "artifactUrl": "https://github.com/castelnoleal/instApped/actions/runs/51832563719/artifacts/17866773907",
+  "buildApkUrl": "https://castel-app-factory-api.nolealtohka.workers.dev/download/a650f408-d99e-4ff8-91fd-7f5923d1a599/apk",
+  "buildAabUrl": "https://castel-app-factory-api.nolealtohka.workers.dev/download/a650f408-d99e-4ff8-91fd-7f5923d1a599/aab",
+  "testBuild": false,
+  "signing": false,
+  "testApkUrl": null,
+  "testAabUrl": null,
+  "apk": "Music Juice.apk",
+  "aab": "Music Juice.aab",
+  "updatedAt": "2026-12-25T19:00:32Z"
 }
