@@ -171,8 +171,10 @@ try {
   assert(await ed(page).locator("form input[name=email]").count() === 1, "a contact form can be added");
 
   /* ---------- reorder by dragging a selected part ---------- */
+  await page.click("[data-dev=desktop]");
+  assert(await page.locator("#webDev").evaluate((e) => e.getBoundingClientRect().width > 700), "the computer size shows the page wider");
   await page.locator("#hcanvas").evaluate((f) => f.contentWindow.scrollTo(0, 0));
-  await page.waitForTimeout(300);
+  await page.waitForTimeout(400);
   await ed(page).locator("#p2").click();
   const p2 = await frameBox(page, "#p2"), h1 = await frameBox(page, "#hello");
   lastStep = "reorder drag starting"; console.log("reorder from", JSON.stringify(p2), "to", JSON.stringify(h1));
