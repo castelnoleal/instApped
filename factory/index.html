@@ -1116,7 +1116,7 @@ async function takeFile(f){
   else {try{await delZip(S.id)}catch{}}
   srcFile=f;S.fileName=f.name;S.html=(zip||big)?"":await f.text();S.htmlInDb=big;
   // instApped's own HTML edition says which address it replaces, so people keep their data.
-  if(!zip){try{const head=(S.html||await f.slice(0,4000).text()).slice(0,4000);const m=head.match(/window\.INSTAPPED_BUNDLE=(\{[^<]*?\});/);const ld=m&&JSON.parse(m[1]).localDomain;if(ld&&!S.ldomain){S.ldomain=ld;$("#ldBox").open=true;setTimeout(()=>toast("Set to keep the data of "+ld+", so people keep their projects and premium after updating"),1200)}}catch{}}
+  if(!zip){try{const head=(S.html||await f.slice(0,4000).text()).slice(0,4000);const m=head.match(/window\.INSTAPPED_BUNDLE=(\{[^<]*?\});/);const mk=m?JSON.parse(m[1]):{};const ld=mk.localDomain;if(mk.deepLink==="instapped")S.deep="instapped";if(ld&&!S.ldomain){S.ldomain=ld;$("#ldBox").open=true;setTimeout(()=>toast("Set to keep the data of "+ld+", so people keep their projects and premium after updating"),1200)}}catch{}}
   if(!S.name){S.name=niceName(f.name);if(!pkgTouched)S.pkg=suggestPkg(S.name)}
   bind();persist();await analyze(true);runCheck();preview(true);
   toast(zip?"ZIP saved for this project":"HTML added");
@@ -1418,6 +1418,7 @@ function checks(){
     if(f&&S.lastBuiltCode&&+S.vcode>S.lastBuiltCode)add("Update feed","ok","After this build, download the update feed and upload it so existing users are notified.",3);
   }
   if(S.cam||S.mic||S.loc)add("Permissions","ok","Requests "+[S.cam&&"camera",S.mic&&"microphone",S.loc&&"location"].filter(Boolean).join(", ")+". Google Play may ask you to explain why in the Data safety form.",1);
+  if(S.deep==="instapped")add("Opens apps sent from the builder","ok","",0);
   if(S.stype==="file"&&String(S.ldomain||"").trim()){const ok=/^(?=.{4,253}$)([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/i.test(String(S.ldomain).trim().replace(/^https?:\/\//i,"").split("/")[0]);add("Keeps data from",ok?"ok":"fail",ok?"":"Enter a plain website address like shop.example.com, or leave it empty.",0)}
   if(S.ctype){const v=String(S.cval||"").trim(),re={whatsapp:/^\+?[0-9 ()-]{6,20}$/,call:/^\+?[0-9 ()-]{6,20}$/,messenger:/^[A-Za-z0-9.]{3,80}$/,email:/^[^\s@"]+@[^\s@"]+\.[^\s@"]+$/}[S.ctype];const ok=!!re&&re.test(v);add("Contact button",ok?"ok":"fail",ok?"":"Enter a valid "+({whatsapp:"WhatsApp number with the country code",call:"phone number",messenger:"Facebook page username",email:"email address"})[S.ctype]+" for the contact button, or turn it off.",1)}
   if(S.music)add("Music player","ok","Adds access to the device's music and a media playback service. In Play Console, declare the foreground service as \"Media playback\"."+(S.stype==="url"?" Your website must use window.CastelMedia for this to do anything.":""),1);
