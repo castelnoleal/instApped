@@ -149,6 +149,7 @@ try {
   assert(await typeCode(page, "Hello code", "Hello live"), "typing inside the marked HTML");
   await page.frameLocator("#hcanvas").locator("text=Hello live").waitFor();
   assert(true, "the page changes right away");
+  console.log("geom", JSON.stringify(await page.evaluate(() => { const f = document.querySelector("#hcanvas"), fr = f.getBoundingClientRect(), p = f.contentDocument.querySelector("#p").getBoundingClientRect(), k = Number(f.getAttribute("data-scale") || 1); const x = fr.left + (p.left + p.width / 2) * k, y = fr.top + (p.top + p.height / 2) * k; const hit = document.elementFromPoint(x, y); return { fr: [fr.left, fr.top, fr.width, fr.height], k, p: [p.left, p.top, p.width, p.height], hit: hit && (hit.id || hit.className || hit.tagName), dev: document.querySelector("#webDev").getBoundingClientRect().width }; })));
   await page.frameLocator("#hcanvas").locator("#p").click();
   await page.waitForTimeout(600);
   console.log("code state", JSON.stringify(await page.evaluate(() => window.__iabCode && window.__iabCode())), JSON.stringify(await page.evaluate(() => (document.querySelector("#cpBody .cv-sel") || {}).textContent)));
