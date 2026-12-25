@@ -125,6 +125,7 @@ import androidx.webkit.WebViewFeature;
 
 public class MainActivity extends ComponentActivity {
     private WebView webView;
+    // ASTER_SPEECH_FIELD
     private WebViewAssetLoader assetLoader;
     private ValueCallback<Uri[]> fileChooserCallback;
     private final ExecutorService dataExecutor = Executors.newSingleThreadExecutor();
@@ -373,6 +374,7 @@ public class MainActivity extends ComponentActivity {
         offlineDataDir = new File(getFilesDir(), "offline-data");
         if (OFFLINE_STORAGE) offlineDataDir.mkdirs();
         webView.addJavascriptInterface(new OfflineStorageBridge(), "CastelApp");
+        // ASTER_SPEECH_ATTACH
         if (PLAY_BILLING) attachPlayBilling();
         if (MEDIA_PLAYER) attachMediaBridge();
         if (LOCAL_FILES) attachLocalFiles();
@@ -440,6 +442,7 @@ public class MainActivity extends ComponentActivity {
             @Override
             public void onPageStarted(WebView view, String url, android.graphics.Bitmap favicon) {
                 super.onPageStarted(view, url, favicon);
+                // ASTER_SPEECH_NAVIGATE
                 Log.i("CastelAppFactory", "PAGE_STARTED:" + url);
                 zoomBaseScale = 0f;
                 loadFailed = false;
@@ -2203,6 +2206,7 @@ public class MainActivity extends ComponentActivity {
     @Override
     protected void onActivityResult(int requestCode, int resultCode, @Nullable Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
+        // ASTER_SPEECH_RESULT
         if (filesHooks != null && filesHooks.onActivityResult(requestCode, resultCode, data)) return;
         if (requestCode == 1001 && fileChooserCallback != null) {
             Uri[] results = WebChromeClient.FileChooserParams.parseResult(resultCode, data);
@@ -2216,6 +2220,7 @@ public class MainActivity extends ComponentActivity {
 
     @Override
     protected void onDestroy() {
+        // ASTER_SPEECH_CLOSE
         dataExecutor.shutdownNow();
         if (mediaHooks != null) { try { mediaHooks.close(); } catch (Exception ignored) { } mediaHooks = null; }
         if (filesHooks != null) { try { filesHooks.close(); } catch (Exception ignored) { } filesHooks = null; }

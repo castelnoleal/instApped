@@ -440,6 +440,45 @@ def uses_media_player(cfg, web_source):
     return False
 
 
+def install_aster_speech(assets, java_dir, package_name, manifest):
+    # Only a bundled edition can request this bridge. Remote pages and iframes
+    # cannot receive system dictation, even if a project opens external links.
+    entry = assets / "index.html"
+    if not entry.is_file():
+        return
+    with entry.open("rb") as source:
+        header = source.read(16384).split(b"</head>", 1)[0]
+    if (b'<meta name="instapped-special-feature" content="aster-chat">' not in header
+            or b'<meta name="aster-device-voice" content="enabled">' not in header):
+        return
+    source = TEMPLATE / "optional" / "aster" / "AsterSpeech.java"
+    code = source.read_text(encoding="utf-8").replace("package com.castel.generatedapp;", f"package {package_name};", 1)
+    (java_dir / "AsterSpeech.java").write_text(code, encoding="utf-8")
+    activity = java_dir / "MainActivity.java"
+    text = activity.read_text(encoding="utf-8")
+    hooks = {
+        "FIELD": "private AsterSpeech asterSpeech;",
+        "ATTACH": "asterSpeech = AsterSpeech.attach(this, webView, LOCAL_HOST);",
+        "NAVIGATE": "if (asterSpeech != null) asterSpeech.leaveDocument();",
+        "RESULT": "if (asterSpeech != null && asterSpeech.onResult(requestCode, resultCode, data)) return;",
+        "CLOSE": "if (asterSpeech != null) asterSpeech.close();",
+    }
+    for name, hook in hooks.items():
+        marker = "// ASTER_SPEECH_" + name
+        if text.count(marker) != 1:
+            fail("Missing Android speech hook: " + name)
+        text = text.replace(marker, hook, 1)
+    activity.write_text(text, encoding="utf-8")
+    xml = manifest.read_text(encoding="utf-8")
+    queries = """    <queries>
+        <intent><action android:name="android.speech.action.RECOGNIZE_SPEECH" /></intent>
+        <intent><action android:name="android.intent.action.TTS_SERVICE" /></intent>
+    </queries>
+"""
+    xml = xml.replace("    <application", queries + "    <application", 1)
+    manifest.write_text(xml, encoding="utf-8")
+
+
 def generate():
     manifest_path = Path(os.environ["BUILD_MANIFEST"])
     output = Path(os.environ.get("BUILD_OUTPUT", "generated-app"))
@@ -736,6 +775,7 @@ def generate():
         else:
             (assets / "index.html").write_bytes(raw)
         normalize_local_site(assets)
+        install_aster_speech(assets, target_root, package_name, manifest)
         if not cfg.get("zoom", False):
             print(f"Zoom off: locked the viewport in {lock_viewport_files(assets)} page(s)")
 
