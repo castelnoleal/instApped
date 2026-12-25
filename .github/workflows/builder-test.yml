@@ -29,6 +29,10 @@ on:
         description: instApped-Community branch with the builder API
         required: false
         default: ''
+      live_build:
+        description: Also send a builder app through the live build service and keep the test APK
+        type: boolean
+        default: false
 permissions:
   contents: read
 jobs:
@@ -131,3 +135,27 @@ jobs:
           name: builder-emulator
           path: builder-emulator/
           if-no-files-found: ignore
+
+  # Manual only: the real build service, the real GitHub Actions build and the test APK download.
+  builder-live:
+    if: github.event_name == 'workflow_dispatch' && inputs.live_build
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Template to test APK through api.instapped.com
+        run: node scripts/builder-live-build.mjs builder-live-test.apk cafe
+      - name: Check the APK
+        run: |
+          set -euo pipefail
+          unzip -l builder-live-test.apk | grep -E 'AndroidManifest.xml|classes.dex|assets/index.html'
+          unzip -p builder-live-test.apk assets/index.html | grep -F 'IABuilderRuntime'
+          unzip -p builder-live-test.apk assets/index.html | grep -F 'Fresh every morning'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: builder-live-test-apk
+          path: builder-live-test.apk*
+          retention-days: 7
