@@ -498,6 +498,7 @@
       <div class="grp">Extras</div>
       <ol>
         <li><a href="#extra-ai"><b>AI</b>Build with AI</a></li>
+        <li><a href="#extra-import"><b>⇪</b>Bring your own site</a></li>
         <li><a href="#extra-export"><b>↧</b>Export and import</a></li>
         <li><a href="#extra-play"><b>▶</b>Publish on Google Play</a></li>
         <li><a href="#help"><b>?</b>Questions</a></li>
@@ -801,7 +802,7 @@
           </ol>
           <div class="tip warn"><svg viewBox="0 0 24 24"><path d="M12 3l9 16H3zM12 10v4M12 17h.01"/></svg><span>The AI provider bills your own API account for each request. A ChatGPT or Claude chat subscription doesn't include API access. instApped doesn't charge for AI.</span></div>
           <div class="tip"><svg viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span>Your key is stored encrypted on instApped's server and used only for your requests. It never goes into your app, its files or anyone else's project. Your pictures aren't sent to the AI.</span></div>
-          <div class="snav"><a class="btn primary" href="#extra-export">Next: export and import</a></div>
+          <div class="snav"><a class="btn primary" href="#extra-import">Next: bring your own site</a></div>
         </div>
         <div class="figwrap"><div class="scene s12" aria-hidden="true"><div class="mock"><div class="stage">
           <div class="body" style="top:0">
@@ -812,8 +813,33 @@
         </div></div></div><p class="cap">You see the changes before they're applied.</p></div>
       </section>
 
+      <!-- Import your own site -->
+      <section class="step optional" id="extra-import" data-step="13" data-title="Bring your own site" aria-labelledby="himp">
+        <div>
+          <span class="snum"><i>⇪</i>Extra<span class="pill">Optional</span></span>
+          <h2 id="himp">Bring your own site</h2>
+          <p class="intro">Made a page somewhere else? Upload it and keep editing it here, then make it an app.</p>
+          <ol class="do">
+            <li>On the start screen, tap <span class="ui">Bring your own site</span> and pick an HTML file or a ZIP of your site. You can also drop the file on the page.</li>
+            <li>Click anything on the page to select it. Double-click text to type over it.</li>
+            <li>Drag a selected part to a new spot, or turn on <span class="ui">Free move</span> to place it anywhere.</li>
+            <li>Open <span class="ui">Add</span> and drag in buttons, forms, galleries, maps, contact buttons and more.</li>
+            <li>Use <span class="ui">Code</span> to change any file, and <span class="ui">Try it</span> to run the site with its own scripts.</li>
+          </ol>
+          <div class="tip"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v4M12 16h.01"/></svg><span>Your site's scripts are paused while you edit, so nothing on the page can act on its own. They run again in Try it and in the finished app.</span></div>
+          <div class="snav"><a class="btn primary" href="#extra-export">Next: export and import</a></div>
+        </div>
+        <div class="figwrap"><div style="background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:22px;width:100%;max-width:600px">
+          <p style="margin:0 0 12px;font-weight:700">What comes along</p>
+          <div style="display:grid;gap:10px">
+            <div style="display:flex;gap:12px;align-items:center"><span style="width:44px;height:44px;border-radius:12px;background:var(--surface-2);display:grid;place-items:center;font-weight:800;color:var(--accent)">&lt;/&gt;</span><span><b>Every page</b><br><small style="color:var(--muted)">Links between pages keep working.</small></span></div>
+            <div style="display:flex;gap:12px;align-items:center"><span style="width:44px;height:44px;border-radius:12px;background:var(--surface-2);display:grid;place-items:center;font-weight:800;color:var(--accent)">✦</span><span><b>Styles, scripts and pictures</b><br><small style="color:var(--muted)">Kept as your own files, up to 10 MB.</small></span></div>
+            <div style="display:flex;gap:12px;align-items:center"><span style="width:44px;height:44px;border-radius:12px;background:var(--surface-2);display:grid;place-items:center;font-weight:800;color:var(--accent)">⇩</span><span><b>Download it again</b><br><small style="color:var(--muted)">As a ZIP, one HTML file, or an APK.</small></span></div>
+          </div></div></div>
+      </section>
+
       <!-- Export -->
-      <section class="step optional" id="extra-export" data-step="13" data-title="Export and import" aria-labelledby="hexp">
+      <section class="step optional" id="extra-export" data-step="14" data-title="Export and import" aria-labelledby="hexp">
         <div>
           <span class="snum"><i>↧</i>Extra<span class="pill">Optional</span></span>
           <h2 id="hexp">Export and import</h2>
@@ -821,7 +847,8 @@
           <ol class="do">
             <li>Open <span class="ui">Versions</span> and tap <span class="ui">Project file</span> to save a copy you can open in the builder again.</li>
             <li>Tap <span class="ui">App as HTML</span> for the finished app as one HTML file. You can upload it in instApped's Website or HTML builder too.</li>
-            <li>To open a project file, tap <span class="ui">Import project</span> on the start screen, or <span class="ui">Replace from file</span> inside a project.</li>
+            <li>To open a project file, tap <span class="ui">Import a file</span> on the start screen, or <span class="ui">Replace from file</span> inside a project.</li>
+            <li>For a site you brought in, <span class="ui">Versions</span> offers <span class="ui">Site as ZIP</span> and <span class="ui">This page as one HTML file</span>.</li>
           </ol>
           <div class="snav"><a class="btn primary" href="#extra-play">Next: Google Play</a></div>
         </div>
@@ -834,7 +861,7 @@
       </section>
 
       <!-- Play -->
-      <section class="step optional" id="extra-play" data-step="14" data-title="Publish on Google Play" aria-labelledby="hplay">
+      <section class="step optional" id="extra-play" data-step="15" data-title="Publish on Google Play" aria-labelledby="hplay">
         <div>
           <span class="snum"><i>▶</i>Extra<span class="pill">When you're ready</span></span>
           <h2 id="hplay">Publish on Google Play</h2>
@@ -843,6 +870,7 @@
             <li>Make sure your package name is the one you want to keep forever.</li>
             <li>In <span class="ui">Build APK</span>, tap <span class="ui">Build for Google Play (signed AAB)</span>. This needs instApped Pro.</li>
             <li>Upload the AAB in your Google Play Console. Nothing is published for you automatically.</li>
+            <li>On an Android phone, you can also tap <span class="ui">Publish with the instApped app</span>. Your app opens in the instApped app with its settings, ready to sign and build. On a computer, <span class="ui">Open in instApped</span> does the same on the web.</li>
           </ol>
           <div class="tip"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v4M12 16h.01"/></svg><span>New personal Google Play accounts must run a closed test with 12 testers for 14 days first. <a href="/community/">instApped Community</a> is a good place to find them.</span></div>
           <div class="snav"><a class="btn primary" href="/builder/">Open the builder</a><a class="btn" href="/#plans">See plans</a></div>
@@ -917,9 +945,10 @@
   </div>
 </footer>
 
-<script src="/builder/runtime.js?v=20261225b"></script>
-<script src="/builder/templates.js?v=20261225b"></script>
-<script src="/builder/core.js?v=20261225b"></script>
+<script src="/builder/runtime.js?v=20261226a"></script>
+<script src="/builder/samples.js?v=20261226a"></script>
+<script src="/builder/templates.js?v=20261226a"></script>
+<script src="/builder/core.js?v=20261226a"></script>
 <script>
 (function(){
   "use strict";

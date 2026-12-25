@@ -44,7 +44,7 @@ try {
   let { ctx, page } = await open("/builder/guide/");
   assert(await page.title() === "How to create an app with the instApped builder · Step-by-step guide", "guide page loads with its title");
   const numbered = await page.locator(".step[data-step]").count();
-  assert(numbered === 14, "guide has 11 numbered steps and 3 extras (" + numbered + ")");
+  assert(numbered === 15, "guide has 11 numbered steps and 4 extras (" + numbered + ")");
   for (let i = 1; i <= 11; i++) {
     const s = page.locator("#step-" + i);
     assert((await s.locator(".snum").textContent()).includes("Step " + i + " of 11"), "step " + i + " is numbered");
@@ -100,7 +100,7 @@ try {
   await frame.locator("text=Fresh every morning").waitFor({ timeout: 15000 });
   assert(true, "live preview shows the first template");
   assert(await page.locator("#lframe").getAttribute("sandbox") === "allow-scripts", "live preview runs sandboxed");
-  assert(await page.locator("#tchips button").count() === 10, "every template can be previewed");
+  assert(await page.locator("#tchips button").count() === await page.evaluate(() => window.IABuilderTemplates.TEMPLATES.length), "every template can be previewed");
   assert(await page.locator("#tuse").getAttribute("href") === "/builder/#/new/templates/cafe", "Start button opens the chosen template");
   await page.click('#tchips button[data-id="minigames"]');
   await page.waitForFunction(() => document.querySelector("#tuse").getAttribute("href").endsWith("/minigames"));
