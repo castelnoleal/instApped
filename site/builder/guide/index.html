@@ -1,0 +1,988 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>How to create an app with the instApped builder · Step-by-step guide</title>
+<meta name="description" content="A step-by-step guide to the instApped builder: pick a template or describe your app, edit it visually, preview it, build a test APK and install it on your Android phone.">
+<meta name="theme-color" content="#101a2e">
+<link rel="canonical" href="https://instapped.com/builder/guide/">
+<link rel="license" href="https://instapped.com/license.html">
+<link rel="icon" href="/assets/instapped-icon-96.png" type="image/png">
+<link rel="apple-touch-icon" href="/assets/instapped-icon-256.png">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="instApped">
+<meta property="og:title" content="Create an app with instApped, step by step">
+<meta property="og:description" content="Pick a template, edit it visually, preview it and build a test APK. No coding needed.">
+<meta property="og:url" content="https://instapped.com/builder/guide/">
+<meta property="og:image" content="https://instapped.com/assets/instapped-icon-256.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/site.css">
+<style>
+/* ---------- page layout ---------- */
+.g-hero{padding:56px 0 28px;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:48px;align-items:center}
+.g-hero h1{font-size:clamp(38px,5.6vw,68px);line-height:1;letter-spacing:-.045em;margin:0 0 18px;font-weight:800;max-width:13ch}
+.g-hero .lead{font-size:clamp(17px,1.6vw,20px);color:var(--muted);margin:0;max-width:44ch}
+.g-hero .hero-actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}
+.g-meta{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:22px;font-size:14.5px;color:var(--muted)}
+.g-meta span{display:inline-flex;align-items:center;gap:6px}
+.g-meta svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.overview{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:36px 0 0;padding:0;list-style:none;counter-reset:ov}
+.overview a{display:flex;gap:10px;align-items:flex-start;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 14px;text-decoration:none;color:var(--text);font-weight:600;font-size:15px;line-height:1.3;transition:border-color .15s,transform .15s;height:100%}
+.overview a:hover{border-color:var(--gold-deep);transform:translateY(-2px)}
+.overview a small{display:block;font-weight:500;color:var(--muted);font-size:13px;margin-top:2px}
+.overview b{flex:none;width:26px;height:26px;border-radius:8px;background:var(--surface-2);display:grid;place-items:center;font-size:13px;color:var(--accent)}
+.guide{display:grid;grid-template-columns:230px minmax(0,1fr);gap:48px;padding-top:56px}
+.gnav{position:sticky;top:86px;align-self:start;max-height:calc(100vh - 110px);overflow:auto;padding-right:4px}
+.gnav p{font-size:12.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:0 0 10px}
+.gnav ol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px}
+.gnav a{display:flex;align-items:center;gap:10px;padding:7px 10px;border-radius:10px;text-decoration:none;color:var(--muted);font-size:14.5px;line-height:1.25}
+.gnav a b{flex:none;width:22px;height:22px;border-radius:50%;border:1.5px solid var(--line);display:grid;place-items:center;font-size:11.5px;font-weight:700;transition:.2s}
+.gnav a:hover{color:var(--text);background:var(--surface)}
+.gnav a.on{color:var(--text);background:var(--surface);font-weight:600}
+.gnav a.on b{background:var(--gold);border-color:var(--gold);color:#1a1405}
+.gnav a.done b{background:var(--surface-2);border-color:var(--surface-2);color:var(--ok)}
+.gnav .bar{height:4px;border-radius:999px;background:var(--surface-2);margin:14px 10px 0;overflow:hidden}
+.gnav .bar i{display:block;height:100%;width:0;background:var(--gold);transition:width .3s}
+.gnav .grp{margin:14px 10px 4px;font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+/* mobile step bar */
+.mbar{display:none;position:sticky;top:68px;z-index:15;background:color-mix(in srgb,var(--bg) 94%,transparent);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-bottom:1px solid var(--line);padding:8px 0}
+.mbar .wrap{display:flex;align-items:center;gap:10px}
+.mbar select{flex:1;min-width:0;padding:9px 10px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--text);font:600 15px var(--font)}
+.mbar .mprog{height:3px;background:var(--surface-2);position:absolute;left:0;right:0;bottom:-1px}.mbar .mprog i{display:block;height:100%;width:0;background:var(--gold);transition:width .3s}
+/* steps */
+.step{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.08fr);gap:40px;align-items:start;padding:44px 0;border-top:1px solid var(--line);scroll-margin-top:84px}
+.step:first-child{border-top:0;padding-top:0}
+.step.wide{grid-template-columns:minmax(0,1fr)}
+.snum{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin-bottom:10px}
+.snum i{font-style:normal;width:28px;height:28px;border-radius:9px;background:var(--gold);color:#1a1405;display:grid;place-items:center;font-size:14px;letter-spacing:0}
+.step h2{font-size:clamp(26px,3vw,36px);line-height:1.08;letter-spacing:-.03em;margin:0 0 12px;font-weight:800}
+.step .intro{color:var(--muted);margin:0 0 18px;font-size:17px}
+.do{counter-reset:do;list-style:none;margin:0 0 16px;padding:0;display:flex;flex-direction:column;gap:10px}
+.do li{position:relative;padding-left:40px;counter-increment:do}
+.do li::before{content:counter(do);position:absolute;left:0;top:1px;width:26px;height:26px;border-radius:50%;background:var(--surface-2);color:var(--text);font-weight:700;font-size:13.5px;display:grid;place-items:center}
+.ui{display:inline-block;font:600 14.5px var(--font);background:var(--surface);border:1px solid var(--line);border-radius:7px;padding:0 7px;line-height:1.6;white-space:nowrap}
+.tip{display:flex;gap:10px;background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--gold);border-radius:12px;padding:12px 14px;font-size:15px;margin:14px 0 0}
+.tip svg{flex:none;width:20px;height:20px;margin-top:2px;fill:none;stroke:var(--accent);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.tip.warn{border-left-color:#d2873c}
+.snav{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+.snav .btn{min-height:42px;padding:9px 16px;font-size:15px}
+.btn.primary{background:var(--btn);color:var(--btn-text);border-color:transparent}
+.cap{font-size:13.5px;color:var(--muted);text-align:center;margin:10px 0 0}
+.replay{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--surface);color:var(--muted);border-radius:999px;padding:4px 11px;font:600 13px var(--font);cursor:pointer;margin:10px auto 0}
+.replay:hover{color:var(--text)}
+.replay svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.figwrap{display:flex;flex-direction:column;align-items:center;position:sticky;top:96px}
+.optional .snum i{background:var(--surface-2);color:var(--accent)}
+.pill{display:inline-block;font-size:12px;font-weight:700;padding:2px 8px;border-radius:999px;background:var(--surface-2);color:var(--muted);vertical-align:3px;margin-left:6px;letter-spacing:0;text-transform:none}
+
+/* ---------- the animated scenes ----------
+   Each scene is drawn in em units on a 56 × 36 em stage that scales with its width.
+   Every animation in a scene shares the scene's cycle (--dur), so pausing or freezing
+   at one moment keeps all its parts in step. */
+.mock{container-type:inline-size;width:100%;max-width:600px}
+.stage{--dur:8s;--p:#3157D5;--a:#F2A93B;position:relative;width:100%;aspect-ratio:56/36;font-size:calc(100cqw / 56);background:#fff;border-radius:1.2em;box-shadow:var(--shadow);border:1px solid var(--line);overflow:hidden;color:#141a2e;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.3}
+.stage,.stage *{box-sizing:border-box;animation-duration:var(--dur);animation-iteration-count:infinite;animation-timing-function:ease-in-out;animation-play-state:paused;animation-fill-mode:both}
+.scene.play .stage,.scene.play .stage *{animation-play-state:running}
+@media (prefers-reduced-motion:reduce){.stage,.stage *{animation-delay:calc(var(--dur) * -.86)!important;animation-play-state:paused!important}}
+.scene.still .stage,.scene.still .stage *{animation-delay:calc(var(--dur) * -.86)!important;animation-play-state:paused!important}
+.bbar{position:absolute;inset:0 0 auto 0;height:2.6em;background:#f1f2f6;border-bottom:1px solid #e1e3ea;display:flex;align-items:center;gap:.5em;padding:0 1em}
+.bbar i{width:.75em;height:.75em;border-radius:50%;background:#d8dbe3}
+.bbar .url{margin-left:1em;flex:1;height:1.6em;border-radius:.8em;background:#fff;border:1px solid #e1e3ea;font-size:.85em;display:flex;align-items:center;padding:0 .9em;color:#5f6a80;overflow:hidden;white-space:nowrap}
+.body{position:absolute;inset:2.6em 0 0 0;background:#f6f7fb}
+.tap{position:absolute;width:2.4em;height:2.4em;margin:-1.2em 0 0 -1.2em;border-radius:50%;background:rgba(224,176,80,.55);border:.2em solid #e0b050;z-index:20;pointer-events:none;box-shadow:0 .2em .8em rgba(0,0,0,.18)}
+.ttl{font-weight:800;letter-spacing:-.03em}
+.card2{position:absolute;background:#fff;border:1px solid #e1e3ea;border-radius:.9em;box-shadow:0 .15em .5em rgba(16,26,46,.06)}
+.ln{height:.55em;border-radius:.3em;background:#e4e7ee}
+.btn2{position:absolute;border-radius:.6em;background:#101a2e;color:#fff;font-weight:700;display:grid;place-items:center;font-size:1em}
+.toast2{position:absolute;left:50%;transform:translateX(-50%);background:#101a2e;color:#fff;border-radius:.7em;padding:.5em 1em;font-size:.95em;font-weight:600;white-space:nowrap;z-index:15}
+/* phone */
+.ph{position:absolute;width:13em;height:25.5em;border-radius:2.2em;background:#0d1220;padding:.55em;box-shadow:0 1em 2em -1em rgba(0,0,0,.5)}
+.scr{position:relative;width:100%;height:100%;border-radius:1.7em;overflow:hidden;background:#f6f7fb}
+.pbar{height:2.6em;background:var(--p);color:#fff;font-weight:700;font-size:.95em;display:flex;align-items:center;padding:.6em .9em 0}
+.phero{margin:.7em;border-radius:.8em;height:6.2em;background:linear-gradient(135deg,var(--p),color-mix(in srgb,var(--p) 55%,var(--a)));color:#fff;padding:.8em;position:relative;overflow:hidden}
+.phero b{display:block;font-size:1.05em;line-height:1.15}
+.phero small{display:block;opacity:.85;font-size:.75em;margin-top:.3em}
+.prow{margin:.45em .7em;height:2.4em;border-radius:.6em;background:#fff;display:flex;align-items:center;gap:.5em;padding:0 .6em}
+.prow i{width:1.4em;height:1.4em;border-radius:.4em;background:color-mix(in srgb,var(--p) 18%,#fff);flex:none}
+.prow .ln{flex:1}
+.ptabs{position:absolute;left:0;right:0;bottom:0;height:2.7em;background:#fff;border-top:1px solid #eceef3;display:flex;justify-content:space-around;align-items:center}
+.ptabs span{width:1.3em;height:1.3em;border-radius:.4em;background:#d6dae3}
+.ptabs span.on{background:var(--p)}
+/* panel */
+.pnl{position:absolute;left:0;top:0;bottom:0;width:22em;background:#fff;border-right:1px solid #e1e3ea;padding:1.1em}
+.pnl h5{margin:0 0 .7em;font-size:1.1em}
+.fld2{margin-bottom:.8em}.fld2 label{display:block;font-size:.75em;color:#5f6a80;font-weight:700;margin-bottom:.25em}
+.in2{height:2.1em;border-radius:.5em;border:1px solid #dcdfe7;background:#f6f7fb;padding:0 .6em;display:flex;align-items:center;font-size:.9em;white-space:nowrap;overflow:hidden;position:relative}
+.typing{display:inline-block;overflow:hidden;white-space:nowrap;vertical-align:bottom}
+.sw2{display:inline-block;width:1.8em;height:1.8em;border-radius:50%;margin-right:.4em;border:.15em solid #fff;box-shadow:0 0 0 1px #dcdfe7}
+
+/* ---- scene 1: open the builder ---- */
+.s1 .stage{--dur:7s}
+.s1 .url .typing{animation-name:s1type;animation-timing-function:steps(22,end)}
+@keyframes s1type{0%,6%{width:0}34%,100%{width:13.2em}}
+.s1 .pg{position:absolute;inset:0;padding:2em 3em;animation-name:s1pg}
+@keyframes s1pg{0%,36%{opacity:0;transform:translateY(1em)}46%,96%{opacity:1;transform:none}100%{opacity:0}}
+.s1 .pg h3{font-size:2.6em;margin:0 0 .25em}
+.s1 .pg p{margin:0 0 1.4em;color:#5f6a80;font-size:1em}
+.s1 .c3{display:grid;grid-template-columns:repeat(3,1fr);gap:1em}
+.s1 .c3 div{background:#fff;border:1px solid #e1e3ea;border-radius:1em;padding:1em;height:10em}
+.s1 .c3 i{display:block;width:2.4em;height:2.4em;border-radius:.6em;background:#e9ebf0;margin-bottom:.7em}
+.s1 .c3 b{display:block;font-size:1.05em;margin-bottom:.5em}
+.s1 .c3 .ln{margin-top:.4em}
+.s1 .c3 div:nth-child(1){animation-name:s1c1}
+@keyframes s1c1{0%,74%{border-color:#e1e3ea;transform:none}80%,96%{border-color:#b8862b;transform:translateY(-.3em)}100%{border-color:#e1e3ea}}
+.s1 .tap{animation-name:s1tap}
+@keyframes s1tap{0%,50%{left:40em;top:30em;opacity:0}60%{opacity:1}74%{left:12em;top:19em;transform:scale(1)}78%{transform:scale(.7)}84%,92%{left:12em;top:19em;transform:scale(1);opacity:1}100%{opacity:0}}
+
+/* ---- scene 2: three ways to start ---- */
+.s2 .stage{--dur:9s}
+.s2 .c3{position:absolute;inset:3.2em 2.6em;display:grid;grid-template-columns:repeat(3,1fr);gap:1.2em}
+.s2 .opt{background:#fff;border:.15em solid #e1e3ea;border-radius:1.1em;padding:1.2em;position:relative}
+.s2 .opt i{display:grid;place-items:center;width:3em;height:3em;border-radius:.8em;background:#f3ecdc;color:#8a641c;font-style:normal;font-size:1.6em;font-weight:800;margin-bottom:.4em;width:1.9em;height:1.9em}
+.s2 .opt b{display:block;font-size:1.25em;margin-bottom:.4em}
+.s2 .opt small{display:block;color:#5f6a80;font-size:.9em;line-height:1.35}
+.s2 .opt em{position:absolute;left:1.2em;bottom:1.1em;font-style:normal;font-size:.8em;font-weight:700;color:#17724f;background:#e3f3ec;border-radius:1em;padding:.15em .6em}
+.s2 .o1{animation-name:s2o1}.s2 .o2{animation-name:s2o2}.s2 .o3{animation-name:s2o3}
+@keyframes s2o1{0%,8%,32%,100%{border-color:#e1e3ea;transform:none}12%,28%{border-color:#b8862b;transform:translateY(-.4em)}}
+@keyframes s2o2{0%,40%,64%,100%{border-color:#e1e3ea;transform:none}44%,60%{border-color:#b8862b;transform:translateY(-.4em)}}
+@keyframes s2o3{0%,72%,96%,100%{border-color:#e1e3ea;transform:none}76%,92%{border-color:#b8862b;transform:translateY(-.4em)}}
+.s2 .tap{animation-name:s2tap}
+@keyframes s2tap{0%{left:9em;top:30em;opacity:0}8%,28%{left:9.5em;top:16em;opacity:1}40%,60%{left:28em;top:16em;opacity:1}72%,92%{left:46.5em;top:16em;opacity:1}100%{left:46.5em;top:16em;opacity:0}}
+
+/* ---- scene 3: pick a template ---- */
+.s3 .stage{--dur:10s;--p:#7A4B2A;--a:#E0A458}
+.s3 .srch{position:absolute;left:2em;top:1.4em;width:24em;height:2.4em;border-radius:.7em;border:1px solid #dcdfe7;background:#fff;display:flex;align-items:center;padding:0 .8em;font-size:1em;color:#141a2e}
+.s3 .srch .typing{animation-name:s3type;animation-timing-function:steps(4,end)}
+@keyframes s3type{0%,6%{width:0}20%,100%{width:2.6em}}
+.s3 .chips{position:absolute;left:2em;top:4.6em;display:flex;gap:.5em}
+.s3 .chips span{font-size:.8em;border:1px solid #dcdfe7;background:#fff;border-radius:1em;padding:.25em .8em}
+.s3 .chips span:first-child{background:#101a2e;color:#fff;border-color:#101a2e}
+.s3 .tg{position:absolute;left:2em;right:2em;top:7.6em;display:grid;grid-template-columns:repeat(4,1fr);gap:1em}
+.s3 .tc{background:#fff;border:1px solid #e1e3ea;border-radius:.9em;overflow:hidden;height:13em}
+.s3 .tc .sw{height:5em}
+.s3 .tc b{display:block;margin:.6em .8em .3em;font-size:.95em}
+.s3 .tc .ln{margin:.35em .8em}
+.s3 .tc:nth-child(1) .sw{background:linear-gradient(135deg,#7A4B2A,#E0A458)}
+.s3 .tc:nth-child(2) .sw{background:linear-gradient(135deg,#4B48C6,#F28B50)}
+.s3 .tc:nth-child(3) .sw{background:linear-gradient(135deg,#0E7C66,#F4C542)}
+.s3 .tc:nth-child(4) .sw{background:linear-gradient(135deg,#E4572E,#29B6F6)}
+.s3 .tc:nth-child(n+2){animation-name:s3fade}
+@keyframes s3fade{0%,20%{opacity:1}28%,100%{opacity:.18}}
+.s3 .tc:nth-child(1){animation-name:s3pick}
+@keyframes s3pick{0%,34%{border-color:#e1e3ea}38%,48%{border-color:#b8862b;transform:translateY(-.3em)}52%,100%{border-color:#e1e3ea;transform:none}}
+.s3 .dlg{position:absolute;inset:1.6em 6em;background:#fff;border-radius:1.2em;box-shadow:0 1.5em 3em rgba(0,0,0,.25);padding:1.6em;display:grid;grid-template-columns:1fr 12em;gap:1.5em;animation-name:s3dlg;z-index:5}
+@keyframes s3dlg{0%,46%{opacity:0;transform:translateY(2em) scale(.96)}54%,94%{opacity:1;transform:none}100%{opacity:0}}
+.s3 .dlg h4{margin:0 0 .5em;font-size:1.5em}
+.s3 .dlg p{margin:0 0 .8em;color:#5f6a80;font-size:.9em}
+.s3 .dlg li{font-size:.85em;margin-bottom:.3em}
+.s3 .dlg ul{padding-left:1.2em;margin:0 0 1em}
+.s3 .dlg .ph{position:relative;width:12em;height:22.5em}
+.s3 .use{position:absolute;left:1.6em;bottom:1.6em;width:13em;height:2.6em;animation-name:s3use}
+@keyframes s3use{0%,74%{transform:none;background:#101a2e}78%{transform:scale(.94);background:#b8862b}84%,100%{transform:none;background:#101a2e}}
+.s3 .tap{animation-name:s3tap}
+@keyframes s3tap{0%,24%{left:30em;top:30em;opacity:0}30%{opacity:1}38%{left:8em;top:12em;transform:scale(1)}41%{transform:scale(.7)}45%{left:8em;top:12em;transform:scale(1);opacity:1}52%{opacity:0;left:14em;top:31em}64%{opacity:1}74%{left:14em;top:31em;transform:scale(1)}78%{transform:scale(.7)}84%{transform:scale(1);opacity:1}92%,100%{opacity:0;left:14em;top:31em}}
+
+/* ---- scene 4: edit visually ---- */
+.s4 .stage{--dur:11s;--p:#7A4B2A;--a:#E0A458}
+.s4 .ph{left:31em;top:1.6em;transform:scale(1.25);transform-origin:top left}
+.s4 .phero{animation-name:s4sel}
+@keyframes s4sel{0%,14%{outline:.2em solid transparent}20%,58%{outline:.2em solid #3157D5;outline-offset:.2em}64%,100%{outline:.2em solid transparent}}
+.s4 .phero .t1{animation-name:s4t1}.s4 .phero .t2{position:absolute;left:.8em;top:.8em;animation-name:s4t2}
+@keyframes s4t1{0%,38%{opacity:1}44%,100%{opacity:0}}
+@keyframes s4t2{0%,38%{opacity:0}44%,96%{opacity:1}100%{opacity:0}}
+.s4 .pnl .v1{animation-name:s4v1}
+@keyframes s4v1{0%,16%{opacity:0;transform:translateX(-1em)}22%,96%{opacity:1;transform:none}100%{opacity:0}}
+.s4 .in2 .a{position:absolute;left:.6em;animation-name:s4a}
+.s4 .in2 .b{position:absolute;left:.6em;animation-name:s4b;animation-timing-function:steps(17,end)}
+@keyframes s4a{0%,28%{opacity:1}30%,100%{opacity:0}}
+@keyframes s4b{0%,30%{width:0}42%,100%{width:10.5em}}
+.s4 .addbtn{position:absolute;left:1.1em;bottom:1.2em;right:1.1em;height:2.6em;border-radius:.6em;border:1.5px dashed #b8862b;color:#8a641c;font-weight:700;display:grid;place-items:center;font-size:.95em;animation-name:s4add}
+@keyframes s4add{0%,62%{background:#fff}66%{background:#f3ecdc;transform:scale(.96)}70%,100%{background:#fff;transform:none}}
+.s4 .newb{height:0;margin:0 .7em;overflow:hidden;border-radius:.6em;background:#fff;animation-name:s4new;display:flex;align-items:center;gap:.5em;padding:0 .6em}
+.s4 .newb i{width:1em;height:1em;border:.15em solid var(--p);border-radius:.25em;flex:none}
+@keyframes s4new{0%,68%{height:0;margin-top:0;opacity:0}76%,96%{height:4.2em;margin-top:.45em;opacity:1}100%{height:0;opacity:0}}
+.s4 .tap{animation-name:s4tap}
+@keyframes s4tap{0%{left:44em;top:33em;opacity:0}10%{opacity:1}16%{left:42em;top:8.5em;transform:scale(1)}19%{transform:scale(.7)}23%{transform:scale(1)}30%{left:12em;top:9.4em}34%{transform:scale(.8)}40%{transform:scale(1);opacity:1}54%{left:11em;top:31.5em;opacity:1}64%{transform:scale(.7)}68%{transform:scale(1)}80%,100%{opacity:0;left:11em;top:31.5em}}
+
+/* ---- scene 5: theme and menu ---- */
+.s5 .stage{--dur:9s;--p:#3157D5;--a:#F2A93B;animation-name:s5col}
+@keyframes s5col{0%,22%{--p:#3157D5;--a:#F2A93B}30%,56%{--p:#16794A;--a:#FFB020}64%,94%{--p:#B23A48;--a:#F2C14E}100%{--p:#3157D5;--a:#F2A93B}}
+@property --p{syntax:"<color>";inherits:true;initial-value:#3157D5}
+@property --a{syntax:"<color>";inherits:true;initial-value:#F2A93B}
+.s5 .ph{left:32em;top:1.6em;transform:scale(1.25);transform-origin:top left}
+.s5 .sws{display:flex;gap:.3em;margin-bottom:1em}
+.s5 .sws .sw2:nth-child(1){background:linear-gradient(135deg,#3157D5 50%,#F2A93B 50%)}
+.s5 .sws .sw2:nth-child(2){background:linear-gradient(135deg,#16794A 50%,#FFB020 50%)}
+.s5 .sws .sw2:nth-child(3){background:linear-gradient(135deg,#B23A48 50%,#F2C14E 50%)}
+.s5 .sws .sw2:nth-child(4){background:linear-gradient(135deg,#6A3FB5 50%,#FF7A59 50%)}
+.s5 .menu{display:flex;gap:.4em}.s5 .menu span{flex:1;font-size:.8em;border:1px solid #dcdfe7;border-radius:.5em;text-align:center;padding:.4em 0}
+.s5 .menu span:first-child{background:#101a2e;color:#fff;border-color:#101a2e}
+.s5 .font .in2 .f1{animation-name:s5f1}.s5 .font .in2 .f2{position:absolute;left:.6em;animation-name:s5f2;font-family:Georgia,serif}
+@keyframes s5f1{0%,62%{opacity:1}66%,100%{opacity:0}}
+@keyframes s5f2{0%,62%{opacity:0}66%,96%{opacity:1}100%{opacity:0}}
+.s5 .phero b{animation-name:s5hf}
+@keyframes s5hf{0%,62%{font-family:system-ui,sans-serif}66%,96%{font-family:Georgia,serif}100%{font-family:system-ui,sans-serif}}
+.s5 .tap{animation-name:s5tap}
+@keyframes s5tap{0%{left:4em;top:30em;opacity:0}12%{opacity:1}22%{left:4.8em;top:8.6em;transform:scale(1)}25%{transform:scale(.7)}30%{transform:scale(1)}48%{left:9.6em;top:8.6em}52%{transform:scale(.7)}56%{transform:scale(1)}60%{left:11em;top:20.6em}63%{transform:scale(.7)}67%,82%{transform:scale(1);opacity:1;left:11em;top:20.6em}92%,100%{opacity:0;left:11em;top:20.6em}}
+
+/* ---- scene 6: app settings ---- */
+.s6 .stage{--dur:9s}
+.s6 .pnl{width:auto;right:20em}
+.s6 .in2 .typing{animation-timing-function:steps(20,end)}
+.s6 .n1{animation-name:s6n1}@keyframes s6n1{0%,8%{width:0}24%,100%{width:9em}}
+.s6 .n2{animation-name:s6n2}@keyframes s6n2{0%,30%{width:0}50%,100%{width:13em}}
+.s6 .row2{display:flex;gap:.8em}.s6 .row2 .fld2{flex:1}
+.s6 .side{position:absolute;right:0;top:0;bottom:0;width:20em;padding:1.6em;display:flex;flex-direction:column;align-items:center;gap:1em}
+.s6 .icon{width:7em;height:7em;border-radius:1.8em;background:linear-gradient(135deg,#7A4B2A,#E0A458);display:grid;place-items:center;color:#fff;font-size:3.6em;font-weight:800;font-size:1em;animation-name:s6icon}
+.s6 .icon b{font-size:3.6em}
+@keyframes s6icon{0%,52%{transform:scale(0);opacity:0}60%{transform:scale(1.12);opacity:1}66%,96%{transform:scale(1);opacity:1}100%{opacity:0}}
+.s6 .side small{color:#5f6a80;font-size:.85em;text-align:center}
+.s6 .tg2{display:flex;align-items:center;gap:.6em;font-size:.9em;margin-top:.6em}
+.s6 .tg2 i{width:2.6em;height:1.4em;border-radius:1em;background:#dcdfe7;position:relative;animation-name:s6tg}
+.s6 .tg2 i::after{content:"";position:absolute;left:.15em;top:.15em;width:1.1em;height:1.1em;border-radius:50%;background:#fff;animation:inherit;animation-name:s6knob}
+@keyframes s6tg{0%,70%{background:#dcdfe7}76%,100%{background:#17724f}}
+@keyframes s6knob{0%,70%{transform:none}76%,100%{transform:translateX(1.2em)}}
+.s6 .tap{animation-name:s6tap}
+@keyframes s6tap{0%,60%{left:30em;top:33em;opacity:0}66%{opacity:1}72%{left:2.6em;top:29.6em;transform:scale(1)}75%{transform:scale(.7)}80%,88%{transform:scale(1);opacity:1;left:2.6em;top:29.6em}96%,100%{opacity:0;left:2.6em;top:29.6em}}
+
+/* ---- scene 7: preview ---- */
+.s7 .stage{--dur:8s;--p:#7A4B2A;--a:#E0A458}
+.s7 .body{background:rgba(16,26,46,.5)}
+.s7 .dlg{position:absolute;left:50%;top:1.2em;transform:translateX(-50%);width:30em;bottom:1.2em;background:#fff;border-radius:1.2em;padding:1em;display:flex;flex-direction:column;align-items:center;gap:.8em}
+.s7 .note{width:100%;background:#fbf3df;border:1px solid #efd9a3;border-radius:.7em;padding:.55em .8em;font-size:.8em}
+.s7 .note b{display:block}
+.s7 .ph{position:relative;width:11.5em;height:22.5em}
+.s7 .pg2,.s7 .pg1{position:absolute;left:0;right:0;top:2.6em}
+.s7 .pg1{animation-name:s7p1}.s7 .pg2{animation-name:s7p2}
+@keyframes s7p1{0%,38%{opacity:1}44%,92%{opacity:0}100%{opacity:1}}
+@keyframes s7p2{0%,38%{opacity:0}44%,92%{opacity:1}100%{opacity:0}}
+.s7 .ptabs span.t1{animation-name:s7tb1}.s7 .ptabs span.t2{animation-name:s7tb2}
+@keyframes s7tb1{0%,38%{background:var(--p)}44%,92%{background:#d6dae3}100%{background:var(--p)}}
+@keyframes s7tb2{0%,38%{background:#d6dae3}44%,92%{background:var(--p)}100%{background:#d6dae3}}
+.s7 .mn{display:flex;justify-content:space-between;margin:.45em .7em;background:#fff;border-radius:.6em;padding:.6em;font-size:.75em}
+.s7 .mn b{color:var(--p)}
+.s7 .tap{animation-name:s7tap}
+@keyframes s7tap{0%,18%{left:40em;top:33em;opacity:0}26%{opacity:1}34%{left:26.6em;top:31.3em;transform:scale(1)}38%{transform:scale(.7)}42%,70%{transform:scale(1);opacity:1;left:26.6em;top:31.3em}80%,100%{opacity:0;left:26.6em;top:31.3em}}
+
+/* ---- scene 8: build ---- */
+.s8 .stage{--dur:11s}
+.s8 .body{background:rgba(16,26,46,.5)}
+.s8 .dlg{position:absolute;inset:1.2em 7em;background:#fff;border-radius:1.2em;padding:1.4em}
+.s8 .dlg h4{margin:0 0 .8em;font-size:1.4em}
+.s8 .ck{display:flex;align-items:center;gap:.6em;font-size:.95em;margin-bottom:.55em}
+.s8 .ck i{width:1.4em;height:1.4em;border-radius:50%;background:#dcdfe7;display:grid;place-items:center;color:#fff;font-style:normal;font-size:.8em;font-weight:800;flex:none}
+.s8 .ck:nth-child(2) i{animation-name:s8c1}.s8 .ck:nth-child(3) i{animation-name:s8c2}.s8 .ck:nth-child(4) i{animation-name:s8c3}
+@keyframes s8c1{0%,6%{background:#dcdfe7}10%,100%{background:#17724f}}
+@keyframes s8c2{0%,12%{background:#dcdfe7}16%,100%{background:#17724f}}
+@keyframes s8c3{0%,18%{background:#dcdfe7}22%,100%{background:#17724f}}
+.s8 .go{position:relative;left:0;width:12em;height:2.6em;margin-top:1em;animation-name:s8go}
+@keyframes s8go{0%,28%{transform:none}31%{transform:scale(.94);background:#b8862b}35%,100%{transform:none;background:#101a2e}}
+.s8 .pr{margin-top:1.2em;animation-name:s8pr}
+@keyframes s8pr{0%,33%{opacity:0}37%,100%{opacity:1}}
+.s8 .pr .row{display:flex;justify-content:space-between;font-size:.85em;font-weight:700;margin-bottom:.4em}
+.s8 .pb{height:.8em;border-radius:1em;background:#e9ebf0;overflow:hidden}.s8 .pb i{display:block;height:100%;background:linear-gradient(90deg,#b8862b,#e0b050);animation-name:s8pb}
+@keyframes s8pb{0%,36%{width:0}70%,100%{width:100%}}
+.s8 .ok{position:absolute;left:1.4em;right:1.4em;bottom:1.4em;border:1.5px solid #17724f;border-radius:.9em;padding:.9em 1em;display:flex;align-items:center;gap:1em;animation-name:s8ok}
+@keyframes s8ok{0%,70%{opacity:0;transform:translateY(1em)}76%,96%{opacity:1;transform:none}100%{opacity:0}}
+.s8 .ok b{display:block}.s8 .ok small{color:#5f6a80;font-size:.8em}
+.s8 .ok .dl{position:relative;margin-left:auto;width:11em;height:2.4em;font-size:.9em;animation-name:s8dl}
+@keyframes s8dl{0%,84%{transform:none}87%{transform:scale(.93);background:#b8862b}91%,100%{transform:none;background:#101a2e}}
+.s8 .tap{animation-name:s8tap}
+@keyframes s8tap{0%,20%{left:30em;top:34em;opacity:0}24%{opacity:1}29%{left:14em;top:16.3em;transform:scale(1)}31%{transform:scale(.7)}35%{transform:scale(1);opacity:1}42%{opacity:0}76%{left:42em;top:32em;opacity:0}82%{opacity:1;left:42em;top:30.6em}87%{transform:scale(.7)}91%,94%{transform:scale(1);opacity:1;left:42em;top:30.6em}100%{opacity:0;left:42em;top:30.6em}}
+
+/* ---- scene 9: install on the phone ---- */
+.s9 .stage{--dur:12s;background:linear-gradient(160deg,#1b2440,#101a2e)}
+.s9 .ph{left:50%;top:2.4em;margin-left:-6.5em;width:13em;height:31em}
+.s9 .home{position:absolute;inset:0;background:linear-gradient(170deg,#3d4b7a,#1f2747)}
+.s9 .ics{position:absolute;left:1em;right:1em;top:3em;display:grid;grid-template-columns:repeat(4,1fr);gap:1.1em}
+.s9 .ics i{aspect-ratio:1;border-radius:.8em;background:rgba(255,255,255,.18)}
+.s9 .ics i.app{background:linear-gradient(135deg,#7A4B2A,#E0A458);display:grid;place-items:center;color:#fff;font-style:normal;font-weight:800;animation-name:s9app}
+@keyframes s9app{0%,40%{transform:scale(0)}46%{transform:scale(1.2)}50%,62%{transform:scale(1)}64%{transform:scale(.85)}66%,100%{transform:scale(1)}}
+.s9 .sheet{position:absolute;left:0;right:0;bottom:0;background:#fff;border-radius:1.2em 1.2em 0 0;padding:1em;animation-name:s9sheet;font-size:.85em}
+@keyframes s9sheet{0%,8%{transform:translateY(100%)}14%,34%{transform:none}40%,100%{transform:translateY(100%)}}
+.s9 .sheet b{display:block;font-size:1.1em;margin-bottom:.3em}
+.s9 .sheet p{margin:0 0 .8em;color:#5f6a80}
+.s9 .sheet .btn2{position:relative;height:2.4em;width:100%;background:#17724f;animation-name:s9inst}
+@keyframes s9inst{0%,26%{transform:none}29%{transform:scale(.94)}32%,100%{transform:none}}
+.s9 .ntf{position:absolute;left:.6em;right:.6em;top:.6em;background:#fff;border-radius:.8em;padding:.6em .8em;font-size:.75em;animation-name:s9ntf}
+@keyframes s9ntf{0%{transform:translateY(-130%)}4%,10%{transform:none}14%,100%{transform:translateY(-130%)}}
+.s9 .splash{position:absolute;inset:0;background:#7A4B2A;display:grid;place-items:center;animation-name:s9spl}
+.s9 .splash i{width:4.5em;height:4.5em;border-radius:1.1em;background:linear-gradient(135deg,#7A4B2A,#E0A458);box-shadow:0 0 0 .3em rgba(255,255,255,.15)}
+@keyframes s9spl{0%,65%{opacity:0;transform:scale(.2)}69%,76%{opacity:1;transform:none}80%,100%{opacity:0}}
+.s9 .open{position:absolute;inset:0;background:#f6f7fb;animation-name:s9open;--p:#7A4B2A;--a:#E0A458}
+@keyframes s9open{0%,76%{opacity:0}80%,96%{opacity:1}100%{opacity:0}}
+.s9 .tap{animation-name:s9tap}
+@keyframes s9tap{0%,18%{left:28em;top:33em;opacity:0}24%{opacity:1;left:28em;top:31.4em}29%{transform:scale(.7)}32%{transform:scale(1);opacity:1}38%{opacity:0}52%{opacity:0;left:24.3em;top:9.5em}58%{opacity:1}63%{transform:scale(1)}65%{transform:scale(.7)}67%{transform:scale(1);opacity:1}72%,100%{opacity:0;left:24.3em;top:9.5em}}
+
+/* ---- scene 10: update and versions ---- */
+.s10 .stage{--dur:9s}
+.s10 .pnl{width:26em}
+.s10 .vc{position:relative;height:2.1em;overflow:hidden}
+.s10 .vc span{position:absolute;left:.6em;top:.4em;animation-name:s10a}.s10 .vc span+span{animation-name:s10b}
+@keyframes s10a{0%,40%{transform:none;opacity:1}48%,100%{transform:translateY(-1.6em);opacity:0}}
+@keyframes s10b{0%,40%{transform:translateY(1.6em);opacity:0}48%,96%{transform:none;opacity:1}100%{opacity:0}}
+.s10 .ver{position:absolute;left:28em;right:1.6em;top:1.6em}
+.s10 .ver h5{margin:0 0 .7em;font-size:1.05em}
+.s10 .vr{background:#fff;border:1px solid #e1e3ea;border-radius:.7em;padding:.55em .8em;margin-bottom:.5em;font-size:.85em;display:flex;justify-content:space-between;align-items:center}
+.s10 .vr small{color:#5f6a80}
+.s10 .vr.new{animation-name:s10new}
+@keyframes s10new{0%,52%{opacity:0;transform:translateY(-1em);height:0;padding:0 .8em;margin:0;border-width:0}60%,96%{opacity:1;transform:none;height:2.6em;padding:.55em .8em;margin-bottom:.5em;border-width:1px}100%{opacity:0}}
+.s10 .tg{font-size:.75em;font-weight:700;border-radius:1em;padding:.1em .6em}
+.s10 .tg.ok{background:#e3f3ec;color:#17724f}.s10 .tg.old{background:#eef0f4;color:#5f6a80;animation-name:s10old}
+@keyframes s10old{0%,58%{background:#e3f3ec;color:#17724f}64%,100%{background:#eef0f4;color:#5f6a80}}
+.s10 .tap{animation-name:s10tap}
+@keyframes s10tap{0%,22%{left:16em;top:33em;opacity:0}28%{opacity:1}34%{left:12em;top:14.6em;transform:scale(1)}37%{transform:scale(.7)}41%{transform:scale(1);opacity:1}48%,100%{opacity:0;left:12em;top:14.6em}}
+
+/* ---- scene 11: share ---- */
+.s11 .stage{--dur:11s}
+.s11 .pnl{width:28em}
+.s11 .n1{animation-name:s11t;animation-timing-function:steps(18,end)}
+@keyframes s11t{0%,6%{width:0}22%,100%{width:10.6em}}
+.s11 .person{display:flex;align-items:center;gap:.6em;background:#f6f7fb;border-radius:.7em;padding:.5em .7em;font-size:.85em;margin-top:.6em;animation-name:s11p}
+.s11 .person i{width:1.8em;height:1.8em;border-radius:50%;background:#3157D5;flex:none}
+@keyframes s11p{0%,28%{opacity:0;transform:translateY(.6em)}34%,96%{opacity:1;transform:none}100%{opacity:0}}
+.s11 .add{position:relative;display:inline-grid;width:5em;height:2.1em;font-size:.85em;margin-top:.5em;animation-name:s11add}
+@keyframes s11add{0%,23%{transform:none}25%{transform:scale(.92);background:#b8862b}28%,100%{transform:none;background:#101a2e}}
+.s11 .com{position:absolute;left:30em;right:1.6em;top:1.6em;bottom:1.6em;background:#fff;border:1px solid #e1e3ea;border-radius:1em;padding:1.2em}
+.s11 .com h5{margin:0 0 .5em;font-size:1.05em}
+.s11 .com p{margin:0 0 .8em;font-size:.8em;color:#5f6a80}
+.s11 .share{position:relative;width:100%;height:2.4em;font-size:.9em;animation-name:s11sh}
+@keyframes s11sh{0%,52%{transform:none}55%{transform:scale(.94);background:#b8862b}58%,100%{transform:none;background:#101a2e}}
+.s11 .live{margin-top:1em;display:flex;align-items:center;gap:.5em;font-size:.85em;font-weight:700;color:#17724f;animation-name:s11live}
+@keyframes s11live{0%,58%{opacity:0}64%,96%{opacity:1}100%{opacity:0}}
+.s11 .ppl{display:flex;margin-top:1em}
+.s11 .ppl i{width:2.4em;height:2.4em;border-radius:50%;border:.2em solid #fff;margin-left:-.5em;animation-name:s11pp}
+.s11 .ppl i:first-child{margin-left:0;background:#e4572e}.s11 .ppl i:nth-child(2){background:#16794a;animation-name:s11pp2}.s11 .ppl i:nth-child(3){background:#6a3fb5;animation-name:s11pp3}
+@keyframes s11pp{0%,64%{transform:scale(0)}70%,96%{transform:scale(1)}100%{transform:scale(0)}}
+@keyframes s11pp2{0%,70%{transform:scale(0)}76%,96%{transform:scale(1)}100%{transform:scale(0)}}
+@keyframes s11pp3{0%,76%{transform:scale(0)}82%,96%{transform:scale(1)}100%{transform:scale(0)}}
+.s11 .tap{animation-name:s11tap}
+@keyframes s11tap{0%,14%{left:14em;top:33em;opacity:0}18%{opacity:1}23%{left:3.6em;top:12.6em;transform:scale(1)}25%{transform:scale(.7)}28%{transform:scale(1);opacity:1}40%{left:42em;top:12em}50%{left:41em;top:15.3em}55%{transform:scale(.7)}58%,66%{transform:scale(1);opacity:1;left:41em;top:15.3em}74%,100%{opacity:0;left:41em;top:15.3em}}
+
+/* ---- scene 12: AI ---- */
+.s12 .stage{--dur:12s;--p:#7A4B2A;--a:#E0A458}
+.s12 .pnl{width:30em;display:flex;flex-direction:column;gap:.6em}
+.s12 .msg{max-width:85%;padding:.6em .8em;border-radius:.8em;font-size:.85em}
+.s12 .me{align-self:flex-end;background:#101a2e;color:#fff;animation-name:s12me}
+@keyframes s12me{0%,6%{opacity:0;transform:translateY(.6em)}12%,96%{opacity:1;transform:none}100%{opacity:0}}
+.s12 .dots{align-self:flex-start;background:#f1f2f6;border-radius:.8em;padding:.6em .8em;display:flex;gap:.3em;animation-name:s12dots}
+.s12 .dots i{width:.5em;height:.5em;border-radius:50%;background:#8a93a8}
+@keyframes s12dots{0%,14%{opacity:0;height:0;padding:0 .8em}18%,30%{opacity:1;height:1.7em;padding:.6em .8em}34%,100%{opacity:0;height:0;padding:0 .8em}}
+.s12 .ai{align-self:flex-start;background:#f1f2f6;animation-name:s12ai}
+@keyframes s12ai{0%,32%{opacity:0;transform:translateY(.6em)}38%,96%{opacity:1;transform:none}100%{opacity:0}}
+.s12 .prop{border:1.5px solid #b8862b;border-radius:.8em;padding:.7em .9em;font-size:.8em;animation-name:s12prop}
+@keyframes s12prop{0%,40%{opacity:0;transform:translateY(.6em)}46%,96%{opacity:1;transform:none}100%{opacity:0}}
+.s12 .prop b{display:block;margin-bottom:.3em}
+.s12 .prop ul{margin:0 0 .6em;padding-left:1.2em}
+.s12 .prop .row{display:flex;gap:.5em}
+.s12 .prop .row span{border:1px solid #dcdfe7;border-radius:.5em;padding:.25em .6em;font-weight:700}
+.s12 .prop .row span.ap{background:#101a2e;color:#fff;border-color:#101a2e;animation-name:s12ap}
+@keyframes s12ap{0%,68%{transform:none}71%{transform:scale(.92);background:#b8862b}74%,100%{transform:none;background:#101a2e}}
+.s12 .ph{left:35em;top:1.6em;transform:scale(1.2);transform-origin:top left}
+.s12 .newp{animation-name:s12newp}
+@keyframes s12newp{0%,72%{opacity:0;height:0;margin:0 .7em}78%,96%{opacity:1;height:4em;margin:.45em .7em}100%{opacity:0;height:0}}
+.s12 .ptabs span.t4{animation-name:s12t4}
+@keyframes s12t4{0%,72%{transform:scale(0);width:0}78%,96%{transform:scale(1);width:1.3em}100%{transform:scale(0);width:0}}
+.s12 .tap{animation-name:s12tap}
+@keyframes s12tap{0%,56%{left:20em;top:33em;opacity:0}62%{opacity:1}68%{left:11.6em;top:20.8em;transform:scale(1)}71%{transform:scale(.7)}74%,80%{transform:scale(1);opacity:1;left:11.6em;top:20.8em}88%,100%{opacity:0;left:11.6em;top:20.8em}}
+
+/* ---------- live previews ---------- */
+.live{background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:22px;display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:26px;align-items:center}
+.live h3{margin:0 0 6px;font-size:22px;letter-spacing:-.02em}
+.live p{margin:0 0 14px;color:var(--muted);font-size:15.5px}
+.tchips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
+.tchips button{border:1px solid var(--line);background:var(--bg);color:var(--text);border-radius:999px;padding:6px 12px;font:500 14px var(--font);cursor:pointer}
+.tchips button.on{background:var(--btn);color:var(--btn-text);border-color:transparent}
+.tinfo b{font-size:18px}.tinfo p{margin:4px 0 10px}
+.tinfo ul{margin:0 0 14px;padding:0;list-style:none;display:flex;flex-wrap:wrap;gap:6px}.tinfo li{font-size:13px;background:var(--surface-2);border-radius:999px;padding:2px 9px;color:var(--muted)}
+.lphone{width:300px;max-width:100%;aspect-ratio:9/18.5;border-radius:36px;background:#0d1220;padding:10px;box-shadow:0 20px 50px -18px rgba(0,0,0,.5);margin:0 auto}
+.lphone iframe{width:100%;height:100%;border:0;border-radius:27px;background:#fff;display:block}
+.live .hint{font-size:13.5px;color:var(--muted);margin:10px 0 0;text-align:center}
+
+/* ---------- FAQ ---------- */
+.gfaq details{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:10px}
+.gfaq summary{font-weight:700;cursor:pointer;list-style:none;display:flex;justify-content:space-between;gap:12px}
+.gfaq summary::after{content:"+";font-weight:700;color:var(--accent);font-size:20px;line-height:1}
+.gfaq details[open] summary::after{content:"−"}
+.gfaq p{margin:10px 0 0;color:var(--muted)}
+.endcta{margin-top:40px;background:var(--navy);color:#fff;border-radius:22px;padding:34px;display:flex;flex-wrap:wrap;align-items:center;gap:20px;justify-content:space-between}
+.endcta h2{margin:0;font-size:clamp(24px,3vw,34px);letter-spacing:-.03em}
+.endcta p{margin:6px 0 0;color:#c6cde0}
+.endcta .btn{background:var(--gold);color:#1a1405;border-color:transparent}
+.endcta .btn.ghost2{background:transparent;color:#fff;border-color:rgba(255,255,255,.35)}
+
+@media (max-width:1060px){.guide{grid-template-columns:minmax(0,1fr)}.gnav{display:none}.mbar{display:block}.step{grid-template-columns:minmax(0,1fr);gap:22px}.figwrap{position:static}.overview{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:820px){.g-hero{grid-template-columns:minmax(0,1fr);padding-top:32px;gap:28px}.live{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:520px){.overview{grid-template-columns:minmax(0,1fr)}.g-hero .hero-actions .btn,.snav .btn{flex:1 1 100%}.step{padding:34px 0}.endcta{padding:24px}}
+</style>
+</head>
+<body>
+<a class="skip" href="#steps">Skip to the steps</a>
+<header class="site-head" id="top">
+  <div class="wrap">
+    <a class="brand" href="/" aria-label="instApped home"><img class="logo" src="/assets/instapped-icon-96.png" alt="" aria-hidden="true">instApped</a>
+    <nav class="site-nav" aria-label="Main">
+      <a href="/#how-it-works">How it works</a>
+      <a href="/builder/guide/" aria-current="page">Builder guide</a>
+      <a href="/community/">Community</a>
+      <a class="btn primary small" href="/builder/">Open the builder</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <section class="wrap g-hero" aria-labelledby="g-title">
+    <div>
+      <span class="kicker">Builder guide</span>
+      <h1 id="g-title">Create an app, step by step.</h1>
+      <p class="lead">This guide walks you through the instApped builder: start from a template or a description, change anything you like, try it on a phone and build a test APK you can install. No coding needed.</p>
+      <div class="hero-actions"><a class="btn primary" href="#step-1">Start the guide</a><a class="btn" href="/builder/">Open the builder</a></div>
+      <div class="g-meta">
+        <span><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>About 15 minutes for your first app</span>
+        <span><svg viewBox="0 0 24 24"><path d="M5 12l5 5L20 7"/></svg>Free to start</span>
+        <span><svg viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="2"/></svg>Works on a phone or a computer</span>
+      </div>
+    </div>
+    <div class="scene s4" aria-hidden="true"><div class="mock"><div class="stage">
+          <div class="body" style="top:0">
+            <div class="pnl"><div class="v1"><h5>Hero banner</h5>
+              <div class="fld2"><label>Title</label><div class="in2"><span class="a">Fresh every morning</span><span class="typing b">Fresh bread daily</span></div></div>
+              <div class="fld2"><label>Subtitle</label><div class="in2">Coffee and pastries</div></div>
+              <div class="fld2"><label>Button opens</label><div class="in2">Another page · Menu</div></div></div>
+              <div class="addbtn">+ Add block: To-do list</div></div>
+            <div class="ph"><div class="scr"><div class="pbar">Harbor Café</div><div class="phero"><b class="t1">Fresh every morning</b><b class="t2">Fresh bread daily</b><small style="margin-top:1.4em">Coffee and pastries</small></div><div class="prow"><i></i><div class="ln"></div></div><div class="newb"><i></i><div class="ln" style="flex:1"></div></div><div class="prow"><i></i><div class="ln"></div></div><div class="ptabs"><span class="on"></span><span></span><span></span><span></span></div></div></div>
+          </div><span class="tap"></span>
+        </div></div></div>
+  </section>
+
+  <div class="wrap">
+    <ol class="overview" aria-label="Steps in this guide">
+      <li><a href="#step-1"><b>1</b><span>Open the builder<small>On any browser</small></span></a></li>
+      <li><a href="#step-2"><b>2</b><span>Pick how to start<small>Template, blank or AI</small></span></a></li>
+      <li><a href="#step-3"><b>3</b><span>Choose a template<small>Preview before you pick</small></span></a></li>
+      <li><a href="#step-4"><b>4</b><span>Edit your screens<small>Tap, type, add</small></span></a></li>
+      <li><a href="#step-5"><b>5</b><span>Colours and menu<small>Make it yours</small></span></a></li>
+      <li><a href="#step-6"><b>6</b><span>App details<small>Name, icon, offline</small></span></a></li>
+      <li><a href="#step-7"><b>7</b><span>Preview it<small>Try every button</small></span></a></li>
+      <li><a href="#step-8"><b>8</b><span>Build a test APK<small>A few minutes</small></span></a></li>
+      <li><a href="#step-9"><b>9</b><span>Install on your phone<small>Try the real app</small></span></a></li>
+      <li><a href="#step-10"><b>10</b><span>Update and rebuild<small>Versions kept for you</small></span></a></li>
+      <li><a href="#step-11"><b>11</b><span>Share and get testers<small>People and Community</small></span></a></li>
+      <li><a href="#extra-ai"><b>+</b><span>Extras<small>AI, export, Google Play</small></span></a></li>
+    </ol>
+  </div>
+
+  <div class="mbar" id="mbar"><div class="wrap"><label class="sr" for="mstep" style="position:absolute;left:-999px">Jump to a step</label><select id="mstep" aria-label="Jump to a step"></select></div><span class="mprog"><i id="mprog"></i></span></div>
+
+  <div class="wrap guide">
+    <nav class="gnav" aria-label="Guide steps">
+      <p>Steps</p>
+      <ol id="gnavList">
+        <li><a href="#step-1"><b>1</b>Open the builder</a></li>
+        <li><a href="#step-2"><b>2</b>Pick how to start</a></li>
+        <li><a href="#step-3"><b>3</b>Choose a template</a></li>
+        <li><a href="#step-4"><b>4</b>Edit your screens</a></li>
+        <li><a href="#step-5"><b>5</b>Colours and menu</a></li>
+        <li><a href="#step-6"><b>6</b>App details</a></li>
+        <li><a href="#step-7"><b>7</b>Preview it</a></li>
+        <li><a href="#step-8"><b>8</b>Build a test APK</a></li>
+        <li><a href="#step-9"><b>9</b>Install on your phone</a></li>
+        <li><a href="#step-10"><b>10</b>Update and rebuild</a></li>
+        <li><a href="#step-11"><b>11</b>Share and get testers</a></li>
+      </ol>
+      <div class="grp">Extras</div>
+      <ol>
+        <li><a href="#extra-ai"><b>AI</b>Build with AI</a></li>
+        <li><a href="#extra-export"><b>↧</b>Export and import</a></li>
+        <li><a href="#extra-play"><b>▶</b>Publish on Google Play</a></li>
+        <li><a href="#help"><b>?</b>Questions</a></li>
+      </ol>
+      <div class="bar"><i id="gbar"></i></div>
+    </nav>
+
+    <div id="steps">
+      <!-- 1 -->
+      <section class="step" id="step-1" data-step="1" data-title="Open the builder" aria-labelledby="h1x">
+        <div>
+          <span class="snum"><i>1</i>Step 1 of 11</span>
+          <h2 id="h1x">Open the builder</h2>
+          <p class="intro">The builder runs in your browser, so there's nothing to install.</p>
+          <ol class="do">
+            <li>Go to <a href="/builder/">instapped.com/builder</a> on your phone or computer.</li>
+            <li>Already using instApped? Tap <span class="ui">Create an App</span> in the instApped menu and it opens the builder for you.</li>
+            <li>To save your projects online, tap <span class="ui">Sign in</span> and use your instApped Community account. If you don't have one yet, <a href="/community/">create one on Community</a> first.</li>
+          </ol>
+          <div class="tip"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v4M12 16h.01"/></svg><span>You can also start without signing in. Your work is then saved in that browser only, and you can move it to your account later with <span class="ui">Save to account</span>.</span></div>
+          <div class="snav"><a class="btn primary" href="#step-2">Next: pick how to start</a><a class="btn" href="/builder/">Open the builder</a></div>
+        </div>
+        <div class="figwrap"><div class="scene s1" aria-hidden="true"><div class="mock"><div class="stage">
+          <div class="bbar"><i></i><i></i><i></i><div class="url"><span class="typing">instapped.com/builder</span></div></div>
+          <div class="body"><div class="pg"><h3 class="ttl">Create an app</h3><p>Pick how you want to start.</p>
+            <div class="c3"><div><i></i><b>Template</b><div class="ln"></div><div class="ln" style="width:70%"></div></div><div><i></i><b>Blank</b><div class="ln"></div><div class="ln" style="width:60%"></div></div><div><i></i><b>Describe it</b><div class="ln"></div><div class="ln" style="width:75%"></div></div></div>
+          </div></div><span class="tap"></span>
+        </div></div></div><p class="cap">The builder's start screen.</p></div>
+      </section>
+
+      <!-- 2 -->
+      <section class="step" id="step-2" data-step="2" data-title="Pick how to start" aria-labelledby="h2x">
+        <div>
+          <span class="snum"><i>2</i>Step 2 of 11</span>
+          <h2 id="h2x">Pick how you want to start</h2>
+          <p class="intro">There are three ways in. You can change everything afterwards, whichever you choose.</p>
+          <ol class="do">
+            <li><b>Start from a template</b> if your app is like a shop, a planner, a course, a club, a budget, an event or a game. This is the quickest way, and it needs no AI.</li>
+            <li><b>Start blank</b> if you'd rather build every page yourself.</li>
+            <li><b>Describe it to AI</b> if you want a first version made from a few sentences. This uses your own OpenAI or Anthropic key; see <a href="#extra-ai">Build with AI</a>.</li>
+          </ol>
+          <div class="tip"><svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0 0 12 3z"/></svg><span>Not sure? Pick a template that's close to your idea. Changing a ready app is easier than starting from nothing.</span></div>
+          <div class="snav"><a class="btn primary" href="#step-3">Next: choose a template</a></div>
+        </div>
+        <div class="figwrap"><div class="scene s2" aria-hidden="true"><div class="mock"><div class="stage">
+          <div class="c3">
+            <div class="opt o1"><i>▦</i><b>Template</b><small>Ready-made apps for shops, events, classes, games and more.</small><em>Quickest</em></div>
+            <div class="opt o2"><i>+</i><b>Blank</b><small>One empty page. Add pages and blocks yourself.</small></div>
+            <div class="opt o3"><i>✦</i><b>Describe it</b><small>Say what the app should do, then refine it in a chat.</small></div>
+          </div><span class="tap"></span>
+        </div></div></div><p class="cap">Three ways to start.</p></div>
+      </section>
+
+      <!-- 3 -->
+      <section class="step" id="step-3" data-step="3" data-title="Choose a template" aria-labelledby="h3x">
+        <div>
+          <span class="snum"><i>3</i>Step 3 of 11</span>
+          <h2 id="h3x">Choose a template</h2>
+          <p class="intro">Each template is a working app with pages, a menu, colours and sample content.</p>
+          <ol class="do">
+            <li>Type what your app is about in the search box, like <i>menu</i>, <i>booking</i> or <i>quiz</i>, or tap a category.</li>
+            <li>Tap a template to see what it can do and try it on the phone preview.</li>
+            <li>Type your app's name, then tap <span class="ui">Use this template</span>. It opens in the editor as a private draft.</li>
+          </ol>
+          <div class="snav"><a class="btn primary" href="#step-4">Next: edit your screens</a><a class="btn" href="#try-templates">Try the templates here</a></div>
+        </div>
+        <div class="figwrap"><div class="scene s3" aria-hidden="true"><div class="mock"><div class="stage">
+          <div class="body" style="top:0">
+            <div class="srch"><span class="typing">café</span></div>
+            <div class="chips"><span>All</span><span>Business</span><span>Education</span><span>Games</span></div>
+            <div class="tg"><div class="tc"><div class="sw"></div><b>Café and shop</b><div class="ln"></div><div class="ln" style="width:60%"></div></div><div class="tc"><div class="sw"></div><b>Daily planner</b><div class="ln"></div><div class="ln" style="width:70%"></div></div><div class="tc"><div class="sw"></div><b>Study course</b><div class="ln"></div><div class="ln" style="width:50%"></div></div><div class="tc"><div class="sw"></div><b>Mini games</b><div class="ln"></div><div class="ln" style="width:65%"></div></div></div>
+            <div class="dlg"><div><h4 class="ttl">Café and shop</h4><p>A menu with prices, opening hours and an order form.</p><ul><li>Menu with prices</li><li>Order form</li><li>Contact and map</li></ul><span class="btn2 use">Use this template</span></div>
+              <div class="ph"><div class="scr"><div class="pbar">Harbor Café</div><div class="phero"><b>Fresh every morning</b><small>Coffee and pastries</small></div><div class="prow"><i></i><div class="ln"></div></div><div class="prow"><i></i><div class="ln"></div></div><div class="ptabs"><span class="on"></span><span></span><span></span><span></span></div></div></div></div>
+          </div><span class="tap"></span>
+        </div></div></div><p class="cap">Search, preview, then use the template.</p></div>
+      </section>
+
+      <!-- live templates -->
+      <section class="step wide" id="try-templates" aria-labelledby="hlive" data-title="Try the templates">
+        <div class="live">
+          <div>
+            <span class="kicker">Live preview</span>
+            <h3 id="hlive">Try the templates right here</h3>
+            <p>These are the real templates, running just like they will in your app. Tap around: the menus, buttons, quizzes and to-do lists all work.</p>
+            <div class="tchips" id="tchips" role="tablist" aria-label="Templates"></div>
+            <div class="tinfo" id="tinfo" aria-live="polite"></div>
+            <a class="btn primary" id="tuse" href="/builder/#/new/templates">Start with this template</a>
+          </div>
+          <div><div class="lphone"><iframe id="lframe" title="Template preview" sandbox="allow-scripts"></iframe></div><p class="hint">This preview runs in your browser. Nothing you add here is saved.</p></div>
+        </div>
+      </section>
+
+      <!-- 4 -->
+      <section class="step" id="step-4" data-step="4" data-title="Edit your screens" aria-labelledby="h4x">
+        <div>
+          <span class="snum"><i>4</i>Step 4 of 11</span>
+          <h2 id="h4x">Edit your screens</h2>
+          <p class="intro">Your app is made of pages, and each page is made of blocks, like a banner, a list or a form.</p>
+          <ol class="do">
+            <li><b>Change a block:</b> tap it on the phone. Its settings open in the panel, and the phone updates as you type.</li>
+            <li><b>Add a block:</b> open <span class="ui">Add</span> and tap one, like <i>To-do list</i>, <i>Form</i>, <i>Gallery</i> or <i>Quiz</i>. It goes after the block you selected.</li>
+            <li><b>Move or remove blocks:</b> open <span class="ui">Pages</span> and use the arrows, <span class="ui">Duplicate</span> or the bin next to each block.</li>
+            <li><b>Add a page:</b> in <span class="ui">Pages</span>, tap <span class="ui">Add page</span>, then give it a title and an icon.</li>
+            <li><b>Make a button open something:</b> in a button's settings, choose what it opens: another page, a website, a call, WhatsApp, an email or a map.</li>
+          </ol>
+          <div class="tip"><svg viewBox="0 0 24 24"><path d="M9 14L4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3"/></svg><span>Made a mistake? Tap <span class="ui">Undo</span> at the top, or press Ctrl+Z. Your changes save by themselves; watch for <i>Saved to your account</i> next to the project name.</span></div>
+          <div class="snav"><a class="btn primary" href="#step-5">Next: colours and menu</a></div>
+        </div>
+        <div class="figwrap"><div class="scene s4" aria-hidden="true"><div class="mock"><div class="stage">
+          <div class="body" style="top:0">
+            <div class="pnl"><div class="v1"><h5>Hero banner</h5>
+              <div class="fld2"><label>Title</label><div class="in2"><span class="a">Fresh every morning</span><span class="typing b">Fresh bread daily</span></div></div>
+              <div class="fld2"><label>Subtitle</label><div class="in2">Coffee and pastries</div></div>
+              <div class="fld2"><label>Button opens</label><div class="in2">Another page · Menu</div></div></div>
+              <div class="addbtn">+ Add block: To-do list</div></div>
+            <div class="ph"><div class="scr"><div class="pbar">Harbor Café</div><div class="phero"><b class="t1">Fresh every morning</b><b class="t2">Fresh bread daily</b><small style="margin-top:1.4em">Coffee and pastries</small></div><div class="prow"><i></i><div class="ln"></div></div><div class="newb"><i></i><div class="ln" style="flex:1"></div></div><div class="prow"><i></i><div class="ln"></div></div><div class="ptabs"><span class="on"></span><span></span><span></span><span></span></div></div></div>
+          </div><span class="tap"></span>
+        </div></div></div><p class="cap">Tap a block on the phone, change it in the panel.</p></div>
+      </section>
+
+      <!-- 5 -->
+      <section class="step" id="step-5" data-step="5" data-title="Colours and menu" aria-labelledby="h5x">
+        <div>
+          <span class="snum"><i>5</i>Step 5 of 11</span>
+          <h2 id="h5x">Choose colours, fonts and the menu</h2>
+          <p class="intro">These settings change the whole app at once.</p>
+          <ol class="do">
+            <li>Open <span class="ui">Theme</span> and tap a quick palette, or pick each colour yourself.</li>
+            <li>Choose fonts for text and headings, and how round the corners are.</li>
+            <li>Open <span class="ui">Menu</span> to choose tabs at the bottom (up to 5 pages), a side menu, or no menu. Tick the pages that should appear in it.</li>
+          </ol>
+          <div class="tip"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v4M12 16h.01"/></svg><span>Fonts use what the phone already has, so your app opens fast and works without internet.</span></div>
+          <div class="snav"><a class="btn primary" href="#step-6">Next: app details</a></div>
+        </div>
+        <div class="figwrap"><div class="scene s5" aria-hidden="true"><div class="mock"><div class="stage">
+          <div class="body" style="top:0">
+            <div class="pnl"><h5>Theme</h5><div class="fld2"><label>Quick palettes</label><div class="sws"><span class="sw2"></span><span class="sw2"></span><span class="sw2"></span><span class="sw2"></span></div></div>
+              <div class="fld2 font"><label>Headings</label><div class="in2"><span class="f1">Clean (phone default)</span><span class="f2">Classic serif</span></div></div>
+              <div class="fld2"><label>Menu style</label><div class="menu"><span>Tabs</span><span>Side menu</span><span>None</span></div></div></div>
+            <div class="ph"><div class="scr"><div class="pbar">Harbor Café</div><div class="phero"><b>Fresh every morning</b><small>Coffee and pastries</small></div><div class="prow"><i></i><div class="ln"></div></div><div class="prow"><i></i><div class="ln"></div></div><div class="ptabs"><span class="on"></span><span></span><span></span><span></span></div></div></div>
+          </div><span class="tap"></span>
+        </div></div></div><p class="cap">Palettes and fonts update every page.</p></div>
+      </section>
+
+      <!-- 6 -->
+      <section class="step" id="step-6" data-step="6" data-title="App details" aria-labelledby="h6x">
+        <div>
+          <span class="snum"><i>6</i>Step 6 of 11</span>
+          <h2 id="h6x">Set your app's details</h2>
+          <p class="intro">Open <span class="ui">App</span> to set what Android shows for your app.</p>
+          <ol class="do">
+            <li><b>App name:</b> the name under the icon on the phone.</li>
+            <li><b>Package name:</b> your app's permanent ID, like <i>com.yourbusiness.app</i>. Choose it carefully, because it can't change after you publish.</li>
+            <li><b>Icon:</b> upload a square picture. If you don't, the builder makes one from your app's first letter and colours.</li>
+            <li><b>Splash screen, screen direction and offline:</b> keep <span class="ui">Works offline</span> on, so the app opens without internet.</li>
+          </ol>
+          <div class="tip warn"><svg viewBox="0 0 24 24"><path d="M12 3l9 16H3zM12 10v4M12 17h.01"/></svg><span>Using your own colours for the status bar and splash, or a splash picture, needs instApped Pro. Free builds use the standard dark colour and your icon.</span></div>
+          <div class="snav"><a class="btn primary" href="#step-7">Next: preview it</a></div>
+        </div>
+        <div class="figwrap"><div class="scene s6" aria-hidden="true"><div class="mock"><div class="stage">
+          <div class="body" style="top:0">
+            <div class="pnl"><h5>App settings</h5>
+              <div class="fld2"><label>App name on the phone</label><div class="in2"><span class="typing n1">Harbor Café</span></div></div>
+              <div class="fld2"><label>Package name</label><div class="in2"><span class="typing n2">com.harborcafe.app</span></div></div>
+              <div class="row2"><div class="fld2"><label>Version name</label><div class="in2">1.0.0</div></div><div class="fld2"><label>Version code</label><div class="in2">1</div></div></div>
+              <div class="tg2"><i></i>Works offline (recommended)</div></div>
+            <div class="side"><div class="icon"><b>H</b></div><small>An icon is made for you when you don't upload one.</small></div>
+          </div><span class="tap"></span>
+        </div></div></div><p class="cap">Name, package, version, icon and offline.</p></div>
+      </section>
+
+      <!-- 7 -->
+      <section class="step" id="step-7" data-step="7" data-title="Preview it" aria-labelledby="h7x">
+        <div>
+          <span class="snum"><i>7</i>Step 7 of 11</span>
+          <h2 id="h7x">Preview your app</h2>
+          <p class="intro">The phone in the editor is for editing, so its buttons don't act. To use the app for real, preview it.</p>
+          <ol class="do">
+            <li>Tap <span class="ui">Preview</span> at the top, or <span class="ui">Try it</span> above the phone.</li>
+            <li>Tap through every page, button, form and list, just like your users will.</li>
+            <li>Close the preview, fix anything you noticed, and preview again.</li>
+          </ol>
+          <div class="tip"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v4M12 16h.01"/></svg><span>A preview is not an APK. It runs in your browser so you can check things quickly. Anything you type into it isn't saved.</span></div>
+          <div class="snav"><a class="btn primary" href="#step-8">Next: build a test APK</a></div>
+        </div>
+        <div class="figwrap"><div class="scene s7" aria-hidden="true"><div class="mock"><div class="stage">
+          <div class="body" style="top:0"><div class="dlg"><div class="note"><b>This is a preview, not an APK.</b>To install the app on a phone, build an APK.</div>
+            <div class="ph"><div class="scr"><div class="pbar">Harbor Café</div>
+              <div class="pg1"><div class="phero"><b>Fresh every morning</b><small>Coffee and pastries</small></div><div class="prow"><i></i><div class="ln"></div></div></div>
+              <div class="pg2"><div class="mn"><span>Espresso</span><b>₱110</b></div><div class="mn"><span>Flat white</span><b>₱160</b></div><div class="mn"><span>Cinnamon roll</span><b>₱120</b></div></div>
+              <div class="ptabs"><span class="t1"></span><span class="t2"></span><span></span><span></span></div></div></div></div></div>
+          <span class="tap"></span>
+        </div></div></div><p class="cap">Every tab and button works in the preview.</p></div>
+      </section>
+
+      <!-- 8 -->
+      <section class="step" id="step-8" data-step="8" data-title="Build a test APK" aria-labelledby="h8x">
+        <div>
+          <span class="snum"><i>8</i>Step 8 of 11</span>
+          <h2 id="h8x">Build a test APK</h2>
+          <p class="intro">An APK is the app file you install on Android phones. Building one takes a few minutes.</p>
+          <ol class="do">
+            <li>Tap <span class="ui">Build APK</span> at the top. The builder checks your app first.</li>
+            <li>Anything marked in red must be fixed before building. Tap <span class="ui">Fix</span> next to it and the builder takes you to the right setting. Yellow items are only suggestions.</li>
+            <li>Tap <span class="ui">Build test APK</span> and watch the progress. You can keep editing while it builds.</li>
+            <li>When it says <i>Test APK ready</i>, tap <span class="ui">Download test APK</span>.</li>
+          </ol>
+          <div class="tip"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v4M12 16h.01"/></svg><span>The free plan includes up to 5 builds a day, and free apps show a small "made with instApped" mark. A license key from instApped's Plans removes both.</span></div>
+          <div class="snav"><a class="btn primary" href="#step-9">Next: install it</a></div>
+        </div>
+        <div class="figwrap"><div class="scene s8" aria-hidden="true"><div class="mock"><div class="stage">
+          <div class="body" style="top:0"><div class="dlg"><h4 class="ttl">Build your app</h4>
+            <div><div class="ck"><i>✓</i>App name and package look right</div><div class="ck"><i>✓</i>Every link goes somewhere</div><div class="ck"><i>✓</i>Version code is ready</div></div>
+            <span class="btn2 go">Build test APK</span>
+            <div class="pr"><div class="row"><span>Building your Android app</span><span>…</span></div><div class="pb"><i></i></div></div>
+            <div class="ok"><div><b>Test APK ready</b><small>Install it on an Android phone to try it.</small></div><span class="btn2 dl">Download test APK</span></div>
+          </div></div><span class="tap"></span>
+        </div></div></div><p class="cap">Checks, then the build, then your download.</p></div>
+      </section>
+
+      <!-- 9 -->
+      <section class="step" id="step-9" data-step="9" data-title="Install on your phone" aria-labelledby="h9x">
+        <div>
+          <span class="snum"><i>9</i>Step 9 of 11</span>
+          <h2 id="h9x">Install it on your phone</h2>
+          <p class="intro">Now try the real app on an Android phone.</p>
+          <ol class="do">
+            <li>If you built on a computer, send the APK to your phone, or open the builder on your phone and download it from <span class="ui">Build history</span>.</li>
+            <li>Tap the downloaded file. If Android asks, allow installs from your browser or file app.</li>
+            <li>Tap <span class="ui">Install</span>, then open your app from the home screen.</li>
+          </ol>
+          <div class="tip"><svg viewBox="0 0 24 24"><path d="M12 3l9 16H3zM12 10v4M12 17h.01"/></svg><span>Android shows a warning for apps that don't come from Google Play. That's normal for test builds. Only install APKs you built yourself or got from someone you trust.</span></div>
+          <div class="snav"><a class="btn primary" href="#step-10">Next: update and rebuild</a></div>
+        </div>
+        <div class="figwrap"><div class="scene s9" aria-hidden="true"><div class="mock"><div class="stage">
+          <div class="ph"><div class="scr">
+            <div class="home"><div class="ics"><i></i><i></i><i></i><i class="app">H</i><i></i><i></i><i></i><i></i></div></div>
+            <div class="ntf"><b>Download complete</b><br>Harbor Café.apk</div>
+            <div class="sheet"><b>Install Harbor Café?</b><p>This app will be installed on your phone.</p><span class="btn2">Install</span></div>
+            <div class="splash"><i></i></div>
+            <div class="open"><div class="pbar">Harbor Café</div><div class="phero"><b>Fresh every morning</b><small>Coffee and pastries</small></div><div class="prow"><i></i><div class="ln"></div></div><div class="prow"><i></i><div class="ln"></div></div><div class="ptabs"><span class="on"></span><span></span><span></span><span></span></div></div>
+          </div></div><span class="tap"></span>
+        </div></div></div><p class="cap">Download, install, open.</p></div>
+      </section>
+
+      <!-- 10 -->
+      <section class="step" id="step-10" data-step="10" data-title="Update and rebuild" aria-labelledby="h10x">
+        <div>
+          <span class="snum"><i>10</i>Step 10 of 11</span>
+          <h2 id="h10x">Update and rebuild</h2>
+          <p class="intro">Changed something? Build again and install the new APK over the old one. Your project and its history stay safe.</p>
+          <ol class="do">
+            <li>Make your changes in the editor as before.</li>
+            <li>Build again. The version code goes up by itself after every build, so phones accept the update.</li>
+            <li>Open <span class="ui">Versions</span> to see the exact project from every build. Tap <span class="ui">Restore</span> to go back to one, or <span class="ui">Save version</span> before a big change.</li>
+          </ol>
+          <div class="tip"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v4M12 16h.01"/></svg><span>Only your newest successful build keeps its download. Older builds show as <i>Replaced by a newer build</i>.</span></div>
+          <div class="snav"><a class="btn primary" href="#step-11">Next: share and get testers</a></div>
+        </div>
+        <div class="figwrap"><div class="scene s10" aria-hidden="true"><div class="mock"><div class="stage">
+          <div class="body" style="top:0">
+            <div class="pnl"><h5>App settings</h5><div class="row2" style="display:flex;gap:.8em"><div class="fld2" style="flex:1"><label>Version name</label><div class="in2">1.0.1</div></div><div class="fld2" style="flex:1"><label>Version code</label><div class="in2 vc"><span>1</span><span>2</span></div></div></div><p style="font-size:.8em;color:#5f6a80;margin:0">Each update needs a higher code. The builder raises it after every build.</p></div>
+            <div class="ver"><h5>Versions and builds</h5><div class="vr new"><span>Built version 1.0.1 (2)</span><span class="tg ok">Ready</span></div><div class="vr"><span>Built version 1.0.0 (1)<br><small>Today</small></span><span class="tg old">Replaced</span></div><div class="vr"><span>Before menu changes<br><small>Saved by you</small></span><span style="font-weight:700;font-size:.85em">Restore</span></div></div>
+          </div><span class="tap"></span>
+        </div></div></div><p class="cap">Every build keeps a version of your project.</p></div>
+      </section>
+
+      <!-- 11 -->
+      <section class="step" id="step-11" data-step="11" data-title="Share and get testers" aria-labelledby="h11x">
+        <div>
+          <span class="snum"><i>11</i>Step 11 of 11</span>
+          <h2 id="h11x">Share it and get testers</h2>
+          <p class="intro">Projects are private until you share them. Open <span class="ui">Share</span> to choose who can see or change yours.</p>
+          <ol class="do">
+            <li><b>Work with someone:</b> type their instApped account email, choose <i>Can view</i> or <i>Can edit</i>, and tap <span class="ui">Add</span>. It shows on their builder dashboard.</li>
+            <li><b>Get testers:</b> after a successful build, add a short description and tap <span class="ui">Share for testing</span>. Your app appears on instApped Community, and testers who join can install your newest build there.</li>
+            <li>Shared a new build? Tap <span class="ui">Share newest build</span> so testers get it.</li>
+          </ol>
+          <div class="tip"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v4M12 16h.01"/></svg><span>Only you can delete your project or share it on Community. Editors can change and build it.</span></div>
+          <div class="snav"><a class="btn primary" href="#extra-ai">Next: the extras</a><a class="btn" href="/community/">Open Community</a></div>
+        </div>
+        <div class="figwrap"><div class="scene s11" aria-hidden="true"><div class="mock"><div class="stage">
+          <div class="body" style="top:0">
+            <div class="pnl"><h5>Share</h5><div class="fld2"><label>Their instApped account email</label><div class="in2"><span class="typing n1">maria@example.com</span></div></div><span class="btn2 add">Add</span><div class="person"><i></i><span><b>Maria</b><br>Can edit</span></div></div>
+            <div class="com"><h5>Testing on Community</h5><p>Share version 1.0.1 so Community testers can install it.</p><span class="btn2 share">Share for testing</span><div class="live">✓ Listed on Community</div><div class="ppl"><i></i><i></i><i></i></div></div>
+          </div><span class="tap"></span>
+        </div></div></div><p class="cap">Add people, or share a build for testing.</p></div>
+      </section>
+
+      <!-- AI -->
+      <section class="step optional" id="extra-ai" data-step="12" data-title="Build with AI" aria-labelledby="hai">
+        <div>
+          <span class="snum"><i>✦</i>Extra<span class="pill">Optional</span></span>
+          <h2 id="hai">Build with AI</h2>
+          <p class="intro">Ask AI for new pages, features or changes in plain words. You stay in control: nothing changes until you apply it.</p>
+          <ol class="do">
+            <li>Open <span class="ui">AI</span> in the editor and choose Anthropic (Claude) or OpenAI.</li>
+            <li>Paste an API key from the provider's developer site (console.anthropic.com or platform.openai.com) and tap <span class="ui">Connect</span>.</li>
+            <li>Write what you want, like <i>add a page with our opening hours and a booking form</i>, and tap <span class="ui">Send</span>.</li>
+            <li>Read the list of proposed changes, tap <span class="ui">Preview on the phone</span>, then <span class="ui">Apply changes</span> or <span class="ui">Discard</span>.</li>
+          </ol>
+          <div class="tip warn"><svg viewBox="0 0 24 24"><path d="M12 3l9 16H3zM12 10v4M12 17h.01"/></svg><span>The AI provider bills your own API account for each request. A ChatGPT or Claude chat subscription doesn't include API access. instApped doesn't charge for AI.</span></div>
+          <div class="tip"><svg viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span>Your key is stored encrypted on instApped's server and used only for your requests. It never goes into your app, its files or anyone else's project. Your pictures aren't sent to the AI.</span></div>
+          <div class="snav"><a class="btn primary" href="#extra-export">Next: export and import</a></div>
+        </div>
+        <div class="figwrap"><div class="scene s12" aria-hidden="true"><div class="mock"><div class="stage">
+          <div class="body" style="top:0">
+            <div class="pnl"><h5>AI workspace</h5><div class="msg me">Add a page with our opening hours</div><div class="dots"><i></i><i></i><i></i></div><div class="msg ai">I added an Opening hours page.</div>
+              <div class="prop"><b>Proposed changes</b><ul><li>New page "Opening hours"</li><li>Added to the menu</li></ul><div class="row"><span>Preview</span><span class="ap">Apply</span><span>Discard</span></div></div></div>
+            <div class="ph"><div class="scr"><div class="pbar">Harbor Café</div><div class="phero"><b>Fresh every morning</b><small>Coffee and pastries</small></div><div class="prow newp"><i></i><div class="ln"></div></div><div class="prow"><i></i><div class="ln"></div></div><div class="ptabs"><span class="on"></span><span></span><span></span><span class="t4"></span></div></div></div>
+          </div><span class="tap"></span>
+        </div></div></div><p class="cap">You see the changes before they're applied.</p></div>
+      </section>
+
+      <!-- Export -->
+      <section class="step optional" id="extra-export" data-step="13" data-title="Export and import" aria-labelledby="hexp">
+        <div>
+          <span class="snum"><i>↧</i>Extra<span class="pill">Optional</span></span>
+          <h2 id="hexp">Export and import</h2>
+          <p class="intro">Your project is yours. Take it with you whenever you like.</p>
+          <ol class="do">
+            <li>Open <span class="ui">Versions</span> and tap <span class="ui">Project file</span> to save a copy you can open in the builder again.</li>
+            <li>Tap <span class="ui">App as HTML</span> for the finished app as one HTML file. You can upload it in instApped's Website or HTML builder too.</li>
+            <li>To open a project file, tap <span class="ui">Import project</span> on the start screen, or <span class="ui">Replace from file</span> inside a project.</li>
+          </ol>
+          <div class="snav"><a class="btn primary" href="#extra-play">Next: Google Play</a></div>
+        </div>
+        <div class="figwrap"><div class="card" style="background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:22px;width:100%;max-width:600px">
+          <p style="margin:0 0 12px;font-weight:700">What you can export</p>
+          <div style="display:grid;gap:10px">
+            <div style="display:flex;gap:12px;align-items:center"><span style="width:44px;height:44px;border-radius:12px;background:var(--surface-2);display:grid;place-items:center;font-weight:800;color:var(--accent)">{ }</span><span><b>Project file</b><br><small style="color:var(--muted)">Pages, blocks, theme and settings. Opens again in the builder.</small></span></div>
+            <div style="display:flex;gap:12px;align-items:center"><span style="width:44px;height:44px;border-radius:12px;background:var(--surface-2);display:grid;place-items:center;font-weight:800;color:var(--accent)">&lt;/&gt;</span><span><b>App as HTML</b><br><small style="color:var(--muted)">The finished app in one file that works offline.</small></span></div>
+          </div></div></div>
+      </section>
+
+      <!-- Play -->
+      <section class="step optional" id="extra-play" data-step="14" data-title="Publish on Google Play" aria-labelledby="hplay">
+        <div>
+          <span class="snum"><i>▶</i>Extra<span class="pill">When you're ready</span></span>
+          <h2 id="hplay">Publish on Google Play</h2>
+          <p class="intro">Publishing is a separate step you take only when your test build works well.</p>
+          <ol class="do">
+            <li>Make sure your package name is the one you want to keep forever.</li>
+            <li>In <span class="ui">Build APK</span>, tap <span class="ui">Build for Google Play (signed AAB)</span>. This needs instApped Pro.</li>
+            <li>Upload the AAB in your Google Play Console. Nothing is published for you automatically.</li>
+          </ol>
+          <div class="tip"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v4M12 16h.01"/></svg><span>New personal Google Play accounts must run a closed test with 12 testers for 14 days first. <a href="/community/">instApped Community</a> is a good place to find them.</span></div>
+          <div class="snav"><a class="btn primary" href="/builder/">Open the builder</a><a class="btn" href="/#plans">See plans</a></div>
+        </div>
+        <div class="figwrap"><div style="background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:22px;width:100%;max-width:600px">
+          <p style="margin:0 0 12px;font-weight:700">Test build or Play release?</p>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;font-size:15px">
+            <div style="background:var(--bg);border-radius:12px;padding:14px"><b>Test APK</b><ul style="margin:8px 0 0;padding-left:18px;color:var(--muted)"><li>Free</li><li>Install it yourself</li><li>For you and testers</li></ul></div>
+            <div style="background:var(--bg);border-radius:12px;padding:14px"><b>Signed AAB</b><ul style="margin:8px 0 0;padding-left:18px;color:var(--muted)"><li>instApped Pro</li><li>Upload to Google Play</li><li>For everyone</li></ul></div>
+          </div></div></div>
+      </section>
+
+      <!-- FAQ -->
+      <section class="step wide gfaq" id="help" aria-labelledby="hfaq" data-title="Questions">
+        <div>
+          <span class="snum"><i>?</i>Help</span>
+          <h2 id="hfaq">Common questions</h2>
+          <details><summary>Do I need to know how to code?</summary><p>No. You build your app by picking blocks and filling in boxes. If you ever want the code, export the app as HTML.</p></details>
+          <details><summary>Is the builder free?</summary><p>Yes. Designing, previewing and building test APKs are free, with up to 5 builds a day and a small "made with instApped" mark in the app. Pro removes the mark and adds signed Google Play builds, splash pictures and custom status bar colours.</p></details>
+          <details><summary>Where are my projects saved?</summary><p>When you're signed in, in your instApped account, so you can open them on any device. Without signing in, only in the browser you used. Projects are private until you share them.</p></details>
+          <details><summary>Can my app work without internet?</summary><p>Yes. Keep <span class="ui">Works offline</span> on in App settings. To-do lists, notes, habits, expenses, quizzes and games save on the phone.</p></details>
+          <details><summary>A check says my version code is too low. What do I do?</summary><p>Tap <span class="ui">Raise it</span> next to the check. Phones only accept an update with a higher version code than the one installed.</p></details>
+          <details><summary>The build failed. What now?</summary><p>Read the message under the progress bar, fix what it mentions, then tap <span class="ui">Try again</span>. If it keeps failing, send us a message from instApped's Settings → Send feedback, with the time of the build.</p></details>
+          <details><summary>Do I need AI?</summary><p>No. Templates and the visual editor work without AI. AI is optional, and it only runs with your own provider key.</p></details>
+          <details><summary>Can someone else work on my app with me?</summary><p>Yes. In <span class="ui">Share</span>, add their instApped account email as an editor. If you both change the project at the same time, the builder asks which version to keep.</p></details>
+          <div class="endcta"><div><h2>Ready to make your app?</h2><p>Start from a template and have a test APK in minutes.</p></div><div style="display:flex;gap:10px;flex-wrap:wrap"><a class="btn" href="/builder/">Open the builder</a><a class="btn ghost2" href="#step-1">Back to step 1</a></div></div>
+        </div>
+      </section>
+    </div>
+  </div>
+</main>
+
+<footer class="site-foot">
+  <div class="wrap">
+    <div class="foot-grid">
+      <div class="foot-about">
+        <a class="brand" href="/"><img class="logo" src="/assets/instapped-icon-96.png" alt="" aria-hidden="true">instApped</a>
+        <p>Your website, now an app.</p>
+      </div>
+      <div>
+        <h2>Product</h2>
+        <ul>
+          <li><a href="https://create.instapped.com/">App factory</a></li>
+          <li><a href="/builder/">Create an app</a></li>
+          <li><a href="/builder/guide/">Builder guide</a></li>
+          <li><a href="/community/">Community</a></li>
+          <li><a href="/#plans">Plans</a></li>
+        </ul>
+      </div>
+      <div>
+        <h2>Legal</h2>
+        <ul>
+          <li><a href="/terms.html">Terms of Service</a></li>
+          <li><a href="/privacy-policy.html">Privacy Policy</a></li>
+          <li><a href="/acceptable-use.html">Acceptable Use</a></li>
+          <li><a href="/cookies.html">Cookies and storage</a></li>
+          <li><a href="/license.html">License &amp; permissions</a></li>
+        </ul>
+      </div>
+      <div>
+        <h2>Support</h2>
+        <ul>
+          <li><a href="/contact.html">Contact us</a></li>
+          <li><a href="mailto:instapped@gmail.com">instapped@gmail.com</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="foot-base">
+      <p>© <span data-year>2026</span> instApped. All rights reserved.</p>
+      <p>Android and Google Play are trademarks of Google LLC. instApped is not affiliated with Google.</p>
+    </div>
+  </div>
+</footer>
+
+<script src="/builder/runtime.js"></script>
+<script src="/builder/templates.js"></script>
+<script src="/builder/core.js"></script>
+<script>
+(function(){
+  "use strict";
+  document.querySelectorAll("[data-year]").forEach(function(e){e.textContent=new Date().getFullYear()});
+  var head=document.querySelector(".site-head");
+  function onScroll(){head.classList.toggle("scrolled",scrollY>8)}
+  addEventListener("scroll",onScroll,{passive:true});onScroll();
+
+  /* Scenes play only while on screen; reduced motion shows each finished scene. */
+  var scenes=[].slice.call(document.querySelectorAll(".scene"));
+  if("IntersectionObserver" in window){
+    var io=new IntersectionObserver(function(es){es.forEach(function(e){e.target.classList.toggle("play",e.isIntersecting)})},{threshold:.35});
+    scenes.forEach(function(s){io.observe(s)});
+  } else scenes.forEach(function(s){s.classList.add("play")});
+  // A replay button under each scene restarts it from the beginning.
+  scenes.forEach(function(s){
+    if(!s.closest(".figwrap"))return;
+    var b=document.createElement("button");b.type="button";b.className="replay";b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7M3 4v5h5"/></svg>Replay';
+    b.setAttribute("aria-label","Replay the animation");
+    b.onclick=function(){var st=s.querySelector(".stage"),c=st.cloneNode(true);st.replaceWith(c);s.classList.remove("still");};
+    s.parentNode.appendChild(b);
+  });
+
+  /* Step navigation: highlight the step on screen, show progress, mobile jump menu. */
+  var steps=[].slice.call(document.querySelectorAll(".step[data-title]"));
+  var links=[].slice.call(document.querySelectorAll(".gnav a"));
+  var sel=document.getElementById("mstep");
+  steps.forEach(function(s){var o=document.createElement("option");o.value=s.id;var n=s.getAttribute("data-step");o.textContent=(n&&+n<=11?"Step "+n+" of 11 · ":"")+s.getAttribute("data-title");sel.appendChild(o)});
+  sel.onchange=function(){var t=document.getElementById(sel.value);if(t){t.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"});history.replaceState(null,"","#"+sel.value)}};
+  function current(){
+    var y=innerHeight*.35,cur=steps[0];
+    for(var i=0;i<steps.length;i++){if(steps[i].getBoundingClientRect().top<=y)cur=steps[i]}
+    return cur;
+  }
+  function paint(){
+    var cur=current(),idx=steps.indexOf(cur);
+    links.forEach(function(a){var id=a.getAttribute("href").slice(1),k=steps.findIndex(function(s){return s.id===id});a.classList.toggle("on",id===cur.id);a.classList.toggle("done",k>=0&&k<idx&&id!==cur.id);if(id===cur.id)a.setAttribute("aria-current","step");else a.removeAttribute("aria-current")});
+    var pct=Math.round((idx+1)/steps.length*100);
+    document.getElementById("gbar").style.width=pct+"%";document.getElementById("mprog").style.width=pct+"%";
+    if(sel.value!==cur.id)sel.value=cur.id;
+  }
+  var raf=0;addEventListener("scroll",function(){cancelAnimationFrame(raf);raf=requestAnimationFrame(paint)},{passive:true});addEventListener("resize",paint);paint();
+
+  /* Live template previews: the real templates in the real app runtime, in a sandboxed frame. */
+  var R=window.IABuilderRuntime,T=window.IABuilderTemplates,C=window.IABuilderCore;
+  var frame=document.getElementById("lframe"),chips=document.getElementById("tchips"),info=document.getElementById("tinfo");
+  if(!R||!T||!C||!frame)return;
+  var runtimeText=null,ready=false,pending=null;
+  function frameDoc(){return "<!doctype html><html><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><style id=\"s\"></style></head><body><div id=\"ia-root\"></div><script>"+runtimeText.replace(/<\/script/gi,"<\\/script")+"<\/script><script>(function(){var app=null,R=window.IABuilderRuntime;window.addEventListener('message',function(e){var d=e.data||{};if(d.type!=='render')return;document.getElementById('s').textContent=R.css(d.project);if(app)app.destroy();app=R.render(document.getElementById('ia-root'),d.project,{noHash:true})});parent.postMessage({type:'ia-ready'},'*')})();<\/script></body></html>"}
+  addEventListener("message",function(e){if(e.source===frame.contentWindow&&e.data&&e.data.type==="ia-ready"){ready=true;if(pending){frame.contentWindow.postMessage(pending,"*");pending=null}}});
+  function show(id){
+    var t=T.TEMPLATES.filter(function(x){return x.id===id})[0];if(!t)return;
+    [].forEach.call(chips.children,function(b){var on=b.getAttribute("data-id")===id;b.classList.toggle("on",on);b.setAttribute("aria-selected",on)});
+    var cat=T.CATEGORIES.filter(function(c){return c.id===t.category})[0];
+    info.innerHTML="<b>"+R.esc(t.name)+"</b> <span class=\"pill\">"+R.esc(cat?cat.label:"")+"</span><p>"+R.esc(t.description)+"</p><ul>"+t.features.map(function(f){return "<li>"+R.esc(f)+"</li>"}).join("")+"</ul>";
+    document.getElementById("tuse").href="/builder/#/new/templates/"+t.id;
+    var msg={type:"render",project:C.appData(C.fromTemplate(t))};
+    if(ready)frame.contentWindow.postMessage(msg,"*");else pending=msg;
+  }
+  chips.innerHTML=T.TEMPLATES.map(function(t){return "<button type=\"button\" role=\"tab\" data-id=\""+t.id+"\">"+R.esc(t.name)+"</button>"}).join("");
+  chips.addEventListener("click",function(e){var b=e.target.closest("button");if(b)show(b.getAttribute("data-id"))});
+  var started=false;
+  function start(){if(started)return;started=true;fetch("/builder/runtime.js").then(function(r){return r.text()}).then(function(t){runtimeText=t;frame.srcdoc=frameDoc();show(T.TEMPLATES[0].id)})}
+  if("IntersectionObserver" in window){var lio=new IntersectionObserver(function(es){if(es[0].isIntersecting){start();lio.disconnect()}},{rootMargin:"400px"});lio.observe(frame)}else start();
+})();
+</script>
+</body>
+</html>

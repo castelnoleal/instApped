@@ -121,6 +121,7 @@
     if (S.proj && S.dirty) flushSave();
     leaveEditor();
     if (h === "#/new/templates") { showView("v-templates"); renderTemplates(); return; }
+    if ((m = h.match(/^#\/new\/templates\/([a-z0-9-]+)$/))) { showView("v-templates"); renderTemplates(); openTemplate(m[1]); return; }
     if (h === "#/new/ai") { showView("v-aistart"); renderAiStart(); return; }
     showView("v-home"); renderHome();
   }

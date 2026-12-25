@@ -4,6 +4,9 @@ on:
     branches: [main, builder]
     paths:
       - 'site/builder/**'
+      - 'site/index.html'
+      - 'site/sitemap.xml'
+      - 'tests/site-guide.mjs'
       - 'tests/builder-*.mjs'
       - 'tests/factory-builder-link.mjs'
       - 'tests/worker.test.mjs'
@@ -16,6 +19,9 @@ on:
   pull_request:
     paths:
       - 'site/builder/**'
+      - 'site/index.html'
+      - 'site/sitemap.xml'
+      - 'tests/site-guide.mjs'
       - 'tests/builder-*.mjs'
       - 'tests/factory-builder-link.mjs'
       - 'scripts/builder-sample.mjs'
@@ -59,6 +65,15 @@ jobs:
         run: |
           npm install --no-save playwright
           npx playwright install --with-deps chromium
+      - name: Builder guide page and home page builder section (browser)
+        run: node tests/site-guide.mjs
+      - name: Keep the guide screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: guide-shots
+          path: guide-shots/
+          if-no-files-found: ignore
       - name: Template to APK, AI, sharing, versions and phone layout (browser)
         env:
           COMMUNITY_WORKER: ${{ github.workspace }}/community/worker/src/index.js
