@@ -1,9 +1,8 @@
 {
   "buildId": "4d6ce8a3-5b45-459e-98e2-232fcf1ea26f",
-  "status": "running",
-  "message": "Installing packages and compiling your app project (this can take 10–25 minutes)",
-  "progress": 20,
+  "status": "failed",
   "runId": 51863029552,
   "runUrl": "https://github.com/castelnoleal/instApped/actions/runs/51863029552",
-  "updatedAt": "2026-12-25T23:17:16Z"
+  "updatedAt": "2026-12-25T23:17:49Z",
+  "error": "Adding Android (Capacitor) failed. FileNotFoundError: [Errno 2] No such file or directory: 'convert'"
 }
