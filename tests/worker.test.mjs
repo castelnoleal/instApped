@@ -185,7 +185,7 @@ test("free plan daily build limit", async () => {
 
 test("health reports the premium revision", async () => {
   const { json } = await call("/health");
-  assert.equal(json.revision, "instapped-help-v1");
+  assert.equal(json.revision, "instapped-native-v1");
 });
 
 // ------------------------------------------------------------- App Pass
@@ -293,4 +293,23 @@ test("the builder on instapped.com may call the API, and its HTML builds use the
   assert.match(html, /IABuilderRuntime/);
   assert.match(html, /Fresh every morning/);
   assert.match(html, /Content-Security-Policy/);
+});
+
+test("app projects (React Native, Expo, Flutter…) go to the native build workflow", async () => {
+  const r = await call("/build", { method: "POST", body: { ...baseBuild, sourceMode: "native", sourceUrl: "", nativeFramework: "react-native", sourceFileName: "MyApp.zip", sourceBase64: "UEsFBgAAAAAAAAAAAAAAAAAAAAAAAA==" } });
+  assert.equal(r.status, 202);
+  assert.equal(r.json.sourceType, "native");
+  const m = manifestOf();
+  assert.equal(m.sourceMode, "native");
+  assert.equal(m.nativeFramework, "react-native");
+  assert.equal(m.sourceType, "App project (react-native)");
+  assert.equal(m.sourceChunkCount, 1);
+  assert.ok(calls.some((c) => c.url.includes("/actions/workflows/build-native.yml/dispatches")));
+  assert.ok(!calls.some((c) => c.url.includes("/actions/workflows/build-app.yml/dispatches")));
+  // An unknown framework name is dropped (the workflow detects it), and a project must be a ZIP.
+  calls.length = 0; githubPuts.length = 0;
+  assert.equal((await call("/build", { method: "POST", body: { ...baseBuild, sourceMode: "native", nativeFramework: "rm -rf", sourceFileName: "a.zip", sourceBase64: "UEsFBg==" } })).status, 202);
+  assert.equal(manifestOf().nativeFramework, "");
+  assert.equal((await call("/build", { method: "POST", body: { ...baseBuild, sourceMode: "native", sourceFileName: "a.html", sourceBase64: "PGgxPg==" } })).status, 400);
+  assert.equal((await call("/build", { method: "POST", body: { ...baseBuild, sourceMode: "native", sourceFileName: "a.zip" } })).status, 400);
 });
