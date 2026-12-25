@@ -78,6 +78,10 @@ jobs:
         env:
           COMMUNITY_WORKER: ${{ github.workspace }}/community/worker/src/index.js
         run: node tests/builder-e2e.mjs
+      - name: Sign in, create an account and Continue with Google inside the builder (browser)
+        env:
+          COMMUNITY_WORKER: ${{ github.workspace }}/community/worker/src/index.js
+        run: node tests/builder-auth.mjs
       - name: Factory links to the builder and keeps its HTML and website paths
         run: node tests/factory-builder-link.mjs
       - name: Factory smoke test (HTML upload path)

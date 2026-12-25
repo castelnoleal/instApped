@@ -45,6 +45,18 @@ globalThis.fetch = async (input, init = {}) => {
     if (u.pathname.endsWith("/v1/messages")) return ghJson({ content: [{ type: "thinking", thinking: "" }, { type: "text", text: out }], stop_reason: "end_turn", usage: { input_tokens: 100, output_tokens: 200 } });
     return ghJson({ choices: [{ message: { content: out }, finish_reason: "stop" }], usage: { prompt_tokens: 1, completion_tokens: 1 } });
   }
+  // Google's token check, for "Continue with Google": tokens named goog-ok-<who> are good, anything else is refused.
+  if (u.hostname === "oauth2.googleapis.com" && u.pathname === "/tokeninfo") {
+    const at = u.searchParams.get("access_token") || "";
+    if (!at.startsWith("goog-ok-")) return ghJson({ error: "invalid_token" }, 400);
+    return ghJson({ aud: process.env.GOOGLE_AUD || "test-client.apps.googleusercontent.com", sub: "g-" + at.slice(8), expires_in: "3599", scope: "openid email profile" });
+  }
+  if (u.hostname === "openidconnect.googleapis.com" && u.pathname === "/v1/userinfo") {
+    const at = String((init.headers || {}).authorization || "").replace(/^Bearer /, "");
+    if (!at.startsWith("goog-ok-")) return ghJson({ error: "invalid_token" }, 401);
+    const who = at.slice(8);
+    return ghJson({ sub: "g-" + who, email: who + "@gmail.com", email_verified: true, name: who[0].toUpperCase() + who.slice(1) + " Tester" });
+  }
   // Community checks shared builds with the build service; the stand-in says they exist unless BUILDER_LIVE=1.
   if (u.hostname === "api.instapped.com" && process.env.BUILDER_LIVE !== "1" && /^\/build\/[0-9a-f-]{36}$/.test(u.pathname)) return ghJson({ status: "success", buildApkUrl: "https://api.instapped.com/download/x/apk" });
   return realFetch(input, init);
@@ -57,7 +69,7 @@ class R2 { constructor() { this.m = new Map(); }
   async list({ prefix = "" } = {}) { return { objects: [...this.m.keys()].filter(k => k.startsWith(prefix)).sort().map(key => ({ key, customMetadata: this.m.get(key).meta })), truncated: false }; } }
 export const r2 = new R2(); export { files };
 const key = Buffer.from(webcrypto.getRandomValues(new Uint8Array(32))).toString("base64");
-export const env = { GITHUB_TOKEN: "t", GITHUB_OWNER: "o", GITHUB_DATA_REPO: "d", GITHUB_DATA_BRANCH: "main", DATA_ENCRYPTION_KEY: key, SESSION_SECRET: "x".repeat(64), BUILDS: r2, FRONTEND_ORIGINS: "https://instapped.com", INSTAPPED_API: process.env.INSTAPPED_API || "https://api.instapped.com", ADMIN_USER_IDS: "", OPENAI_BASE_URL: "https://stub-ai.local", ANTHROPIC_BASE_URL: "https://stub-ai.local" };
+export const env = { GITHUB_TOKEN: "t", GITHUB_OWNER: "o", GITHUB_DATA_REPO: "d", GITHUB_DATA_BRANCH: "main", DATA_ENCRYPTION_KEY: key, SESSION_SECRET: "x".repeat(64), BUILDS: r2, FRONTEND_ORIGINS: "https://instapped.com", INSTAPPED_API: process.env.INSTAPPED_API || "https://api.instapped.com", ADMIN_USER_IDS: "", OPENAI_BASE_URL: "https://stub-ai.local", ANTHROPIC_BASE_URL: "https://stub-ai.local", GOOGLE_CLIENT_ID: "test-client.apps.googleusercontent.com" };
 const worker = (await import(WORKER)).default;
 const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".css": "text/css", ".png": "image/png", ".svg": "image/svg+xml", ".json": "application/json" };
 export const server = http.createServer(async (req, res) => {

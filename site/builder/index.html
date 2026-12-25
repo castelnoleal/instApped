@@ -55,6 +55,17 @@ h1.ttl{font-size:clamp(30px,4.4vw,46px);line-height:1.05;letter-spacing:-.035em;
 .note{font-size:13.5px;color:var(--muted)}
 .card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px}
 .signin{max-width:420px}
+.signin .hint{color:var(--muted);font-size:13px}
+.seg{display:flex;gap:4px;padding:4px;border-radius:12px;background:var(--surface-2);margin:0 0 14px}
+.seg button{flex:1;border:0;background:transparent;color:var(--muted);font:600 14.5px var(--font);padding:9px 10px;border-radius:9px;cursor:pointer}
+.seg button.on{background:var(--surface);color:var(--text);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.g-wrap{display:flex;flex-direction:column;align-items:stretch;gap:14px;margin:0 0 14px}.g-wrap[hidden]{display:none}
+.g-btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;padding:11px 16px;background:var(--surface);color:var(--text);border:1px solid var(--line);font-weight:600}
+.g-btn svg{width:20px;height:20px;flex:none}.g-btn[disabled]{opacity:.6;cursor:default}
+.or-line{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:13px}.or-line::before,.or-line::after{content:"";flex:1;height:1px;background:var(--line)}
+.pwrow{display:flex;gap:6px;align-items:center}.pwrow .in-t{flex:1}
+.linkbtn{border:0;background:none;padding:0;color:var(--accent);font:600 14px var(--font);cursor:pointer;text-decoration:underline;text-underline-offset:2px}
+.ok-t{color:var(--ok,#17724f);font-size:14px;margin:6px 0 0}
 .fld{display:flex;flex-direction:column;gap:5px;margin-bottom:12px}
 .fld label,.lbl{font-size:13px;font-weight:600;color:var(--muted)}
 .in-t{width:100%;padding:10px 11px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--text);font:15px var(--font)}

@@ -73,20 +73,94 @@
     if (S.user) { ask("Sign out?", "<p>You'll stay signed in to Community on other devices. Projects in your account stay there.</p>", [["Cancel"], ["Sign out", "primary", function () { localStorage.removeItem(TOKEN_KEY); S.token = ""; S.user = null; S.projects = null; paintAccount(); route(); }]]); return; }
     signIn();
   };
-  function signIn(after) {
-    var body = '<div class="signin"><p class="note" style="margin-top:0">Use your instApped Community account. New here? <a href="/community/" target="_blank" rel="noopener">Create an account</a> or use Google sign-in there, then come back.</p>' +
-      '<div class="fld"><label for="siEmail">Email</label><input class="in-t" id="siEmail" type="email" autocomplete="username"></div>' +
-      '<div class="fld"><label for="siPw">Password</label><input class="in-t" id="siPw" type="password" autocomplete="current-password"></div><p class="err-t" id="siErr" hidden></p></div>';
-    ask("Sign in to instApped", body, [["Cancel"], ["Sign in", "primary", function () {
+  /* Sign in, create an account, or continue with Google, all inside the builder.
+     The account is the instApped Community account; the builder is on the same site, so it shares the sign-in. */
+  var GOOGLE_SVG = '<svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>';
+  var authCfg = null, gisLoading = null;
+  function authConfig() {
+    if (authCfg) return Promise.resolve(authCfg);
+    return api("auth/config").then(function (j) { authCfg = j || {}; return authCfg; }).catch(function () { return {}; });
+  }
+  function loadGis() {
+    if (window.google && google.accounts && google.accounts.oauth2) return Promise.resolve();
+    if (!gisLoading) gisLoading = new Promise(function (ok, no) {
+      var sc = document.createElement("script"); sc.src = "https://accounts.google.com/gsi/client"; sc.async = true;
+      sc.onload = ok; sc.onerror = function () { gisLoading = null; no(new Error("Google sign-in didn't load.")); };
+      document.head.appendChild(sc);
+    });
+    return gisLoading;
+  }
+  function signedIn(j, msg, after) {
+    S.token = j.session.access_token; localStorage.setItem(TOKEN_KEY, S.token); S.user = j.user; S.projects = null;
+    closeAsk(); paintAccount(); toast(msg); if (after) after(); else route();
+  }
+  function signIn(after, mode) {
+    mode = mode === "signup" ? "signup" : "signin";
+    var up = mode === "signup";
+    var body = '<div class="signin">' +
+      '<div class="seg" role="tablist" aria-label="Sign in or create an account"><button type="button" role="tab" id="siTabIn" aria-selected="' + !up + '"' + (up ? "" : ' class="on"') + '>Sign in</button><button type="button" role="tab" id="siTabUp" aria-selected="' + up + '"' + (up ? ' class="on"' : "") + '>Create account</button></div>' +
+      '<p class="note" style="margin:0 0 12px">' + (up ? "Your instApped account works here and on instApped Community." : "Use your instApped account, the same one you use on instApped Community.") + "</p>" +
+      '<div class="g-wrap" id="gWrap" hidden><button type="button" class="btn g-btn" id="gBtn" disabled>' + GOOGLE_SVG + "<span>" + (up ? "Sign up with Google" : "Continue with Google") + '</span></button><div class="or-line">or use your email</div></div>' +
+      '<form id="siForm" novalidate>' +
+      (up ? '<div class="fld"><label for="siName">Your name</label><input class="in-t" id="siName" autocomplete="name" maxlength="60" placeholder="How you\'ll appear to others"></div>' : "") +
+      '<div class="fld"><label for="siEmail">Email</label><input class="in-t" id="siEmail" type="email" inputmode="email" autocapitalize="off" autocomplete="' + (up ? "email" : "username") + '" placeholder="you@example.com"></div>' +
+      '<div class="fld"><label for="siPw">Password</label><div class="pwrow"><input class="in-t" id="siPw" type="password" autocomplete="' + (up ? "new-password" : "current-password") + '"><button type="button" class="btn sm ghost" id="siShow" aria-label="Show password">Show</button></div>' + (up ? '<p class="hint" style="margin:4px 0 0">At least 8 characters.</p>' : "") + "</div>" +
+      (up ? "" : '<p style="margin:-4px 0 0;text-align:right"><button type="button" class="linkbtn" id="siForgot">Forgot password?</button></p>') +
+      '<button type="submit" hidden></button></form>' +
+      '<p class="err-t" id="siErr" role="alert" hidden></p><p class="ok-t" id="siOk" role="status" hidden></p>' +
+      '<p class="note" style="margin:12px 0 0">' + (up ? 'Already have an account? <button type="button" class="linkbtn" id="siSwap">Sign in</button>' : 'New here? <button type="button" class="linkbtn" id="siSwap">Create an account</button>') + "</p></div>";
+    function err(m) { var e = $("#siErr"); $("#siOk").hidden = true; e.textContent = m; e.hidden = !m; }
+    function busy(on, label) { var b = $("#askFoot .btn.primary"); if (b) { b.disabled = !!on; b.textContent = label; } }
+    function submit() {
       var email = $("#siEmail").value.trim(), pw = $("#siPw").value;
-      if (!email || !pw) { $("#siErr").textContent = "Enter your email and password."; $("#siErr").hidden = false; return false; }
-      api("auth/login", { method: "POST", body: { email: email, password: pw } }).then(function (j) {
-        S.token = j.session.access_token; localStorage.setItem(TOKEN_KEY, S.token); S.user = j.user; S.projects = null;
-        closeAsk(); paintAccount(); toast("Signed in"); if (after) after(); else route();
-      }).catch(function (e) { $("#siErr").textContent = e.message; $("#siErr").hidden = false; });
+      if (!/^\S+@\S+\.\S+$/.test(email)) { err("Enter a valid email address."); return false; }
+      if (!pw) { err("Enter a password."); return false; }
+      if (up && pw.length < 8) { err("Use a password with at least 8 characters."); return false; }
+      err("");
+      busy(true, up ? "Creating account…" : "Signing in…");
+      var req = up ? api("auth/signup", { method: "POST", body: { email: email, password: pw, display_name: ($("#siName").value.trim() || undefined) } })
+        : api("auth/login", { method: "POST", body: { email: email, password: pw } });
+      req.then(function (j) {
+        signedIn(j, up ? (j.verify_sent ? "Account created. Check your email to confirm your address." : "Account created") : "Signed in", after);
+      }).catch(function (e) { busy(false, up ? "Create account" : "Sign in"); err(e.message); });
       return false;
-    }]]);
-    setTimeout(function () { var e = $("#siEmail"); if (e) e.focus(); }, 50);
+    }
+    ask(up ? "Create your instApped account" : "Sign in to instApped", body, [["Cancel"], [up ? "Create account" : "Sign in", "primary", submit]]);
+    $("#siForm").onsubmit = function (e) { e.preventDefault(); submit(); };
+    $("#siTabIn").onclick = function () { if (up) signIn(after, "signin"); };
+    $("#siTabUp").onclick = function () { if (!up) signIn(after, "signup"); };
+    $("#siSwap").onclick = function () { signIn(after, up ? "signin" : "signup"); };
+    $("#siShow").onclick = function () { var i = $("#siPw"), show = i.type === "password"; i.type = show ? "text" : "password"; this.textContent = show ? "Hide" : "Show"; this.setAttribute("aria-label", show ? "Hide password" : "Show password"); };
+    if (!up) $("#siForgot").onclick = function () {
+      var email = $("#siEmail").value.trim();
+      if (!/^\S+@\S+\.\S+$/.test(email)) { err("Type your email above, then tap Forgot password again."); $("#siEmail").focus(); return; }
+      var btn = this; btn.disabled = true;
+      api("auth/reset", { method: "POST", body: { email: email } }).then(function () {
+        err(""); var ok = $("#siOk"); ok.textContent = "If an account uses " + email + ", a link to choose a new password is on its way. Open it, then come back and sign in."; ok.hidden = false;
+      }).catch(function (e) { err(e.message); }).then(function () { btn.disabled = false; });
+    };
+    // Continue with Google: Google's own pop-up, then the account server checks the token. Hidden where Google blocks it (Android in-app web views).
+    if (!/; wv\)/.test(navigator.userAgent)) authConfig().then(function (cfg) {
+      if (!cfg.google_client_id || !$("#gWrap")) return;
+      $("#gWrap").hidden = false;
+      return loadGis().then(function () {
+        var gBtn = $("#gBtn"); if (!gBtn) return;
+        var client = google.accounts.oauth2.initTokenClient({
+          client_id: cfg.google_client_id, scope: "openid email profile", prompt: "select_account",
+          callback: function (r) {
+            if (!r || !r.access_token) { gBtn.disabled = false; if (r && r.error) err("Google sign-in was cancelled."); return; }
+            api("auth/google", { method: "POST", body: { access_token: r.access_token } }).then(function (j) {
+              signedIn(j, j.created ? "Welcome to instApped. Your account is ready." : "Signed in with Google", after);
+            }).catch(function (e) { gBtn.disabled = false; err(e.message); });
+          },
+          error_callback: function () { gBtn.disabled = false; }
+        });
+        // The pop-up must open straight from the tap, or the browser blocks it, so the client is ready before the tap.
+        gBtn.disabled = false;
+        gBtn.onclick = function () { err(""); gBtn.disabled = true; client.requestAccessToken(); };
+      });
+    }).catch(function () { var w = $("#gWrap"); if (w) w.hidden = true; });
+    setTimeout(function () { var e = $(up ? "#siName" : "#siEmail"); if (e) e.focus(); }, 50);
   }
 
   /* ---------- dialogs ---------- */
@@ -135,8 +209,9 @@
     paintIcons($("#v-home"));
     var box = $("#cloudBox");
     if (!S.user) {
-      box.innerHTML = '<div class="empty">Sign in to see your projects and save new ones to your instApped account. <button class="btn xs primary" type="button" id="homeSignIn" style="margin-left:8px">Sign in</button></div>';
+      box.innerHTML = '<div class="empty">Sign in to see your projects and save new ones to your instApped account. <span style="display:inline-flex;gap:6px;margin-left:8px;vertical-align:middle"><button class="btn xs primary" type="button" id="homeSignIn">Sign in</button><button class="btn xs" type="button" id="homeSignUp">Create account</button></span></div>';
       $("#homeSignIn").onclick = function () { signIn(); };
+      $("#homeSignUp").onclick = function () { signIn(null, "signup"); };
     } else if (!S.projects) {
       box.innerHTML = '<div class="empty">Loading your projects…</div>';
       api("builder/projects").then(function (j) { S.projects = j.projects || []; if (location.hash === "" || location.hash === "#/") renderHome(); }).catch(function (e) { box.innerHTML = '<div class="empty">' + esc(e.message) + "</div>"; });
