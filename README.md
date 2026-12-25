@@ -41,6 +41,15 @@ The exact versions are centralized so the build template can be upgraded deliber
 
 Projects and the build-ready screen have **Share on Community**. It opens https://instapped.com/community with this device's projects (name, version, website, a small icon and the newest build ID) in the address fragment, so nothing is uploaded from the factory. The person signs in there, picks what to share, and testers who join download the build through Community, which keeps only the build ID and streams the APK from `api.instapped.com/download/<id>/apk`. In the Android app the link opens through `CastelApp.openExternal`.
 
+## App projects (React Native, Expo, Flutter, Capacitor, Android Studio)
+
+Besides HTML/ZIP and websites, Create → **App project** takes a ZIP of a coded app project and builds it natively. The factory reads the ZIP and recognises the framework (a project ZIP uploaded under HTML or ZIP switches by itself); the checks name it and flag missing pieces (a React Native project without `android/`, `node_modules` left in the ZIP).
+
+- The build request has `sourceMode: "native"` and `nativeFramework` (`react-native`, `expo`, `flutter`, `capacitor`, `android`). The build service queues it on `build-<id>` like other builds and dispatches `.github/workflows/build-native.yml` (override with `GITHUB_NATIVE_WORKFLOW`).
+- `scripts/native/project.py` unpacks the ZIP safely (no paths outside the project, no links, `node_modules`/`build`/`.gradle` skipped), detects the framework and writes the app name, package ID (`applicationId`), version and launcher icon into the Android project. `scripts/native/build.sh` installs packages (npm, yarn, pnpm or bun by lockfile), runs Expo prebuild when there is no `android/` folder, `cap add/sync android` for Capacitor, `flutter create/build` for Flutter, and `./gradlew assembleRelease bundleRelease` otherwise.
+- The project's own code runs only in the `compile` job, which has no secrets and no write token. The `finish` job never runs project code: it checks the package ID inside the APK, signs the AAB (jarsigner) and APK (apksigner) with the Play upload key when signing is on (otherwise the APK gets a one-off test key), opens the app on an Android emulator (it must keep running), publishes `build-<id>` and writes the status. A failure writes the step that failed and Gradle's "What went wrong" into the status `error`.
+- Web-app options (zoom, back button, offline storage, update notices) don't apply to app projects; the project's code decides those.
+
 ## Music apps (window.CastelMedia)
 
 Apps built from HTML/ZIP that use `window.CastelMedia` get music support automatically. For any app, including website builds, turn on **Music player** under Permissions in the factory (it sends `"mediaPlayer": true`). Other apps never get the extra permissions.

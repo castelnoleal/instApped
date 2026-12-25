@@ -19,6 +19,7 @@ on:
       - 'tests/android-no-zoom.mjs'
       - 'tests/factory-care.mjs'
       - 'tests/factory-keep-premium.mjs'
+      - 'tests/factory-native.mjs'
       - 'scripts/build-app-html.mjs'
       - 'android-template/app/src/main/java/**'
       - 'cloudflare-worker/**'
@@ -41,6 +42,7 @@ on:
       - 'tests/android-no-zoom.mjs'
       - 'tests/factory-care.mjs'
       - 'tests/factory-keep-premium.mjs'
+      - 'tests/factory-native.mjs'
       - 'scripts/build-app-html.mjs'
       - 'android-template/app/src/main/java/**'
       - 'cloudflare-worker/**'
@@ -91,3 +93,5 @@ jobs:
         run: node tests/factory-care.mjs
       - name: Premium stays after refresh, app update and reinstall; Play app prices
         run: node tests/factory-keep-premium.mjs
+      - name: App projects (React Native, Expo, Flutter, Capacitor, Android Studio)
+        run: node tests/factory-native.mjs

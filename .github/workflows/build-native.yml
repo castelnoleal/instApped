@@ -1,0 +1,332 @@
+name: Build App Project
+
+# App projects (React Native, Expo, Flutter, Capacitor, Android Studio) uploaded as a ZIP.
+# The build service queues them on build-<id> like any other build and dispatches this workflow.
+#
+#   prepare  (write)      reads the manifest and source from the build branch, marks the build running
+#   compile  (no token)   installs packages and compiles the project: the project's own code runs only here,
+#                         without secrets or a write token
+#   finish   (write)      tests the APK on an Android emulator, signs it, publishes the release and status
+#   failed   (write)      marks the build failed with the reason compile left behind
+on:
+  workflow_dispatch:
+    inputs:
+      build_id:
+        description: Build ID stored under build-inputs/<id>
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: native-${{ inputs.build_id || github.ref_name }}
+  cancel-in-progress: false
+
+jobs:
+  prepare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    outputs:
+      framework: ${{ steps.fw.outputs.framework }}
+    steps:
+      - name: Resolve build ID
+        env:
+          INPUT_ID: ${{ inputs.build_id }}
+        run: |
+          id="${INPUT_ID:-${GITHUB_REF_NAME#build-}}"
+          [[ "$id" =~ ^[0-9a-fA-F-]{36}$ ]] || { echo "Invalid build ID"; exit 1; }
+          echo "BUILD_ID=$id" >> "$GITHUB_ENV"
+      - name: Fetch build manifest, source and icon
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          [[ "$BUILD_ID" =~ ^[0-9a-fA-F-]{36}$ ]] || { echo "Invalid build ID"; exit 1; }
+          mkdir -p inputs
+          get() { gh api "repos/${GITHUB_REPOSITORY}/contents/build-inputs/${BUILD_ID}/$1?ref=build-${BUILD_ID}" --jq .content | tr -d '\n' | base64 -d; }
+          get manifest.json > inputs/manifest.json
+          test "$(jq -r .sourceMode inputs/manifest.json)" = native
+          # Each chunk file holds raw bytes (the build service stores the upload's base64 as file content).
+          : > inputs/source.zip
+          for ((i=0; i<$(jq -r '.sourceChunkCount // 0' inputs/manifest.json); i++)); do get "$(printf 'source-%04d.bin' "$i")" >> inputs/source.zip; done
+          : > inputs/icon.bin
+          for ((i=0; i<$(jq -r '.iconChunkCount // 0' inputs/manifest.json); i++)); do get "$(printf 'icon-%04d.bin' "$i")" >> inputs/icon.bin; done
+          ls -la inputs
+      - id: fw
+        run: echo "framework=$(jq -r '.nativeFramework // ""' inputs/manifest.json)" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: inputs-${{ env.BUILD_ID }}
+          path: inputs
+          retention-days: 1
+      - name: Mark build running
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          sha=$(gh api "repos/${GITHUB_REPOSITORY}/contents/build-inputs/${BUILD_ID}/status.json?ref=build-${BUILD_ID}" --jq .sha)
+          payload=$(jq -n --arg id "$BUILD_ID" --argjson runId "$GITHUB_RUN_ID" --arg runUrl "https://github.com/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}" '{buildId:$id,status:"running",message:"Installing packages and compiling your app project (this can take 10–25 minutes)",progress:20,runId:$runId,runUrl:$runUrl,updatedAt:(now|todateiso8601)}' | base64 -w0)
+          gh api --method PUT "repos/${GITHUB_REPOSITORY}/contents/build-inputs/${BUILD_ID}/status.json" -f message="Build ${BUILD_ID}: compiling app project" -f content="$payload" -f sha="$sha" -f branch="build-${BUILD_ID}" >/dev/null
+
+  compile:
+    needs: prepare
+    runs-on: ubuntu-24.04
+    timeout-minutes: 75
+    permissions: {}
+    steps:
+      - name: Resolve build ID
+        env:
+          INPUT_ID: ${{ inputs.build_id }}
+        run: |
+          id="${INPUT_ID:-${GITHUB_REF_NAME#build-}}"
+          [[ "$id" =~ ^[0-9a-fA-F-]{36}$ ]] || { echo "Invalid build ID"; exit 1; }
+          echo "BUILD_ID=$id" >> "$GITHUB_ENV"
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: scripts/native
+      - uses: actions/download-artifact@v4
+        with:
+          name: inputs-${{ env.BUILD_ID }}
+          path: inputs
+      - name: Unpack project
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq >/dev/null && sudo apt-get install -y -qq imagemagick >/dev/null
+          python3 -I scripts/native/project.py unpack inputs/source.zip "$RUNNER_TEMP/project"
+          eval "$(python3 -I scripts/native/project.py detect "$RUNNER_TEMP/project")"
+          echo "FW=$fw" >> "$GITHUB_ENV"
+          echo "JAVA=$java" >> "$GITHUB_ENV"
+          echo "Detected $fw"
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          # Capacitor 7+ compiles with Java 21; the rest build with 17 (also what older Gradle needs).
+          java-version: ${{ env.JAVA }}
+      - uses: android-actions/setup-android@v4
+      - uses: actions/setup-node@v4
+        if: env.FW != 'flutter' && env.FW != 'android'
+        with:
+          node-version: '22'
+      - uses: subosito/flutter-action@v2
+        if: env.FW == 'flutter'
+        with:
+          channel: stable
+      - name: Accept Android SDK licenses
+        run: yes | sdkmanager --licenses >/dev/null 2>&1 || true
+      - name: Build release APK and AAB
+        run: |
+          set -euo pipefail
+          icon=""; [ -s inputs/icon.bin ] && icon=inputs/icon.bin
+          scripts/native/build.sh "$RUNNER_TEMP/project" inputs/manifest.json "$icon" outputs 2>&1 | tee "$RUNNER_TEMP/build.log"
+      - name: Explain the failure
+        if: failure()
+        run: |
+          set +e
+          mkdir -p failure
+          msg=""
+          [ -s "$RUNNER_TEMP/native-failure.txt" ] && msg=$(cat "$RUNNER_TEMP/native-failure.txt")
+          if [ -z "$msg" ]; then
+            stage=$(cat "$RUNNER_TEMP/native-stage.txt" 2>/dev/null || echo "Building")
+            why=$(grep -A4 -m1 '^\* What went wrong:' "$RUNNER_TEMP/build.log" 2>/dev/null | tail -n +2 | tr '\n' ' ' | sed 's/  */ /g')
+            [ -z "$why" ] && why=$(grep -E -m1 -i '(^npm ERR!|^error |error:|ERR_PNPM|Error: )' "$RUNNER_TEMP/build.log" 2>/dev/null)
+            msg="$stage failed.${why:+ $why}"
+          fi
+          printf '%s' "${msg:0:450}" > failure/message.txt
+          cat failure/message.txt
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: failure-${{ env.BUILD_ID }}
+          path: failure
+          retention-days: 1
+      - uses: actions/upload-artifact@v4
+        with:
+          name: outputs-${{ env.BUILD_ID }}
+          path: outputs
+          retention-days: 1
+          if-no-files-found: error
+
+  finish:
+    needs: compile
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - name: Resolve build ID
+        env:
+          INPUT_ID: ${{ inputs.build_id }}
+        run: |
+          id="${INPUT_ID:-${GITHUB_REF_NAME#build-}}"
+          [[ "$id" =~ ^[0-9a-fA-F-]{36}$ ]] || { echo "Invalid build ID"; exit 1; }
+          echo "BUILD_ID=$id" >> "$GITHUB_ENV"
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: scripts/native
+      - uses: actions/download-artifact@v4
+        with:
+          name: inputs-${{ env.BUILD_ID }}
+          path: inputs
+      - uses: actions/download-artifact@v4
+        with:
+          name: outputs-${{ env.BUILD_ID }}
+          path: outputs
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: android-actions/setup-android@v4
+        with:
+          packages: 'platform-tools build-tools;36.0.0'
+      - name: "Update stage: emulator test"
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          sha=$(gh api "repos/${GITHUB_REPOSITORY}/contents/build-inputs/${BUILD_ID}/status.json?ref=build-${BUILD_ID}" --jq .sha)
+          payload=$(jq -n --arg id "$BUILD_ID" --argjson runId "$GITHUB_RUN_ID" --arg runUrl "https://github.com/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}" '{buildId:$id,status:"running",message:"Signing and testing your app on an Android emulator",progress:78,runId:$runId,runUrl:$runUrl,updatedAt:(now|todateiso8601)}' | base64 -w0)
+          gh api --method PUT "repos/${GITHUB_REPOSITORY}/contents/build-inputs/${BUILD_ID}/status.json" -f message="Build ${BUILD_ID}: signing and testing" -f content="$payload" -f sha="$sha" -f branch="build-${BUILD_ID}" >/dev/null
+      - name: Check the APK and AAB
+        run: |
+          set -euo pipefail
+          unzip -t outputs/app-release.apk >/dev/null
+          unzip -t outputs/app-release.aab >/dev/null
+          unzip -l outputs/app-release.apk | grep -q 'classes.*\.dex'
+          BT="$ANDROID_HOME/build-tools/36.0.0"
+          echo "BT=$BT" >> "$GITHUB_ENV"
+          pkg=$("$BT/aapt2" dump packagename outputs/app-release.apk)
+          echo "Package in APK: $pkg"
+          test "$pkg" = "$(jq -r .packageName inputs/manifest.json)" || { echo "::error::The APK's package ($pkg) doesn't match the package ID"; exit 1; }
+      - name: Sign with the Play upload key
+        env:
+          RELEASE_KEYSTORE_B64: ${{ secrets.CASTEL_RELEASE_KEYSTORE_B64 }}
+          RELEASE_STORE_PASSWORD: ${{ secrets.CASTEL_RELEASE_STORE_PASSWORD }}
+          RELEASE_KEY_ALIAS: ${{ secrets.CASTEL_RELEASE_KEY_ALIAS }}
+          RELEASE_KEY_PASSWORD: ${{ secrets.CASTEL_RELEASE_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          strip() { zip -q -d "$1" 'META-INF/*.SF' 'META-INF/*.RSA' 'META-INF/*.DSA' 'META-INF/*.EC' 'META-INF/MANIFEST.MF' >/dev/null 2>&1 || true; }
+          K="$RUNNER_TEMP/k"; mkdir -p "$K"; chmod 700 "$K"
+          if [ "$(jq -r '.signing // false' inputs/manifest.json)" = true ]; then
+            test -n "$RELEASE_KEYSTORE_B64"
+            printf '%s' "$RELEASE_KEYSTORE_B64" | base64 -d > "$K/upload.jks"
+            KS="$K/upload.jks"; SP="$RELEASE_STORE_PASSWORD"; AL="$RELEASE_KEY_ALIAS"; KP="$RELEASE_KEY_PASSWORD"
+            type=$(keytool -list -keystore "$KS" -storepass "$SP" | awk -F': ' '/^Keystore type:/{print $2; exit}')
+            if [ "$type" = PKCS12 ] || ! keytool -certreq -keystore "$KS" -storepass "$SP" -keypass "$KP" -alias "$AL" -file "$K/c.csr" >/dev/null 2>&1; then KP="$SP"; fi
+            strip outputs/app-release.aab
+            jarsigner -keystore "$KS" -storepass "$SP" -keypass "$KP" -sigalg SHA256withRSA -digestalg SHA-256 outputs/app-release.aab "$AL" >/dev/null
+            jarsigner -verify outputs/app-release.aab | grep -q "jar verified"
+            echo "AAB signed with the Play upload key"
+          else
+            # Not signed for Play: make an installable APK with a one-off key (the AAB stays as built).
+            keytool -genkeypair -keystore "$K/test.jks" -storepass instapped -keypass instapped -alias test -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=instApped test build" >/dev/null 2>&1
+            KS="$K/test.jks"; SP=instapped; AL=test; KP=instapped
+          fi
+          strip outputs/app-release.apk
+          "$BT/zipalign" -f -p 4 outputs/app-release.apk outputs/aligned.apk
+          "$BT/apksigner" sign --ks "$KS" --ks-pass "pass:$SP" --key-pass "pass:$KP" --ks-key-alias "$AL" --out outputs/app-release.apk outputs/aligned.apk
+          rm -f outputs/aligned.apk outputs/*.idsig
+          "$BT/apksigner" verify outputs/app-release.apk
+          rm -rf "$K"
+      - name: Enable KVM for the Android emulator
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Open the app on an Android emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          arch: x86_64
+          profile: pixel_6
+          force-avd-creation: true
+          emulator-boot-timeout: 1200
+          ram-size: 4096M
+          cores: 2
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot-save -noaudio -no-boot-anim -camera-back none
+          script: bash scripts/native/emulator-check.sh outputs/app-release.apk inputs/manifest.json outputs/screenshot.png
+      - name: Name the files after the app
+        run: |
+          set -euo pipefail
+          safe=$(jq -r .appName inputs/manifest.json | sed 's/[^A-Za-z0-9._ -]/_/g; s/^[ ._-]*//; s/[ ._-]*$//')
+          test -n "$safe"
+          mkdir -p named
+          cp outputs/app-release.apk "named/${safe}.apk"
+          cp outputs/app-release.aab "named/${safe}.aab"
+          echo "SAFE=$safe" >> "$GITHUB_ENV"
+          sha256sum named/*
+      - uses: actions/upload-artifact@v4
+        with:
+          name: app-${{ env.BUILD_ID }}
+          path: |
+            named/*
+            outputs/screenshot.png
+          retention-days: 2
+          if-no-files-found: error
+      - name: Publish the release and mark the build successful
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          M=inputs/manifest.json
+          if [ "$(jq -r '.testBuild // false' $M)" = true ]; then
+            gh release view test-latest -R "$GITHUB_REPOSITORY" >/dev/null 2>&1 || gh release create test-latest -R "$GITHUB_REPOSITORY" --target main --title "instApped Test APK" --notes "Latest installable test APK generated by instApped."
+            cp "named/${SAFE}.apk" named/instApped-Test.apk; cp "named/${SAFE}.aab" named/instApped-Test.aab
+            gh release upload test-latest -R "$GITHUB_REPOSITORY" named/instApped-Test.apk named/instApped-Test.aab --clobber
+            rm named/instApped-Test.*
+          fi
+          gh release create "build-${BUILD_ID}" -R "$GITHUB_REPOSITORY" --target main --title "instApped Build ${BUILD_ID}" --notes "Generated by instApped from a $(cat outputs/framework.txt) project." "named/${SAFE}.apk" "named/${SAFE}.aab"
+          artifact_id=$(gh api "repos/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}/artifacts" --jq ".artifacts[] | select(.name == \"app-${BUILD_ID}\") | .id" | head -1)
+          test -n "$artifact_id"
+          api="https://castel-app-factory-api.nolealtohka.workers.dev"
+          tb=$(jq -r '.testBuild // false' $M); sg=$(jq -r '.signing // false' $M)
+          sha=$(gh api "repos/${GITHUB_REPOSITORY}/contents/build-inputs/${BUILD_ID}/status.json?ref=build-${BUILD_ID}" --jq .sha)
+          payload=$(jq -n --arg id "$BUILD_ID" --argjson runId "$GITHUB_RUN_ID" --arg runUrl "https://github.com/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}" \
+            --arg artifactUrl "https://github.com/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}/artifacts/${artifact_id}" --argjson artifactId "$artifact_id" \
+            --arg apkUrl "$api/download/${BUILD_ID}/apk" --arg aabUrl "$api/download/${BUILD_ID}/aab" --argjson testBuild "$tb" --argjson signing "$sg" \
+            --arg testApk "https://github.com/${GITHUB_REPOSITORY}/releases/download/test-latest/instApped-Test.apk" --arg testAab "https://github.com/${GITHUB_REPOSITORY}/releases/download/test-latest/instApped-Test.aab" \
+            --arg apk "${SAFE}.apk" --arg aab "${SAFE}.aab" --arg fw "$(cat outputs/framework.txt)" \
+            '{buildId:$id,status:"success",runId:$runId,runUrl:$runUrl,artifactId:$artifactId,artifactUrl:$artifactUrl,buildApkUrl:$apkUrl,buildAabUrl:$aabUrl,testBuild:$testBuild,signing:$signing,testApkUrl:(if $testBuild then $testApk else null end),testAabUrl:(if $testBuild then $testAab else null end),apk:$apk,aab:$aab,framework:$fw,updatedAt:(now|todateiso8601)}' | base64 -w0)
+          gh api --method PUT "repos/${GITHUB_REPOSITORY}/contents/build-inputs/${BUILD_ID}/status.json" -f message="Build $BUILD_ID succeeded" -f content="$payload" -f sha="$sha" -f branch="build-${BUILD_ID}" >/dev/null
+          prev=$(jq -r '.previousBuildId // ""' $M)
+          if [[ "$prev" =~ ^[0-9a-fA-F-]{36}$ ]] && [ "$prev" != "$BUILD_ID" ]; then gh release delete "build-${prev}" -R "$GITHUB_REPOSITORY" --yes --cleanup-tag >/dev/null 2>&1 || true; fi
+
+  failed:
+    needs: [prepare, compile, finish]
+    if: failure() || cancelled()
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - name: Resolve build ID
+        env:
+          INPUT_ID: ${{ inputs.build_id }}
+        run: |
+          id="${INPUT_ID:-${GITHUB_REF_NAME#build-}}"
+          [[ "$id" =~ ^[0-9a-fA-F-]{36}$ ]] || { echo "Invalid build ID"; exit 1; }
+          echo "BUILD_ID=$id" >> "$GITHUB_ENV"
+      - uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          name: failure-${{ env.BUILD_ID }}
+          path: failure
+      - name: Mark build failed
+        env:
+          GH_TOKEN: ${{ github.token }}
+          FINISH: ${{ needs.finish.result }}
+        run: |
+          set -uo pipefail
+          msg=$(cat failure/message.txt 2>/dev/null || true)
+          if [ -z "$msg" ] && [ "$FINISH" = failure ]; then msg="The app was built, but it closed or didn't open on the Android emulator. Open the build log to see the crash."; fi
+          sha=$(gh api "repos/${GITHUB_REPOSITORY}/contents/build-inputs/${BUILD_ID}/status.json?ref=build-${BUILD_ID}" --jq .sha || true)
+          [ -n "$sha" ] || exit 0
+          payload=$(jq -n --arg id "$BUILD_ID" --argjson runId "$GITHUB_RUN_ID" --arg runUrl "https://github.com/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}" --arg error "$msg" '{buildId:$id,status:"failed",runId:$runId,runUrl:$runUrl,updatedAt:(now|todateiso8601)} + (if $error != "" then {error:$error} else {} end)' | base64 -w0)
+          gh api --method PUT "repos/${GITHUB_REPOSITORY}/contents/build-inputs/${BUILD_ID}/status.json" -f message="Build $BUILD_ID failed" -f content="$payload" -f sha="$sha" -f branch="build-${BUILD_ID}" >/dev/null || true
