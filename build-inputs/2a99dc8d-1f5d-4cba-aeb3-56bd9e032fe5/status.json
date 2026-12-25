@@ -1,9 +1,8 @@
 {
   "buildId": "2a99dc8d-1f5d-4cba-aeb3-56bd9e032fe5",
-  "status": "running",
-  "message": "Installing packages and compiling your app project (this can take 10–25 minutes)",
-  "progress": 20,
+  "status": "failed",
   "runId": 51863304707,
   "runUrl": "https://github.com/castelnoleal/instApped/actions/runs/51863304707",
-  "updatedAt": "2026-12-25T23:19:47Z"
+  "updatedAt": "2026-12-25T23:21:23Z",
+  "error": "Compiling with Gradle failed. Execution failed for task ':capacitor-android:compileReleaseJavaWithJavac'. > error: invalid source release: 21 * Try: "
 }
