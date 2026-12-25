@@ -46,7 +46,7 @@ try {
   assert(numbered === 14, "guide has 11 numbered steps and 3 extras (" + numbered + ")");
   for (let i = 1; i <= 11; i++) {
     const s = page.locator("#step-" + i);
-    assert(await s.locator(".snum").innerText() === i + "\nStep " + i + " of 11" || (await s.locator(".snum").innerText()).includes("Step " + i + " of 11"), "step " + i + " is numbered");
+    assert((await s.locator(".snum").textContent()).includes("Step " + i + " of 11"), "step " + i + " is numbered");
     assert(await s.locator(".do li").count() >= 3, "step " + i + " has at least 3 instructions");
     assert(await s.locator(".scene").count() === 1, "step " + i + " has an animation");
   }
@@ -159,7 +159,7 @@ try {
   /* ---------- links into the builder ---------- */
   ({ ctx, page } = await open("/builder/#/new/templates/course"));
   await page.locator("#tplDlg[open]").waitFor({ timeout: 10000 });
-  assert(await page.locator("#tplTitle").innerText() === "Study course" || (await page.locator("#tplTitle").innerText()).length > 0, "guide link opens that template in the builder");
+  assert(await page.locator("#tplTitle").textContent() === "Study course", "guide link opens that template in the builder");
   assert(await page.locator('a[href="/builder/guide/"]').count() >= 1, "builder links back to the guide");
   await ctx.close();
 

@@ -22,6 +22,7 @@
 <link rel="stylesheet" href="/assets/site.css">
 <style>
 /* ---------- page layout ---------- */
+.kicker{display:inline-block;font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin-bottom:12px}
 .g-hero{padding:56px 0 28px;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:48px;align-items:center}
 .g-hero h1{font-size:clamp(38px,5.6vw,68px);line-height:1;letter-spacing:-.045em;margin:0 0 18px;font-weight:800;max-width:13ch}
 .g-hero .lead{font-size:clamp(17px,1.6vw,20px);color:var(--muted);margin:0;max-width:44ch}
@@ -475,7 +476,7 @@
     </ol>
   </div>
 
-  <div class="mbar" id="mbar"><div class="wrap"><label class="sr" for="mstep" style="position:absolute;left:-999px">Jump to a step</label><select id="mstep" aria-label="Jump to a step"></select></div><span class="mprog"><i id="mprog"></i></span></div>
+  <div class="mbar" id="mbar"><div class="wrap"><select id="mstep" aria-label="Jump to a step"></select></div><span class="mprog"><i id="mprog"></i></span></div>
 
   <div class="wrap guide">
     <nav class="gnav" aria-label="Guide steps">
