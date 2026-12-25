@@ -1,0 +1,16 @@
+{
+  "buildId": "78a4ce49-930b-4169-865c-c749b99fdb4d",
+  "appName": "RN Test",
+  "packageName": "com.castel.rntest",
+  "versionName": "1.2.3",
+  "versionCode": 5,
+  "sourceMode": "native",
+  "nativeFramework": "react-native",
+  "sourceType": "App project (react-native)",
+  "sourceFileName": "RnSample.zip",
+  "signing": false,
+  "testBuild": false,
+  "sourceChunkCount": 1,
+  "iconChunkCount": 1,
+  "previousBuildId": ""
+}
