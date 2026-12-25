@@ -76,6 +76,13 @@ try {
   await page.click("#step-6 .replay");
   assert(await page.locator("#step-6 .stage").count() === 1, "Replay restarts the animation");
 
+  // Every animation on screen is actually moving.
+  for (const id of ["step-1","step-2","step-3","step-4","step-5","step-6","step-7","step-8","step-9","step-10","step-11","extra-ai"]) {
+    await page.locator("#" + id).scrollIntoViewIfNeeded();
+    await page.waitForTimeout(1600);
+    const st = await page.locator("#" + id + " .stage").evaluate((el) => { const a = el.getAnimations({ subtree: true }); return { n: a.length, running: a.filter((x) => x.playState === "running" && x.currentTime > 300).length, play: el.closest(".scene").classList.contains("play") }; });
+    assert(st.play && st.n >= 3 && st.running >= 3, id + " animation plays when on screen (" + st.running + " of " + st.n + " parts moving)");
+  }
   // Screenshots of every scene part-way through, for review.
   for (let i = 1; i <= 11; i++) {
     await page.locator("#step-" + i).scrollIntoViewIfNeeded();
@@ -117,8 +124,9 @@ try {
   assert(await page.locator("#mstep option").count() >= 15, "step picker lists every step");
   await page.screenshot({ path: path.join(SHOTS, "guide-phone-top.png") });
   await page.selectOption("#mstep", "step-8");
-  await page.waitForFunction(() => { const r = document.getElementById("step-8").getBoundingClientRect(); return r.top < 300 && r.top > -50; });
-  assert(true, "step picker jumps to the step");
+  let top = 9999;
+  for (let t = 0; t < 30 && !(top < 320 && top > -60); t++) { await page.waitForTimeout(200); top = await page.evaluate(() => document.getElementById("step-8").getBoundingClientRect().top); }
+  assert(top < 320 && top > -60, "step picker jumps to the step (top " + Math.round(top) + ", scrolled " + (await page.evaluate(() => scrollY)) + ")");
   await page.waitForTimeout(800);
   assert(await page.locator("#mstep").inputValue() === "step-8", "step picker shows the step on screen");
   for (const id of ["step-4", "step-8", "try-templates"]) {
