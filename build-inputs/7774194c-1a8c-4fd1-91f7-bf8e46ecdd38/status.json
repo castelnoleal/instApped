@@ -1,9 +1,9 @@
 {
   "buildId": "7774194c-1a8c-4fd1-91f7-bf8e46ecdd38",
   "status": "running",
-  "message": "Installing packages and compiling your app project (this can take 10–25 minutes)",
-  "progress": 20,
+  "message": "Signing and testing your app on an Android emulator",
+  "progress": 78,
   "runId": 51865560432,
   "runUrl": "https://github.com/castelnoleal/instApped/actions/runs/51865560432",
-  "updatedAt": "2026-12-25T23:39:57Z"
+  "updatedAt": "2026-12-25T23:41:34Z"
 }
