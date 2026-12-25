@@ -127,9 +127,10 @@ async function putFile(env, path, contentBase64, message, branch="main") {
 }
 async function getFile(env, path, ref="main") { return gh(env, repoPath(env, path) + "?ref=" + encodeURIComponent(ref)); }
 
-// Browser origins allowed to call the API with CORS: the website, and the
-// instApped app's own pages when its HTML is bundled inside the Android app.
-const ALLOWED_ORIGINS = new Set([ORIGIN, "https://appassets.androidplatform.net"]);
+// Browser origins allowed to call the API with CORS: the website, the instApped app's
+// own pages when its HTML is bundled inside the Android app, and the Create an App
+// builder on instapped.com/builder (plan check and build progress).
+const ALLOWED_ORIGINS = new Set([ORIGIN, "https://appassets.androidplatform.net", "https://instapped.com"]);
 export function withOrigin(response, request) {
   const origin = request.headers.get("Origin") || "";
   if (!origin || origin === ORIGIN || !ALLOWED_ORIGINS.has(origin)) return response;

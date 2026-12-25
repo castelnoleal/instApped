@@ -1,0 +1,289 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Create an app · instApped</title>
+<meta name="description" content="Create an Android app with instApped: start from a template, a blank page or a description, design it visually, preview it and build a test APK.">
+<meta name="theme-color" content="#101a2e">
+<link rel="canonical" href="https://instapped.com/builder/">
+<link rel="license" href="https://instapped.com/license.html">
+<link rel="icon" href="/assets/instapped-icon-96.png" type="image/png">
+<link rel="apple-touch-icon" href="/assets/instapped-icon-256.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/site.css">
+<style>
+/* ---------- builder shell ---------- */
+body{font-size:15.5px;line-height:1.5}
+[hidden]{display:none!important}
+.bhead{position:sticky;top:0;z-index:30;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.bhead .in{display:flex;align-items:center;gap:14px;min-height:60px;padding:0 18px}
+.bhead .brand{font-size:17px}.bhead .brand small{font-weight:500;color:var(--muted);font-size:14px;margin-left:2px}
+.bhead nav{margin-left:auto;display:flex;align-items:center;gap:14px}
+.bhead nav a.lk{color:var(--muted);text-decoration:none;font-size:14.5px}.bhead nav a.lk:hover{color:var(--text)}
+.btn.sm{min-height:38px;padding:8px 14px;font-size:14.5px;border-radius:10px}
+.btn.xs{min-height:32px;padding:5px 10px;font-size:13.5px;border-radius:9px}
+.btn.primary{background:var(--btn);color:var(--btn-text);border-color:transparent}
+.btn.gold{background:var(--gold);color:#1a1405;border-color:transparent}
+.btn.ghost{background:transparent;border-color:transparent;color:var(--muted)}.btn.ghost:hover{color:var(--text);background:var(--surface-2)}
+.btn.danger{color:#b4232c}
+.btn[disabled]{opacity:.45;pointer-events:none}
+.iconbtn{display:inline-grid;place-items:center;width:36px;height:36px;border-radius:9px;border:1px solid transparent;background:transparent;color:var(--muted);cursor:pointer}
+.iconbtn:hover{background:var(--surface-2);color:var(--text)}.iconbtn[disabled]{opacity:.35;pointer-events:none}
+.iconbtn svg{width:19px;height:19px}
+main.view{padding:28px 18px 80px;max-width:1120px;margin:0 auto}
+h1.ttl{font-size:clamp(30px,4.4vw,46px);line-height:1.05;letter-spacing:-.035em;margin:6px 0 10px}
+.sub{color:var(--muted);margin:0 0 22px;max-width:60ch}
+.start{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:8px 0 40px}
+.start button{all:unset;cursor:pointer;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:20px;display:flex;flex-direction:column;gap:6px;box-shadow:var(--shadow);transition:transform .12s,border-color .12s}
+.start button:hover{transform:translateY(-2px);border-color:var(--gold-deep)}
+.start button:focus-visible{outline:2px solid var(--gold-deep);outline-offset:2px}
+.start .ic{width:42px;height:42px;border-radius:11px;background:var(--surface-2);display:grid;place-items:center;color:var(--accent);margin-bottom:6px}
+.start b{font-size:17px}.start span{color:var(--muted);font-size:14.5px}
+.sec-t{display:flex;align-items:center;gap:10px;margin:8px 0 12px}.sec-t h2{font-size:20px;margin:0;letter-spacing:-.01em}.sec-t .sp{flex:1}
+.plist{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.pcard{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;gap:12px;align-items:flex-start}
+.pcard .av{width:46px;height:46px;border-radius:12px;display:grid;place-items:center;color:#fff;font-weight:700;font-size:19px;flex:none}
+.pcard .tx{flex:1;min-width:0}.pcard b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pcard small{display:block;color:var(--muted);font-size:13px}
+.pcard .acts{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
+.tag{display:inline-block;font-size:11.5px;font-weight:600;padding:2px 7px;border-radius:999px;background:var(--surface-2);color:var(--muted);margin-left:6px;vertical-align:2px}
+.tag.ok{background:color-mix(in srgb,var(--ok) 15%,transparent);color:var(--ok)}.tag.err{background:#fdecea;color:#a1261f}.tag.run{background:color-mix(in srgb,var(--gold) 22%,transparent);color:var(--accent)}
+.empty{color:var(--muted);background:var(--surface);border:1px dashed var(--line);border-radius:14px;padding:22px;text-align:center}
+.note{font-size:13.5px;color:var(--muted)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px}
+.signin{max-width:420px}
+.fld{display:flex;flex-direction:column;gap:5px;margin-bottom:12px}
+.fld label,.lbl{font-size:13px;font-weight:600;color:var(--muted)}
+.in-t{width:100%;padding:10px 11px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--text);font:15px var(--font)}
+.in-t:focus{outline:none;border-color:var(--gold-deep);box-shadow:0 0 0 3px color-mix(in srgb,var(--gold) 25%,transparent)}
+textarea.in-t{min-height:84px;resize:vertical}
+.row{display:flex;gap:8px;align-items:center}.row>*{min-width:0}.grow{flex:1}
+.chk{display:flex;align-items:center;gap:9px;font-size:14.5px;margin:8px 0;cursor:pointer}.chk input{width:18px;height:18px;accent-color:var(--gold-deep)}
+.err-t{color:#b4232c;font-size:14px;margin:6px 0 0}
+/* templates */
+.tsearch{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 18px}
+.chip{border:1px solid var(--line);background:var(--surface);color:var(--text);border-radius:999px;padding:6px 12px;font:500 14px var(--font);cursor:pointer}
+.chip.on{background:var(--btn);color:var(--btn-text);border-color:transparent}
+.tgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
+.tcard{all:unset;cursor:pointer;background:var(--surface);border:1px solid var(--line);border-radius:16px;overflow:hidden;display:flex;flex-direction:column}
+.tcard:hover{border-color:var(--gold-deep)}.tcard:focus-visible{outline:2px solid var(--gold-deep)}
+.tcard .sw{height:92px;display:flex;align-items:flex-end;gap:8px;padding:12px;color:#fff}
+.tcard .sw i{width:40px;height:40px;border-radius:11px;background:rgba(255,255,255,.2);display:grid;place-items:center}
+.tcard .bd{padding:12px 14px 14px}.tcard b{font-size:16px}.tcard p{margin:4px 0 8px;color:var(--muted);font-size:14px}
+.tcard ul{margin:0;padding:0;list-style:none;display:flex;flex-wrap:wrap;gap:5px}.tcard li{font-size:12px;background:var(--surface-2);border-radius:999px;padding:2px 8px;color:var(--muted)}
+/* dialog */
+dialog{border:0;border-radius:18px;padding:0;background:var(--surface);color:var(--text);box-shadow:0 30px 80px rgba(0,0,0,.35);max-width:min(960px,96vw);width:100%}
+dialog::backdrop{background:rgba(10,14,26,.55)}
+.dlg-h{display:flex;align-items:center;gap:10px;padding:16px 18px;border-bottom:1px solid var(--line)}.dlg-h h3{margin:0;font-size:18px;flex:1}
+.dlg-b{padding:18px;max-height:min(76vh,760px);overflow:auto}
+.dlg-f{display:flex;gap:8px;justify-content:flex-end;padding:14px 18px;border-top:1px solid var(--line);flex-wrap:wrap}
+.tdlg{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:22px;align-items:start}
+/* phone */
+.phone{width:340px;max-width:100%;aspect-ratio:9/18.5;border-radius:38px;background:#0d1220;padding:11px;box-shadow:0 20px 50px -18px rgba(0,0,0,.5);position:relative;margin:0 auto;flex:none}
+.phone iframe{width:100%;height:100%;border:0;border-radius:28px;background:#fff;display:block}
+.phone.sm{width:290px}
+/* Phones inside dialogs fit the window height, so the app's bottom tabs stay reachable. */
+#prevDlg .phone{width:auto;height:min(720px,calc(100vh - 290px));height:min(720px,calc(100dvh - 290px));min-height:380px}
+#tplDlg .phone,#v-aistart .phone{width:auto;height:min(600px,calc(100vh - 250px));height:min(600px,calc(100dvh - 250px));min-height:360px}
+#prevDlg .dlg-b{padding:12px 18px}#prevDlg .callout{font-size:13px;padding:9px 12px}
+/* ---------- editor ---------- */
+.ed-top{display:flex;align-items:center;gap:8px;min-height:58px;padding:0 12px;border-bottom:1px solid var(--line);background:var(--surface);position:sticky;top:0;z-index:25}
+.ed-top .nm{font:600 16px var(--font);border:1px solid transparent;background:transparent;color:var(--text);padding:6px 8px;border-radius:8px;min-width:80px;max-width:260px}
+.ed-top .nm:hover,.ed-top .nm:focus{border-color:var(--line);outline:none}
+.save-st{font-size:13px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:240px}
+.save-st.err{color:#b4232c}
+.ed-top .sp{flex:1}
+.ed{display:grid;grid-template-columns:72px minmax(300px,380px) minmax(0,1fr);height:calc(100vh - 58px);height:calc(100dvh - 58px)}
+.rail{border-right:1px solid var(--line);background:var(--surface);display:flex;flex-direction:column;padding:8px 6px;gap:2px;overflow:auto}
+.rail button{all:unset;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px;padding:9px 2px;border-radius:10px;color:var(--muted);font-size:11.5px;text-align:center}
+.rail button svg{width:21px;height:21px}
+.rail button:hover{background:var(--surface-2);color:var(--text)}.rail button.on{background:color-mix(in srgb,var(--gold) 22%,transparent);color:var(--text);font-weight:600}
+.rail button:focus-visible{outline:2px solid var(--gold-deep)}
+.panel{border-right:1px solid var(--line);overflow:auto;padding:16px 16px 60px;background:var(--bg)}
+.panel h3{font-size:16px;margin:0 0 4px}.panel .hint{color:var(--muted);font-size:13.5px;margin:0 0 14px}
+.panel h4{font-size:13px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);margin:18px 0 8px}
+.stage{overflow:auto;display:flex;flex-direction:column;align-items:center;gap:12px;padding:16px 16px 40px;background:var(--surface-2)}
+.stage .bar{display:flex;align-items:center;gap:8px;width:100%;max-width:520px;flex-wrap:wrap;justify-content:center}
+.stage .ro{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-size:13.5px;color:var(--muted);max-width:520px;text-align:center}
+.stage .aiprev{background:color-mix(in srgb,var(--gold) 25%,var(--surface));color:var(--text);font-weight:600}
+.items{display:flex;flex-direction:column;gap:6px}
+.it{display:flex;align-items:center;gap:8px;background:var(--surface);border:1px solid var(--line);border-radius:11px;padding:7px 8px 7px 10px;min-height:44px}
+.it.on{border-color:var(--gold-deep);box-shadow:0 0 0 2px color-mix(in srgb,var(--gold) 30%,transparent)}
+.it .lab{flex:1;min-width:0;cursor:pointer;display:flex;align-items:center;gap:8px}
+.it .lab span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.it .lab small{color:var(--muted);font-size:12.5px}
+.it svg{width:18px;height:18px;flex:none;color:var(--muted)}
+.it .iconbtn{width:30px;height:30px}.it .iconbtn svg{width:16px;height:16px}
+.pal{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.pal button{all:unset;cursor:pointer;background:var(--surface);border:1px solid var(--line);border-radius:11px;padding:10px;display:flex;align-items:center;gap:9px;font-size:14px}
+.pal button:hover{border-color:var(--gold-deep)}.pal button svg{width:19px;height:19px;color:var(--accent);flex:none}
+.colors{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.colors label{display:flex;align-items:center;gap:8px;font-size:13.5px;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:6px 8px}
+.colors input[type=color]{width:30px;height:30px;border:0;background:none;padding:0;cursor:pointer}
+.presets{display:flex;gap:8px;flex-wrap:wrap}.presets button{width:34px;height:34px;border-radius:50%;border:2px solid var(--surface);box-shadow:0 0 0 1px var(--line);cursor:pointer}
+.sub-list{border-left:3px solid var(--line);padding-left:10px;margin:6px 0 12px}
+.sub-it{background:var(--surface);border:1px solid var(--line);border-radius:11px;padding:10px;margin-bottom:8px}
+.sub-it .row.head{margin-bottom:6px}.sub-it .row.head b{flex:1;font-size:13.5px}
+.imgf{display:flex;align-items:center;gap:10px}.imgf .th{width:48px;height:48px;border-radius:9px;background:var(--surface-2);object-fit:cover;flex:none;display:grid;place-items:center;color:var(--muted)}
+.iconpick{display:grid;grid-template-columns:repeat(8,1fr);gap:4px;max-height:180px;overflow:auto;padding:6px;background:var(--surface);border:1px solid var(--line);border-radius:10px}
+.iconpick button{all:unset;cursor:pointer;aspect-ratio:1;display:grid;place-items:center;border-radius:8px;color:var(--muted)}.iconpick button:hover{background:var(--surface-2);color:var(--text)}.iconpick button.on{background:var(--btn);color:var(--btn-text)}
+.iconpick svg{width:18px;height:18px}
+.iss{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:11px;background:var(--surface);border:1px solid var(--line);margin-bottom:8px;font-size:14.5px}
+.iss .dot{width:9px;height:9px;border-radius:50%;margin-top:7px;flex:none}.iss.error .dot{background:#d23c3c}.iss.warning .dot{background:var(--gold)}
+.iss span{flex:1}
+.prog{height:10px;border-radius:999px;background:var(--surface-2);overflow:hidden}.prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--gold-deep),var(--gold));transition:width .5s}
+.bhist{display:flex;flex-direction:column;gap:8px}
+.bh{display:flex;gap:10px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:11px;padding:10px 12px;font-size:14.5px}.bh .tx{flex:1;min-width:0}.bh small{display:block;color:var(--muted);font-size:12.5px}
+.chat{display:flex;flex-direction:column;gap:10px;margin:10px 0}
+.msg{padding:10px 12px;border-radius:12px;font-size:14.5px;max-width:92%;white-space:pre-wrap}
+.msg.me{align-self:flex-end;background:var(--btn);color:var(--btn-text)}
+.msg.ai{align-self:flex-start;background:var(--surface);border:1px solid var(--line)}
+.prop{background:var(--surface);border:1.5px solid var(--gold-deep);border-radius:12px;padding:12px;font-size:14px}
+.prop ul{margin:6px 0 10px;padding-left:18px}
+.callout{background:color-mix(in srgb,var(--gold) 14%,var(--surface));border:1px solid color-mix(in srgb,var(--gold) 40%,var(--line));border-radius:12px;padding:12px;font-size:14px;margin:0 0 14px}
+.callout b{display:block;margin-bottom:2px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);background:#101a2e;color:#fff;padding:11px 18px;border-radius:12px;font-size:14.5px;z-index:100;opacity:0;transition:.2s;pointer-events:none;max-width:90vw;box-shadow:0 10px 30px rgba(0,0,0,.3)}
+.toast.on{opacity:1;transform:translateX(-50%)}
+.mobtoggle{display:none}
+.kbd{font:12px var(--mono);background:var(--surface-2);border-radius:5px;padding:1px 5px}
+@media (max-width:980px){
+  .ed{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;height:calc(100dvh - 58px)}
+  .rail{grid-row:2;flex-direction:row;border-right:0;border-top:1px solid var(--line);overflow-x:auto;padding:4px}
+  .rail button{min-width:58px;padding:6px 2px}
+  .panel,.stage{grid-row:1;grid-column:1;border-right:0}
+  .ed.show-phone .panel{display:none}.ed:not(.show-phone) .stage{display:none}
+  .mobtoggle{display:inline-flex}
+  .save-st{display:none}
+  .ed-top .nm{max-width:130px}
+  .start{grid-template-columns:1fr}
+  .tdlg{grid-template-columns:1fr}
+  .hide-m{display:none!important}
+}
+@media (max-width:520px){.bhead nav a.lk{display:none}}
+</style>
+</head>
+<body>
+<a class="skip" href="#app">Skip to content</a>
+
+<!-- Site header (dashboard and pickers) -->
+<header class="bhead" id="siteHead">
+  <div class="in">
+    <a class="brand" href="/" aria-label="instApped home"><img class="logo" src="/assets/instapped-icon-96.png" alt="" aria-hidden="true">instApped <small>Builder</small></a>
+    <nav>
+      <a class="lk" href="https://create.instapped.com/">Website or HTML to app</a>
+      <a class="lk" href="/community/">Community</a>
+      <button class="btn sm" id="acctBtn" type="button">Sign in</button>
+    </nav>
+  </div>
+</header>
+
+<div id="app">
+  <!-- Dashboard -->
+  <main class="view" id="v-home" hidden>
+    <h1 class="ttl">Create an app</h1>
+    <p class="sub">Design an Android app without code. Pick how you want to start, change anything you like, preview it on a phone, then build a test APK.</p>
+    <div class="start">
+      <button type="button" data-start="templates"><span class="ic" data-ic="grid"></span><b>Start from a template</b><span>Ready-made apps for shops, events, classes, games and more. No AI needed.</span></button>
+      <button type="button" data-start="blank"><span class="ic" data-ic="plus"></span><b>Start blank</b><span>One empty page. Add pages and blocks yourself.</span></button>
+      <button type="button" data-start="ai"><span class="ic" data-ic="sparkle"></span><b>Describe it to AI</b><span>Say what the app should do, then refine it in a chat. Uses your own OpenAI or Anthropic key.</span></button>
+    </div>
+    <div class="sec-t"><h2>Your projects</h2><span class="sp"></span><button class="btn xs" type="button" id="importBtn">Import project</button></div>
+    <div id="cloudBox"></div>
+    <div id="localWrap" hidden>
+      <div class="sec-t" style="margin-top:26px"><h2>On this device</h2></div>
+      <p class="note" style="margin-top:-6px">These drafts are only in this browser. Sign in to keep them in your instApped account.</p>
+      <div class="plist" id="localList"></div>
+    </div>
+  </main>
+
+  <!-- Templates -->
+  <main class="view" id="v-templates" hidden>
+    <button class="btn ghost sm" type="button" data-go="#/">← Back</button>
+    <h1 class="ttl" style="font-size:34px">Choose a template</h1>
+    <p class="sub">Every template has pages, navigation, colours and sample content you can change. They all work without AI and without internet in the finished app.</p>
+    <div class="tsearch"><input class="in-t" id="tq" type="search" placeholder="Search templates, like menu, quiz or booking" style="max-width:380px" aria-label="Search templates"></div>
+    <div class="chips" id="tcats" role="group" aria-label="Categories"></div>
+    <div class="tgrid" id="tgrid"></div>
+  </main>
+
+  <!-- AI start -->
+  <main class="view" id="v-aistart" hidden>
+    <button class="btn ghost sm" type="button" data-go="#/">← Back</button>
+    <h1 class="ttl" style="font-size:34px">Describe your app</h1>
+    <p class="sub">Tell AI what the app is for and what people should be able to do. You'll see the result before anything is saved, and you can change everything by hand later.</p>
+    <div id="aiStartBox"></div>
+  </main>
+
+  <!-- Editor -->
+  <section id="v-edit" hidden>
+    <div class="ed-top">
+      <button class="iconbtn" type="button" id="edBack" aria-label="Back to your projects" data-ic="back"></button>
+      <input class="nm" id="edName" aria-label="Project name" maxlength="80">
+      <span class="save-st" id="saveSt" role="status" aria-live="polite"></span>
+      <span class="sp"></span>
+      <button class="iconbtn" type="button" id="undoBtn" aria-label="Undo" title="Undo (Ctrl+Z)" data-ic="undo"></button>
+      <button class="iconbtn" type="button" id="redoBtn" aria-label="Redo" title="Redo (Ctrl+Shift+Z)" data-ic="redo"></button>
+      <button class="btn sm mobtoggle" type="button" id="phoneToggle">Phone</button>
+      <button class="btn sm hide-m" type="button" id="previewBtn">Preview</button>
+      <button class="btn sm primary" type="button" id="buildBtn">Build APK</button>
+    </div>
+    <div class="ed" id="ed">
+      <nav class="rail" id="rail" aria-label="Editor sections"></nav>
+      <section class="panel" id="panel" aria-live="polite"></section>
+      <section class="stage" id="stage">
+        <div class="bar"><label class="lbl" for="pageSel">Page</label><select class="in-t" id="pageSel" style="width:auto;max-width:220px"></select><button class="btn xs" type="button" id="stagePreview">Try it</button></div>
+        <div class="ro" id="stageNote">Tap a block on the phone to edit it. This is the editing view: links and buttons don't act here. Use Preview to try the app.</div>
+        <div class="phone"><iframe id="canvas" title="App editing canvas" sandbox="allow-scripts"></iframe></div>
+      </section>
+    </div>
+  </section>
+</div>
+
+<!-- Template details -->
+<dialog id="tplDlg" aria-labelledby="tplTitle">
+  <div class="dlg-h"><h3 id="tplTitle"></h3><button class="iconbtn" type="button" data-close data-ic="close" aria-label="Close"></button></div>
+  <div class="dlg-b"><div class="tdlg">
+    <div><p id="tplDesc" style="margin-top:0"></p><h4 style="margin:16px 0 6px;font-size:13px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em">What it can do</h4><ul id="tplFeat" style="margin:0 0 16px;padding-left:18px"></ul>
+      <div class="fld"><label for="tplName">App name</label><input class="in-t" id="tplName" maxlength="40"></div>
+      <p class="note" id="tplWhere"></p></div>
+    <div class="phone sm"><iframe id="tplFrame" title="Template preview" sandbox="allow-scripts"></iframe></div>
+  </div></div>
+  <div class="dlg-f"><button class="btn sm" type="button" data-close>Cancel</button><button class="btn sm primary" type="button" id="tplUse">Use this template</button></div>
+</dialog>
+
+<!-- Preview -->
+<dialog id="prevDlg" aria-labelledby="prevTitle" style="max-width:min(520px,96vw)">
+  <div class="dlg-h"><h3 id="prevTitle">Preview</h3><button class="iconbtn" type="button" data-close data-ic="close" aria-label="Close"></button></div>
+  <div class="dlg-b" style="display:flex;flex-direction:column;align-items:center;gap:12px">
+    <div class="callout" style="margin:0;width:100%"><b>This is a preview, not an APK.</b>It runs in your browser so you can try every page and button. Data you add here stays in this preview. To install the app on a phone, build an APK.</div>
+    <div class="phone"><iframe id="prevFrame" title="App preview" sandbox="allow-scripts allow-popups allow-forms"></iframe></div>
+  </div>
+  <div class="dlg-f"><button class="btn sm" type="button" id="prevRestart">Restart preview</button><button class="btn sm primary" type="button" id="prevBuild">Build APK</button></div>
+</dialog>
+
+<!-- Build -->
+<dialog id="buildDlg" aria-labelledby="buildTitle" style="max-width:min(680px,96vw)">
+  <div class="dlg-h"><h3 id="buildTitle">Build your app</h3><button class="iconbtn" type="button" data-close data-ic="close" aria-label="Close"></button></div>
+  <div class="dlg-b" id="buildBody"></div>
+</dialog>
+
+<!-- Simple confirm / message -->
+<dialog id="askDlg" style="max-width:min(520px,94vw)">
+  <div class="dlg-h"><h3 id="askTitle"></h3></div>
+  <div class="dlg-b" id="askBody"></div>
+  <div class="dlg-f" id="askFoot"></div>
+</dialog>
+
+<input type="file" id="importFile" accept=".json,application/json" hidden>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="/builder/runtime.js"></script>
+<script src="/builder/templates.js"></script>
+<script src="/builder/core.js"></script>
+<script src="/builder/app.js"></script>
+</body>
+</html>
