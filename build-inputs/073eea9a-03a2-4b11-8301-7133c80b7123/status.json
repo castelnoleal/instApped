@@ -1,1 +1,9 @@
-{"buildId": "073eea9a-03a2-4b11-8301-7133c80b7123", "status": "queued"}
+{
+  "buildId": "073eea9a-03a2-4b11-8301-7133c80b7123",
+  "status": "running",
+  "message": "Installing packages and compiling your app project (this can take 10–25 minutes)",
+  "progress": 20,
+  "runId": 51864503907,
+  "runUrl": "https://github.com/castelnoleal/instApped/actions/runs/51864503907",
+  "updatedAt": "2026-12-25T23:30:29Z"
+}
