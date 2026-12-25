@@ -1,0 +1,16 @@
+{
+  "buildId": "073eea9a-03a2-4b11-8301-7133c80b7123",
+  "appName": "Expo Test",
+  "packageName": "com.castel.expotest",
+  "versionName": "1.2.3",
+  "versionCode": 5,
+  "sourceMode": "native",
+  "nativeFramework": "expo",
+  "sourceType": "App project (expo)",
+  "sourceFileName": "ExpoSample.zip",
+  "signing": false,
+  "testBuild": false,
+  "sourceChunkCount": 2,
+  "iconChunkCount": 1,
+  "previousBuildId": ""
+}
