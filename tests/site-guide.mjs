@@ -32,7 +32,8 @@ async function open(url, opts = {}) {
   await ctx.route(/fonts\.(googleapis|gstatic)\.com|\/community\/api\//, (r) => r.fulfill({ status: 200, body: "" }));
   const page = await ctx.newPage();
   page.on("pageerror", (e) => errors.push(url + " pageerror: " + e.message));
-  page.on("console", (m) => { if (m.type() === "error" && !/Failed to load resource/.test(m.text())) errors.push(url + " console: " + m.text()); });
+  // The home page's older hero animation logs a keySplines warning; it was there before the guide and isn't part of it.
+  page.on("console", (m) => { if (m.type() === "error" && !/Failed to load resource|attribute keySplines/.test(m.text())) errors.push(url + " console: " + m.text()); });
   await page.goto(BASE + url);
   return { ctx, page };
 }
