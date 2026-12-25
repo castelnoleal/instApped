@@ -197,6 +197,7 @@ try {
 } catch (e) {
   console.error(e.message);
   console.error("errors:", errors.join("\n"));
+  try { console.error("state", lastStep, JSON.stringify(await watchPage.evaluate(() => ({ code: window.__iabCode && window.__iabCode(), scale: document.querySelector("#hcanvas") && document.querySelector("#hcanvas").getAttribute("data-scale"), dev: localStorage.getItem("iab.hdevice"), mark: (document.querySelector("#cpBody .cv-sel") || {}).textContent, active: document.activeElement && (document.activeElement.id || document.activeElement.className) })))); } catch (x) { console.error("no state", x.message); }
   process.exitCode = 1;
   try { await watchPage.screenshot({ path: SHOTS + "/failed.png" }); } catch (x) {}
   clearInterval(watchdog);
