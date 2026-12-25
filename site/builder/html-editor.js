@@ -82,7 +82,8 @@
     ui.textContent = "[data-iab-embed]{min-height:60px;background:repeating-linear-gradient(45deg,#eef0f5,#eef0f5 10px,#e4e7ee 10px,#e4e7ee 20px)!important}" +
       "[contenteditable=true]{outline:2px dashed #e0a52e!important;outline-offset:2px;cursor:text}" +
       "html.iab-dragging,html.iab-dragging *{cursor:grabbing!important;user-select:none!important}" +
-      "html.iab-free [data-iab-sel]{cursor:move}[data-iab-ui] button{touch-action:none}";
+      "html.iab-free [data-iab-sel]{cursor:move}[data-iab-ui] button{touch-action:none}" +
+      "img,a,[draggable]{-webkit-user-drag:none;user-drag:none}";
     head.appendChild(ui);
     return { html: this.doctype + "\n" + doc.documentElement.outerHTML };
   };
@@ -204,12 +205,14 @@
     }, true);
     doc.addEventListener("dblclick", function (e) { if (isUi(e.target)) return; e.preventDefault(); self.select(e.target); self.startEdit(e.target); }, true);
     doc.addEventListener("submit", function (e) { e.preventDefault(); }, true);
+    // The browser's own drag (of pictures, links or selected text) would fight with moving parts.
+    doc.addEventListener("dragstart", function (e) { if (!(self.editing && self.editing.contains(e.target))) e.preventDefault(); }, true);
     doc.addEventListener("pointerdown", function (e) {
       if (isUi(e.target) || e.button !== 0) return;
       if (self.editing && self.editing.contains(e.target)) return;
       var t = e.target;
       // With a finger, dragging the page scrolls it; parts move with the toolbar's move handle instead.
-      if (e.pointerType === "mouse" && self.sel && (t === self.sel || self.sel.contains(t)) && self.sel !== doc.body) self.armDrag(e);
+      if (e.pointerType === "mouse" && self.sel && (t === self.sel || self.sel.contains(t)) && self.sel !== doc.body) { e.preventDefault(); self.armDrag(e); }
     }, true);
     doc.addEventListener("keydown", function (e) { self.key(e); }, true);
     win.addEventListener("scroll", function () { self.paint(); }, true);
