@@ -15,16 +15,19 @@ on:
         description: Build ID stored under build-inputs/<id>
         required: true
         type: string
+  push:  # TEMP-NATIVE-TEST: remove before merging
+    branches: ['build-*']
 
 permissions:
   contents: read
 
 concurrency:
-  group: native-${{ inputs.build_id }}
+  group: native-${{ inputs.build_id || github.ref_name }}
   cancel-in-progress: false
 
 jobs:
   prepare:
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[native-test]')  # TEMP-NATIVE-TEST
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:
@@ -32,10 +35,16 @@ jobs:
     outputs:
       framework: ${{ steps.fw.outputs.framework }}
     steps:
+      - name: Resolve build ID
+        env:
+          INPUT_ID: ${{ inputs.build_id }}
+        run: |
+          id="${INPUT_ID:-${GITHUB_REF_NAME#build-}}"
+          [[ "$id" =~ ^[0-9a-fA-F-]{36}$ ]] || { echo "Invalid build ID"; exit 1; }
+          echo "BUILD_ID=$id" >> "$GITHUB_ENV"
       - name: Fetch build manifest, source and icon
         env:
           GH_TOKEN: ${{ github.token }}
-          BUILD_ID: ${{ inputs.build_id }}
         run: |
           set -euo pipefail
           [[ "$BUILD_ID" =~ ^[0-9a-fA-F-]{36}$ ]] || { echo "Invalid build ID"; exit 1; }
@@ -53,13 +62,12 @@ jobs:
         run: echo "framework=$(jq -r '.nativeFramework // ""' inputs/manifest.json)" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-artifact@v4
         with:
-          name: inputs-${{ inputs.build_id }}
+          name: inputs-${{ env.BUILD_ID }}
           path: inputs
           retention-days: 1
       - name: Mark build running
         env:
           GH_TOKEN: ${{ github.token }}
-          BUILD_ID: ${{ inputs.build_id }}
         run: |
           set -euo pipefail
           sha=$(gh api "repos/${GITHUB_REPOSITORY}/contents/build-inputs/${BUILD_ID}/status.json?ref=build-${BUILD_ID}" --jq .sha)
@@ -72,13 +80,20 @@ jobs:
     timeout-minutes: 75
     permissions: {}
     steps:
+      - name: Resolve build ID
+        env:
+          INPUT_ID: ${{ inputs.build_id }}
+        run: |
+          id="${INPUT_ID:-${GITHUB_REF_NAME#build-}}"
+          [[ "$id" =~ ^[0-9a-fA-F-]{36}$ ]] || { echo "Invalid build ID"; exit 1; }
+          echo "BUILD_ID=$id" >> "$GITHUB_ENV"
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
           sparse-checkout: scripts/native
       - uses: actions/download-artifact@v4
         with:
-          name: inputs-${{ inputs.build_id }}
+          name: inputs-${{ env.BUILD_ID }}
           path: inputs
       - name: Unpack project
         run: |
@@ -126,12 +141,12 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: failure()
         with:
-          name: failure-${{ inputs.build_id }}
+          name: failure-${{ env.BUILD_ID }}
           path: failure
           retention-days: 1
       - uses: actions/upload-artifact@v4
         with:
-          name: outputs-${{ inputs.build_id }}
+          name: outputs-${{ env.BUILD_ID }}
           path: outputs
           retention-days: 1
           if-no-files-found: error
@@ -144,13 +159,20 @@ jobs:
       contents: write
       actions: read
     steps:
+      - name: Resolve build ID
+        env:
+          INPUT_ID: ${{ inputs.build_id }}
+        run: |
+          id="${INPUT_ID:-${GITHUB_REF_NAME#build-}}"
+          [[ "$id" =~ ^[0-9a-fA-F-]{36}$ ]] || { echo "Invalid build ID"; exit 1; }
+          echo "BUILD_ID=$id" >> "$GITHUB_ENV"
       - uses: actions/download-artifact@v4
         with:
-          name: inputs-${{ inputs.build_id }}
+          name: inputs-${{ env.BUILD_ID }}
           path: inputs
       - uses: actions/download-artifact@v4
         with:
-          name: outputs-${{ inputs.build_id }}
+          name: outputs-${{ env.BUILD_ID }}
           path: outputs
       - uses: actions/setup-java@v5
         with:
@@ -162,7 +184,6 @@ jobs:
       - name: "Update stage: emulator test"
         env:
           GH_TOKEN: ${{ github.token }}
-          BUILD_ID: ${{ inputs.build_id }}
         run: |
           set -euo pipefail
           sha=$(gh api "repos/${GITHUB_REPOSITORY}/contents/build-inputs/${BUILD_ID}/status.json?ref=build-${BUILD_ID}" --jq .sha)
@@ -251,7 +272,7 @@ jobs:
           sha256sum named/*
       - uses: actions/upload-artifact@v4
         with:
-          name: app-${{ inputs.build_id }}
+          name: app-${{ env.BUILD_ID }}
           path: |
             named/*
             outputs/screenshot.png
@@ -260,7 +281,6 @@ jobs:
       - name: Publish the release and mark the build successful
         env:
           GH_TOKEN: ${{ github.token }}
-          BUILD_ID: ${{ inputs.build_id }}
         run: |
           set -euo pipefail
           M=inputs/manifest.json
@@ -295,15 +315,21 @@ jobs:
       contents: write
       actions: read
     steps:
+      - name: Resolve build ID
+        env:
+          INPUT_ID: ${{ inputs.build_id }}
+        run: |
+          id="${INPUT_ID:-${GITHUB_REF_NAME#build-}}"
+          [[ "$id" =~ ^[0-9a-fA-F-]{36}$ ]] || { echo "Invalid build ID"; exit 1; }
+          echo "BUILD_ID=$id" >> "$GITHUB_ENV"
       - uses: actions/download-artifact@v4
         continue-on-error: true
         with:
-          name: failure-${{ inputs.build_id }}
+          name: failure-${{ env.BUILD_ID }}
           path: failure
       - name: Mark build failed
         env:
           GH_TOKEN: ${{ github.token }}
-          BUILD_ID: ${{ inputs.build_id }}
           FINISH: ${{ needs.finish.result }}
         run: |
           set -uo pipefail
