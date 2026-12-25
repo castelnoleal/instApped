@@ -74,10 +74,14 @@ try {
   await page.waitForTimeout(250);
   assert(await page.frameLocator("#canvas").locator("[data-type=todo]").count() === 1, "adding a block shows it on the phone");
   await page.click("[data-tab=pages]");
-  const before = await page.locator("#blkList .it").count();
-  await page.locator("#blkList .it").last().locator("[data-a=up]").click();
-  await page.waitForTimeout(150);
-  assert((await page.locator("#blkList .it").nth(before - 2).innerText()).includes("To-do"), "blocks can be reordered");
+  const labels = async () => page.locator("#blkList .it .lab span:first-of-type").allInnerTexts();
+  const order1 = await labels();
+  const ti = order1.indexOf("To-do list");
+  await page.locator("#blkList .it").nth(ti).locator("[data-a=up]").click();
+  await page.waitForTimeout(200);
+  const order2 = await labels();
+  console.log("block order:", order1.join(", "), "->", order2.join(", "));
+  assert(ti > 0 && order2.indexOf("To-do list") === ti - 1, "blocks can be reordered");
   await page.click("#addPage");
   await page.fill("#pgTitle", "Specials");
   await page.waitForTimeout(150);
