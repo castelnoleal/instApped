@@ -495,7 +495,7 @@
     if (!el || el === this.doc.body) return;
     var self = this, doc = this.doc;
     this.endEdit();
-    this.dragging = true; this.hover = null;
+    this.dragging = true; this.hover = null; this.dbg = { started: true };
     doc.documentElement.classList.add("iab-dragging");
     var free = this.mode === "free" && !isNew;
     var sx = from ? from.x : e.clientX, sy = from ? from.y : e.clientY;
@@ -508,6 +508,7 @@
       if (ev && ev.cancelable) ev.preventDefault();
       if (free) { el.style.left = Math.round(baseLeft + x - sx) + "px"; el.style.top = Math.round(baseTop + y - sy) + "px"; self.paint(); return; }
       target = self.dropAt(x, y, el); self.showLine(target);
+      self.dbg = { x: Math.round(x), y: Math.round(y), at: target ? (target.ref.id || target.ref.tagName) + ":" + target.pos : "none", moves: (self.dbg && self.dbg.moves || 0) + 1 };
       self.autoScroll(y);
     }, function () {
       doc.documentElement.classList.remove("iab-dragging");

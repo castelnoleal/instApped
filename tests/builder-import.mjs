@@ -180,7 +180,7 @@ try {
   await page.mouse.move(h1.x + 40, h1.y + 4, { steps: 10 });
   await page.mouse.up();
   const order = await page.locator("#hcanvas").evaluate((f) => Array.from(f.contentDocument.getElementById("main").children).map((c) => c.id || c.tagName).slice(0, 3).join(","));
-  console.log("events in the page while dragging:", JSON.stringify(await page.evaluate(() => window.__ev)), "editor dragging:", await page.evaluate(() => IABuilderHtmlEditor.current.dragging), "selected:", await page.evaluate(() => IABuilderHtmlEditor.current.sel && IABuilderHtmlEditor.current.sel.id));
+  console.log("events in the page while dragging:", JSON.stringify(await page.evaluate(() => window.__ev)), "editor dragging:", await page.evaluate(() => IABuilderHtmlEditor.current.dragging), "selected:", await page.evaluate(() => IABuilderHtmlEditor.current.sel && IABuilderHtmlEditor.current.sel.id), "drag:", JSON.stringify(await page.evaluate(() => IABuilderHtmlEditor.current.dbg)), "frame:", JSON.stringify(await page.locator("#hcanvas").boundingBox()));
   assert(order.startsWith("p2,hello"), "dragging a part moves it above the heading (" + order + ")");
 
   /* ---------- free move ---------- */
