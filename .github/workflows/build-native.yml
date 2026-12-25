@@ -102,11 +102,13 @@ jobs:
           python3 -I scripts/native/project.py unpack inputs/source.zip "$RUNNER_TEMP/project"
           eval "$(python3 -I scripts/native/project.py detect "$RUNNER_TEMP/project")"
           echo "FW=$fw" >> "$GITHUB_ENV"
+          echo "JAVA=$java" >> "$GITHUB_ENV"
           echo "Detected $fw"
       - uses: actions/setup-java@v5
         with:
           distribution: temurin
-          java-version: '17'
+          # Capacitor 7+ compiles with Java 21; the rest build with 17 (also what older Gradle needs).
+          java-version: ${{ env.JAVA }}
       - uses: android-actions/setup-android@v4
       - uses: actions/setup-node@v4
         if: env.FW != 'flutter' && env.FW != 'android'
@@ -166,6 +168,10 @@ jobs:
           id="${INPUT_ID:-${GITHUB_REF_NAME#build-}}"
           [[ "$id" =~ ^[0-9a-fA-F-]{36}$ ]] || { echo "Invalid build ID"; exit 1; }
           echo "BUILD_ID=$id" >> "$GITHUB_ENV"
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: scripts/native
       - uses: actions/download-artifact@v4
         with:
           name: inputs-${{ env.BUILD_ID }}
@@ -247,19 +253,7 @@ jobs:
           ram-size: 4096M
           cores: 2
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot-save -noaudio -no-boot-anim -camera-back none
-          script: |
-            set -eu
-            PKG=$(jq -r .packageName inputs/manifest.json)
-            sleep 15
-            adb install -r outputs/app-release.apk || (adb kill-server; adb start-server; adb wait-for-device; sleep 15; adb install -r outputs/app-release.apk)
-            adb logcat -c
-            adb shell monkey -p "$PKG" -c android.intent.category.LAUNCHER 1
-            sleep 25
-            adb logcat -d > /tmp/native-runtime.log || true
-            if grep -A30 "FATAL EXCEPTION" /tmp/native-runtime.log | grep -q "Process: $PKG"; then echo "::error::The app closed right after opening (crash)."; grep -A40 "FATAL EXCEPTION" /tmp/native-runtime.log | head -80; exit 1; fi
-            adb shell pidof "$PKG" >/dev/null || { echo "::error::The app isn't running after opening."; tail -n 200 /tmp/native-runtime.log; exit 1; }
-            adb shell screencap -p /sdcard/shot.png && adb pull /sdcard/shot.png outputs/screenshot.png || true
-            echo "The app opened and kept running."
+          script: bash scripts/native/emulator-check.sh outputs/app-release.apk inputs/manifest.json outputs/screenshot.png
       - name: Name the files after the app
         run: |
           set -euo pipefail

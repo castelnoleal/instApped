@@ -69,6 +69,9 @@ def unpack(src, dest):
     print(f"Unpacked project from '{root or '/'}' ({total // 1024} KB)")
 
 
+JAVA = ["17"]  # Java version the project needs (Capacitor 7+ needs 21)
+
+
 def detect(dest):
     d = Path(dest)
     android = (d / "android").is_dir()
@@ -81,6 +84,8 @@ def detect(dest):
             fail("package.json isn't valid JSON.")
         deps = {**pkg.get("dependencies", {}), **pkg.get("devDependencies", {})}
         if "@capacitor/core" in deps or any((d / f"capacitor.config.{e}").exists() for e in ("json", "ts", "js")):
+            ver = re.search(r"\d+", str(deps.get("@capacitor/android") or deps.get("@capacitor/core") or "7"))
+            JAVA[0] = "21" if not ver or int(ver.group()) >= 7 else "17"
             return "capacitor", android
         if "expo" in deps:
             return "expo", android
@@ -219,7 +224,7 @@ if __name__ == "__main__":
         unpack(*args)
     elif cmd == "detect":
         fw, android = detect(args[0])
-        print(f"fw={fw}\nandroid={1 if android else 0}")
+        print(f"fw={fw}\nandroid={1 if android else 0}\njava={JAVA[0]}")
     elif cmd == "expo":
         expo(*args)
     elif cmd == "identity":
