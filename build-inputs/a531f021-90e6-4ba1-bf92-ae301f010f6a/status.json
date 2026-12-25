@@ -1,9 +1,8 @@
 {
   "buildId": "a531f021-90e6-4ba1-bf92-ae301f010f6a",
-  "status": "running",
-  "message": "Installing packages and compiling your app project (this can take 10–25 minutes)",
-  "progress": 20,
+  "status": "failed",
   "runId": 51863918991,
   "runUrl": "https://github.com/castelnoleal/instApped/actions/runs/51863918991",
-  "updatedAt": "2026-12-25T23:25:09Z"
+  "updatedAt": "2026-12-25T23:28:35Z",
+  "error": "Compiling with Gradle failed. A problem occurred configuring root project 'PlainSample'. > Could not resolve all artifacts for configuration 'classpath'. > Could not resolve org.jetbrains.kotlin:kotlin-stdlib:2.2.0. Required by: "
 }
