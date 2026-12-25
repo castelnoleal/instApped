@@ -1,9 +1,8 @@
 {
   "buildId": "b9d40682-82b9-431c-801a-a2f53a36cda6",
-  "status": "running",
-  "message": "Signing and testing your app on an Android emulator",
-  "progress": 78,
+  "status": "failed",
   "runId": 51863296079,
   "runUrl": "https://github.com/castelnoleal/instApped/actions/runs/51863296079",
-  "updatedAt": "2026-12-25T23:26:32Z"
+  "updatedAt": "2026-12-25T23:28:02Z",
+  "error": "The app was built, but it closed or didn't open on the Android emulator. Open the build log to see the crash."
 }
