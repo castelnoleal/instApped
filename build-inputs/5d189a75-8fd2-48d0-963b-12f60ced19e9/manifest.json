@@ -1,0 +1,16 @@
+{
+  "buildId": "5d189a75-8fd2-48d0-963b-12f60ced19e9",
+  "appName": "Plain Test",
+  "packageName": "com.castel.plaintest",
+  "versionName": "1.2.3",
+  "versionCode": 5,
+  "sourceMode": "native",
+  "nativeFramework": "android",
+  "sourceType": "App project (android)",
+  "sourceFileName": "AndroidSample.zip",
+  "signing": false,
+  "testBuild": false,
+  "sourceChunkCount": 1,
+  "iconChunkCount": 1,
+  "previousBuildId": ""
+}
