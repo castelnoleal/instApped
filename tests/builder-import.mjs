@@ -12,7 +12,16 @@ import { server } from "./builder-stack.mjs";
 
 const PORT = 4393, BASE = "http://127.0.0.1:" + PORT;
 await new Promise((r) => server.listen(PORT, "127.0.0.1", r));
-const assert = (c, m) => { if (!c) throw new Error("FAIL: " + m); console.log("PASS: " + m); };
+let lastStep = "start", lastAt = Date.now(), watchPage = null;
+const assert = (c, m) => { if (!c) throw new Error("FAIL: " + m); console.log("PASS: " + m); lastStep = m; lastAt = Date.now(); };
+// A step that never returns (a busy page) fails the test with a screenshot instead of hanging the job.
+const watchdog = setInterval(async () => {
+  if (Date.now() - lastAt < 60000) return;
+  clearInterval(watchdog);
+  console.error("STUCK after: " + lastStep);
+  try { if (watchPage) await Promise.race([watchPage.screenshot({ path: (process.env.SHOTS_DIR || "import-shots") + "/stuck.png" }), new Promise((r) => setTimeout(r, 8000))]); } catch (e) { console.error("no screenshot: " + e.message); }
+  process.exit(1);
+}, 5000);
 const signup = async (email) => { const r = await fetch(BASE + "/community/api/auth/signup", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ email, password: "password123", display_name: email.split("@")[0] }) }); return (await r.json()).session.access_token; };
 const api = async (p, token, init = {}) => (await fetch(BASE + "/community/api/" + p, { ...init, headers: { authorization: "Bearer " + token, "content-type": "application/json", ...(init.headers || {}) } })).json();
 const OWNER = await signup("maker@example.com");
@@ -74,6 +83,8 @@ async function newCtx(token, opts = {}) {
   const page = await ctx.newPage();
   page.on("pageerror", (e) => errors.push("pageerror: " + e.message));
   page.on("console", (m) => { if (m.type() === "error" && !/Failed to load resource|Content Security Policy|Blocked script execution/.test(m.text())) errors.push("console: " + m.text()); });
+  page.setDefaultTimeout(20000);
+  watchPage = page;
   await page.goto(BASE + "/builder/");
   if (token) { await page.evaluate((t) => localStorage.setItem("ic_session", t), token); await page.reload(); }
   return { ctx, page };
@@ -162,6 +173,7 @@ try {
   /* ---------- reorder by dragging a selected part ---------- */
   await ed(page).locator("#p2").click();
   const p2 = await frameBox(page, "#p2"), h1 = await frameBox(page, "#hello");
+  lastStep = "reorder drag starting"; console.log("reorder from", JSON.stringify(p2), "to", JSON.stringify(h1));
   await page.mouse.move(p2.x + 30, p2.y + p2.h / 2); await page.mouse.down();
   await page.mouse.move(p2.x + 40, p2.y - 20, { steps: 4 });
   await page.mouse.move(h1.x + 40, h1.y + 4, { steps: 10 });
@@ -317,10 +329,13 @@ try {
 
   assert(!errors.length, "no errors in the page (" + errors.join(" | ") + ")");
   console.log("ALL IMPORT TESTS PASSED");
+  clearInterval(watchdog);
 } catch (e) {
   console.error(e.message);
   console.error("errors:", errors.join("\n"));
   process.exitCode = 1;
+  try { await watchPage.screenshot({ path: SHOTS + "/failed.png" }); } catch (x) {}
+  clearInterval(watchdog);
 } finally {
   await browser.close();
   server.close();
