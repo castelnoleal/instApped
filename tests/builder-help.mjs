@@ -150,7 +150,11 @@ try {
   await page.frameLocator("#hcanvas").locator("text=Hello live").waitFor();
   assert(true, "the page changes right away");
   // Click the right end of the paragraph: the picked heading's small toolbar sits over its left side.
-  await page.frameLocator("#hcanvas").locator("#p").click({ position: { x: 300, y: 9 } });
+  await page.click("[data-dev=desktop]");
+  await page.waitForFunction(() => !document.querySelector("#hcanvas").getAttribute("data-scale"));
+  await page.waitForTimeout(400);
+  const pb = await page.frameLocator("#hcanvas").locator("#p").boundingBox();
+  await page.mouse.click(pb.x + pb.width - 6, pb.y + pb.height / 2);
   await page.waitForFunction(() => { const m = document.querySelector("#cpBody .cv-sel"); return m && /<p id="p">/.test(m.textContent); });
   await typeCode(page, "<title>Mine</title>", "<title>Mine 2</title>");
   await page.waitForFunction(() => document.querySelector("#cpStatus").textContent === "Updated", null, { timeout: 8000 });
