@@ -184,6 +184,7 @@
   }
   function open(chId) {
     build();
+    var nd = doc.querySelector(".help-nudge"); if (nd) nd.remove();
     var sh = $("#helpSheet"); sh.hidden = false; doc.body.classList.add("help-open");
     $("#helpFab").setAttribute("aria-expanded", "true");
     if (chId) { ST.ch = chId; ST.i = 0; } else if (!ST.ch) ST.ch = null;
@@ -210,13 +211,13 @@
     var out = '<p class="hlead">Short, animated steps for everything you can do in the builder. Pick a guide, or search for what you want to do.</p>' +
       '<label class="hsearch">' + ic("search", 16) + '<input type="search" id="hQ" placeholder="Search: picture, drag, colours, APK\u2026" value="' + esc(ST.q) + '" data-hfocus></label>';
     if (hits) {
-      out += hits.length ? '<div class="hhits">' + hits.slice(0, 12).map(function (h) { return '<button type="button" class="hhit" data-go="' + h.ch.id + '" data-i="' + h.i + '"><b>' + esc(h.s.t) + "</b><small>" + esc(h.ch.title) + (locked(h.ch) ? " \u00b7 Pro" : "") + "</small></button>"; }).join("") + "</div>" : '<p class="hempty">Nothing matches. Try another word, like \u201cbutton\u201d or \u201cpage\u201d.</p>';
+      out += hits.length ? '<div class="hhits">' + hits.slice(0, 12).map(function (h) { return '<button type="button" class="hhit" data-hgo="' + h.ch.id + '" data-i="' + h.i + '"><b>' + esc(h.s.t) + "</b><small>" + esc(h.ch.title) + (locked(h.ch) ? " \u00b7 Pro" : "") + "</small></button>"; }).join("") + "</div>" : '<p class="hempty">Nothing matches. Try another word, like \u201cbutton\u201d or \u201cpage\u201d.</p>';
       return out;
     }
     var free = list.filter(function (ch) { return !ch.pro; }), pro = list.filter(function (ch) { return ch.pro; });
     function card(ch, k) {
       var n = (d[ch.id] || []).length, tot = ch.steps.length, lk = locked(ch);
-      return '<button type="button" class="hcard' + (ch.id === sug ? " sug" : "") + (lk ? " lk" : "") + (ch.pro ? " pro" : "") + '" data-go="' + ch.id + '" style="--k:' + k + '"><span class="hci">' + ic(lk ? "lock" : ch.icon, 20) + '</span><span class="hct"><b>' + esc(ch.title) + "</b><small>" + esc(ch.sub) + '</small><span class="hpg"><i style="width:' + Math.round(100 * Math.min(n, tot) / tot) + '%"></i></span></span><span class="hcn">' + (ch.id === sug ? '<em>For you now</em>' : "") + (n >= tot ? ic("check", 16) : Math.min(n, tot) + "/" + tot) + "</span></button>";
+      return '<button type="button" class="hcard' + (ch.id === sug ? " sug" : "") + (lk ? " lk" : "") + (ch.pro ? " pro" : "") + '" data-hgo="' + ch.id + '" style="--k:' + k + '"><span class="hci">' + ic(lk ? "lock" : ch.icon, 20) + '</span><span class="hct"><b>' + esc(ch.title) + "</b><small>" + esc(ch.sub) + '</small><span class="hpg"><i style="width:' + Math.round(100 * Math.min(n, tot) / tot) + '%"></i></span></span><span class="hcn">' + (ch.id === sug ? '<em>For you now</em>' : "") + (n >= tot ? ic("check", 16) : Math.min(n, tot) + "/" + tot) + "</span></button>";
     }
     out += '<div class="hcards">' + free.map(card).join("") + "</div>";
     out += '<h3 class="hsec">' + ic("crown", 16) + " Pro guides " + (isPro() ? '<span class="hok">Unlocked</span>' : '<span class="hlk">Pro</span>') + "</h3>" +
@@ -227,7 +228,7 @@
   }
   function bindHome() {
     var q = $("#hQ"); if (q) q.oninput = function () { ST.q = q.value; var pos = q.selectionStart; paint(); var n = $("#hQ"); n.focus(); try { n.setSelectionRange(pos, pos); } catch (e) {} };
-    Array.prototype.forEach.call($("#helpSheet").querySelectorAll("[data-go]"), function (b) { b.onclick = function () { ST.ch = b.getAttribute("data-go"); ST.i = Number(b.getAttribute("data-i") || 0); paint(); }; });
+    Array.prototype.forEach.call($("#helpSheet").querySelectorAll("[data-hgo]"), function (b) { b.onclick = function () { ST.ch = b.getAttribute("data-hgo"); ST.i = Number(b.getAttribute("data-i") || 0); paint(); }; });
   }
   function canShow(s) {
     var g = s.go; if (!g) return false;
