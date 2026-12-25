@@ -1,9 +1,18 @@
 {
   "buildId": "25f4235f-4418-4106-8df5-30d1c8e26dcf",
-  "status": "running",
-  "message": "Signing and testing your app on an Android emulator",
-  "progress": 78,
+  "status": "success",
   "runId": 51863914097,
   "runUrl": "https://github.com/castelnoleal/instApped/actions/runs/51863914097",
-  "updatedAt": "2026-12-25T23:27:44Z"
+  "artifactId": 17877704981,
+  "artifactUrl": "https://github.com/castelnoleal/instApped/actions/runs/51863914097/artifacts/17877704981",
+  "buildApkUrl": "https://castel-app-factory-api.nolealtohka.workers.dev/download/25f4235f-4418-4106-8df5-30d1c8e26dcf/apk",
+  "buildAabUrl": "https://castel-app-factory-api.nolealtohka.workers.dev/download/25f4235f-4418-4106-8df5-30d1c8e26dcf/aab",
+  "testBuild": false,
+  "signing": false,
+  "testApkUrl": null,
+  "testAabUrl": null,
+  "apk": "Cap Test.apk",
+  "aab": "Cap Test.aab",
+  "framework": "capacitor",
+  "updatedAt": "2026-12-25T23:29:40Z"
 }
