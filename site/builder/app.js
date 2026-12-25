@@ -16,7 +16,7 @@
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
   var esc = R.esc;
-  var EXTRA_ICONS = { undo: "M9 14L4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3", redo: "M15 14l5-5-5-5M20 9H10a6 6 0 0 0 0 12h3", up: "M6 15l6-6 6 6", down: "M6 9l6 6 6-6", copy: "M9 9h11v11H9zM5 15H4V4h11v1", eye: "M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z", palette: "M12 3a9 9 0 1 0 0 18c1 0 1.5-.8 1.5-1.5 0-1-.8-1.3-.8-2.2 0-.8.7-1.3 1.5-1.3H17a4 4 0 0 0 4-4c0-5-4-9-9-9zM7.5 12h.01M10 7.5h.01M15 7.5h.01", phone2: "M7 2h10v20H7zM11 18h2", history: "M3 12a9 9 0 1 0 3-6.7M3 4v5h5M12 7v5l3 2", share: "M18 8a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM6 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM18 22a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM8.6 13.5l6.8 4M15.4 6.5l-6.8 4", file2: "M6 3h8l5 5v13H6zM14 3v5h5M9 13h6M9 17h6", download: "M12 3v12M7 10l5 5 5-5M4 21h16", upload: "M12 21V9M7 14l5-5 5 5M4 3h16", key: "M15 7a4 4 0 1 1-3.9 5H9v2H7v2H4v-3l6.1-6.1A4 4 0 0 1 15 7zM16 9h.01" , code: "M8 7l-5 5 5 5M16 7l5 5-5 5M14 4l-4 16", type: "M4 7V5h16v2M9 19h6M12 5v14", text: "M4 6h16M4 10h16M4 14h10M4 18h12", pointer: "M5 3l14 8-6 2-2 6z", minus: "M5 12h14", move: "M12 3v18M3 12h18", layout: "M3 4h18v16H3zM3 9h18M9 9v11", columns: "M3 4h18v16H3zM12 4v16", card: "M4 4h16v16H4zM4 13h16", help: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14M12 17h.01", layers: "M12 3l9 5-9 5-9-5zM3 13l9 5 9-5", map: "M9 4L3 6v14l6-2 6 2 6-2V4l-6 2zM9 4v14M15 6v14", tag: "M3 12V3h9l9 9-9 9zM7.5 7.5h.01", quote: "M7 7h4v4c0 3-2 5-4 6M15 7h4v4c0 3-2 5-4 6", device: "M7 2h10v20H7zM11 18h2", tablet: "M5 3h14v18H5zM11 18h2", desktop: "M3 4h18v12H3zM8 20h8M12 16v4", hand: "M8 13V5a1.5 1.5 0 0 1 3 0v6M11 11V4a1.5 1.5 0 0 1 3 0v7M14 11V5.5a1.5 1.5 0 0 1 3 0V14a7 7 0 0 1-7 7 6 6 0 0 1-5-3l-2.5-4.5a1.5 1.5 0 0 1 2.5-1.6L8 14", filter: "M3 5h18l-7 8v6l-4 2v-8z", sort: "M7 4v16M3 16l4 4 4-4M17 20V4M13 8l4-4 4 4", zip: "M6 2h9l5 5v15H6zM11 4h2M11 7h2M11 10h2M10 13h4v4h-4z" };
+  var EXTRA_ICONS = { undo: "M9 14L4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3", redo: "M15 14l5-5-5-5M20 9H10a6 6 0 0 0 0 12h3", up: "M6 15l6-6 6 6", down: "M6 9l6 6 6-6", copy: "M9 9h11v11H9zM5 15H4V4h11v1", eye: "M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z", palette: "M12 3a9 9 0 1 0 0 18c1 0 1.5-.8 1.5-1.5 0-1-.8-1.3-.8-2.2 0-.8.7-1.3 1.5-1.3H17a4 4 0 0 0 4-4c0-5-4-9-9-9zM7.5 12h.01M10 7.5h.01M15 7.5h.01", phone2: "M7 2h10v20H7zM11 18h2", history: "M3 12a9 9 0 1 0 3-6.7M3 4v5h5M12 7v5l3 2", share: "M18 8a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM6 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM18 22a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM8.6 13.5l6.8 4M15.4 6.5l-6.8 4", file2: "M6 3h8l5 5v13H6zM14 3v5h5M9 13h6M9 17h6", download: "M12 3v12M7 10l5 5 5-5M4 21h16", upload: "M12 21V9M7 14l5-5 5 5M4 3h16", key: "M15 7a4 4 0 1 1-3.9 5H9v2H7v2H4v-3l6.1-6.1A4 4 0 0 1 15 7zM16 9h.01" , code: "M8 7l-5 5 5 5M16 7l5 5-5 5M14 4l-4 16", type: "M4 7V5h16v2M9 19h6M12 5v14", text: "M4 6h16M4 10h16M4 14h10M4 18h12", pointer: "M5 3l14 8-6 2-2 6z", minus: "M5 12h14", move: "M12 3v18M3 12h18", layout: "M3 4h18v16H3zM3 9h18M9 9v11", columns: "M3 4h18v16H3zM12 4v16", card: "M4 4h16v16H4zM4 13h16", help: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14M12 17h.01", layers: "M12 3l9 5-9 5-9-5zM3 13l9 5 9-5", map: "M9 4L3 6v14l6-2 6 2 6-2V4l-6 2zM9 4v14M15 6v14", tag: "M3 12V3h9l9 9-9 9zM7.5 7.5h.01", quote: "M7 7h4v4c0 3-2 5-4 6M15 7h4v4c0 3-2 5-4 6", device: "M7 2h10v20H7zM11 18h2", tablet: "M5 3h14v18H5zM11 18h2", desktop: "M3 4h18v12H3zM8 20h8M12 16v4", hand: "M8 13V5a1.5 1.5 0 0 1 3 0v6M11 11V4a1.5 1.5 0 0 1 3 0v7M14 11V5.5a1.5 1.5 0 0 1 3 0V14a7 7 0 0 1-7 7 6 6 0 0 1-5-3l-2.5-4.5a1.5 1.5 0 0 1 2.5-1.6L8 14", filter: "M3 5h18l-7 8v6l-4 2v-8z", sort: "M7 4v16M3 16l4 4 4-4M17 20V4M13 8l4-4 4 4", zip: "M6 2h9l5 5v15H6zM11 4h2M11 7h2M11 10h2M10 13h4v4h-4z", lock: "M6 11h12v10H6zM8.5 11V7.5a3.5 3.5 0 0 1 7 0V11", crown: "M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5z", chart: "M4 20V10M10 20V4M16 20v-7M22 20H2", book: "M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3zM5 17a3 3 0 0 1 3-3h11", play2: "M8 5l11 7-11 7z" };
   function ic(name, size) {
     if (EXTRA_ICONS[name]) return '<svg width="' + (size || 20) + '" height="' + (size || 20) + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + EXTRA_ICONS[name] + '"/></svg>';
     return R.icon(name, size || 20);
@@ -184,7 +184,7 @@
   /* ---------- routing ---------- */
   function showView(id) {
     ["v-home", "v-templates", "v-aistart", "v-edit"].forEach(function (v) { $("#" + v).hidden = v !== id; });
-    $("#siteHead").hidden = id === "v-edit";
+    $("#siteHead").hidden = id === "v-edit"; document.body.classList.toggle("ed-on", id === "v-edit");
     window.scrollTo(0, 0);
   }
   function route() {
@@ -323,9 +323,9 @@
   function catOf(id) { return T.CATEGORIES.filter(function (c) { return c.id === id; })[0] || { label: "", icon: "star" }; }
   function tplCard(t, k) {
     var cat = catOf(t.category), nav = (t.nav && t.nav.type) === "tabs";
-    return '<button type="button" class="tcard" data-tpl="' + t.id + '" style="--i:' + k + ";--p:" + t.theme.primary + ";--a:" + t.theme.accent + ";--bg:" + t.theme.background + '">' +
+    return '<button type="button" class="tcard' + (t.pro ? " is-pro" : "") + '" data-tpl="' + t.id + '" style="--i:' + k + ";--p:" + t.theme.primary + ";--a:" + t.theme.accent + ";--bg:" + t.theme.background + '">' +
       '<span class="tstage"><span class="tmock" style="background:' + t.theme.background + '"><span class="tm-bar" style="background:' + t.theme.primary + '">' + R.icon(t.icon, 13) + "<em>" + esc(t.pages[0].title) + '</em></span><img class="tm-img" src="' + esc(t.cover || "") + '" alt="" loading="lazy"><span class="tm-l"></span><span class="tm-l s"></span><span class="tm-row"><i></i><i></i></span>' + (nav ? '<span class="tm-tabs"><i></i><i></i><i></i></span>' : "") + "</span>" +
-      '<span class="tcat">' + R.icon(cat.icon, 13) + esc(cat.label) + "</span></span>" +
+      '<span class="tcat">' + R.icon(cat.icon, 13) + esc(cat.label) + "</span>" + (t.pro ? '<span class="tpro">' + ic(PRO.on ? "crown" : "lock", 12) + "Pro</span>" : "") + "</span>" +
       '<span class="bd"><b>' + esc(t.name) + "</b><p>" + esc(t.description) + "</p><ul>" + t.features.slice(0, 3).map(function (f) { return "<li>" + esc(f) + "</li>"; }).join("") + '</ul><span class="tgo">Preview ' + ic("right", 14) + "</span></span></button>";
   }
   function renderTemplates() {
@@ -361,13 +361,15 @@
     $("#tplDesc").textContent = t.description;
     $("#tplFeat").innerHTML = t.features.map(function (f) { return "<li>" + esc(f) + "</li>"; }).join("") + "<li>" + t.pages.length + " pages: " + esc(t.pages.map(function (p) { return p.title; }).join(", ")) + "</li>";
     $("#tplName").value = t.pages[0].title;
-    $("#tplFeat").innerHTML += "<li>Sample pictures are drawn placeholders. Replace them with your own photos anytime.</li>";
+    $("#tplFeat").innerHTML += "<li>Sample pictures are drawn placeholders. Replace them with your own photos anytime.</li>" + (t.pro ? "<li><b>Bonus template for instApped Pro.</b> " + (PRO.on ? "It's unlocked on your license." : "Anyone can preview it; using it needs Pro.") + "</li>" : "");
+    $("#tplUse").textContent = t.pro && !PRO.on ? "Unlock with Pro" : "Use this template";
     $("#tplWhere").textContent = S.user ? "It will be saved to your instApped account as a private draft." : "You're not signed in, so it will be saved in this browser. You can move it to your account later.";
     $("#tplDlg").showModal();
     loadRuntime().then(function () { frameRender($("#tplFrame"), C.fromTemplate(t), { editing: false }); });
   }
   $("#tplUse").onclick = function () {
     if (!tplPick) return;
+    if (tplPick.pro && !PRO.on) { var pick = tplPick; $("#tplDlg").close(); proGate("The " + pick.name + " template is a Pro bonus template.", function () { openTemplate(pick.id); }); return; }
     var p = C.fromTemplate(tplPick, $("#tplName").value.trim() || tplPick.pages[0].title);
     $("#tplDlg").close();
     createProject(p);
@@ -379,7 +381,9 @@
   function frameDoc() {
     return "<!doctype html><html><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><style id=\"s\"></style></head><body><div id=\"ia-root\"></div><script>" + S.runtimeText.replace(/<\/script/gi, "<\\/script") + "<\/script><script>(function(){var app=null,R=window.IABuilderRuntime;window.addEventListener('message',function(e){var d=e.data||{};if(d.type!=='render')return;document.getElementById('s').textContent=R.css(d.project);if(app)app.destroy();var root=document.getElementById('ia-root');app=R.render(root,d.project,{editing:d.editing,noHash:true,page:d.page,selected:d.selected,onSelect:function(p,b){parent.postMessage({type:'ia-select',page:p,block:b},'*')},onNavigate:function(p){parent.postMessage({type:'ia-nav',page:p},'*')}});if(d.selected){var el=root.querySelector('[data-bid=\"'+String(d.selected).replace(/[^A-Za-z0-9_-]/g,'')+'\"]');if(el&&el.scrollIntoView)el.scrollIntoView({block:'nearest'})}});parent.postMessage({type:'ia-ready'},'*')})();<\/script></body></html>";
   }
+  function fitPhone(frame) { var box = frame && frame.parentElement; if (box && box.classList.contains("phone") && window.IABuilderFit) IABuilderFit.fit(box); }
   function frameRender(frame, project, opts) {
+    fitPhone(frame);
     var st = frameState.get(frame);
     var msg = { type: "render", project: C.appData(project), editing: !!opts.editing, page: opts.page || null, selected: opts.selected || null };
     if (!st || opts.reload) {
@@ -440,6 +444,7 @@
     $("#phoneWrap").hidden = html; $("#webWrap").hidden = !html; $$(".hbar").forEach(function (b) { b.hidden = !html || !canEdit(); });
     paintRail(); renderPanel(); paintPageSel(); paintUndo(); paintSave();
     if (html) startHtmlEditor(); else { if (HE) { HE.destroy(); HE = null; } frameState.delete($("#canvas")); renderCanvas(true); }
+    setCodeView(lsGet("iab.codeview", 0) === 1);
     $("#stageNote").textContent = !canEdit() ? "View only: you can look around and preview, but not change this project." : html ? "Click anything to select it, double-click text to type, drag to move it. Your page's scripts are paused while you edit; Try it runs them." : "Tap a block on the phone to edit it. This is the editing view: links and buttons don't act here. Use Try it or Preview to use the app.";
   }
   function leaveEditor() { if (S.proj && S.dirty) flushSave(); S.proj = null; }
@@ -537,6 +542,7 @@
     frameRender($("#canvas"), shown, { editing: !S.aiPreviewing, page: page, selected: S.aiPreviewing ? null : S.sel, reload: reload === true });
     $("#stageNote").classList.toggle("aiprev", !!S.aiPreviewing);
     if (S.aiPreviewing) $("#stageNote").textContent = "Previewing the AI's proposal. Nothing has changed in your project yet.";
+    syncCode();
   };
   function paintPageSel() {
     var sel = $("#pageSel");
@@ -556,7 +562,7 @@
   /* ---------- panel tabs ---------- */
   var BTABS = [["pages", "Pages", "file2"], ["add", "Add", "plus"], ["edit", "Edit", "edit"], ["theme", "Theme", "palette"], ["nav", "Menu", "menu"], ["app", "App", "settings"], ["ai", "AI", "sparkle"], ["versions", "Versions", "history"], ["share", "Share", "share"]];
   var HTABS = [["pages", "Pages", "file2"], ["add", "Add", "plus"], ["edit", "Edit", "edit"], ["code", "Code", "code"], ["app", "App", "settings"], ["versions", "Versions", "history"], ["share", "Share", "share"]];
-  function TABS() { return isHtml() ? HTABS : BTABS; }
+  function TABS() { return isHtml() ? HTABS.filter(function (t) { return t[0] !== "code" || codeOk(); }) : BTABS; }
   function paintRail() {
     var tabs = TABS().filter(function (t) { return canEdit() || ["pages", "versions", "share"].indexOf(t[0]) >= 0; });
     $("#rail").innerHTML = tabs.map(function (t) { return '<button type="button" data-tab="' + t[0] + '" class="' + (S.tab === t[0] ? "on" : "") + '" aria-pressed="' + (S.tab === t[0]) + '">' + ic(t[2]) + "<span>" + t[1] + "</span></button>"; }).join("");
@@ -1102,10 +1108,22 @@
 
   /* The editing canvas for imported pages. */
   var DEVICES = { phone: 390, tablet: 820, desktop: 0 };
+  /* A phone or tablet keeps its real width: when the stage is narrower, the page is scaled down instead of squeezed. */
+  function fitDevice() {
+    var w = DEVICES[H.device] || 0, dev = $("#webDev"), f = $("#hcanvas"), wrap = $("#webWrap");
+    if (!dev || !f) return;
+    var reset = function () { f.style.width = ""; f.style.height = ""; f.style.transform = ""; f.removeAttribute("data-scale"); };
+    if (!w) { dev.style.width = "100%"; reset(); return; }
+    var avail = wrap.clientWidth || w, outer = Math.min(w, avail), bw = 20, inner = w - bw, k = (outer - bw) / inner;
+    dev.style.width = outer + "px";
+    if (k < 0.995 && dev.clientHeight) { f.style.width = inner + "px"; f.style.height = (dev.clientHeight / k) + "px"; f.style.transform = "scale(" + k + ")"; f.style.transformOrigin = "0 0"; f.setAttribute("data-scale", k.toFixed(3)); }
+    else reset();
+  }
+  if (typeof ResizeObserver === "function") { var devRO = new ResizeObserver(function () { if (!$("#webWrap").hidden) fitDevice(); }); devRO.observe($("#webWrap")); }
   function paintDevice() {
     var w = DEVICES[H.device] || 0, dev = $("#webDev");
-    dev.style.width = w ? w + "px" : "100%";
     dev.classList.toggle("framed", !!w);
+    fitDevice();
     $$("[data-dev]").forEach(function (b) { b.classList.toggle("on", b.getAttribute("data-dev") === H.device); b.setAttribute("aria-pressed", b.getAttribute("data-dev") === H.device); });
   }
   $$("[data-dev]").forEach(function (b) { b.onclick = function () { H.device = b.getAttribute("data-dev"); lsSet("iab.hdevice", H.device); paintDevice(); if (HE) setTimeout(function () { HE.paint(); }, 60); }; });
@@ -1127,9 +1145,10 @@
         var pg = S.proj.pages.filter(function (x) { return x.id === path; })[0];
         S.dirty = true; S.saveErr = ""; paintUndo(); paintSave(); scheduleSave();
         if (pg && S.tab === "pages") renderPanel();
+        syncCode();
       },
-      onSelect: function (info) { H.info = info; if (S.tab === "edit") renderPanel(); else if (info && canEdit() && S.tab !== "add" && S.tab !== "code") setTab("edit"); },
-      onHistory: function () { paintUndo(); if (S.tab === "edit" || S.tab === "code") renderPanel(); },
+      onSelect: function (info) { H.info = info; if (S.tab === "edit") renderPanel(); else if (info && canEdit() && S.tab !== "add" && S.tab !== "code") setTab("edit"); syncCode(); },
+      onHistory: function () { paintUndo(); if (S.tab === "edit" || S.tab === "code") renderPanel(); syncCode(); },
       onInsert: function () { if (canEdit()) setTab("edit"); }
     });
     IABuilderHtmlEditor.current = HE;
@@ -1150,6 +1169,146 @@
   }
   function htmlUndo() { if (HE && canEdit() && HE.doUndo()) { paintUndo(); renderPanel(); } }
   function htmlRedo() { if (HE && canEdit() && HE.doRedo()) { paintUndo(); renderPanel(); } }
+
+  /* ---------- the code view (desktop browsers only) ----------
+     The page's code beside the canvas. Picking a part on the canvas marks its code; typing in the code
+     changes the page right away. Builder apps show the page's data; imported sites show their HTML. */
+  var CV = { on: false, ed: null, st: null, timer: 0, typing: false, lastSel: null };
+  function codeOk() { return !!(window.IABuilderCode && IABuilderCode.allowed()); }
+  function paintCodeBtn() { var b = $("#codeBtn"); if (!b) return; b.hidden = !codeOk() || !S.proj; b.classList.toggle("on", CV.on); b.setAttribute("aria-pressed", String(CV.on)); }
+  function codeStatus(t, bad) { var el = $("#cpStatus"); if (el) { el.textContent = t || ""; el.classList.toggle("bad", !!bad); } }
+  function setCodeView(on) {
+    CV.on = !!on && codeOk() && !!S.proj;
+    $("#codePane").hidden = !CV.on; $("#stage").classList.toggle("code-open", CV.on);
+    if (CV.on) {
+      if (!CV.ed) CV.ed = IABuilderCode.create($("#cpBody"), { label: "Code of this page", onInput: codeInput, onCaret: codeCaret });
+      CV.ed.setReadOnly(!canEdit()); CV.lastSel = null; refreshCode(true);
+    }
+    paintCodeBtn(); lsSet("iab.codeview", CV.on ? 1 : 0);
+    if (isHtml()) setTimeout(fitDevice, 40);
+  }
+  function pageJson(page) {
+    var head = "{\n", keys = Object.keys(page).filter(function (k) { return k !== "blocks"; }), ranges = {};
+    keys.forEach(function (k) { head += "  " + JSON.stringify(k) + ": " + JSON.stringify(page[k]) + ",\n"; });
+    var text = head + '  "blocks": [\n';
+    (page.blocks || []).forEach(function (bl, i) {
+      var t = JSON.stringify(bl, null, 2).split("\n").map(function (l) { return "    " + l; }).join("\n");
+      ranges[bl.id] = [text.length + 4, text.length + t.length];
+      text += t + (i < page.blocks.length - 1 ? ",\n" : "\n");
+    });
+    return { text: text + "  ]\n}\n", ranges: ranges };
+  }
+  function refreshCode(scroll) {
+    if (!CV.on || !CV.ed || !S.proj) return;
+    if (isHtml()) {
+      var text = HE && HE.base ? HE.base : (S.proj.files[S.page] || {}).text || "";
+      var r = HE && HE.sel && HE.doc && HE.sel !== HE.doc.body ? HE.locate(HE.sel) : null;
+      CV.st = { mode: "html", text: text, range: r };
+      CV.ed.setLang("html"); CV.ed.setText(text, !scroll); CV.ed.setRange(r, !!(scroll && r));
+      $("#cpFile").textContent = S.page;
+      $("#cpHint").textContent = r ? "The marked code is the part you picked. Type in it and the page changes as you go." : "Click a part of the page to find its code. Type anywhere and the page updates when you pause.";
+    } else {
+      var pg = curPage(), pj = pageJson(pg), rr = S.sel && pj.ranges[S.sel] || null;
+      CV.st = { mode: "json", text: pj.text, ranges: pj.ranges, range: rr };
+      CV.ed.setLang("json"); CV.ed.setText(pj.text, !scroll); CV.ed.setRange(rr, !!(scroll && rr));
+      $("#cpFile").textContent = pg.title + " page";
+      $("#cpHint").textContent = rr ? "The marked code is the block you picked. Change a value and the app updates when you pause." : "Click a block on the phone to find its code. Each block's settings are listed under blocks.";
+    }
+    codeStatus("");
+  }
+  function syncCode() {
+    if (!CV.on || CV.typing || !CV.ed || CV.ed.focused()) return;
+    var key = isHtml() ? (HE && HE.sel) : S.page + "|" + S.sel;
+    var moved = key !== CV.lastSel; CV.lastSel = key;
+    refreshCode(moved);
+  }
+  function codeInput(text) {
+    clearTimeout(CV.timer);
+    if (!canEdit() || !CV.st) return;
+    codeStatus("Typing\u2026");
+    var st = CV.st;
+    if (st.mode === "html") {
+      var r = st.range;
+      if (r && HE && HE.sel) {
+        var pre = st.text.slice(0, r[0]), suf = st.text.slice(r[1]);
+        if (text.slice(0, r[0]) === pre && text.length >= pre.length + suf.length && text.slice(text.length - suf.length) === suf) {
+          var nr = [r[0], text.length - suf.length], frag = text.slice(nr[0], nr[1]);
+          st.text = text; st.range = nr; CV.ed.setRange(nr, false);
+          CV.timer = setTimeout(function () {
+            if (!frag.trim()) { codeStatus("Waiting for code", true); return; }
+            CV.typing = true; var ok = false;
+            try { ok = HE.replaceHtml(frag); } finally { CV.typing = false; }
+            CV.lastSel = HE && HE.sel; codeStatus(ok ? "Updated" : "Waiting for valid code", !ok);
+          }, 300);
+          return;
+        }
+      }
+      st.text = text; st.range = null; CV.ed.setRange(null, false);
+      CV.timer = setTimeout(function () {
+        if (!HE || text === HE.base) { codeStatus(""); return; }
+        HE.undo.push({ path: S.page, html: HE.base }); HE.redo = [];
+        var path = S.page;
+        CV.typing = true;
+        S.proj.files[path] = { type: S.proj.files[path].type, text: text };
+        var pg = S.proj.pages.filter(function (p) { return p.id === path; })[0]; if (pg) pg.title = HP.titleOf(text, pg.title);
+        S.dirty = true; S.saveErr = ""; paintSave(); scheduleSave();
+        HE.load(path, true).then(function () { CV.typing = false; CV.lastSel = null; paintUndo(); codeStatus("Updated"); });
+      }, 700);
+      return;
+    }
+    CV.timer = setTimeout(function () {
+      var obj;
+      try { obj = JSON.parse(text); } catch (e) { codeStatus("Waiting for valid code: " + String(e.message || e).slice(0, 70), true); return; }
+      if (!obj || typeof obj !== "object" || !Array.isArray(obj.blocks)) { codeStatus("The page needs a \u201cblocks\u201d list", true); return; }
+      var pid = S.page, test = JSON.parse(JSON.stringify(S.proj)), idx = -1;
+      test.pages.forEach(function (p, i) { if (p.id === pid) idx = i; });
+      if (idx < 0) return;
+      obj.id = pid; test.pages[idx] = obj;
+      var n;
+      try { n = norm(test); } catch (e) { codeStatus("That code can't be used: " + String(e.message || e).slice(0, 70), true); return; }
+      CV.typing = true;
+      try { mutate(function () { S.proj.pages = n.pages; fixSelection(); }, "code"); } finally { CV.typing = false; }
+      var pj = pageJson(curPage());
+      if (pj.text === text) { st.text = text; st.ranges = pj.ranges; st.range = S.sel && pj.ranges[S.sel] || null; CV.ed.setRange(st.range, false); }
+      else { st.text = text; st.ranges = null; st.range = null; CV.ed.setRange(null, false); }
+      codeStatus("Updated");
+    }, 450);
+  }
+  function codeCaret(pos) {
+    var st = CV.st;
+    if (!st || st.mode !== "json" || !st.ranges || CV.ed.getText() !== st.text) return;
+    var hit = null; Object.keys(st.ranges).forEach(function (id) { var r = st.ranges[id]; if (pos >= r[0] && pos <= r[1]) hit = id; });
+    if (hit && hit !== S.sel) { S.sel = hit; CV.lastSel = S.page + "|" + hit; st.range = st.ranges[hit]; CV.ed.setRange(st.range, false); renderCanvas(); if (S.tab === "edit") renderPanel(); }
+  }
+  $("#codeBtn").onclick = function () { setCodeView(!CV.on); };
+  $("#cpClose").onclick = function () { setCodeView(false); };
+
+  /* ---------- instApped Pro in the builder ----------
+     Pro is the same license as builds: a key checked by the build service. Pro unlocks the bonus templates,
+     the Pro pieces for imported sites and the Pro guides in Help. */
+  var PRO = { on: false, checked: false };
+  function refreshPro() {
+    return checkPlan().then(function (pl) {
+      var on = !!(pl && pl.plan && pl.plan !== "free");
+      var was = PRO.on; PRO.on = on; PRO.checked = true;
+      if (was !== on) {
+        if (!$("#v-templates").hidden) renderTemplates();
+        if (S.proj && S.tab === "add") renderPanel();
+        if (window.IABuilderHelp) IABuilderHelp.refresh();
+      }
+      return on;
+    });
+  }
+  function proGate(what, then) {
+    ask("Part of instApped Pro", "<p>" + esc(what) + " Add your instApped Pro license key to unlock it, along with bonus templates, Pro pieces and Pro guides.</p>" +
+      '<div class="fld"><label for="pgKey">License key</label><input class="in-t" id="pgKey" value="' + esc(licenseKey()) + '" spellcheck="false" autocomplete="off" placeholder="Your license or promo key"></div>' +
+      '<p class="note">No key yet? See <a href="/#plans" target="_blank" rel="noopener">instApped plans</a>. Free features keep working either way.</p>',
+      [["Not now"], ["Unlock", "primary", function () {
+        var v = $("#pgKey").value.trim(); if (!v) { toast("Enter your license key."); return false; }
+        localStorage.setItem(LICENSE_KEY, v); B.plan = null;
+        refreshPro().then(function (on) { toast(on ? "Pro is on. Enjoy the extras." : "That key isn't a Pro license."); if (on && then) then(); });
+      }]]);
+  }
 
   /* Ready-made pieces people can drag onto their page. Inline styles, so they look right on any site. */
   var FONT = "font-family:inherit;";
@@ -1193,6 +1352,16 @@
       ["email", "Email", "mail", function (c) { return btnStyle(c.a, "mailto:hello@example.com", "Email us"); }],
       ["sms", "Text message", "chat", function (c) { return btnStyle(c.a, "sms:+639000000000", "Send a text"); }],
       ["directions", "Directions", "map", function (c) { return btnStyle(c.a, "https://maps.google.com/?q=Manila", "Get directions"); }]
+    ]],
+    ["Pro pieces", [
+      ["p-pricing", "Price plans", "tag", function (c) { var card = function (n, p, f, hot) { return '<div style="flex:1 1 200px;border-radius:16px;padding:20px;background:' + (hot ? c.a : "#fff") + ";color:" + (hot ? "#fff" : "#1a1a1a") + ';box-shadow:0 10px 30px -18px rgba(0,0,0,.35);border:1px solid rgba(0,0,0,.06)"><div style="font-weight:700;font-size:15px;opacity:.85">' + n + '</div><div style="font-size:32px;font-weight:800;margin:8px 0">' + p + '</div><ul style="margin:0 0 14px;padding-left:18px;line-height:1.8;font-size:14px">' + f.map(function (x) { return "<li>" + x + "</li>"; }).join("") + '</ul><a href="#" style="display:block;text-align:center;padding:11px;border-radius:10px;font-weight:700;text-decoration:none;background:' + (hot ? "#fff" : c.a) + ";color:" + (hot ? c.a : "#fff") + '">Choose</a></div>'; }; return '<section style="' + FONT + 'margin:20px 16px;display:flex;flex-wrap:wrap;gap:14px">' + card("Basic", "₱499", ["1 user", "Email help"]) + card("Plus", "₱899", ["5 users", "Priority help", "Reports"], true) + card("Team", "₱1,499", ["20 users", "Phone help", "Everything in Plus"]) + "</section>"; }, true],
+      ["p-reviews", "Reviews", "quote", function (c) { var r = function (n, t) { return '<figure style="margin:0;flex:0 0 78%;scroll-snap-align:start;background:#fff;border-radius:16px;padding:18px;box-shadow:0 8px 24px -16px rgba(0,0,0,.35)"><div style="color:' + c.b + ';letter-spacing:2px">★★★★★</div><blockquote style="margin:8px 0;font-size:15px;line-height:1.6">' + t + '</blockquote><figcaption style="font-weight:700;font-size:14px">' + n + "</figcaption></figure>"; }; return '<section style="' + FONT + 'margin:20px 0"><h2 style="margin:0 16px 10px;font-size:22px">What people say</h2><div style="display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 16px 14px">' + r("Ana", "Fast, friendly and easy to book. I tell all my friends.") + r("Marco", "The best service in town. Worth every peso.") + r("Joy", "I use this every week. It just works.") + "</div></section>"; }, true],
+      ["p-slider", "Picture slider", "layers", function (c) { var s = function (t, g) { return '<div style="flex:0 0 100%;scroll-snap-align:center;height:200px;border-radius:16px;display:flex;align-items:flex-end;padding:16px;color:#fff;font-weight:800;font-size:20px;background:' + g + '">' + t + "</div>"; }; return '<section style="' + FONT + 'margin:16px"><div style="display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;border-radius:16px">' + s("New arrivals", "linear-gradient(135deg," + c.a + "," + c.b + ")") + s("Weekend sale", "linear-gradient(135deg," + c.b + ",#222)") + s("Free delivery", "linear-gradient(135deg,#222," + c.a + ")") + '</div><p style="margin:6px 0 0;font-size:12px;opacity:.6;text-align:center">Swipe to see more. Click a slide and use Change picture to use your photos.</p></section>'; }, true],
+      ["p-team", "Team cards", "users", function (c) { var m = function (n, r, g) { return '<div style="text-align:center;background:#fff;border-radius:16px;padding:16px 10px;box-shadow:0 8px 22px -16px rgba(0,0,0,.35)"><div style="width:64px;height:64px;margin:0 auto 8px;border-radius:50%;background:' + g + '"></div><div style="font-weight:700">' + n + '</div><div style="font-size:13px;opacity:.7">' + r + "</div></div>"; }; return '<section style="' + FONT + 'margin:20px 16px"><h2 style="margin:0 0 10px;font-size:22px">Meet the team</h2><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px">' + m("Ana Cruz", "Founder", "linear-gradient(135deg," + c.a + "," + c.b + ")") + m("Marco Lim", "Head chef", "linear-gradient(135deg," + c.b + ",#222)") + m("Joy Tan", "Customer care", "linear-gradient(135deg,#222," + c.a + ")") + "</div></section>"; }, true],
+      ["p-features", "Feature grid", "grid", function (c) { var f = function (i, t, d) { return '<div style="background:#fff;border-radius:14px;padding:16px;box-shadow:0 8px 22px -16px rgba(0,0,0,.35)"><div style="width:38px;height:38px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:20px;background:' + c.a + '22;color:' + c.a + '">' + i + '</div><div style="font-weight:700;margin:10px 0 4px">' + t + '</div><div style="font-size:14px;opacity:.75;line-height:1.5">' + d + "</div></div>"; }; return '<section style="' + FONT + 'margin:20px 16px;display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px">' + f("⚡", "Fast", "Ready in minutes.") + f("🔒", "Safe", "Your data stays yours.") + f("💬", "Helpful", "Real people answer.") + f("📱", "Mobile", "Made for phones.") + "</section>"; }, true],
+      ["p-stats", "Big numbers", "chart", function (c) { var n = function (v, l) { return '<div style="flex:1;text-align:center"><div style="font-size:30px;font-weight:800;color:' + c.a + '">' + v + '</div><div style="font-size:13px;opacity:.7">' + l + "</div></div>"; }; return '<section style="' + FONT + 'margin:20px 16px;display:flex;gap:8px;background:#fff;border-radius:16px;padding:18px 8px;box-shadow:0 8px 24px -16px rgba(0,0,0,.35)">' + n("10k+", "Happy customers") + n("4.9", "Rating") + n("24/7", "Support") + "</section>"; }, true],
+      ["p-callbar", "Sticky call bar", "phone", function (c) { return '<div style="' + FONT + 'position:sticky;bottom:0;z-index:5;display:flex;gap:8px;padding:10px 12px;background:rgba(255,255,255,.95);box-shadow:0 -6px 20px -12px rgba(0,0,0,.4)"><a href="tel:+639000000000" style="flex:1;text-align:center;padding:12px;border-radius:12px;background:' + c.a + ';color:#fff;font-weight:700;text-decoration:none">Call</a><a href="https://wa.me/639000000000" style="flex:1;text-align:center;padding:12px;border-radius:12px;background:#25D366;color:#fff;font-weight:700;text-decoration:none">WhatsApp</a></div>'; }, true],
+      ["p-newsletter", "Sign-up box", "mail", function (c) { return '<form onsubmit="return false" style="' + FONT + 'margin:20px 16px;padding:20px;border-radius:16px;background:linear-gradient(135deg,' + c.a + ',' + c.b + ');color:#fff"><div style="font-size:20px;font-weight:800">Get our news</div><p style="margin:6px 0 12px;opacity:.9">Deals and updates, once a month.</p><div style="display:flex;gap:8px;flex-wrap:wrap"><input type="email" placeholder="Your email" style="flex:1 1 180px;padding:12px;border-radius:10px;border:0;font:inherit"><button type="submit" style="padding:12px 18px;border-radius:10px;border:0;background:#fff;color:' + c.a + ';font-weight:800;font:inherit">Sign up</button></div></form>'; }, true]
     ]]
   ];
   function btnStyle(bg, href, label) { return '<a href="' + href + '" style="display:inline-flex;align-items:center;gap:8px;margin:8px 16px;padding:12px 20px;border-radius:999px;background:' + bg + ';color:#fff;font-weight:600;text-decoration:none">' + label + "</a>"; }
@@ -1269,15 +1438,16 @@
   function panelHAdd(el) {
     el.innerHTML = '<h3>Add to the page</h3><p class="hint">Drag a piece onto the page and drop it where the gold line shows. Or tap it to add it ' + (H.info && !H.info.isBody ? "after the selected part" : "at the end") + ".</p>" +
       '<div class="pal" style="margin-bottom:6px"><button type="button" id="hAddPic">' + ic("upload", 19) + "<span>Your own picture</span></button></div>" +
-      SNIPS.map(function (g) { return "<h4>" + esc(g[0]) + '</h4><div class="pal">' + g[1].map(function (s) { return '<button type="button" class="drag" data-snip="' + s[0] + '" data-label="' + esc(s[1]) + '">' + ic(s[2], 19) + "<span>" + esc(s[1]) + '</span><i class="grip" aria-hidden="true">⋮⋮</i></button>'; }).join("") + "</div>"; }).join("");
+      SNIPS.map(function (g) { var pro = g[1][0] && g[1][0][4]; return "<h4>" + esc(g[0]) + (pro ? ' <span class="ptag">' + ic(PRO.on ? "crown" : "lock", 12) + (PRO.on ? "Pro" : "Pro, locked") + "</span>" : "") + '</h4><div class="pal' + (pro && !PRO.on ? " locked" : "") + '">' + g[1].map(function (s) { return '<button type="button" class="drag" data-snip="' + s[0] + '" data-label="' + esc(s[1]) + '">' + ic(s[2], 19) + "<span>" + esc(s[1]) + '</span><i class="grip" aria-hidden="true">⋮⋮</i></button>'; }).join("") + "</div>"; }).join("");
     $$("[data-snip]", el).forEach(function (b) {
       b.addEventListener("pointerdown", function (e) {
         if (e.button !== 0 || !HE) return;
         e.preventDefault();
         var s = snip(b.getAttribute("data-snip"));
+        if (s[4] && !PRO.on) { proGate("The " + s[1] + " piece is one of the Pro pieces.", function () { renderPanel(); }); return; }
         HE.dragNew(s[3](pal()), e, b);
       });
-      b.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); var s = snip(b.getAttribute("data-snip")); HE.insert(s[3](pal())); toast(s[1] + " added"); } });
+      b.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); var s = snip(b.getAttribute("data-snip")); if (s[4] && !PRO.on) { proGate("The " + s[1] + " piece is one of the Pro pieces.", function () { renderPanel(); }); return; } HE.insert(s[3](pal())); toast(s[1] + " added"); } });
     });
     $("#hAddPic", el).onclick = function () { addPicture(function (path) { HE.insert('<img src="' + HP.relative(S.page, path) + '" alt="" style="display:block;max-width:100%;margin:12px auto;border-radius:12px">'); toast("Picture added"); }); };
   }
@@ -1305,7 +1475,7 @@
       '<div class="row"><div class="fld grow"><label for="hPad">Inside space</label><input type="range" id="hPad" min="0" max="64" value="' + Math.min(64, Math.round(st.padding)) + '"></div><div class="fld grow"><label for="hMar">Outside space</label><input type="range" id="hMar" min="0" max="64" value="' + Math.min(64, Math.max(0, Math.round(st.margin))) + '"></div></div>' +
       '<div class="row"><div class="fld grow"><label for="hRad">Rounded corners</label><input type="range" id="hRad" min="0" max="40" value="' + Math.min(40, Math.round(st.radius)) + '"></div><div class="fld grow"><label for="hW">Width</label><select class="in-t" id="hW"><option value="">As it is</option><option value="100%"' + (st.width === "100%" ? " selected" : "") + ">Full width</option><option value=\"75%\"" + (st.width === "75%" ? " selected" : "") + ">Three quarters</option><option value=\"50%\"" + (st.width === "50%" ? " selected" : "") + ">Half</option><option value=\"fit-content\"" + (st.width === "fit-content" ? " selected" : "") + ">Fit the content</option></select></div></div>" +
       (moved ? '<p class="note">Moved freely by ' + esc((st.left || "0") + ", " + (st.top || "0")) + '. <button class="linkbtn" type="button" id="hUnmove">Put it back</button></p>' : "") +
-      '<details class="adv"><summary>More: name, class and HTML</summary><div class="row" style="margin-top:10px"><div class="fld grow"><label for="hId">ID</label><input class="in-t" id="hId" value="' + esc(i.id) + '" spellcheck="false"></div><div class="fld grow"><label for="hCls">Class</label><input class="in-t" id="hCls" value="' + esc(i.cls) + '" spellcheck="false"></div></div><div class="fld"><label for="hHtml">HTML of this part</label><textarea class="in-t code" id="hHtml" rows="8" spellcheck="false">' + esc(i.html) + '</textarea></div><button class="btn xs" type="button" id="hHtmlApply">Apply HTML</button></details>';
+      '<details class="adv"><summary>More: name, class' + (codeOk() ? " and HTML" : "") + '</summary><div class="row" style="margin-top:10px"><div class="fld grow"><label for="hId">ID</label><input class="in-t" id="hId" value="' + esc(i.id) + '" spellcheck="false"></div><div class="fld grow"><label for="hCls">Class</label><input class="in-t" id="hCls" value="' + esc(i.cls) + '" spellcheck="false"></div></div>' + (codeOk() ? '<div class="fld"><label for="hHtml">HTML of this part</label><textarea class="in-t code" id="hHtml" rows="8" spellcheck="false">' + esc(i.html) + '</textarea></div><div class="row"><button class="btn xs" type="button" id="hHtmlApply">Apply HTML</button><button class="btn xs ghost" type="button" id="hShowCode">' + ic("code", 14) + " Show in code view</button></div>" : "") + "</details>";
     $$("[data-crumb]", el).forEach(function (b) { b.onclick = function () { HE.selectPath(+b.getAttribute("data-crumb")); }; });
     $$("[data-h]", el).forEach(function (b) { b.onclick = function () { var a = b.getAttribute("data-h"); if (a === "up") HE.move(-1); else if (a === "down") HE.move(1); else if (a === "dup") HE.duplicate(); else if (a === "del") HE.remove(); }; });
     var t = $("#hText", el); if (t) t.oninput = function () { HE.setText(t.value); };
@@ -1328,7 +1498,8 @@
     var um = $("#hUnmove", el); if (um) um.onclick = function () { ["position", "left", "top"].forEach(function (k) { HE.sel.style.removeProperty(k); }); if (!HE.sel.getAttribute("style")) HE.sel.removeAttribute("style"); HE.commit("Move"); HE.paint(); renderPanel(); };
     $("#hId", el).onchange = function () { HE.setAttr("id", this.value.trim().replace(/\s+/g, "-")); };
     $("#hCls", el).onchange = function () { HE.setAttr("class", this.value.trim()); };
-    $("#hHtmlApply", el).onclick = function () { if (!HE.replaceHtml($("#hHtml").value)) toast("That HTML is empty."); };
+    var hha = $("#hHtmlApply", el); if (hha) hha.onclick = function () { if (!HE.replaceHtml($("#hHtml").value)) toast("That HTML is empty."); };
+    var hsc = $("#hShowCode", el); if (hsc) hsc.onclick = function () { setCodeView(true); };
   }
   function panelHCode(el) {
     var texts = Object.keys(S.proj.files).filter(function (f) { return S.proj.files[f].text != null; }).sort();
@@ -1468,7 +1639,7 @@
         '<h4>Publishing</h4><p class="note">Publishing is a separate step you take when your test build works. A signed, Play-ready AAB needs instApped Pro.</p><div class="row" style="flex-wrap:wrap"><button class="btn sm" type="button" id="bPlay"' + (errors.length || B.running ? " disabled" : "") + ">Build for Google Play (signed AAB)</button>" +
         '<button class="btn sm gold" type="button" id="bHand"' + (errors.length ? " disabled" : "") + ">" + (ANDROID ? "Publish with the instApped app" : "Open in instApped") + '</button></div><p class="note" style="margin-top:6px">' + (ANDROID ? "Sends this app to the instApped app on your phone, where you can set up its Play listing, sign it and build it. If the app isn't installed, it opens instApped on the web." : "Opens this app in instApped on the web, with every setting for builds, signing and publishing.") + "</p>";
       $$("[data-fix]", body).forEach(function (b) { b.onclick = function () { var i = issues[+b.getAttribute("data-fix")]; applyFix(i.fix); }; });
-      $("#licSave").onclick = function () { var v = $("#licIn").value.trim(); if (v) localStorage.setItem(LICENSE_KEY, v); else localStorage.removeItem(LICENSE_KEY); B.plan = null; paintBuild(); };
+      $("#licSave").onclick = function () { var v = $("#licIn").value.trim(); if (v) localStorage.setItem(LICENSE_KEY, v); else localStorage.removeItem(LICENSE_KEY); B.plan = null; paintBuild(); refreshPro(); };
       $("#bGo").onclick = function () { startBuild(false, premium); };
       $("#bHand").onclick = sendToInstapped;
       $("#bPlay").onclick = function () {
@@ -1577,4 +1748,14 @@
   paintIcons(document);
   paintAccount();
   refreshUser().then(route);
+  refreshPro();
+  if (window.IABuilderHelp) IABuilderHelp.init({
+    context: function () {
+      var view = !$("#v-edit").hidden && S.proj ? "edit" : !$("#v-templates").hidden ? "templates" : "home";
+      return { view: view, mode: S.proj ? (isHtml() ? "html" : "builder") : null, code: codeOk(), tabs: S.proj ? TABS().map(function (t) { return t[0]; }) : [] };
+    },
+    isPro: function () { return PRO.on; },
+    unlock: function (then) { proGate("Pro guides are part of instApped Pro.", then); },
+    openTab: function (t) { if (S.proj && TABS().some(function (x) { return x[0] === t; })) setTab(t); }
+  });
 })();

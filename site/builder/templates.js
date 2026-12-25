@@ -15,7 +15,8 @@
     { id: "events", label: "Events", icon: "ticket" },
     { id: "media", label: "Media", icon: "play" },
     { id: "games", label: "Games", icon: "game" },
-    { id: "personal", label: "Personal", icon: "user" }
+    { id: "personal", label: "Personal", icon: "user" },
+    { id: "pro", label: "Pro bonus", icon: "star", pro: true }
   ];
   function b(type, props) { return { type: type, props: props }; }
   function pg(id, title, icon, blocks) { return { id: id, title: title, icon: icon, blocks: blocks }; }
@@ -382,6 +383,130 @@
     }
   ];
   /* Sample pictures: templates show drawn pictures until people put in their own photos. */
+
+  /* Bonus templates for instApped Pro. Anyone can look at them; using one needs a Pro license. */
+  var soon = new Date(Date.now() + 21 * 864e5).toISOString().slice(0, 16);
+  var PRO = [
+    {
+      id: "restaurant", name: "Restaurant with menu", category: "pro", pro: true, icon: "coffee",
+      description: "A full restaurant app: menu with pictures, opening hours, table reservations and delivery buttons.",
+      features: ["Menu with pictures and prices", "Table reservation form", "Opening hours", "Call, WhatsApp and map buttons"],
+      keywords: "restaurant food menu dining reservation table delivery",
+      theme: { primary: "#8C2F1B", onPrimary: "#FFFFFF", background: "#FBF6F1", surface: "#FFFFFF", text: "#2A1A14", muted: "#7A655B", accent: "#E0A23B", font: "serif", headingFont: "serif", radius: 14 },
+      nav: { type: "tabs" },
+      pages: [
+        pg("home", "Casa Lumo", "home", [
+          b("hero", { title: "Slow-cooked, served warm", subtitle: "Filipino-Spanish kitchen since 2012.", align: "center", buttonLabel: "Reserve a table", action: go("reserve"), image: "" }),
+          b("cards", { columns: 2, items: [{ title: "Paella negra", text: "₱680", icon: "star", image: "", action: go("menu") }, { title: "Lechon kawali", text: "₱420", icon: "star", image: "", action: go("menu") }, { title: "Churros", text: "₱180", icon: "star", image: "", action: go("menu") }, { title: "Sangria", text: "₱250", icon: "star", image: "", action: go("menu") }] }),
+          b("stats", { items: [{ value: "4.8", label: "Rating" }, { value: "12 yrs", label: "Cooking" }, { value: "30 min", label: "Delivery" }] })
+        ]),
+        pg("menu", "Menu", "list", [
+          b("heading", { text: "Mains", size: "m" }),
+          b("list", { items: [{ title: "Paella negra", subtitle: "Squid ink rice, good for 2", meta: "₱680", icon: "check", image: "", action: none }, { title: "Lechon kawali", subtitle: "Crispy pork belly", meta: "₱420", icon: "check", image: "", action: none }, { title: "Garlic prawns", subtitle: "With bread", meta: "₱390", icon: "check", image: "", action: none }] }),
+          b("heading", { text: "Desserts and drinks", size: "m" }),
+          b("list", { items: [{ title: "Churros", subtitle: "Chocolate dip", meta: "₱180", icon: "check", image: "", action: none }, { title: "Sangria", subtitle: "By the glass", meta: "₱250", icon: "check", image: "", action: none }] })
+        ]),
+        pg("reserve", "Reserve", "calendar", [
+          b("form", { title: "Reserve a table", fields: [{ label: "Name", type: "text", required: true }, { label: "Phone", type: "tel", required: true }, { label: "Date", type: "date", required: true }, { label: "Time", type: "text", required: true }, { label: "Guests", type: "number", required: true }, { label: "Notes", type: "textarea", required: false }], submitLabel: "Reserve", sendTo: "", successText: "Thank you! We'll text you to confirm." })
+        ]),
+        pg("visit", "Visit", "info", [
+          b("schedule", { items: [{ time: "Mon–Thu", title: "11:00–22:00", detail: "Kitchen closes 21:30" }, { time: "Fri–Sun", title: "10:00–23:00", detail: "Live music on Saturdays" }] }),
+          b("contact", { phone: "+63 912 000 2222", email: "hello@example.com", whatsapp: "+63 912 000 2222", address: "12 Sample Street, Cebu City", hours: "Every day" })
+        ])
+      ]
+    },
+    {
+      id: "realestate", name: "Property listings", category: "pro", pro: true, icon: "home",
+      description: "Show homes for sale or rent with photos, key facts and a viewing request form.",
+      features: ["Listings with photos", "Photo gallery", "Viewing request form", "Agent contact buttons"],
+      keywords: "real estate property house home condo rent sale agent city",
+      theme: { primary: "#0F4C5C", onPrimary: "#FFFFFF", background: "#F4F7F7", surface: "#FFFFFF", text: "#112A30", muted: "#5D7479", accent: "#E36414", font: "system", headingFont: "system", radius: 12 },
+      nav: { type: "tabs" },
+      pages: [
+        pg("home", "Haven Homes", "home", [
+          b("hero", { title: "Find a home that fits", subtitle: "Houses and condos across Metro Cebu.", align: "left", buttonLabel: "See listings", action: go("listings"), image: "" }),
+          b("stats", { items: [{ value: "120+", label: "Listings" }, { value: "15", label: "Cities" }, { value: "9 yrs", label: "Experience" }] })
+        ]),
+        pg("listings", "Listings", "list", [
+          b("cards", { columns: 1, items: [{ title: "2-bedroom condo, IT Park", text: "₱25,000 a month · 58 m²", icon: "home", image: "", action: go("view") }, { title: "3-bedroom house, Talisay", text: "₱6.8M · 140 m² lot", icon: "home", image: "", action: go("view") }, { title: "Studio near the beach", text: "₱14,000 a month · 26 m²", icon: "home", image: "", action: go("view") }] })
+        ]),
+        pg("gallery", "Photos", "image", [b("gallery", { images: [{ src: "", caption: "Living room" }, { src: "", caption: "Kitchen" }, { src: "", caption: "Bedroom" }, { src: "", caption: "View" }] })]),
+        pg("view", "Book a viewing", "calendar", [
+          b("form", { title: "Book a viewing", fields: [{ label: "Name", type: "text", required: true }, { label: "Phone", type: "tel", required: true }, { label: "Which property?", type: "text", required: true }, { label: "Preferred date", type: "date", required: true }], submitLabel: "Request viewing", sendTo: "", successText: "Thanks! Our agent will call you." }),
+          b("contact", { phone: "+63 912 000 3333", email: "agent@example.com", whatsapp: "+63 912 000 3333", address: "", hours: "Mon–Sat 9:00–18:00" })
+        ])
+      ]
+    },
+    {
+      id: "clinic", name: "Clinic appointments", category: "pro", pro: true, icon: "activity",
+      description: "Services, doctors' schedules, an appointment form and answers to common questions.",
+      features: ["Services and fees", "Doctors' schedule", "Appointment form", "Questions and answers"],
+      keywords: "clinic doctor dental health appointment medical wellness",
+      theme: { primary: "#2A6F97", onPrimary: "#FFFFFF", background: "#F2F7FB", surface: "#FFFFFF", text: "#12263A", muted: "#5A6F82", accent: "#2BB3A3", font: "system", headingFont: "system", radius: 16 },
+      nav: { type: "tabs" },
+      pages: [
+        pg("home", "CarePoint", "home", [
+          b("hero", { title: "Care that fits your day", subtitle: "Book a check-up in under a minute.", align: "left", buttonLabel: "Book now", action: go("book"), image: "" }),
+          b("cards", { columns: 2, items: [{ title: "Check-up", text: "₱500", icon: "activity", image: "", action: go("book") }, { title: "Dental", text: "₱800", icon: "activity", image: "", action: go("book") }, { title: "Lab tests", text: "from ₱300", icon: "activity", image: "", action: go("book") }, { title: "Vaccines", text: "Ask us", icon: "activity", image: "", action: go("book") }] })
+        ]),
+        pg("doctors", "Doctors", "users", [b("schedule", { items: [{ time: "Mon, Wed", title: "Dr. Santos", detail: "General medicine · 9:00–15:00" }, { time: "Tue, Thu", title: "Dr. Reyes", detail: "Dentistry · 10:00–17:00" }, { time: "Sat", title: "Dr. Lim", detail: "Pediatrics · 9:00–12:00" }] })]),
+        pg("book", "Book", "calendar", [b("form", { title: "Book an appointment", fields: [{ label: "Name", type: "text", required: true }, { label: "Phone", type: "tel", required: true }, { label: "Service", type: "select", options: "Check-up, Dental, Lab tests, Vaccines", required: true }, { label: "Date", type: "date", required: true }], submitLabel: "Book", sendTo: "", successText: "Booked! We'll text you a reminder." })]),
+        pg("faq", "Help", "info", [b("faq", { items: [{ q: "Do you take walk-ins?", a: "Yes, but booked patients go first." }, { q: "Do you accept HMOs?", a: "We accept most major HMOs. Ask us about yours." }] }), b("contact", { phone: "+63 912 000 4444", email: "", whatsapp: "+63 912 000 4444", address: "Sample Medical Building", hours: "Mon–Sat 8:00–17:00" })])
+      ]
+    },
+    {
+      id: "gym", name: "Gym and classes", category: "pro", pro: true, icon: "activity",
+      description: "Class timetable, membership plans, a countdown to your next challenge and a sign-up form.",
+      features: ["Class timetable", "Membership plans", "Challenge countdown", "Sign-up form"],
+      keywords: "gym fitness classes yoga workout membership",
+      theme: { primary: "#111827", onPrimary: "#FFFFFF", background: "#F5F5F4", surface: "#FFFFFF", text: "#111827", muted: "#6B7280", accent: "#F97316", font: "system", headingFont: "system", radius: 10 },
+      nav: { type: "tabs" },
+      pages: [
+        pg("home", "Forge Gym", "home", [
+          b("hero", { title: "Stronger every week", subtitle: "Classes from 6 AM, every day.", align: "left", buttonLabel: "Join now", action: go("join"), image: "" }),
+          b("countdown", { title: "30-day challenge starts in", date: soon, doneText: "The challenge has started!" })
+        ]),
+        pg("classes", "Classes", "calendar", [b("schedule", { items: [{ time: "06:00", title: "HIIT", detail: "45 min · Coach Ana" }, { time: "12:15", title: "Yoga flow", detail: "60 min · Coach Mia" }, { time: "18:30", title: "Strength", detail: "60 min · Coach Jun" }] })]),
+        pg("plans", "Plans", "star", [b("list", { items: [{ title: "Day pass", subtitle: "Any class today", meta: "₱250", icon: "check", image: "", action: go("join") }, { title: "Monthly", subtitle: "Unlimited classes", meta: "₱2,200", icon: "check", image: "", action: go("join") }, { title: "Yearly", subtitle: "Two months free", meta: "₱22,000", icon: "check", image: "", action: go("join") }] })]),
+        pg("join", "Join", "user", [b("form", { title: "Join Forge Gym", fields: [{ label: "Name", type: "text", required: true }, { label: "Phone", type: "tel", required: true }, { label: "Plan", type: "select", options: "Day pass, Monthly, Yearly", required: true }], submitLabel: "Sign me up", sendTo: "", successText: "Welcome! See you at the gym." })])
+      ]
+    },
+    {
+      id: "academy", name: "Online academy", category: "pro", pro: true, icon: "school",
+      description: "Courses with lessons, a practice quiz, a class schedule and an enrollment form.",
+      features: ["Course catalog", "Practice quiz", "Class schedule", "Enrollment form"],
+      keywords: "school academy course tutoring lessons students study",
+      theme: { primary: "#4338CA", onPrimary: "#FFFFFF", background: "#F5F5FF", surface: "#FFFFFF", text: "#1E1B4B", muted: "#6366A0", accent: "#F59E0B", font: "system", headingFont: "system", radius: 14 },
+      nav: { type: "tabs" },
+      pages: [
+        pg("home", "BrightPath Academy", "home", [
+          b("hero", { title: "Learn at your own pace", subtitle: "Short lessons, real teachers.", align: "center", buttonLabel: "Browse courses", action: go("courses"), image: "" }),
+          b("stats", { items: [{ value: "40+", label: "Courses" }, { value: "3k", label: "Students" }, { value: "4.9", label: "Rating" }] })
+        ]),
+        pg("courses", "Courses", "school", [b("cards", { columns: 2, items: [{ title: "English writing", text: "8 lessons", icon: "school", image: "", action: go("enroll") }, { title: "Basic math", text: "10 lessons", icon: "school", image: "", action: go("enroll") }, { title: "Coding for kids", text: "12 lessons", icon: "school", image: "", action: go("enroll") }, { title: "Public speaking", text: "6 lessons", icon: "school", image: "", action: go("enroll") }] })]),
+        pg("practice", "Practice", "star", [b("quiz", { title: "Warm-up quiz", questions: [{ q: "What is 7 × 8?", options: "54, 56, 64", answer: 2 }, { q: "Which is a noun?", options: "run, happy, river", answer: 3 }] })]),
+        pg("enroll", "Enroll", "user", [b("schedule", { items: [{ time: "Sat 9:00", title: "English writing", detail: "Online" }, { time: "Sun 14:00", title: "Coding for kids", detail: "Online" }] }), b("form", { title: "Enroll", fields: [{ label: "Student name", type: "text", required: true }, { label: "Email", type: "email", required: true }, { label: "Course", type: "select", options: "English writing, Basic math, Coding for kids, Public speaking", required: true }], submitLabel: "Enroll", sendTo: "", successText: "You're enrolled! Check your email." })])
+      ]
+    },
+    {
+      id: "tours", name: "Travel and tours", category: "pro", pro: true, icon: "globe",
+      description: "Tour packages with photos, a trip countdown, an itinerary and a booking form.",
+      features: ["Tour packages", "Photo gallery", "Day-by-day itinerary", "Booking form"],
+      keywords: "travel tours trip island beach nature itinerary booking",
+      theme: { primary: "#0E7490", onPrimary: "#FFFFFF", background: "#F0FAFB", surface: "#FFFFFF", text: "#0B2A33", muted: "#4F7480", accent: "#F4A261", font: "system", headingFont: "system", radius: 18 },
+      nav: { type: "tabs" },
+      pages: [
+        pg("home", "Island Hop", "home", [
+          b("hero", { title: "Your next island is waiting", subtitle: "Small-group tours, all-in prices.", align: "left", buttonLabel: "See tours", action: go("tours"), image: "" }),
+          b("countdown", { title: "Next group trip leaves in", date: soon, doneText: "We're on the boat!" })
+        ]),
+        pg("tours", "Tours", "globe", [b("cards", { columns: 1, items: [{ title: "Bantayan 3 days", text: "₱6,900 per person", icon: "globe", image: "", action: go("book") }, { title: "Moalboal sardine run", text: "₱2,400 per person", icon: "globe", image: "", action: go("book") }, { title: "Bohol countryside", text: "₱3,500 per person", icon: "globe", image: "", action: go("book") }] })]),
+        pg("photos", "Photos", "image", [b("gallery", { images: [{ src: "", caption: "Beach" }, { src: "", caption: "Reef" }, { src: "", caption: "Sunset" }, { src: "", caption: "Group" }] }), b("schedule", { items: [{ time: "Day 1", title: "Arrival and beach", detail: "Hotel check-in" }, { time: "Day 2", title: "Island hopping", detail: "Lunch included" }, { time: "Day 3", title: "Free morning", detail: "Back by 6 PM" }] })]),
+        pg("book", "Book", "calendar", [b("form", { title: "Book a tour", fields: [{ label: "Name", type: "text", required: true }, { label: "Phone", type: "tel", required: true }, { label: "Tour", type: "select", options: "Bantayan 3 days, Moalboal sardine run, Bohol countryside", required: true }, { label: "People", type: "number", required: true }, { label: "Date", type: "date", required: true }], submitLabel: "Book", sendTo: "", successText: "Thanks! We'll confirm by text." })])
+      ]
+    }
+  ];
+  PRO.forEach(function (t) { TEMPLATES.push(t); });
   var SMP = root.IABuilderSamples || (typeof module !== "undefined" && module.exports && typeof require === "function" ? require("./samples.js") : null);
   function fill(t) {
     if (!SMP) return;

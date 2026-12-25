@@ -283,6 +283,20 @@
       html: this.cleanOuter(el)
     };
   };
+  /** Where an element sits in the saved page: [start, end] in the text that serialize() gives. */
+  E.locate = function (el) {
+    el = el || this.sel;
+    if (!el || !el.parentNode || !this.doc || el === this.doc.documentElement) return null;
+    var MARK = "data-iab-loc", END = "iab-loc-end", c = this.doc.createComment(END);
+    el.setAttribute(MARK, "1");
+    if (el.nextSibling) el.parentNode.insertBefore(c, el.nextSibling); else el.parentNode.appendChild(c);
+    var html;
+    try { html = this.serialize(); } finally { el.removeAttribute(MARK); c.remove(); }
+    var m = " " + MARK + '="1"', i = html.indexOf(m), j = html.indexOf("<!--" + END + "-->");
+    if (i < 0 || j < 0) return null;
+    var start = html.lastIndexOf("<", i), end = j - m.length;
+    return start >= 0 && end > start ? [start, end] : null;
+  };
   E.ref = function (v) { if (!v) return ""; return this.back[v] ? HP.relative(this.path, this.back[v]) : v; };
   E.cleanOuter = function (el) {
     var c = el.cloneNode(true), self = this;

@@ -71,6 +71,18 @@ jobs:
         run: |
           npm install --no-save playwright
           npx playwright install --with-deps chromium
+      - name: Help tutorial, Pro extras, code view and preview size (browser)
+        env:
+          COMMUNITY_WORKER: ${{ github.workspace }}/community/worker/src/index.js
+          SHOTS_DIR: help-shots
+        run: node tests/builder-help.mjs
+      - name: Keep the help screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: help-shots
+          path: help-shots/
+          if-no-files-found: ignore
       - name: Bring your own site - import, live editing, export and build (browser)
         env:
           COMMUNITY_WORKER: ${{ github.workspace }}/community/worker/src/index.js

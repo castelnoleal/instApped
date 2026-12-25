@@ -402,6 +402,7 @@
 .tinfo ul{margin:0 0 14px;padding:0;list-style:none;display:flex;flex-wrap:wrap;gap:6px}.tinfo li{font-size:13px;background:var(--surface-2);border-radius:999px;padding:2px 9px;color:var(--muted)}
 .lphone{width:300px;max-width:100%;aspect-ratio:9/18.5;border-radius:36px;background:#0d1220;padding:10px;box-shadow:0 20px 50px -18px rgba(0,0,0,.5);margin:0 auto}
 .lphone iframe{width:100%;height:100%;border:0;border-radius:27px;background:#fff;display:block}
+.lphone.fitted{overflow:hidden}.lphone.fitted>iframe{max-width:none}
 .live .hint{font-size:13.5px;color:var(--muted);margin:10px 0 0;text-align:center}
 
 /* ---------- FAQ ---------- */
@@ -945,10 +946,11 @@
   </div>
 </footer>
 
-<script src="/builder/runtime.js?v=20261226a"></script>
-<script src="/builder/samples.js?v=20261226a"></script>
-<script src="/builder/templates.js?v=20261226a"></script>
-<script src="/builder/core.js?v=20261226a"></script>
+<script src="/builder/runtime.js?v=20261226b"></script>
+<script src="/builder/samples.js?v=20261226b"></script>
+<script src="/builder/templates.js?v=20261226b"></script>
+<script src="/builder/core.js?v=20261226b"></script>
+<script src="/builder/fit.js?v=20261226b"></script>
 <script>
 (function(){
   "use strict";
@@ -994,6 +996,7 @@
 
   /* Live template previews: the real templates in the real app runtime, in a sandboxed frame. */
   var R=window.IABuilderRuntime,T=window.IABuilderTemplates,C=window.IABuilderCore;
+  if(window.IABuilderFit)IABuilderFit.fitAll(".lphone");
   var frame=document.getElementById("lframe"),chips=document.getElementById("tchips"),info=document.getElementById("tinfo");
   if(!R||!T||!C||!frame)return;
   var runtimeText=null,ready=false,pending=null;

@@ -172,6 +172,7 @@ dialog::backdrop{background:rgba(10,14,26,.55)}
 /* phone */
 .phone{width:340px;max-width:100%;aspect-ratio:9/18.5;border-radius:38px;background:#0d1220;padding:11px;box-shadow:0 20px 50px -18px rgba(0,0,0,.5);position:relative;margin:0 auto;flex:none}
 .phone iframe{width:100%;height:100%;border:0;border-radius:28px;background:#fff;display:block}
+.phone.fitted{overflow:hidden}.phone.fitted>iframe{max-width:none;flex:none}
 .phone.sm{width:290px}
 /* Phones inside dialogs fit the window height, so the app's bottom tabs stay reachable. */
 #prevDlg .phone{width:auto;height:min(720px,calc(100vh - 290px));height:min(720px,calc(100dvh - 290px));min-height:380px}
@@ -268,6 +269,39 @@ details.adv{margin-top:14px;border-top:1px solid var(--line);padding-top:10px}de
   .hide-m{display:none!important}
 }
 @media (max-width:520px){.bhead nav a.lk{display:none}}
+
+/* code view (desktop) */
+.stagerow{flex:1;width:100%;display:flex;flex-direction:column;align-items:center;gap:12px;min-height:0}
+.stage.code-open{align-items:stretch}.stage.code-open .bar,.stage.code-open .ro{align-self:center}
+.stage.code-open .stagerow{flex-direction:row;align-items:stretch}
+.stage.code-open .stagerow>.phone{align-self:flex-start;margin:0}
+.stage.code-open .webwrap{flex:1;min-width:0;width:auto}
+.codepane{flex:1 1 46%;min-width:340px;max-width:760px;min-height:460px;display:flex;flex-direction:column;background:#0f1424;color:#e6e9f2;border-radius:14px;overflow:hidden;box-shadow:0 18px 40px -22px rgba(0,0,0,.55);animation:cpIn .3s cubic-bezier(.2,.8,.2,1)}
+@keyframes cpIn{from{opacity:0;transform:translateX(14px)}}
+.cp-head{display:flex;align-items:center;gap:8px;padding:8px 8px 8px 12px;border-bottom:1px solid rgba(255,255,255,.08);font-size:13px}.cp-head svg{color:#F2C14E}
+.cp-file{color:#9aa3b8;font:12px ui-monospace,Menlo,Consolas,monospace;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.cp-status{margin-left:auto;color:#9be29b;font-size:12px;white-space:nowrap}.cp-status.bad{color:#ffb4a6}
+.cp-head .btn.ghost{color:#e6e9f2;font-size:18px;line-height:1;padding:4px 9px}
+.cp-body{flex:1;position:relative;min-height:0}
+.cp-hint{margin:0;padding:8px 12px;font-size:12px;color:#9aa3b8;border-top:1px solid rgba(255,255,255,.08)}
+.codebtn.on{background:#0f1424;color:#fff;border-color:#0f1424}
+.cv{position:absolute;inset:0;display:flex;font:12.5px/1.6 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+.cv-gut{width:48px;flex:none;overflow:hidden;text-align:right;padding:10px 8px 10px 0;color:#59617a;user-select:none;background:#0c1020}
+.cv-gut b{display:block;font-weight:400}.cv-gut b.on{color:#F2C14E;background:rgba(242,193,78,.08)}
+.cv-main{position:relative;flex:1;min-width:0}
+.cv-pre,.cv-ta{position:absolute;inset:0;margin:0;padding:10px 12px;font:inherit;line-height:inherit;letter-spacing:0;white-space:pre;tab-size:2;border:0;box-sizing:border-box}
+.cv-pre{color:#d7dcea;overflow:hidden;pointer-events:none}.cv-pre i{font-style:normal}
+.cv-ta{overflow:auto;background:transparent;color:transparent;caret-color:#fff;resize:none;outline:none;-webkit-text-fill-color:transparent}
+.cv-ta::selection{background:rgba(120,150,255,.38)}
+.cv.ro .cv-ta{caret-color:transparent}
+.cv-sel{background:rgba(242,193,78,.16);color:inherit;border-radius:2px;box-shadow:0 0 0 1px rgba(242,193,78,.45)}
+.c-tg{color:#7cc4ff}.c-at{color:#f2c14e}.c-st{color:#9be29b}.c-pn{color:#8891a8}.c-cm{color:#69738c}.c-dt{color:#c792ea}.c-kw{color:#ff9e7a}.c-nm{color:#f78c6c}
+@media (max-width:1180px){.stage.code-open .stagerow{flex-direction:column}.stage.code-open .stagerow>.phone{align-self:center}.codepane{width:100%;max-width:none;min-height:380px;flex:none}}
+/* Pro */
+.tpro{position:absolute;right:10px;top:10px;display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:800;letter-spacing:.03em;color:#5a3a00;background:linear-gradient(135deg,#F7D774,#F2A93B);padding:4px 8px;border-radius:999px;box-shadow:0 6px 14px -6px rgba(178,106,0,.6)}
+.tcard.is-pro{background:linear-gradient(180deg,rgba(242,193,78,.10),transparent 40%),var(--surface)}
+.ptag{display:inline-flex;align-items:center;gap:4px;margin-left:6px;font-size:11px;font-weight:700;color:#8a5a00;background:rgba(242,193,78,.25);padding:2px 8px;border-radius:999px;vertical-align:middle}
+.pal.locked button{opacity:.62}.pal.locked button:hover{opacity:1}
 </style>
 </head>
 <body>
@@ -361,6 +395,7 @@ details.adv{margin-top:14px;border-top:1px solid var(--line);padding-top:10px}de
       <span class="sp"></span>
       <button class="iconbtn" type="button" id="undoBtn" aria-label="Undo" title="Undo (Ctrl+Z)" data-ic="undo"></button>
       <button class="iconbtn" type="button" id="redoBtn" aria-label="Redo" title="Redo (Ctrl+Shift+Z)" data-ic="redo"></button>
+      <button class="iconbtn helpbtn" type="button" id="edHelp" aria-label="Help and tutorial" title="Help and tutorial" data-ic="help"></button>
       <button class="btn sm mobtoggle" type="button" id="phoneToggle">Phone</button>
       <button class="btn sm hide-m" type="button" id="previewBtn">Preview</button>
       <button class="btn sm primary" type="button" id="buildBtn">Build APK</button>
@@ -369,11 +404,18 @@ details.adv{margin-top:14px;border-top:1px solid var(--line);padding-top:10px}de
       <nav class="rail" id="rail" aria-label="Editor sections"></nav>
       <section class="panel" id="panel" aria-live="polite"></section>
       <section class="stage" id="stage">
-        <div class="bar"><label class="lbl" for="pageSel">Page</label><select class="in-t" id="pageSel" style="width:auto;max-width:220px"></select><button class="btn xs" type="button" id="stagePreview">Try it</button></div>
+        <div class="bar"><label class="lbl" for="pageSel">Page</label><select class="in-t" id="pageSel" style="width:auto;max-width:220px"></select><button class="btn xs" type="button" id="stagePreview">Try it</button><button class="btn xs codebtn" type="button" id="codeBtn" hidden aria-pressed="false" title="Show the code beside the page (desktop only)"><span data-ic="code"></span> Code view</button></div>
         <div class="bar hbar" hidden><div class="seg sm" role="group" aria-label="Screen size"><button type="button" data-dev="phone" title="Phone"><span data-ic="device"></span><span class="hide-s">Phone</span></button><button type="button" data-dev="tablet" title="Tablet"><span data-ic="tablet"></span><span class="hide-s">Tablet</span></button><button type="button" data-dev="desktop" title="Computer"><span data-ic="desktop"></span><span class="hide-s">Computer</span></button></div><div class="seg sm" role="group" aria-label="How dragging moves things"><button type="button" data-mode="flow" class="on" aria-pressed="true" title="Drag between other parts">In order</button><button type="button" data-mode="free" aria-pressed="false" title="Drag anything to any spot">Free move</button></div></div>
         <div class="ro" id="stageNote">Tap a block on the phone to edit it. This is the editing view: links and buttons don't act here. Use Preview to try the app.</div>
-        <div class="phone" id="phoneWrap"><iframe id="canvas" title="App editing canvas" sandbox="allow-scripts"></iframe></div>
-        <div class="webwrap" id="webWrap" hidden><div class="webdev framed" id="webDev"><iframe id="hcanvas" title="Page editing canvas" sandbox="allow-same-origin"></iframe></div></div>
+        <div class="stagerow" id="stageRow">
+          <div class="phone" id="phoneWrap"><iframe id="canvas" title="App editing canvas" sandbox="allow-scripts"></iframe></div>
+          <div class="webwrap" id="webWrap" hidden><div class="webdev framed" id="webDev"><iframe id="hcanvas" title="Page editing canvas" sandbox="allow-same-origin"></iframe></div></div>
+          <section class="codepane" id="codePane" hidden aria-label="Code view">
+            <div class="cp-head"><span data-ic="code"></span><b>Code</b><span class="cp-file" id="cpFile"></span><span class="cp-status" id="cpStatus" role="status"></span><button class="btn xs ghost" type="button" id="cpClose" aria-label="Close the code view">&times;</button></div>
+            <div class="cp-body" id="cpBody"></div>
+            <p class="cp-hint" id="cpHint"></p>
+          </section>
+        </div>
       </section>
     </div>
   </section>
@@ -418,13 +460,16 @@ details.adv{margin-top:14px;border-top:1px solid var(--line);padding-top:10px}de
 <input type="file" id="siteFile" accept=".zip,application/zip,application/x-zip-compressed,.html,.htm,text/html" hidden>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="/builder/runtime.js?v=20261226a"></script>
-<script src="/builder/samples.js?v=20261226a"></script>
-<script src="/builder/templates.js?v=20261226a"></script>
-<script src="/builder/core.js?v=20261226a"></script>
-<script src="/builder/zip.js?v=20261226a"></script>
-<script src="/builder/htmlproj.js?v=20261226a"></script>
-<script src="/builder/html-editor.js?v=20261226a"></script>
-<script src="/builder/app.js?v=20261226a"></script>
+<script src="/builder/runtime.js?v=20261226b"></script>
+<script src="/builder/samples.js?v=20261226b"></script>
+<script src="/builder/templates.js?v=20261226b"></script>
+<script src="/builder/core.js?v=20261226b"></script>
+<script src="/builder/zip.js?v=20261226b"></script>
+<script src="/builder/htmlproj.js?v=20261226b"></script>
+<script src="/builder/html-editor.js?v=20261226b"></script>
+<script src="/builder/fit.js?v=20261226b"></script>
+<script src="/builder/codeview.js?v=20261226b"></script>
+<script src="/builder/help.js?v=20261226b"></script>
+<script src="/builder/app.js?v=20261226b"></script>
 </body>
 </html>
