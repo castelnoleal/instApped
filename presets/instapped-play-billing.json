@@ -57,6 +57,7 @@
     "splashW": 0,
     "splashH": 0,
     "trust": true,
-    "appLinks": true
+    "appLinks": true,
+    "deep": "instapped"
   }
 ]

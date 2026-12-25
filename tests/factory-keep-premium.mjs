@@ -91,6 +91,7 @@ try {
   await p2.locator('#srcFile').setInputFiles({ name: 'instapped-app.html', mimeType: 'text/html', buffer: Buffer.from(bundle) });
   await p2.waitForTimeout(600);
   assert((await p2.locator('[data-k=ldomain]').inputValue()) === 'create.instapped.com', 'uploading instApped\'s HTML edition keeps the data of create.instapped.com');
+  assert((await p2.evaluate(() => S.deep)) === 'instapped', 'and the app it builds opens apps sent from the Create an App builder');
   await fresh.close();
 
   assert(errors.length === 0, 'no page errors' + (errors.length ? ': ' + errors.join(' | ') : ''));

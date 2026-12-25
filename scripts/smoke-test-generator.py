@@ -59,7 +59,8 @@ def run_case(name, package_name, source_type, source_bytes=b"", source_file_name
         assert not list((output / "app" / "src").rglob("LocalFiles.java")), "Library folders must only be compiled in when used"
 
         if source_type.startswith("HTTPS"):
-            assert 'webView.loadUrl("https://example.com/")' in text
+            assert 'webView.loadUrl(first != null ? first : "https://example.com/")' in text
+            assert 'START_URL = "https://example.com/";' in text
             assert not (output / "app" / "src" / "main" / "assets" / "index.html").exists()
         else:
             index = output / "app" / "src" / "main" / "assets" / "index.html"
