@@ -34,7 +34,17 @@ gradle_build() {
   stage "Compiling with Gradle"
   cd "$android"
   if [ -f gradlew ]; then chmod +x gradlew; G=./gradlew; else G=gradle; fi
-  $G assembleRelease bundleRelease --no-daemon --stacktrace -Dorg.gradle.jvmargs="-Xmx4g -XX:MaxMetaspaceSize=1g"
+  local log="${RUNNER_TEMP:-/tmp}/gradle-attempt.log"
+  local args=(assembleRelease bundleRelease --no-daemon --stacktrace -Dorg.gradle.jvmargs="-Xmx4g -XX:MaxMetaspaceSize=1g")
+  if ! $G "${args[@]}" 2>&1 | tee "$log"; then
+    # Package servers (Maven Central, Google) sometimes refuse or drop downloads: wait and try once more.
+    if grep -qE "status code (429|5[0-9][0-9])|Could not GET|Connection reset|Read timed out|Connect timed out" "$log"; then
+      echo "A package server was busy. Trying again in 90 seconds…"; sleep 90
+      $G "${args[@]}"
+    else
+      return 1
+    fi
+  fi
   echo "::endgroup::"
 }
 
