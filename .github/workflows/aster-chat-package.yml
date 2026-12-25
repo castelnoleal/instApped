@@ -50,7 +50,7 @@ jobs:
           SPLASH_FILE: ''
         run: |
           cat > "$BUILD_MANIFEST" <<'JSON'
-          {"appName":"Aster Chat","packageName":"com.castelnoleal.asterchat.preview","versionName":"1.0.0-preview","versionCode":1,"sourceType":"Uploaded HTML","sourceMode":"html","sourceFileName":"Aster-Chat.html","orientation":"auto","backNavigation":true,"externalLinks":true,"offlineStorage":true}
+          {"appName":"Aster Chat","packageName":"com.castelnoleal.asterchat.preview","versionName":"1.0.0","iconFileName":"aster-icon.png","versionCode":1,"sourceType":"Uploaded HTML","sourceMode":"html","sourceFileName":"Aster-Chat.html","orientation":"auto","backNavigation":true,"externalLinks":true,"offlineStorage":true}
           JSON
           python3 scripts/generate-app.py
           gradle -p generated-app assembleDebug bundleRelease --no-daemon
