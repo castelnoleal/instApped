@@ -845,7 +845,7 @@ const AsterPrefs = (() => {
     }catch(e){notice('Model storage could not be updated. '+e.message)}finally{loadingModel=false}
   }
   function archive(){
-    const data={format:'aster-chat-archive',version:1,exportedAt:new Date().toISOString(),folders:Array.isArray(state.folders)?state.folders:[],sessions:state.sessions};
+    const data={format:'aster-chat-archive',version:1,exportedAt:new Date().toISOString(),folders:Array.isArray(state.projects)?state.projects:[],sessions:state.sessions};
     const url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));
     const a=document.createElement('a');a.href=url;a.download='Aster-conversations-'+data.exportedAt.slice(0,10)+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),30000);
   }
