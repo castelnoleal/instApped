@@ -166,6 +166,9 @@ def identity(android, manifest, icon=None):
         return tag.replace("<application", f'<application android:{name}="{value}"', 1)
     tag = attr(tag, "label", escape(m["appName"], {'"': "&quot;"}))
     if icon and Path(icon).exists() and Path(icon).stat().st_size > 0:
+        magick = shutil.which("magick") or shutil.which("convert")
+        if not magick:
+            fail("ImageMagick is missing on the build machine, so the icon couldn't be made.")
         res = Path(android) / "app" / "src" / "main" / "res"
         sizes = {"mdpi": 48, "hdpi": 72, "xhdpi": 96, "xxhdpi": 144, "xxxhdpi": 192}
         for dens, px in sizes.items():
@@ -174,7 +177,7 @@ def identity(android, manifest, icon=None):
             for old in d.glob("ic_launcher*"):
                 old.unlink()
             for name in ("ic_launcher.png", "ic_launcher_round.png"):
-                subprocess.run(["convert", str(icon), "-resize", f"{px}x{px}^", "-gravity", "center", "-extent", f"{px}x{px}", "-background", "none", str(d / name)], check=True)
+                subprocess.run([magick, str(icon), "-resize", f"{px}x{px}^", "-gravity", "center", "-extent", f"{px}x{px}", "-background", "none", str(d / name)], check=True)
         for anydpi in res.glob("mipmap-anydpi*"):
             for old in anydpi.glob("ic_launcher*.xml"):
                 old.unlink()

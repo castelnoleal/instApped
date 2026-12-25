@@ -28,6 +28,7 @@ install_js() {
 
 gradle_build() {
   local android=$1
+  stage "Setting the app name, package ID and icon"
   $PY identity "$android" "$MANIFEST" "$ICON"
   $PY keystore "$android"
   stage "Compiling with Gradle"
@@ -65,6 +66,7 @@ case "$fw" in
     if [ "$android" != 1 ]; then flutter create --platforms=android --org "${PKG%.*}" --project-name "$(grep -E '^name:' pubspec.yaml | awk '{print $2}')" . ; fi
     flutter pub get
     echo "::endgroup::"
+    stage "Setting the app name, package ID and icon"
     $PY identity "$DIR/android" "$MANIFEST" "$ICON"
     stage "Compiling with Flutter"
     flutter build apk --release --build-name "$VNAME" --build-number "$VCODE"

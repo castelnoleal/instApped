@@ -98,7 +98,7 @@ jobs:
       - name: Unpack project
         run: |
           set -euo pipefail
-          sudo apt-get install -y imagemagick >/dev/null 2>&1 || true
+          sudo apt-get update -qq >/dev/null && sudo apt-get install -y -qq imagemagick >/dev/null
           python3 -I scripts/native/project.py unpack inputs/source.zip "$RUNNER_TEMP/project"
           eval "$(python3 -I scripts/native/project.py detect "$RUNNER_TEMP/project")"
           echo "FW=$fw" >> "$GITHUB_ENV"
