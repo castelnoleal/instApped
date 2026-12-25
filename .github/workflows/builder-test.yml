@@ -71,6 +71,18 @@ jobs:
         run: |
           npm install --no-save playwright
           npx playwright install --with-deps chromium
+      - name: Bring your own site - import, live editing, export and build (browser)
+        env:
+          COMMUNITY_WORKER: ${{ github.workspace }}/community/worker/src/index.js
+          SHOTS_DIR: import-shots
+        run: node tests/builder-import.mjs
+      - name: Keep the import screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: import-shots
+          path: import-shots/
+          if-no-files-found: ignore
       - name: Builder guide page and home page builder section (browser)
         run: node tests/site-guide.mjs
       - name: Keep the guide screenshots
@@ -88,18 +100,6 @@ jobs:
         env:
           COMMUNITY_WORKER: ${{ github.workspace }}/community/worker/src/index.js
         run: node tests/builder-auth.mjs
-      - name: Bring your own site - import, live editing, export and build (browser)
-        env:
-          COMMUNITY_WORKER: ${{ github.workspace }}/community/worker/src/index.js
-          SHOTS_DIR: import-shots
-        run: node tests/builder-import.mjs
-      - name: Keep the import screenshots
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: import-shots
-          path: import-shots/
-          if-no-files-found: ignore
       - name: Factory links to the builder and keeps its HTML and website paths
         run: node tests/factory-builder-link.mjs
       - name: Factory opens apps sent from the builder (hand-off)

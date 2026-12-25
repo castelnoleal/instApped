@@ -1129,7 +1129,8 @@
         if (pg && S.tab === "pages") renderPanel();
       },
       onSelect: function (info) { H.info = info; if (S.tab === "edit") renderPanel(); else if (info && canEdit() && S.tab !== "add" && S.tab !== "code") setTab("edit"); },
-      onHistory: function () { paintUndo(); if (S.tab === "edit" || S.tab === "code") renderPanel(); }
+      onHistory: function () { paintUndo(); if (S.tab === "edit" || S.tab === "code") renderPanel(); },
+      onInsert: function () { if (canEdit()) setTab("edit"); }
     });
     HE.setMode($$("[data-mode].on")[0] ? $$("[data-mode].on")[0].getAttribute("data-mode") : "flow");
     paintDevice();
