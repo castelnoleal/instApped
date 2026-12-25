@@ -212,7 +212,7 @@
       if (self.editing && self.editing.contains(e.target)) return;
       var t = e.target;
       // With a finger, dragging the page scrolls it; parts move with the toolbar's move handle instead.
-      if (e.pointerType === "mouse" && self.sel && (t === self.sel || self.sel.contains(t)) && self.sel !== doc.body) self.armDrag(e);
+      if (e.pointerType === "mouse" && self.sel && (t === self.sel || self.sel.contains(t)) && self.sel !== doc.body) { e.preventDefault(); self.armDrag(e); }
     }, true);
     doc.addEventListener("keydown", function (e) { self.key(e); }, true);
     win.addEventListener("scroll", function () { self.paint(); }, true);
@@ -430,20 +430,34 @@
   };
 
   /* ---------- dragging ---------- */
-  E.armDrag = function (e) {
-    var self = this, sx = e.clientX, sy = e.clientY, el = this.sel;
-    function mv(ev) { if (Math.abs(ev.clientX - sx) + Math.abs(ev.clientY - sy) > 6) { cleanup(); self.startDrag(ev, el, false, { x: sx, y: sy }); } }
-    function up() { cleanup(); }
+  /** Follows the pointer until it's released. Moves can reach the page itself or the builder around it
+      (browsers differ for a frame without scripts of its own), so both are heard, in page coordinates. */
+  E.track = function (onMove, onUp) {
+    var self = this, doc = this.doc, frame = this.frame, ended = false, last = null;
+    function local(ev) {
+      if (ev.view === self.win || (ev.target && ev.target.ownerDocument === doc)) return { x: ev.clientX, y: ev.clientY };
+      var r = frame.getBoundingClientRect(), sc = r.width / (frame.offsetWidth || r.width) || 1;
+      return { x: (ev.clientX - r.left) / sc, y: (ev.clientY - r.top) / sc };
+    }
+    function mv(ev) { if (ended) return; var p = local(ev); if (last && last.x === p.x && last.y === p.y) return; last = p; onMove(p.x, p.y, ev); }
+    function up(ev) { if (ended) return; ended = true; off(); var p = ev && ev.clientX != null ? local(ev) : last || { x: 0, y: 0 }; onUp(p.x, p.y); }
     function noSel(ev) { ev.preventDefault(); }
-    function cleanup() { listen(self.doc, false, mv, up); self.doc.removeEventListener("selectstart", noSel, true); }
-    listen(this.doc, true, mv, up); this.doc.addEventListener("selectstart", noSel, true);
+    var docs = [doc, document];
+    function each(fn) {
+      docs.forEach(function (d) {
+        fn(d, "pointermove", mv); fn(d, "mousemove", mv); fn(d, "pointerup", up); fn(d, "mouseup", up); fn(d, "pointercancel", up); fn(d, "selectstart", noSel);
+      });
+    }
+    function off() { each(function (d, t, f) { d.removeEventListener(t, f, true); }); }
+    each(function (d, t, f) { d.addEventListener(t, f, true); });
+    return { stop: function () { if (!ended) { ended = true; off(); } } };
   };
-  // Pointer events, with mouse events too: some browsers send only one kind to a frame without scripts of its own.
-  function listen(doc, on, mv, up) {
-    var f = on ? "addEventListener" : "removeEventListener";
-    doc[f]("pointermove", mv, true); doc[f]("mousemove", mv, true);
-    doc[f]("pointerup", up, true); doc[f]("mouseup", up, true); doc[f]("pointercancel", up, true);
-  }
+  E.armDrag = function (e) {
+    var self = this, sx = e.clientX, sy = e.clientY, el = this.sel, t = null;
+    t = this.track(function (x, y, ev) {
+      if (Math.abs(x - sx) + Math.abs(y - sy) > 6) { t.stop(); self.startDrag(ev, el, false, { x: sx, y: sy }); }
+    }, function () {});
+  };
   /** Finds where a dragged element would land at a point in the page. */
   E.dropAt = function (x, y, dragged) {
     var doc = this.doc, layer = this.layer;
@@ -490,15 +504,12 @@
     if (free && cs.position === "static") el.style.position = "relative";
     el.style.opacity = free ? "" : "0.45";
     var target = null;
-    function mv(ev) {
-      ev.preventDefault();
-      if (free) { el.style.left = Math.round(baseLeft + ev.clientX - sx) + "px"; el.style.top = Math.round(baseTop + ev.clientY - sy) + "px"; self.paint(); return; }
-      target = self.dropAt(ev.clientX, ev.clientY, el); self.showLine(target);
-      self.autoScroll(ev.clientY);
-    }
-    function up() {
-      if (done) return; done = true;
-      listen(doc, false, mv, up);
+    this.track(function (x, y, ev) {
+      if (ev && ev.cancelable) ev.preventDefault();
+      if (free) { el.style.left = Math.round(baseLeft + x - sx) + "px"; el.style.top = Math.round(baseTop + y - sy) + "px"; self.paint(); return; }
+      target = self.dropAt(x, y, el); self.showLine(target);
+      self.autoScroll(y);
+    }, function () {
       doc.documentElement.classList.remove("iab-dragging");
       el.style.opacity = ""; if (!el.getAttribute("style")) el.removeAttribute("style");
       self.dragging = false; self.showLine(null); self.suppressClick = true;
@@ -506,9 +517,7 @@
       if (!free && target) self.placeNodes([el], target.ref, target.pos);
       self.select(el);
       self.commit("Move");
-    }
-    var done = false;
-    listen(doc, true, mv, up);
+    });
   };
   E.autoScroll = function (y) {
     var h = this.win.innerHeight;
