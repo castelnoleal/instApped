@@ -16,7 +16,7 @@
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
   var esc = R.esc;
-  var EXTRA_ICONS = { undo: "M9 14L4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3", redo: "M15 14l5-5-5-5M20 9H10a6 6 0 0 0 0 12h3", up: "M6 15l6-6 6 6", down: "M6 9l6 6 6-6", copy: "M9 9h11v11H9zM5 15H4V4h11v1", eye: "M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z", palette: "M12 3a9 9 0 1 0 0 18c1 0 1.5-.8 1.5-1.5 0-1-.8-1.3-.8-2.2 0-.8.7-1.3 1.5-1.3H17a4 4 0 0 0 4-4c0-5-4-9-9-9zM7.5 12h.01M10 7.5h.01M15 7.5h.01", phone2: "M7 2h10v20H7zM11 18h2", history: "M3 12a9 9 0 1 0 3-6.7M3 4v5h5M12 7v5l3 2", share: "M18 8a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM6 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM18 22a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM8.6 13.5l6.8 4M15.4 6.5l-6.8 4", file2: "M6 3h8l5 5v13H6zM14 3v5h5M9 13h6M9 17h6", download: "M12 3v12M7 10l5 5 5-5M4 21h16", upload: "M12 21V9M7 14l5-5 5 5M4 3h16", key: "M15 7a4 4 0 1 1-3.9 5H9v2H7v2H4v-3l6.1-6.1A4 4 0 0 1 15 7zM16 9h.01" };
+  var EXTRA_ICONS = { undo: "M9 14L4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3", redo: "M15 14l5-5-5-5M20 9H10a6 6 0 0 0 0 12h3", up: "M6 15l6-6 6 6", down: "M6 9l6 6 6-6", copy: "M9 9h11v11H9zM5 15H4V4h11v1", eye: "M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z", palette: "M12 3a9 9 0 1 0 0 18c1 0 1.5-.8 1.5-1.5 0-1-.8-1.3-.8-2.2 0-.8.7-1.3 1.5-1.3H17a4 4 0 0 0 4-4c0-5-4-9-9-9zM7.5 12h.01M10 7.5h.01M15 7.5h.01", phone2: "M7 2h10v20H7zM11 18h2", history: "M3 12a9 9 0 1 0 3-6.7M3 4v5h5M12 7v5l3 2", share: "M18 8a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM6 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM18 22a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM8.6 13.5l6.8 4M15.4 6.5l-6.8 4", file2: "M6 3h8l5 5v13H6zM14 3v5h5M9 13h6M9 17h6", download: "M12 3v12M7 10l5 5 5-5M4 21h16", upload: "M12 21V9M7 14l5-5 5 5M4 3h16", key: "M15 7a4 4 0 1 1-3.9 5H9v2H7v2H4v-3l6.1-6.1A4 4 0 0 1 15 7zM16 9h.01" , code: "M8 7l-5 5 5 5M16 7l5 5-5 5M14 4l-4 16", type: "M4 7V5h16v2M9 19h6M12 5v14", text: "M4 6h16M4 10h16M4 14h10M4 18h12", pointer: "M5 3l14 8-6 2-2 6z", minus: "M5 12h14", move: "M12 3v18M3 12h18", layout: "M3 4h18v16H3zM3 9h18M9 9v11", columns: "M3 4h18v16H3zM12 4v16", card: "M4 4h16v16H4zM4 13h16", help: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14M12 17h.01", layers: "M12 3l9 5-9 5-9-5zM3 13l9 5 9-5", map: "M9 4L3 6v14l6-2 6 2 6-2V4l-6 2zM9 4v14M15 6v14", tag: "M3 12V3h9l9 9-9 9zM7.5 7.5h.01", quote: "M7 7h4v4c0 3-2 5-4 6M15 7h4v4c0 3-2 5-4 6", device: "M7 2h10v20H7zM11 18h2", tablet: "M5 3h14v18H5zM11 18h2", desktop: "M3 4h18v12H3zM8 20h8M12 16v4", hand: "M8 13V5a1.5 1.5 0 0 1 3 0v6M11 11V4a1.5 1.5 0 0 1 3 0v7M14 11V5.5a1.5 1.5 0 0 1 3 0V14a7 7 0 0 1-7 7 6 6 0 0 1-5-3l-2.5-4.5a1.5 1.5 0 0 1 2.5-1.6L8 14", filter: "M3 5h18l-7 8v6l-4 2v-8z", sort: "M7 4v16M3 16l4 4 4-4M17 20V4M13 8l4-4 4 4", zip: "M6 2h9l5 5v15H6zM11 4h2M11 7h2M11 10h2M10 13h4v4h-4z" };
   function ic(name, size) {
     if (EXTRA_ICONS[name]) return '<svg width="' + (size || 20) + '" height="' + (size || 20) + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + EXTRA_ICONS[name] + '"/></svg>';
     return R.icon(name, size || 20);
@@ -205,38 +205,86 @@
   /* ---------- dashboard ---------- */
   function avatar(app, name) { var c = (app && app.color) || "#3157D5"; return '<span class="av" style="background:' + esc(c) + '">' + esc(String((app && app.name) || name || "A").trim().charAt(0).toUpperCase() || "A") + "</span>"; }
   function buildTag(b) { if (!b) return ""; return b.status === "success" ? '<span class="tag ok">Built</span>' : b.status === "failed" ? '<span class="tag err">Build failed</span>' : b.status === "replaced" ? "" : '<span class="tag run">Building</span>'; }
+  /* The projects dashboard: search, filters, sort, and cards with quick actions. */
+  var D = { q: "", filter: lsGet("iab.dfilter", "all"), sort: lsGet("iab.dsort", "recent") };
+  function kindOf(p) { return p.kind === "html" ? "html" : "builder"; }
+  function thumb(p) {
+    var c = (p.app && p.app.color) || "#3157D5", html = kindOf(p) === "html";
+    return '<span class="pthumb" style="--c:' + esc(c) + ";--c2:" + esc(SMP.shade(c, -0.35)) + '">' + avatar(p.app, p.name) + '<i class="kind" title="' + (html ? "Imported site" : "Builder app") + '">' + ic(html ? "code" : "grid", 14) + "</i></span>";
+  }
+  function projCard(p, local, k) {
+    var html = kindOf(p) === "html";
+    var tags = (html ? '<span class="tag imp">Imported</span>' : "") + (local ? '<span class="tag">On this device</span>' : p.role === "owner" ? (p.shared ? '<span class="tag">Shared</span>' : "") : '<span class="tag">' + (p.role === "editor" ? "Editor" : "View only") + "</span>") + buildTag(p.last_build);
+    var href = local ? "#/local/" + p.id : "#/p/" + p.id;
+    var meta = (p.app && p.app.versionName ? "v" + p.app.versionName + " · " : "") + "Saved " + when(p.updated_at) + (!local && p.role !== "owner" && p.owner_name ? " · by " + p.owner_name : "");
+    var acts = '<a class="btn xs primary" href="' + esc(href) + '">Open</a>' +
+      (local ? (S.user ? '<button class="btn xs" type="button" data-up="' + esc(p.id) + '">' + ic("upload", 14) + " Save to account</button>" : "") + '<button class="btn xs ghost" type="button" data-ldup="' + esc(p.id) + '">' + ic("copy", 14) + ' Duplicate</button><button class="btn xs ghost danger" type="button" data-ldel="' + esc(p.id) + '" aria-label="Delete">' + ic("trash", 14) + "</button>"
+        : '<button class="btn xs ghost" type="button" data-dup="' + esc(p.id) + '">' + ic("copy", 14) + " Duplicate</button>" + (p.role === "owner" ? '<button class="btn xs ghost danger" type="button" data-del="' + esc(p.id) + '" aria-label="Delete">' + ic("trash", 14) + "</button>" : ""));
+    return '<article class="pcard" style="--i:' + (k || 0) + '">' + thumb(p) + '<div class="tx"><a class="pname" href="' + esc(href) + '">' + esc(p.name) + "</a><div class=\"tags\">" + tags + "</div><small>" + esc(meta) + '</small><div class="acts">' + acts + "</div></div></article>";
+  }
+  function dashFilter(list) {
+    var q = D.q.toLowerCase();
+    list = list.filter(function (p) {
+      if (D.filter === "builder" && kindOf(p) !== "builder") return false;
+      if (D.filter === "html" && kindOf(p) !== "html") return false;
+      if (D.filter === "shared" && !(p.shared || (p.role && p.role !== "owner"))) return false;
+      if (D.filter === "built" && !(p.last_build && p.last_build.status === "success")) return false;
+      return !q || (p.name + " " + ((p.app && p.app.name) || "") + " " + (p.owner_name || "")).toLowerCase().indexOf(q) >= 0;
+    });
+    return list.sort(function (a, b) { return D.sort === "name" ? String(a.name).localeCompare(String(b.name)) : String(b.updated_at || "").localeCompare(String(a.updated_at || "")); });
+  }
+  function paintDashTools(all) {
+    var counts = { all: all.length, builder: 0, html: 0, shared: 0, built: 0 };
+    all.forEach(function (p) { counts[kindOf(p)]++; if (p.shared || (p.role && p.role !== "owner")) counts.shared++; if (p.last_build && p.last_build.status === "success") counts.built++; });
+    $("#pstats").innerHTML = [["all", "Projects", "grid"], ["built", "Built apps", "download"], ["html", "Imported sites", "code"], ["shared", "Shared", "share"]].map(function (s) { return '<div class="pstat"><span>' + ic(s[2], 18) + "</span><b>" + counts[s[0]] + "</b><small>" + s[1] + "</small></div>"; }).join("");
+    $("#pfilt").innerHTML = [["all", "All"], ["builder", "Builder apps"], ["html", "Imported sites"], ["shared", "Shared"], ["built", "Built"]].map(function (f) { return '<button type="button" class="chip' + (D.filter === f[0] ? " on" : "") + '" data-pf="' + f[0] + '" aria-pressed="' + (D.filter === f[0]) + '">' + f[1] + ' <span class="ct">' + counts[f[0]] + "</span></button>"; }).join("");
+    $$("[data-pf]").forEach(function (b) { b.onclick = function () { D.filter = b.getAttribute("data-pf"); lsSet("iab.dfilter", D.filter); renderHome(); }; });
+    $("#psort").value = D.sort;
+  }
+  function localList() { return lsGet(LOCAL_INDEX, []).map(function (l) { var full = lsGet(LOCAL_PREFIX + l.id, null); return { id: l.id, name: l.name, app: l.app, updated_at: l.updated_at, kind: full && full.kind === "html" ? "html" : "builder", last_build: (lsGet(LOCAL_PREFIX + l.id + ".builds", []).slice(-1)[0]) || null }; }); }
   function renderHome() {
     paintIcons($("#v-home"));
-    var box = $("#cloudBox");
+    var box = $("#cloudBox"), locals = localList();
+    var cloud = S.user && S.projects ? S.projects : [];
+    paintDashTools(cloud.concat(locals));
+    $("#ptools").hidden = !(cloud.length + locals.length);
     if (!S.user) {
       box.innerHTML = '<div class="empty">Sign in to see your projects and save new ones to your instApped account. <span style="display:inline-flex;gap:6px;margin-left:8px;vertical-align:middle"><button class="btn xs primary" type="button" id="homeSignIn">Sign in</button><button class="btn xs" type="button" id="homeSignUp">Create account</button></span></div>';
       $("#homeSignIn").onclick = function () { signIn(); };
       $("#homeSignUp").onclick = function () { signIn(null, "signup"); };
     } else if (!S.projects) {
-      box.innerHTML = '<div class="empty">Loading your projects…</div>';
+      box.innerHTML = '<div class="plist">' + [0, 1, 2].map(function () { return '<div class="pskel"><span></span><div><i></i><i></i><i></i></div></div>'; }).join("") + "</div>";
       api("builder/projects").then(function (j) { S.projects = j.projects || []; if (location.hash === "" || location.hash === "#/") renderHome(); }).catch(function (e) { box.innerHTML = '<div class="empty">' + esc(e.message) + "</div>"; });
     } else if (!S.projects.length) {
-      box.innerHTML = '<div class="empty">No projects in your account yet. Start one above.</div>';
+      box.innerHTML = '<div class="empty">No projects in your account yet. Start one above, or drop an HTML or ZIP file here.</div>';
     } else {
-      box.innerHTML = '<div class="plist">' + S.projects.map(function (p) {
-        var role = p.role === "owner" ? (p.shared ? '<span class="tag">Shared</span>' : "") : '<span class="tag">' + (p.role === "editor" ? "Editor" : "View only") + "</span>";
-        return '<div class="pcard">' + avatar(p.app, p.name) + '<div class="tx"><b>' + esc(p.name) + role + buildTag(p.last_build) + "</b><small>" + esc((p.app && p.app.versionName ? "v" + p.app.versionName + " · " : "") + "Saved " + when(p.updated_at)) + (p.role !== "owner" && p.owner_name ? " · by " + esc(p.owner_name) : "") + '</small><div class="acts"><a class="btn xs primary" href="#/p/' + esc(p.id) + '">Open</a>' + (p.role === "owner" ? '<button class="btn xs ghost danger" type="button" data-del="' + esc(p.id) + '">Delete</button>' : "") + "</div></div></div>";
-      }).join("") + "</div>";
-      $$("[data-del]", box).forEach(function (b) { b.onclick = function () { var id = b.getAttribute("data-del"); var p = S.projects.filter(function (x) { return x.id === id; })[0]; ask("Delete \u201c" + (p ? p.name : "") + "\u201d?", "<p>This deletes the project, its saved versions and its build history from your account. Apps already installed on phones keep working. This can't be undone.</p>", [["Cancel"], ["Delete project", "danger", function () { api("builder/projects/" + id, { method: "DELETE" }).then(function () { S.projects = S.projects.filter(function (x) { return x.id !== id; }); renderHome(); toast("Project deleted"); }).catch(function (e) { toast(e.message); }); }]]); }; });
+      var shown = dashFilter(S.projects.slice());
+      box.innerHTML = shown.length ? '<div class="plist">' + shown.map(function (p, k) { return projCard(p, false, k); }).join("") + "</div>" : '<div class="empty">Nothing matches. Try another word or filter.</div>';
     }
-    var locals = lsGet(LOCAL_INDEX, []);
+    var lshown = dashFilter(locals);
     $("#localWrap").hidden = !locals.length;
-    $("#localList").innerHTML = locals.map(function (l) {
-      return '<div class="pcard">' + avatar(l.app, l.name) + '<div class="tx"><b>' + esc(l.name) + '</b><small>Saved ' + esc(when(l.updated_at)) + '</small><div class="acts"><a class="btn xs primary" href="#/local/' + esc(l.id) + '">Open</a>' + (S.user ? '<button class="btn xs" type="button" data-up="' + esc(l.id) + '">Save to account</button>' : "") + '<button class="btn xs ghost danger" type="button" data-ldel="' + esc(l.id) + '">Delete</button></div></div></div>';
-    }).join("");
+    $("#localList").innerHTML = lshown.length ? lshown.map(function (p, k) { return projCard(p, true, k); }).join("") : '<div class="empty" style="grid-column:1/-1">Nothing matches on this device.</div>';
+    $$("[data-del]", box).forEach(function (b) { b.onclick = function () { var id = b.getAttribute("data-del"); var p = S.projects.filter(function (x) { return x.id === id; })[0]; ask("Delete \u201c" + (p ? p.name : "") + "\u201d?", "<p>This deletes the project, its saved versions and its build history from your account. Apps already installed on phones keep working. This can't be undone.</p>", [["Cancel"], ["Delete project", "danger", function () { api("builder/projects/" + id, { method: "DELETE" }).then(function () { S.projects = S.projects.filter(function (x) { return x.id !== id; }); renderHome(); toast("Project deleted"); }).catch(function (e) { toast(e.message); }); }]]); }; });
+    $$("[data-dup]", box).forEach(function (b) { b.onclick = function () { duplicateCloud(b.getAttribute("data-dup")); }; });
     $$("[data-up]").forEach(function (b) { b.onclick = function () { uploadLocal(b.getAttribute("data-up")); }; });
+    $$("[data-ldup]").forEach(function (b) { b.onclick = function () { var p = lsGet(LOCAL_PREFIX + b.getAttribute("data-ldup"), null); if (!p) return; p = norm(p); p.id = C.rid("prj_"); p.name = (p.name + " copy").slice(0, 80); p.app.lastBuiltCode = 0; if (saveLocal(p)) { toast("Duplicated"); renderHome(); } else toast("This browser's storage is full."); }; });
     $$("[data-ldel]").forEach(function (b) { b.onclick = function () { var id = b.getAttribute("data-ldel"); ask("Delete this draft?", "<p>It's only saved in this browser, so it can't be brought back.</p>", [["Cancel"], ["Delete", "danger", function () { removeLocal(id); renderHome(); }]]); }; });
   }
+  function duplicateCloud(id) {
+    toast("Making a copy…");
+    api("builder/projects/" + id).then(function (j) {
+      var p = norm(j.project); p.id = C.rid("prj_"); p.name = (p.name + " copy").slice(0, 80); p.app.lastBuiltCode = 0;
+      return api("builder/projects", { method: "POST", body: { project: p } });
+    }).then(function () { S.projects = null; renderHome(); toast("Copy made. It's private to you."); }).catch(function (e) { toast(e.message); });
+  }
+  $("#pq").oninput = debounce(function () { D.q = $("#pq").value.trim(); renderHome(); }, 120);
+  $("#psort").onchange = function () { D.sort = this.value; lsSet("iab.dsort", D.sort); renderHome(); };
   $$("[data-start]").forEach(function (b) {
     b.onclick = function () {
       var k = b.getAttribute("data-start");
       if (k === "templates") location.hash = "#/new/templates";
       else if (k === "ai") location.hash = "#/new/ai";
+      else if (k === "import") $("#siteFile").click();
       else createProject(C.fromTemplate(null, "My app"));
     };
   });
@@ -253,13 +301,13 @@
   function uploadLocal(id) {
     var p = lsGet(LOCAL_PREFIX + id, null);
     if (!p) return toast("That draft wasn't found.");
-    p = C.normalize(p, { blockTypes: Object.keys(R.BLOCKS) });
+    p = norm(p);
     api("builder/projects", { method: "POST", body: { project: p } }).then(function (j) { removeLocal(id); S.projects = null; toast("Saved to your account"); location.hash = "#/p/" + j.id; }).catch(function (e) { toast(e.message); });
   }
 
   /* ---------- creating projects ---------- */
   function createProject(p) {
-    p = C.normalize(p, { blockTypes: Object.keys(R.BLOCKS) });
+    p = norm(p);
     if (S.user) {
       return api("builder/projects", { method: "POST", body: { project: p } }).then(function (j) { S.projects = null; location.hash = "#/p/" + j.id; }).catch(function (e) {
         if (e.status === 401) { S.user = null; paintAccount(); }
@@ -272,22 +320,37 @@
 
   /* ---------- templates ---------- */
   var tplCat = "all", tplPick = null;
+  function catOf(id) { return T.CATEGORIES.filter(function (c) { return c.id === id; })[0] || { label: "", icon: "star" }; }
+  function tplCard(t, k) {
+    var cat = catOf(t.category), nav = (t.nav && t.nav.type) === "tabs";
+    return '<button type="button" class="tcard" data-tpl="' + t.id + '" style="--i:' + k + ";--p:" + t.theme.primary + ";--a:" + t.theme.accent + ";--bg:" + t.theme.background + '">' +
+      '<span class="tstage"><span class="tmock" style="background:' + t.theme.background + '"><span class="tm-bar" style="background:' + t.theme.primary + '">' + R.icon(t.icon, 13) + "<em>" + esc(t.pages[0].title) + '</em></span><img class="tm-img" src="' + esc(t.cover || "") + '" alt="" loading="lazy"><span class="tm-l"></span><span class="tm-l s"></span><span class="tm-row"><i></i><i></i></span>' + (nav ? '<span class="tm-tabs"><i></i><i></i><i></i></span>' : "") + "</span>" +
+      '<span class="tcat">' + R.icon(cat.icon, 13) + esc(cat.label) + "</span></span>" +
+      '<span class="bd"><b>' + esc(t.name) + "</b><p>" + esc(t.description) + "</p><ul>" + t.features.slice(0, 3).map(function (f) { return "<li>" + esc(f) + "</li>"; }).join("") + '</ul><span class="tgo">Preview ' + ic("right", 14) + "</span></span></button>";
+  }
   function renderTemplates() {
-    var cats = $("#tcats");
-    cats.innerHTML = '<button class="chip' + (tplCat === "all" ? " on" : "") + '" data-cat="all" type="button">All</button>' + T.CATEGORIES.map(function (c) { return '<button type="button" class="chip' + (tplCat === c.id ? " on" : "") + '" data-cat="' + c.id + '">' + esc(c.label) + "</button>"; }).join("");
-    $$("[data-cat]", cats).forEach(function (b) { b.onclick = function () { tplCat = b.getAttribute("data-cat"); renderTemplates(); }; });
     var q = $("#tq").value.trim().toLowerCase();
-    var list = T.TEMPLATES.filter(function (t) {
-      if (tplCat !== "all" && t.category !== tplCat) return false;
+    function match(t) {
       if (!q) return true;
-      var cat = T.CATEGORIES.filter(function (c) { return c.id === t.category; })[0];
-      return (t.name + " " + t.description + " " + t.features.join(" ") + " " + t.keywords + " " + (cat ? cat.label : "")).toLowerCase().indexOf(q) >= 0;
-    });
-    $("#tgrid").innerHTML = list.length ? list.map(function (t) {
-      var cat = T.CATEGORIES.filter(function (c) { return c.id === t.category; })[0];
-      return '<button type="button" class="tcard" data-tpl="' + t.id + '"><span class="sw" style="background:linear-gradient(135deg,' + t.theme.primary + "," + t.theme.accent + ')"><i>' + R.icon(t.icon, 24) + '</i><small style="opacity:.9">' + esc(cat ? cat.label : "") + '</small></span><span class="bd"><b>' + esc(t.name) + "</b><p>" + esc(t.description) + "</p><ul>" + t.features.map(function (f) { return "<li>" + esc(f) + "</li>"; }).join("") + "</ul></span></button>";
-    }).join("") : '<div class="empty" style="grid-column:1/-1">No templates match. Try another word, or start blank.</div>';
-    $$("[data-tpl]").forEach(function (b) { b.onclick = function () { openTemplate(b.getAttribute("data-tpl")); }; });
+      return (t.name + " " + t.description + " " + t.features.join(" ") + " " + t.keywords + " " + catOf(t.category).label).toLowerCase().indexOf(q) >= 0;
+    }
+    var cats = $("#tcats");
+    cats.innerHTML = '<button class="chip' + (tplCat === "all" ? " on" : "") + '" data-cat="all" type="button" aria-pressed="' + (tplCat === "all") + '">' + ic("grid", 15) + "All <span class=\"ct\">" + T.TEMPLATES.filter(match).length + "</span></button>" + T.CATEGORIES.map(function (c) { var n = T.TEMPLATES.filter(function (t) { return t.category === c.id && match(t); }).length; return '<button type="button" class="chip' + (tplCat === c.id ? " on" : "") + '" data-cat="' + c.id + '" aria-pressed="' + (tplCat === c.id) + '">' + R.icon(c.icon, 15) + esc(c.label) + ' <span class="ct">' + n + "</span></button>"; }).join("");
+    $$("[data-cat]", cats).forEach(function (b) { b.onclick = function () { tplCat = b.getAttribute("data-cat"); renderTemplates(); }; });
+    var list = T.TEMPLATES.filter(function (t) { return (tplCat === "all" || t.category === tplCat) && match(t); });
+    $("#tcount").textContent = list.length + " template" + (list.length === 1 ? "" : "s");
+    var grid = $("#tgrid"), k = 0;
+    if (!list.length) grid.innerHTML = '<div class="empty">No templates match. Try another word, start blank, or bring your own site.</div>';
+    else if (tplCat === "all" && !q) {
+      grid.innerHTML = T.CATEGORIES.map(function (c) {
+        var ts = list.filter(function (t) { return t.category === c.id; }); if (!ts.length) return "";
+        return '<section class="tsec"><h2><span class="ci" style="--c:' + ts[0].theme.primary + '">' + R.icon(c.icon, 18) + "</span>" + esc(c.label) + ' <small>' + ts.length + " template" + (ts.length === 1 ? "" : "s") + '</small><button type="button" class="linkbtn" data-seecat="' + c.id + '">See only these</button></h2><div class="tgrid">' + ts.map(function (t) { return tplCard(t, k++); }).join("") + "</div></section>";
+      }).join("");
+    } else grid.innerHTML = '<div class="tgrid">' + list.map(function (t) { return tplCard(t, k++); }).join("") + "</div>";
+    $$("[data-tpl]", grid).forEach(function (b) { b.onclick = function () { openTemplate(b.getAttribute("data-tpl")); }; });
+    $$("[data-seecat]", grid).forEach(function (b) { b.onclick = function () { tplCat = b.getAttribute("data-seecat"); renderTemplates(); window.scrollTo({ top: $("#tcats").offsetTop - 70, behavior: "smooth" }); }; });
+    var art = $("#theroArt");
+    if (art && !art.firstChild) art.innerHTML = ["store", "wedding", "fitness"].map(function (id, i) { var t = T.TEMPLATES.filter(function (x) { return x.id === id; })[0]; return t ? '<span class="tmock fl f' + i + '" style="background:' + t.theme.background + '"><span class="tm-bar" style="background:' + t.theme.primary + '">' + R.icon(t.icon, 12) + "<em>" + esc(t.pages[0].title) + '</em></span><img class="tm-img" src="' + esc(t.cover) + '" alt=""><span class="tm-l"></span><span class="tm-l s"></span><span class="tm-tabs"><i></i><i></i><i></i></span></span>' : ""; }).join("");
   }
   $("#tq").oninput = debounce(renderTemplates, 120);
   function openTemplate(id) {
@@ -298,6 +361,7 @@
     $("#tplDesc").textContent = t.description;
     $("#tplFeat").innerHTML = t.features.map(function (f) { return "<li>" + esc(f) + "</li>"; }).join("") + "<li>" + t.pages.length + " pages: " + esc(t.pages.map(function (p) { return p.title; }).join(", ")) + "</li>";
     $("#tplName").value = t.pages[0].title;
+    $("#tplFeat").innerHTML += "<li>Sample pictures are drawn placeholders. Replace them with your own photos anytime.</li>";
     $("#tplWhere").textContent = S.user ? "It will be saved to your instApped account as a private draft." : "You're not signed in, so it will be saved in this browser. You can move it to your account later.";
     $("#tplDlg").showModal();
     loadRuntime().then(function () { frameRender($("#tplFrame"), C.fromTemplate(t), { editing: false }); });
@@ -332,6 +396,7 @@
     $$("iframe").forEach(function (f) {
       if (e.source !== f.contentWindow) return;
       var st = frameState.get(f);
+      if (f.id === "prevFrame" && d.type === "iab-page" && typeof d.page === "string" && isHtml() && S.proj.files[d.page]) { openHtmlPreview(d.page); return; }
       if (d.type === "ia-ready" && st) { st.ready = true; if (st.pending) { f.contentWindow.postMessage(st.pending, "*"); st.pending = null; } }
       if (f.id === "canvas" && d.type === "ia-select" && typeof d.block === "string") { S.page = d.page; selectBlock(d.block); }
       if (f.id === "canvas" && d.type === "ia-nav" && typeof d.page === "string" && d.page !== S.page) { S.page = d.page; S.sel = null; paintPageSel(); if (S.tab === "pages" || S.tab === "edit") renderPanel(); }
@@ -347,10 +412,10 @@
       var j = r[0];
       if (!j.project) throw new Error("This project has nothing saved yet.");
       var backup = lsGet(BACKUP_PREFIX + id, null);
-      startEditor(C.normalize(j.project, { blockTypes: Object.keys(R.BLOCKS) }), { cloud: true, meta: j.meta, role: j.role, rev: j.rev });
+      startEditor(norm(j.project), { cloud: true, meta: j.meta, role: j.role, rev: j.rev });
       // A save that couldn't reach the server (offline) is kept on the device and offered back.
       if (backup && backup.rev === j.rev && backup.project && JSON.stringify(backup.project) !== JSON.stringify(j.project) && (j.role === "owner" || j.role === "editor")) {
-        ask("Unsaved changes found", "<p>This device has changes from " + esc(when(backup.at)) + " that didn't reach your account. Keep them?</p>", [["Discard them", "", function () { localStorage.removeItem(BACKUP_PREFIX + id); }], ["Keep my changes", "primary", function () { mutate(function () { S.proj = C.normalize(backup.project, { blockTypes: Object.keys(R.BLOCKS) }); }); }]]);
+        ask("Unsaved changes found", "<p>This device has changes from " + esc(when(backup.at)) + " that didn't reach your account. Keep them?</p>", [["Discard them", "", function () { localStorage.removeItem(BACKUP_PREFIX + id); }], ["Keep my changes", "primary", function () { mutate(function () { S.proj = norm(backup.project); }); }]]);
       }
     }).catch(function (e) {
       if (e.status === 401) { S.token = ""; localStorage.removeItem(TOKEN_KEY); S.user = null; paintAccount(); showView("v-home"); renderHome(); signIn(function () { openCloud(id); }); return; }
@@ -362,16 +427,20 @@
     var p = lsGet(LOCAL_PREFIX + id, null);
     if (!p) { location.hash = "#/"; toast("That draft wasn't found on this device."); return; }
     showView("v-edit");
-    loadRuntime().then(function () { startEditor(C.normalize(p, { blockTypes: Object.keys(R.BLOCKS) }), { cloud: false, role: "owner", meta: null, rev: 0 }); });
+    loadRuntime().then(function () { startEditor(norm(p), { cloud: false, role: "owner", meta: null, rev: 0 }); });
   }
   function startEditor(p, o) {
     S.proj = p; S.cloud = o.cloud; S.meta = o.meta; S.role = o.role || "owner"; S.rev = o.rev || 0;
-    S.page = p.pages[0].id; S.sel = null; S.hist = []; S.fut = []; S.dirty = false; S.saveErr = ""; S.aiProposal = null; S.aiPreviewing = false; S.chat = [];
+    S.page = p.kind === "html" ? p.main : p.pages[0].id; S.sel = null; S.hist = []; S.fut = []; S.dirty = false; S.saveErr = ""; S.aiProposal = null; S.aiPreviewing = false; S.chat = [];
     if (!canEdit() && S.tab !== "versions" && S.tab !== "share") S.tab = "pages";
+    if (!TABS().some(function (t) { return t[0] === S.tab; })) S.tab = "pages";
     $("#edName").value = p.name; $("#edName").disabled = !canEdit();
-    frameState.delete($("#canvas"));
-    paintRail(); renderPanel(); paintPageSel(); renderCanvas(true); paintUndo(); paintSave();
-    $("#stageNote").textContent = canEdit() ? "Tap a block on the phone to edit it. This is the editing view: links and buttons don't act here. Use Try it or Preview to use the app." : "View only: you can look around and preview, but not change this project.";
+    var html = isHtml(p);
+    $("#ed").classList.toggle("htmlmode", html);
+    $("#phoneWrap").hidden = html; $("#webWrap").hidden = !html; $$(".hbar").forEach(function (b) { b.hidden = !html || !canEdit(); });
+    paintRail(); renderPanel(); paintPageSel(); paintUndo(); paintSave();
+    if (html) startHtmlEditor(); else { if (HE) { HE.destroy(); HE = null; } frameState.delete($("#canvas")); renderCanvas(true); }
+    $("#stageNote").textContent = !canEdit() ? "View only: you can look around and preview, but not change this project." : html ? "Click anything to select it, double-click text to type, drag to move it. Your page's scripts are paused while you edit; Try it runs them." : "Tap a block on the phone to edit it. This is the editing view: links and buttons don't act here. Use Try it or Preview to use the app.";
   }
   function leaveEditor() { if (S.proj && S.dirty) flushSave(); S.proj = null; }
   function canEdit() { return S.role === "owner" || S.role === "editor"; }
@@ -383,7 +452,7 @@
     if (!S.proj || !canEdit()) return;
     var now = Date.now();
     var merge = mergeKey && mergeKey === S.lastMerge && now - S.lastMergeAt < 1200;
-    if (!merge) { S.hist.push(snap()); if (S.hist.length > 150) S.hist.shift(); S.fut = []; }
+    if (!merge && !isHtml()) { S.hist.push(snap()); if (S.hist.length > 150) S.hist.shift(); S.fut = []; }
     S.lastMerge = mergeKey || ""; S.lastMergeAt = now;
     fn();
     changed();
@@ -394,10 +463,10 @@
     renderCanvas();
     if (!(opts && opts.keepPanel)) { /* panel re-render handled by caller when needed */ }
   }
-  function undo() { if (!S.hist.length || !canEdit()) return; S.fut.push(snap()); S.proj = JSON.parse(S.hist.pop()); S.lastMerge = ""; fixSelection(); changed(); renderPanel(); paintPageSel(); $("#edName").value = S.proj.name; }
-  function redo() { if (!S.fut.length || !canEdit()) return; S.hist.push(snap()); S.proj = JSON.parse(S.fut.pop()); S.lastMerge = ""; fixSelection(); changed(); renderPanel(); paintPageSel(); $("#edName").value = S.proj.name; }
+  function undo() { if (isHtml()) return htmlUndo(); if (!S.hist.length || !canEdit()) return; S.fut.push(snap()); S.proj = JSON.parse(S.hist.pop()); S.lastMerge = ""; fixSelection(); changed(); renderPanel(); paintPageSel(); $("#edName").value = S.proj.name; }
+  function redo() { if (isHtml()) return htmlRedo(); if (!S.fut.length || !canEdit()) return; S.hist.push(snap()); S.proj = JSON.parse(S.fut.pop()); S.lastMerge = ""; fixSelection(); changed(); renderPanel(); paintPageSel(); $("#edName").value = S.proj.name; }
   function fixSelection() { if (!pageOf(S.page)) S.page = S.proj.pages[0].id; if (S.sel && !blockOf(S.sel)) S.sel = null; }
-  function paintUndo() { $("#undoBtn").disabled = !S.hist.length || !canEdit(); $("#redoBtn").disabled = !S.fut.length || !canEdit(); }
+  function paintUndo() { if (isHtml()) { $("#undoBtn").disabled = !HE || !HE.undo.length || !canEdit(); $("#redoBtn").disabled = !HE || !HE.redo.length || !canEdit(); return; } $("#undoBtn").disabled = !S.hist.length || !canEdit(); $("#redoBtn").disabled = !S.fut.length || !canEdit(); }
   $("#undoBtn").onclick = undo; $("#redoBtn").onclick = redo;
   document.addEventListener("keydown", function (e) {
     if ($("#v-edit").hidden || !(e.ctrlKey || e.metaKey)) return;
@@ -461,6 +530,7 @@
   function curPage() { return pageOf(S.page) || S.proj.pages[0]; }
   var renderCanvas = function (reload) {
     if (!S.proj) return;
+    if (isHtml()) { if (reload === true) loadHtmlPage(S.page); return; }
     var shown = S.aiPreviewing && S.aiProposal ? S.aiProposal.project : S.proj;
     var page = pageOf.call(null, S.page) ? S.page : shown.pages[0].id;
     if (S.aiPreviewing && !shown.pages.some(function (p) { return p.id === page; })) page = shown.pages[0].id;
@@ -472,7 +542,7 @@
     var sel = $("#pageSel");
     sel.innerHTML = S.proj.pages.map(function (p) { return '<option value="' + esc(p.id) + '"' + (p.id === S.page ? " selected" : "") + ">" + esc(p.title) + "</option>"; }).join("");
   }
-  $("#pageSel").onchange = function () { S.page = this.value; S.sel = null; renderCanvas(); if (S.tab === "pages" || S.tab === "edit") renderPanel(); };
+  $("#pageSel").onchange = function () { if (isHtml()) { loadHtmlPage(this.value); if (S.tab === "pages" || S.tab === "edit") renderPanel(); return; } S.page = this.value; S.sel = null; renderCanvas(); if (S.tab === "pages" || S.tab === "edit") renderPanel(); };
   function selectBlock(id) {
     if (!blockOf(id)) return;
     S.sel = id;
@@ -484,9 +554,11 @@
   $("#phoneToggle").onclick = function () { var ed = $("#ed"); ed.classList.toggle("show-phone"); this.textContent = ed.classList.contains("show-phone") ? "Edit" : "Phone"; };
 
   /* ---------- panel tabs ---------- */
-  var TABS = [["pages", "Pages", "file2"], ["add", "Add", "plus"], ["edit", "Edit", "edit"], ["theme", "Theme", "palette"], ["nav", "Menu", "menu"], ["app", "App", "settings"], ["ai", "AI", "sparkle"], ["versions", "Versions", "history"], ["share", "Share", "share"]];
+  var BTABS = [["pages", "Pages", "file2"], ["add", "Add", "plus"], ["edit", "Edit", "edit"], ["theme", "Theme", "palette"], ["nav", "Menu", "menu"], ["app", "App", "settings"], ["ai", "AI", "sparkle"], ["versions", "Versions", "history"], ["share", "Share", "share"]];
+  var HTABS = [["pages", "Pages", "file2"], ["add", "Add", "plus"], ["edit", "Edit", "edit"], ["code", "Code", "code"], ["app", "App", "settings"], ["versions", "Versions", "history"], ["share", "Share", "share"]];
+  function TABS() { return isHtml() ? HTABS : BTABS; }
   function paintRail() {
-    var tabs = TABS.filter(function (t) { return canEdit() || ["pages", "versions", "share"].indexOf(t[0]) >= 0; });
+    var tabs = TABS().filter(function (t) { return canEdit() || ["pages", "versions", "share"].indexOf(t[0]) >= 0; });
     $("#rail").innerHTML = tabs.map(function (t) { return '<button type="button" data-tab="' + t[0] + '" class="' + (S.tab === t[0] ? "on" : "") + '" aria-pressed="' + (S.tab === t[0]) + '">' + ic(t[2]) + "<span>" + t[1] + "</span></button>"; }).join("");
     $$("[data-tab]", $("#rail")).forEach(function (b) { b.onclick = function () { setTab(b.getAttribute("data-tab")); }; });
   }
@@ -494,7 +566,8 @@
   function renderPanel() {
     if (!S.proj) return;
     var p = $("#panel");
-    var fn = { pages: panelPages, add: panelAdd, edit: panelEdit, theme: panelTheme, nav: panelNav, app: panelApp, ai: panelAi, versions: panelVersions, share: panelShare }[S.tab] || panelPages;
+    var fn = isHtml() ? ({ pages: panelHPages, add: panelHAdd, edit: panelHEdit, code: panelHCode, app: panelApp, versions: panelVersions, share: panelShare }[S.tab] || panelHPages)
+      : ({ pages: panelPages, add: panelAdd, edit: panelEdit, theme: panelTheme, nav: panelNav, app: panelApp, ai: panelAi, versions: panelVersions, share: panelShare }[S.tab] || panelPages);
     fn(p);
     paintIcons(p);
   }
@@ -777,16 +850,17 @@
   }
   function restoreVersion(vid) {
     api("builder/projects/" + S.proj.id + "/versions/" + vid).then(function (j) {
-      var old = C.normalize(j.version.project, { blockTypes: Object.keys(R.BLOCKS) });
+      var old = norm(j.version.project);
       old.id = S.proj.id; old.app.lastBuiltCode = S.proj.app.lastBuiltCode; old.app.versionCode = Math.max(old.app.versionCode, S.proj.app.versionCode);
-      var changes = C.summarizeChanges(S.proj, old, blockLabel);
-      ask("Restore \u201c" + j.version.label + "\u201d?", "<p>Your project goes back to this version. You can undo this.</p>" + (changes.length ? "<ul>" + changes.slice(0, 12).map(function (c) { return "<li>" + esc(c) + "</li>"; }).join("") + "</ul>" : "<p class=\"note\">It matches what you have now.</p>") + "<p class=\"note\">The version code stays at " + old.app.versionCode + " so the next build still updates installed apps.</p>", [["Cancel"], ["Restore", "primary", function () { mutate(function () { S.proj = old; }); fixSelection(); paintPageSel(); renderPanel(); toast("Version restored"); }]]);
+      var changes = isHtml(old) || isHtml() ? htmlChanges(S.proj, old) : C.summarizeChanges(S.proj, old, blockLabel);
+      ask("Restore \u201c" + j.version.label + "\u201d?", "<p>Your project goes back to this version. You can undo this.</p>" + (changes.length ? "<ul>" + changes.slice(0, 12).map(function (c) { return "<li>" + esc(c) + "</li>"; }).join("") + "</ul>" : "<p class=\"note\">It matches what you have now.</p>") + "<p class=\"note\">The version code stays at " + old.app.versionCode + " so the next build still updates installed apps.</p>", [["Cancel"], ["Restore", "primary", function () { var wasHtml = isHtml(); mutate(function () { S.proj = old; }); if (wasHtml || isHtml()) { startEditor(S.proj, { cloud: S.cloud, meta: S.meta, role: S.role, rev: S.rev }); S.dirty = true; paintSave(); scheduleSave(); toast("Version restored"); return; } fixSelection(); paintPageSel(); renderPanel(); toast("Version restored"); }]]);
     }).catch(function (e) { toast(e.message); });
   }
-  function exportBlock() { return '<h4>Export and import</h4><p class="note">Take your project anywhere. The project file opens again in the builder; the HTML file is the finished app, which you can also upload in instApped\u2019s Website or HTML builder.</p><div class="row" style="flex-wrap:wrap"><button class="btn xs" type="button" id="exProj">' + ic("download", 14) + ' Project file</button><button class="btn xs" type="button" id="exHtml">' + ic("download", 14) + ' App as HTML</button>' + (canEdit() ? '<button class="btn xs" type="button" id="imProj">' + ic("upload", 14) + " Replace from file</button>" : "") + "</div>"; }
+  function exportBlock() { if (isHtml()) return exportHtmlBlock(); return '<h4>Export and import</h4><p class="note">Take your project anywhere. The project file opens again in the builder; the HTML file is the finished app, which you can also upload in instApped\u2019s Website or HTML builder.</p><div class="row" style="flex-wrap:wrap"><button class="btn xs" type="button" id="exProj">' + ic("download", 14) + ' Project file</button><button class="btn xs" type="button" id="exHtml">' + ic("download", 14) + ' App as HTML</button>' + (canEdit() ? '<button class="btn xs" type="button" id="imProj">' + ic("upload", 14) + " Replace from file</button>" : "") + "</div>"; }
   function download(name, text, type) { var a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([text], { type: type })); a.download = name; document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1000); }
   function fileBase() { return (S.proj.app.name || "app").replace(/[^A-Za-z0-9._-]+/g, "-").replace(/^-|-$/g, "") || "app"; }
   function bindExport(el) {
+    if (isHtml()) return bindHtmlExport(el);
     $("#exProj", el).onclick = function () { download(fileBase() + ".instapped.json", JSON.stringify(C.exportFile(S.proj), null, 2), "application/json"); };
     $("#exHtml", el).onclick = function () { loadRuntime().then(function (rt) { download(fileBase() + ".html", C.compile(S.proj, rt), "text/html"); }); };
     if ($("#imProj", el)) $("#imProj", el).onclick = function () { importInto = "replace"; $("#importFile").click(); };
@@ -796,19 +870,33 @@
   $("#importFile").onchange = function () {
     var f = this.files && this.files[0]; this.value = "";
     if (!f) return;
+    if (/\.(zip|html?)$/i.test(f.name)) {
+      if (importInto === "replace" && S.proj) return replaceWithSite(f);
+      return importSite(f);
+    }
+    readProjectFile(f);
+  };
+  function replaceWithSite(f) {
+    readImport(f).then(function (p) {
+      var keep = S.proj;
+      p.id = keep.id; p.name = keep.name; p.app = keep.app;
+      ask("Replace this project with " + esc(f.name) + "?", "<p>The site in the file replaces what's in the editor. Your app settings (name, icon, version) stay. Saved versions keep the old one.</p>", [["Cancel"], ["Replace", "primary", function () { mutate(function () { S.proj = p; }); startEditor(S.proj, { cloud: S.cloud, meta: S.meta, role: S.role, rev: S.rev }); S.dirty = true; paintSave(); scheduleSave(); }]]);
+    }).catch(function (e) { ask("Couldn't import that", "<p>" + esc(e.message) + "</p>"); });
+  }
+  function readProjectFile(f) {
     if (f.size > 20e6) return toast("That file is too large.");
     f.text().then(function (txt) {
       var raw; try { raw = JSON.parse(txt); } catch (e) { return toast("That isn't an instApped project file."); }
       if (!raw || (raw.format !== C.FORMAT && !Array.isArray(raw.pages))) return toast("That isn't an instApped project file.");
-      var p = C.normalize(raw, { blockTypes: Object.keys(R.BLOCKS) });
+      var p = norm(raw);
       if (importInto === "replace" && S.proj) {
         var keep = S.proj;
         p.id = keep.id; p.app.lastBuiltCode = keep.app.lastBuiltCode; p.app.versionCode = Math.max(p.app.versionCode, keep.app.versionCode);
-        var changes = C.summarizeChanges(keep, p, blockLabel);
-        ask("Replace this project?", "<p>The file replaces what's in the editor. You can undo this.</p><ul>" + changes.slice(0, 12).map(function (c) { return "<li>" + esc(c) + "</li>"; }).join("") + "</ul>", [["Cancel"], ["Replace", "primary", function () { mutate(function () { S.proj = p; }); fixSelection(); paintPageSel(); renderPanel(); $("#edName").value = p.name; }]]);
+        var changes = isHtml(keep) || isHtml(p) ? htmlChanges(keep, p) : C.summarizeChanges(keep, p, blockLabel);
+        ask("Replace this project?", "<p>The file replaces what's in the editor." + (isHtml(keep) || isHtml(p) ? " Saved versions keep the old one." : " You can undo this.") + "</p><ul>" + changes.slice(0, 12).map(function (c) { return "<li>" + esc(c) + "</li>"; }).join("") + "</ul>", [["Cancel"], ["Replace", "primary", function () { var swap = isHtml(keep) || isHtml(p); mutate(function () { S.proj = p; }); if (swap) { startEditor(S.proj, { cloud: S.cloud, meta: S.meta, role: S.role, rev: S.rev }); S.dirty = true; paintSave(); scheduleSave(); return; } fixSelection(); paintPageSel(); renderPanel(); $("#edName").value = p.name; }]]);
       } else { p.id = C.rid("prj_"); p.app.lastBuiltCode = 0; createProject(p); toast("Project imported"); }
     });
-  };
+  }
 
   /* Sharing and Community */
   function panelShare(el) {
@@ -972,17 +1060,375 @@
     $("#aiAgain").onclick = function () { aiStartResult = null; box.innerHTML = ""; };
   }
 
+  /* ---------- imported HTML projects ---------- */
+  // Sites people made elsewhere (one HTML file, or a ZIP with pages, styles, scripts and pictures).
+  // They're edited live on the page itself: select anything, type over text, drag things to a new place,
+  // add buttons and ready-made features, change styles, or edit the code. Saving keeps the site's own HTML.
+  var HP = window.IABuilderHtml, SMP = window.IABuilderSamples, HE = null;
+  var H = { device: lsGet("iab.hdevice", "phone"), info: null, codeFile: null };
+  function isHtml(p) { p = p || S.proj; return !!(p && p.kind === "html"); }
+  function norm(p) { return p && p.kind === "html" ? HP.normalize(p) : C.normalize(p, { blockTypes: Object.keys(R.BLOCKS) }); }
+  function readImport(file) {
+    var name = file.name || "site";
+    if (file.size > 60e6) return Promise.reject(new Error("That file is larger than 60 MB."));
+    if (/\.zip$/i.test(name) || file.type === "application/zip" || file.type === "application/x-zip-compressed") {
+      return file.arrayBuffer().then(function (buf) { return IAZip.read(new Uint8Array(buf)); }).then(function (list) { return HP.fromFiles(list, { fileName: name.replace(/\.zip$/i, "") }); });
+    }
+    if (/\.html?$/i.test(name) || file.type === "text/html") return file.text().then(function (t) { return HP.fromFiles([{ name: "index.html", data: t }], { fileName: name.replace(/\.html?$/i, "") }); });
+    return Promise.reject(new Error("Choose an .html file or a .zip of your site."));
+  }
+  function importSite(file) {
+    toast("Opening " + (file.name || "your site") + "…");
+    readImport(file).then(function (p) {
+      p.id = C.rid("prj_");
+      var n = Object.keys(p.files).length;
+      createProject(p).then(function () { toast("Imported " + p.pages.length + " page" + (p.pages.length === 1 ? "" : "s") + " and " + n + " file" + (n === 1 ? "" : "s")); });
+    }).catch(function (e) { ask("Couldn't import that", "<p>" + esc(e.message) + "</p>"); });
+  }
+  $("#siteFile").onchange = function () { var f = this.files && this.files[0]; this.value = ""; if (f) importSite(f); };
+  // Drop an HTML file or a ZIP anywhere on the projects page.
+  (function () {
+    var home = $("#v-home"), drop = $("#dropZone"), depth = 0;
+    function hasFiles(e) { return e.dataTransfer && Array.prototype.indexOf.call(e.dataTransfer.types || [], "Files") >= 0; }
+    home.addEventListener("dragenter", function (e) { if (!hasFiles(e)) return; e.preventDefault(); depth++; drop.classList.add("on"); });
+    home.addEventListener("dragover", function (e) { if (!hasFiles(e)) return; e.preventDefault(); e.dataTransfer.dropEffect = "copy"; });
+    home.addEventListener("dragleave", function () { depth = Math.max(0, depth - 1); if (!depth) drop.classList.remove("on"); });
+    home.addEventListener("drop", function (e) {
+      if (!hasFiles(e)) return; e.preventDefault(); depth = 0; drop.classList.remove("on");
+      var f = e.dataTransfer.files[0]; if (!f) return;
+      if (/\.json$/i.test(f.name)) { importInto = "new"; readProjectFile(f); } else importSite(f);
+    });
+  })();
+
+  /* The editing canvas for imported pages. */
+  var DEVICES = { phone: 390, tablet: 820, desktop: 0 };
+  function paintDevice() {
+    var w = DEVICES[H.device] || 0, dev = $("#webDev");
+    dev.style.width = w ? w + "px" : "100%";
+    dev.classList.toggle("framed", !!w);
+    $$("[data-dev]").forEach(function (b) { b.classList.toggle("on", b.getAttribute("data-dev") === H.device); b.setAttribute("aria-pressed", b.getAttribute("data-dev") === H.device); });
+  }
+  $$("[data-dev]").forEach(function (b) { b.onclick = function () { H.device = b.getAttribute("data-dev"); lsSet("iab.hdevice", H.device); paintDevice(); if (HE) setTimeout(function () { HE.paint(); }, 60); }; });
+  $$("[data-mode]").forEach(function (b) {
+    b.onclick = function () {
+      var m = b.getAttribute("data-mode"); if (HE) HE.setMode(m);
+      $$("[data-mode]").forEach(function (x) { x.classList.toggle("on", x === b); x.setAttribute("aria-pressed", x === b); });
+      toast(m === "free" ? "Free move: drag anything to any spot. Arrow keys nudge it." : "In order: drag things to a new place between the others.");
+    };
+  });
+  function startHtmlEditor() {
+    if (HE) HE.destroy();
+    H.info = null; H.codeFile = null;
+    HE = IABuilderHtmlEditor.create($("#hcanvas"), {
+      project: function () { return S.proj; },
+      onChange: function (path, html) {
+        if (!S.proj || !S.proj.files[path] || !canEdit()) return;
+        S.proj.files[path] = { type: "text/html", text: html };
+        var pg = S.proj.pages.filter(function (x) { return x.id === path; })[0];
+        S.dirty = true; S.saveErr = ""; paintUndo(); paintSave(); scheduleSave();
+        if (pg && S.tab === "pages") renderPanel();
+      },
+      onSelect: function (info) { H.info = info; if (S.tab === "edit") renderPanel(); else if (info && canEdit() && S.tab !== "add" && S.tab !== "code") setTab("edit"); },
+      onHistory: function () { paintUndo(); if (S.tab === "edit" || S.tab === "code") renderPanel(); }
+    });
+    HE.setMode($$("[data-mode].on")[0] ? $$("[data-mode].on")[0].getAttribute("data-mode") : "flow");
+    paintDevice();
+    return loadHtmlPage(S.page);
+  }
+  function loadHtmlPage(path) {
+    if (!HE || !S.proj.files[path]) return Promise.resolve();
+    S.page = path; H.info = null;
+    paintPageSel();
+    return HE.load(path).then(function () {
+      var d = HE.doc;
+      if (!canEdit() && d) d.documentElement.style.pointerEvents = "none";
+      paintUndo();
+      if (S.tab === "edit") renderPanel();
+    });
+  }
+  function htmlUndo() { if (HE && canEdit() && HE.doUndo()) { paintUndo(); renderPanel(); } }
+  function htmlRedo() { if (HE && canEdit() && HE.doRedo()) { paintUndo(); renderPanel(); } }
+
+  /* Ready-made pieces people can drag onto their page. Inline styles, so they look right on any site. */
+  var FONT = "font-family:inherit;";
+  function pal() { return { a: (S.proj && S.proj.theme && S.proj.theme.primary) || "#3157D5", b: (S.proj && S.proj.theme && S.proj.theme.accent) || "#F2A93B" }; }
+  var SNIPS = [
+    ["Basics", [
+      ["heading", "Heading", "type", function () { return '<h2 style="' + FONT + 'margin:24px 16px 8px;font-size:28px;line-height:1.2">Your heading</h2>'; }],
+      ["text", "Text", "text", function () { return '<p style="margin:8px 16px;font-size:16px;line-height:1.6">Write something here. Double-click to type over it.</p>'; }],
+      ["button", "Button", "pointer", function (c) { return '<a href="#" style="display:inline-block;margin:10px 16px;padding:12px 22px;border-radius:12px;background:' + c.a + ';color:#fff;font-weight:600;text-decoration:none;' + FONT + '">Tap me</a>'; }],
+      ["link", "Link", "link", function (c) { return '<a href="#" style="color:' + c.a + ';margin:0 16px;font-weight:600">A link</a>'; }],
+      ["picture", "Picture", "image", function (c) { return '<img src="' + SMP.pic("photo", [c.a, c.b, "#fff"]) + '" alt="Picture" style="display:block;width:calc(100% - 32px);max-width:720px;margin:12px 16px;border-radius:14px;aspect-ratio:4/3;object-fit:cover">'; }],
+      ["divider", "Divider", "minus", function () { return '<hr style="border:0;border-top:1px solid rgba(0,0,0,.12);margin:20px 16px">'; }],
+      ["spacer", "Space", "move", function () { return '<div style="height:40px" aria-hidden="true"></div>'; }],
+      ["list", "List", "list", function () { return '<ul style="margin:8px 16px;padding-left:22px;line-height:1.8"><li>First thing</li><li>Second thing</li><li>Third thing</li></ul>'; }]
+    ]],
+    ["Layout", [
+      ["section", "Section", "layout", function () { return '<section style="padding:32px 16px;background:rgba(0,0,0,.035);border-radius:16px;margin:16px"><h2 style="margin:0 0 8px;' + FONT + '">New section</h2><p style="margin:0">Add anything to this section.</p></section>'; }],
+      ["cols2", "Two columns", "columns", function () { return '<div style="display:flex;flex-wrap:wrap;gap:16px;margin:16px"><div style="flex:1 1 220px;padding:16px;border-radius:14px;background:rgba(0,0,0,.04)"><h3 style="margin:0 0 6px">Left</h3><p style="margin:0">Text for the first column.</p></div><div style="flex:1 1 220px;padding:16px;border-radius:14px;background:rgba(0,0,0,.04)"><h3 style="margin:0 0 6px">Right</h3><p style="margin:0">Text for the second column.</p></div></div>'; }],
+      ["cols3", "Three columns", "grid", function () { var c = '<div style="flex:1 1 160px;padding:16px;border-radius:14px;background:rgba(0,0,0,.04);text-align:center"><b style="display:block;font-size:22px">10+</b><span>Something</span></div>'; return '<div style="display:flex;flex-wrap:wrap;gap:12px;margin:16px">' + c + c + c + "</div>"; }],
+      ["card", "Card", "card", function (c) { return '<div style="margin:16px;border-radius:16px;overflow:hidden;background:#fff;color:#1b1f2a;box-shadow:0 8px 24px rgba(0,0,0,.1);max-width:420px"><img src="' + SMP.pic("product", [c.a, c.b, "#fff"]) + '" alt="" style="display:block;width:100%;aspect-ratio:16/9;object-fit:cover"><div style="padding:14px 16px 16px"><h3 style="margin:0 0 4px">Card title</h3><p style="margin:0 0 12px;color:#5b6170">A short description.</p><a href="#" style="display:inline-block;padding:9px 16px;border-radius:10px;background:' + c.a + ';color:#fff;text-decoration:none;font-weight:600">Learn more</a></div></div>'; }],
+      ["hero", "Big banner", "star", function (c) { return '<section style="margin:0;padding:56px 20px;text-align:center;color:#fff;background:linear-gradient(135deg,' + c.a + ',' + SMP.shade(c.a, -0.35) + ')"><h1 style="margin:0 0 10px;font-size:34px;line-height:1.15;' + FONT + '">A bold headline</h1><p style="margin:0 auto 20px;max-width:520px;opacity:.9">One sentence about what you offer.</p><a href="#" style="display:inline-block;padding:13px 24px;border-radius:12px;background:' + c.b + ';color:#1b1405;font-weight:700;text-decoration:none">Get started</a></section>'; }]
+    ]],
+    ["Features", [
+      ["form", "Contact form", "mail", function (c) { return '<form style="margin:16px;display:flex;flex-direction:column;gap:10px;max-width:460px" onsubmit="event.preventDefault();this.innerHTML=\'<p>Thanks! We\\\'ll get back to you.</p>\'"><label style="font-weight:600">Name<input name="name" required style="display:block;width:100%;box-sizing:border-box;margin-top:4px;padding:10px;border:1px solid #ccd;border-radius:10px;font:inherit"></label><label style="font-weight:600">Email<input name="email" type="email" required style="display:block;width:100%;box-sizing:border-box;margin-top:4px;padding:10px;border:1px solid #ccd;border-radius:10px;font:inherit"></label><label style="font-weight:600">Message<textarea name="message" rows="4" style="display:block;width:100%;box-sizing:border-box;margin-top:4px;padding:10px;border:1px solid #ccd;border-radius:10px;font:inherit"></textarea></label><button type="submit" style="padding:12px;border:0;border-radius:12px;background:' + c.a + ';color:#fff;font:600 16px inherit;cursor:pointer">Send</button></form>'; }],
+      ["faq", "Questions (FAQ)", "help", function () { var q = function (a, b) { return '<details style="border:1px solid rgba(0,0,0,.12);border-radius:12px;padding:12px 14px;margin:8px 0"><summary style="font-weight:600;cursor:pointer">' + a + '</summary><p style="margin:8px 0 0">' + b + "</p></details>"; }; return '<div style="margin:16px">' + q("What are your opening hours?", "Monday to Saturday, 9 AM to 6 PM.") + q("Do you deliver?", "Yes, within the city.") + "</div>"; }],
+      ["gallery", "Gallery", "image", function (c) { var k = ["photo", "nature", "city", "people", "food", "travel"]; return '<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px;margin:16px">' + k.map(function (x, i) { return '<img src="' + SMP.pic(x, i) + '" alt="" style="width:100%;aspect-ratio:1;object-fit:cover;border-radius:12px;display:block">'; }).join("") + "</div>"; }],
+      ["slider", "Picture slider", "layers", function () { var k = ["travel", "nature", "city", "food"]; return '<div style="display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;margin:16px;padding-bottom:6px">' + k.map(function (x, i) { return '<img src="' + SMP.pic(x, i + 2) + '" alt="" style="flex:0 0 85%;max-width:560px;aspect-ratio:16/10;object-fit:cover;border-radius:14px;scroll-snap-align:center">'; }).join("") + "</div>"; }],
+      ["video", "Video (YouTube)", "play", function () { return '<div style="margin:16px;aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:#000"><iframe src="https://www.youtube.com/embed/dQw4w9WgXcQ" title="Video" style="width:100%;height:100%;border:0" allow="accelerometer;encrypted-media;picture-in-picture" allowfullscreen loading="lazy"></iframe></div>'; }],
+      ["map", "Map", "map", function () { return '<div style="margin:16px;aspect-ratio:4/3;border-radius:14px;overflow:hidden"><iframe src="https://maps.google.com/maps?q=Manila&output=embed" title="Map" style="width:100%;height:100%;border:0" loading="lazy"></iframe></div>'; }],
+      ["prices", "Price list", "tag", function () { var r = function (a, b) { return '<div style="display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid rgba(0,0,0,.08)"><span>' + a + '</span><b>' + b + "</b></div>"; }; return '<div style="margin:16px;max-width:520px">' + r("Basic", "₱499") + r("Standard", "₱899") + r("Premium", "₱1,499") + "</div>"; }],
+      ["quote", "Review", "quote", function (c) { return '<figure style="margin:16px;padding:18px;border-left:4px solid ' + c.b + ';background:rgba(0,0,0,.035);border-radius:12px"><blockquote style="margin:0;font-size:17px;font-style:italic">“Great service, and fast. I recommend them to everyone.”</blockquote><figcaption style="margin-top:8px;font-weight:600">Maria, customer</figcaption></figure>'; }],
+      ["countdown", "Countdown", "clock", function (c) { var when = new Date(Date.now() + 14 * 864e5).toISOString().slice(0, 10); return '<div class="iab-countdown" data-until="' + when + 'T09:00:00" style="margin:16px;padding:18px;border-radius:14px;background:' + c.a + ';color:#fff;text-align:center;' + FONT + '"><div style="opacity:.85;font-size:14px">Starts in</div><div data-cd style="font-size:30px;font-weight:700;letter-spacing:.02em">14 days</div><script>(function(){var s=document.currentScript,b=s.parentNode,o=b.querySelector("[data-cd]");function t(){var d=new Date(b.getAttribute("data-until"))-new Date();if(d<=0){o.textContent="Now";return}var D=Math.floor(d/864e5),h=Math.floor(d%864e5/36e5),m=Math.floor(d%36e5/6e4),x=Math.floor(d%6e4/1e3);o.textContent=D+"d "+h+"h "+m+"m "+x+"s"}t();setInterval(t,1000)})();<\/script></div>'; }],
+      ["nav", "Top menu", "menu", function (c) { return '<nav style="display:flex;align-items:center;gap:16px;padding:14px 16px;background:#fff;color:#1b1f2a;box-shadow:0 1px 0 rgba(0,0,0,.08);flex-wrap:wrap"><b style="margin-right:auto;font-size:18px">Brand</b><a href="#" style="color:inherit;text-decoration:none">Home</a><a href="#" style="color:inherit;text-decoration:none">About</a><a href="#" style="color:' + c.a + ';font-weight:600;text-decoration:none">Contact</a></nav>'; }],
+      ["footer", "Footer", "layout", function () { return '<footer style="margin-top:32px;padding:24px 16px;text-align:center;font-size:14px;opacity:.75;border-top:1px solid rgba(0,0,0,.1)">© ' + new Date().getFullYear() + ' Your name. All rights reserved.</footer>'; }],
+      ["top", "Back to top", "up", function (c) { return '<a href="#" style="position:fixed;right:16px;bottom:16px;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:' + c.a + ';color:#fff;text-decoration:none;font-size:22px;box-shadow:0 6px 18px rgba(0,0,0,.2);z-index:50" aria-label="Back to top">↑</a>'; }]
+    ]],
+    ["Contact buttons", [
+      ["call", "Call", "phone", function (c) { return btnStyle(c.a, "tel:+639000000000", "Call us"); }],
+      ["whatsapp", "WhatsApp", "chat", function () { return btnStyle("#25D366", "https://wa.me/639000000000", "Chat on WhatsApp"); }],
+      ["messenger", "Messenger", "chat", function () { return btnStyle("#0866FF", "https://m.me/yourpage", "Message us"); }],
+      ["email", "Email", "mail", function (c) { return btnStyle(c.a, "mailto:hello@example.com", "Email us"); }],
+      ["sms", "Text message", "chat", function (c) { return btnStyle(c.a, "sms:+639000000000", "Send a text"); }],
+      ["directions", "Directions", "map", function (c) { return btnStyle(c.a, "https://maps.google.com/?q=Manila", "Get directions"); }]
+    ]]
+  ];
+  function btnStyle(bg, href, label) { return '<a href="' + href + '" style="display:inline-flex;align-items:center;gap:8px;margin:8px 16px;padding:12px 20px;border-radius:999px;background:' + bg + ';color:#fff;font-weight:600;text-decoration:none">' + label + "</a>"; }
+  function snip(id) { for (var g = 0; g < SNIPS.length; g++) for (var i = 0; i < SNIPS[g][1].length; i++) if (SNIPS[g][1][i][0] === id) return SNIPS[g][1][i]; return null; }
+
+  /* Panels for imported pages */
+  function panelHPages(el) {
+    var ro = !canEdit(), files = Object.keys(S.proj.files), assets = files.filter(function (f) { return !HP.isPage(f); });
+    var mb = (HP.size(S.proj) / 1048576).toFixed(1);
+    el.innerHTML = '<h3>Pages</h3><p class="hint">Pick a page to edit it live. The first page is the one the app opens with.</p><div class="items" id="hpList">' + S.proj.pages.map(function (p, i) {
+      return '<div class="it' + (p.id === S.page ? " on" : "") + '" data-pg="' + esc(p.id) + '"><span class="lab" data-a="open">' + ic(p.id === S.proj.main ? "home" : "file2", 18) + "<span>" + esc(p.title) + "</span><small>" + esc(p.id) + "</small></span>" + (ro ? "" : '<button class="iconbtn" data-a="main" aria-label="Open the app on this page" title="Open the app on this page"' + (p.id === S.proj.main ? " disabled" : "") + ">" + ic("home", 16) + '</button><button class="iconbtn" data-a="dup" aria-label="Duplicate page" title="Duplicate">' + ic("copy") + '</button><button class="iconbtn" data-a="del" aria-label="Delete page" title="Delete"' + (S.proj.pages.length > 1 ? "" : " disabled") + ">" + ic("trash", 16) + "</button>") + "</div>";
+    }).join("") + "</div>" + (ro ? "" : '<div class="row" style="margin-top:10px;flex-wrap:wrap"><button class="btn sm" type="button" id="hpAdd">' + ic("plus", 16) + ' Add page</button><button class="btn sm ghost" type="button" id="hpFiles">' + ic("upload", 16) + " Add files</button></div>") +
+      '<h4>This site</h4><p class="note">' + S.proj.pages.length + " page" + (S.proj.pages.length === 1 ? "" : "s") + ", " + assets.length + " other file" + (assets.length === 1 ? "" : "s") + " (styles, scripts, pictures). " + mb + " MB of 10 MB.</p>" +
+      '<div class="callout"><b>How editing works</b>Click anything on the page to select it. Double-click text to type over it. Drag a selected part to move it, or switch to Free move to place it anywhere. Your page\u2019s own scripts are paused while you edit; use Preview to try them.</div>';
+    $$("#hpList .it").forEach(function (row) {
+      var id = row.getAttribute("data-pg");
+      row.onclick = function (e) {
+        var a = e.target.closest("[data-a]"); if (!a) return;
+        var act = a.getAttribute("data-a");
+        if (act === "open") { loadHtmlPage(id); renderPanel(); return; }
+        if (act === "main") { mutate(function () { S.proj.main = id; var i = S.proj.pages.findIndex(function (p) { return p.id === id; }); var p = S.proj.pages.splice(i, 1)[0]; S.proj.pages.unshift(p); }); paintPageSel(); renderPanel(); toast("The app opens on this page now"); return; }
+        if (act === "dup") { var src = S.proj.pages.filter(function (p) { return p.id === id; })[0]; var path; mutate(function () { path = HP.addPage(S.proj, src.title + " copy", id); }); loadHtmlPage(path); renderPanel(); return; }
+        if (act === "del") {
+          var pg = S.proj.pages.filter(function (p) { return p.id === id; })[0];
+          ask("Delete the page \u201c" + pg.title + "\u201d?", "<p>Links to " + esc(id) + " on other pages will stop working. This can't be undone, but saved versions keep it.</p>", [["Cancel"], ["Delete page", "danger", function () {
+            mutate(function () { delete S.proj.files[id]; S.proj.pages = S.proj.pages.filter(function (p) { return p.id !== id; }); if (S.proj.main === id) S.proj.main = S.proj.pages[0].id; });
+            loadHtmlPage(S.page === id ? S.proj.main : S.page); renderPanel();
+          }]]);
+        }
+      };
+    });
+    if (ro) return;
+    $("#hpAdd").onclick = function () {
+      ask("Add a page", '<div class="fld"><label for="npName">Page name</label><input class="in-t" id="npName" maxlength="40" value="New page"></div><label class="chk"><input type="checkbox" id="npCopy" checked> Start from a copy of \u201c' + esc((S.proj.pages.filter(function (p) { return p.id === S.page; })[0] || {}).title || "") + "\u201d (keeps its look)</label>", [["Cancel"], ["Add page", "primary", function () {
+        var name = $("#npName").value.trim() || "New page", copy = $("#npCopy").checked, path;
+        mutate(function () { path = HP.addPage(S.proj, name, copy ? S.page : null); });
+        if (copy) { var t = S.proj.files[path].text; var doc = new DOMParser().parseFromString(t, "text/html"); var main = doc.querySelector("main") || doc.body; if (main) { main.innerHTML = '\n<h1 style="margin:24px 16px">' + esc(name) + '</h1>\n<p style="margin:8px 16px">Start adding to this page.</p>\n'; } S.proj.files[path].text = (/^\s*<!doctype[^>]*>/i.exec(t) || ["<!DOCTYPE html>"])[0] + "\n" + doc.documentElement.outerHTML; }
+        loadHtmlPage(path); renderPanel(); toast("Page added. Link to it from a button: select the button, then pick the page.");
+      }]]);
+    };
+    $("#hpFiles").onclick = function () { addFiles(function () { renderPanel(); }); };
+  }
+  function addFiles(done, accept) {
+    var inp = document.createElement("input"); inp.type = "file"; inp.multiple = true; if (accept) inp.accept = accept;
+    inp.onchange = function () {
+      var list = Array.prototype.slice.call(inp.files || []); if (!list.length) return;
+      Promise.all(list.map(function (f) { return f.arrayBuffer().then(function (b) { return { name: f.name, bytes: new Uint8Array(b) }; }); })).then(function (got) {
+        var added = [];
+        mutate(function () {
+          got.forEach(function (g) {
+            var base = HP.cleanPath(g.name.replace(/[^\w.\- ]+/g, "-").replace(/\s+/g, "-")) || "file", path = (HP.isPage(base) || /\.(css|js)$/i.test(base) ? "" : "assets/") + base, n = 2;
+            while (S.proj.files[path]) path = path.replace(/(\.[^.]+)?$/, function (x) { return "-" + n + x; }), n++;
+            S.proj.files[path] = HP.isText(path) ? { type: HP.mimeOf(path), text: new TextDecoder().decode(g.bytes) } : { type: HP.mimeOf(path), data: HP.dataUrl(path, g.bytes) };
+            if (HP.isPage(path)) S.proj.pages.push({ id: path, title: HP.titleOf(S.proj.files[path].text, path) });
+            added.push(path);
+          });
+        });
+        if (HP.size(S.proj) > HP.LIMIT) toast("The project is over 10 MB now. Remove or shrink files before you save.");
+        else toast(added.length + " file" + (added.length === 1 ? "" : "s") + " added");
+        paintPageSel(); if (done) done(added);
+      });
+    };
+    inp.click();
+  }
+  /** A picture people pick, saved into the project's files (shrunk to a sensible size). */
+  function addPicture(cb) {
+    pickImage(function (d) {
+      var ext = /^data:image\/png/.test(d) ? "png" : "jpg", path = "assets/picture-" + C.rid("").slice(0, 6) + "." + ext;
+      S.proj.files[path] = { type: ext === "png" ? "image/png" : "image/jpeg", data: d };
+      S.dirty = true; scheduleSave();
+      cb(path);
+    }, { max: 1600 });
+  }
+  function panelHAdd(el) {
+    el.innerHTML = '<h3>Add to the page</h3><p class="hint">Drag a piece onto the page and drop it where the gold line shows. Or tap it to add it ' + (H.info && !H.info.isBody ? "after the selected part" : "at the end") + ".</p>" +
+      '<div class="pal" style="margin-bottom:6px"><button type="button" id="hAddPic">' + ic("upload", 19) + "<span>Your own picture</span></button></div>" +
+      SNIPS.map(function (g) { return "<h4>" + esc(g[0]) + '</h4><div class="pal">' + g[1].map(function (s) { return '<button type="button" class="drag" data-snip="' + s[0] + '" data-label="' + esc(s[1]) + '">' + ic(s[2], 19) + "<span>" + esc(s[1]) + '</span><i class="grip" aria-hidden="true">⋮⋮</i></button>'; }).join("") + "</div>"; }).join("");
+    $$("[data-snip]", el).forEach(function (b) {
+      b.addEventListener("pointerdown", function (e) {
+        if (e.button !== 0 || !HE) return;
+        e.preventDefault();
+        var s = snip(b.getAttribute("data-snip"));
+        HE.dragNew(s[3](pal()), e, b);
+      });
+      b.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); var s = snip(b.getAttribute("data-snip")); HE.insert(s[3](pal())); toast(s[1] + " added"); } });
+    });
+    $("#hAddPic", el).onclick = function () { addPicture(function (path) { HE.insert('<img src="' + HP.relative(S.page, path) + '" alt="" style="display:block;max-width:100%;margin:12px auto;border-radius:12px">'); toast("Picture added"); }); };
+  }
+  function toHex(c) {
+    var m = /rgba?\(\s*(\d+)[ ,]+(\d+)[ ,]+(\d+)(?:[ ,/]+([\d.]+))?/.exec(c || "");
+    if (!m) return /^#[0-9a-f]{6}$/i.test(c || "") ? c : "#000000";
+    if (m[4] !== undefined && Number(m[4]) === 0) return null;
+    return "#" + [m[1], m[2], m[3]].map(function (x) { return ("0" + Number(x).toString(16)).slice(-2); }).join("");
+  }
+  function panelHEdit(el) {
+    var i = H.info;
+    if (!i) { el.innerHTML = '<h3>Edit</h3><p class="hint">Click anything on the page to select it. Its settings show up here.</p><div class="callout"><b>Tips</b>Double-click text to type over it. Press Esc to select the part around it. Delete removes it, Ctrl+D duplicates it, and Ctrl+Z undoes.</div>'; return; }
+    var st = i.style, bg = toHex(st.background), tc = toHex(st.color) || "#000000";
+    var pages = S.proj.pages.map(function (p) { return '<option value="' + esc(HP.relative(S.page, p.id)) + '">' + esc(p.title) + "</option>"; }).join("");
+    var moved = st.position === "relative" && (st.left || st.top);
+    el.innerHTML = '<h3>' + esc(i.label) + '</h3><p class="hint crumbs">' + i.chain.map(function (c, k) { return '<button type="button" class="linkbtn" data-crumb="' + k + '">' + esc(c) + "</button>"; }).join(" \u203a ") + "</p>" +
+      (i.isBody ? "" : '<div class="row" style="flex-wrap:wrap;margin-bottom:6px"><button class="btn xs" type="button" data-h="up">' + ic("up", 14) + ' Up</button><button class="btn xs" type="button" data-h="down">' + ic("down", 14) + ' Down</button><button class="btn xs" type="button" data-h="dup">' + ic("copy", 14) + ' Duplicate</button><button class="btn xs ghost danger" type="button" data-h="del">' + ic("trash", 14) + " Delete</button></div>") +
+      (i.text != null ? '<div class="fld"><label for="hText">Text</label><textarea class="in-t" id="hText" rows="3">' + esc(i.text) + "</textarea></div>" : (i.isBody ? "" : '<p class="note">To change the words, double-click them on the page.</p>')) +
+      (i.href != null ? '<div class="fld"><label for="hHref">Link goes to</label><input class="in-t" id="hHref" value="' + esc(i.href) + '" spellcheck="false" placeholder="https://, tel:, mailto: or a page"><div class="row" style="margin-top:6px"><select class="in-t" id="hHrefPage"><option value="">Link to one of your pages…</option>' + pages + '</select></div><label class="chk"><input type="checkbox" id="hBlank"' + (i.target === "_blank" ? " checked" : "") + "> Open in a new window</label></div>" : (/^(button|div|span|img|li|h\d|p)$/.test(i.tag) && !i.isBody ? '<button class="btn xs ghost" type="button" id="hMakeLink">' + ic("link", 14) + " Make it a link</button>" : "")) +
+      (i.src != null ? '<h4>Picture</h4><div class="imgf"><span class="th" style="background:var(--surface-2) center/cover no-repeat url(&quot;' + esc(HE.sel.getAttribute("src") || "") + '&quot;)"></span><div><button class="btn xs" type="button" id="hImg">Replace picture</button></div></div><div class="fld" style="margin-top:8px"><label for="hAlt">Description for screen readers</label><input class="in-t" id="hAlt" value="' + esc(i.alt) + '"></div>' : (st.hasBgImage ? '<h4>Background picture</h4><button class="btn xs" type="button" id="hBgImg">Replace background picture</button>' : "")) +
+      (i.placeholder != null ? '<div class="fld"><label for="hPh">Hint text</label><input class="in-t" id="hPh" value="' + esc(i.placeholder) + '"></div>' : "") +
+      '<h4>Style</h4><div class="colors"><label><input type="color" id="hColor" value="' + esc(tc) + '"> Text colour</label><label><input type="color" id="hBg" value="' + esc(bg || "#ffffff") + '"> Background' + (bg ? "" : " (none)") + "</label></div>" +
+      '<div class="fld" style="margin-top:12px"><label for="hSize">Text size <span id="hSizeV">' + Math.round(st.fontSize) + 'px</span></label><input type="range" id="hSize" min="10" max="72" value="' + Math.round(st.fontSize) + '"></div>' +
+      '<div class="row" style="flex-wrap:wrap;gap:6px;margin-bottom:12px"><div class="seg sm" role="group" aria-label="Alignment">' + ["left", "center", "right"].map(function (a) { return '<button type="button" data-align="' + a + '" class="' + (st.textAlign === a || (a === "left" && st.textAlign === "start") ? "on" : "") + '">' + a.charAt(0).toUpperCase() + a.slice(1) + "</button>"; }).join("") + '</div><button type="button" class="btn xs' + (Number(st.fontWeight) >= 600 ? " primary" : "") + '" id="hBold"><b>B</b></button><button type="button" class="btn xs' + (st.fontStyle === "italic" ? " primary" : "") + '" id="hItal"><i>I</i></button></div>' +
+      '<div class="row"><div class="fld grow"><label for="hPad">Inside space</label><input type="range" id="hPad" min="0" max="64" value="' + Math.min(64, Math.round(st.padding)) + '"></div><div class="fld grow"><label for="hMar">Outside space</label><input type="range" id="hMar" min="0" max="64" value="' + Math.min(64, Math.max(0, Math.round(st.margin))) + '"></div></div>' +
+      '<div class="row"><div class="fld grow"><label for="hRad">Rounded corners</label><input type="range" id="hRad" min="0" max="40" value="' + Math.min(40, Math.round(st.radius)) + '"></div><div class="fld grow"><label for="hW">Width</label><select class="in-t" id="hW"><option value="">As it is</option><option value="100%"' + (st.width === "100%" ? " selected" : "") + ">Full width</option><option value=\"75%\"" + (st.width === "75%" ? " selected" : "") + ">Three quarters</option><option value=\"50%\"" + (st.width === "50%" ? " selected" : "") + ">Half</option><option value=\"fit-content\"" + (st.width === "fit-content" ? " selected" : "") + ">Fit the content</option></select></div></div>" +
+      (moved ? '<p class="note">Moved freely by ' + esc((st.left || "0") + ", " + (st.top || "0")) + '. <button class="linkbtn" type="button" id="hUnmove">Put it back</button></p>' : "") +
+      '<details class="adv"><summary>More: name, class and HTML</summary><div class="row" style="margin-top:10px"><div class="fld grow"><label for="hId">ID</label><input class="in-t" id="hId" value="' + esc(i.id) + '" spellcheck="false"></div><div class="fld grow"><label for="hCls">Class</label><input class="in-t" id="hCls" value="' + esc(i.cls) + '" spellcheck="false"></div></div><div class="fld"><label for="hHtml">HTML of this part</label><textarea class="in-t code" id="hHtml" rows="8" spellcheck="false">' + esc(i.html) + '</textarea></div><button class="btn xs" type="button" id="hHtmlApply">Apply HTML</button></details>';
+    $$("[data-crumb]", el).forEach(function (b) { b.onclick = function () { HE.selectPath(+b.getAttribute("data-crumb")); }; });
+    $$("[data-h]", el).forEach(function (b) { b.onclick = function () { var a = b.getAttribute("data-h"); if (a === "up") HE.move(-1); else if (a === "down") HE.move(1); else if (a === "dup") HE.duplicate(); else if (a === "del") HE.remove(); }; });
+    var t = $("#hText", el); if (t) t.oninput = function () { HE.setText(t.value); };
+    var hr = $("#hHref", el); if (hr) { hr.oninput = function () { HE.setAttr("href", hr.value.trim(), true); }; $("#hHrefPage", el).onchange = function () { if (this.value) { hr.value = this.value; HE.setAttr("href", this.value); } }; $("#hBlank", el).onchange = function () { HE.setAttr("target", this.checked ? "_blank" : ""); if (this.checked) HE.setAttr("rel", "noopener"); }; }
+    var ml = $("#hMakeLink", el); if (ml) ml.onclick = function () { var inner = HE.cleanOuter(HE.sel); HE.replaceHtml('<a href="#" style="text-decoration:none;color:inherit;display:' + (HE.win.getComputedStyle(HE.sel).display === "inline" ? "inline" : "block") + '">' + inner + "</a>"); };
+    var im = $("#hImg", el); if (im) im.onclick = function () { addPicture(function (path) { HE.setImage(path); renderPanel(); }); };
+    var bi = $("#hBgImg", el); if (bi) bi.onclick = function () { addPicture(function (path) { HE.setImage(path); renderPanel(); }); };
+    var al = $("#hAlt", el); if (al) al.oninput = function () { HE.setAttr("alt", al.value, true); };
+    var ph = $("#hPh", el); if (ph) ph.oninput = function () { HE.setAttr("placeholder", ph.value, true); };
+    $("#hColor", el).oninput = function () { HE.setStyle("color", this.value, true); };
+    $("#hBg", el).oninput = function () { HE.setStyle("background-color", this.value, true); };
+    $("#hSize", el).oninput = function () { $("#hSizeV").textContent = this.value + "px"; HE.setStyle("font-size", this.value + "px", true); };
+    $$("[data-align]", el).forEach(function (b) { b.onclick = function () { HE.setStyle("text-align", b.getAttribute("data-align")); renderPanel(); }; });
+    $("#hBold", el).onclick = function () { HE.setStyle("font-weight", Number(st.fontWeight) >= 600 ? "400" : "700"); renderPanel(); };
+    $("#hItal", el).onclick = function () { HE.setStyle("font-style", st.fontStyle === "italic" ? "normal" : "italic"); renderPanel(); };
+    $("#hPad", el).oninput = function () { HE.setStyle("padding", this.value + "px", true); };
+    $("#hMar", el).oninput = function () { HE.setStyle("margin", this.value + "px", true); };
+    $("#hRad", el).oninput = function () { HE.setStyle("border-radius", this.value + "px", true); };
+    $("#hW", el).onchange = function () { if (this.value) HE.setStyle("width", this.value); else { HE.sel.style.removeProperty("width"); HE.commit("Style"); } HE.paint(); };
+    var um = $("#hUnmove", el); if (um) um.onclick = function () { ["position", "left", "top"].forEach(function (k) { HE.sel.style.removeProperty(k); }); if (!HE.sel.getAttribute("style")) HE.sel.removeAttribute("style"); HE.commit("Move"); HE.paint(); renderPanel(); };
+    $("#hId", el).onchange = function () { HE.setAttr("id", this.value.trim().replace(/\s+/g, "-")); };
+    $("#hCls", el).onchange = function () { HE.setAttr("class", this.value.trim()); };
+    $("#hHtmlApply", el).onclick = function () { if (!HE.replaceHtml($("#hHtml").value)) toast("That HTML is empty."); };
+  }
+  function panelHCode(el) {
+    var texts = Object.keys(S.proj.files).filter(function (f) { return S.proj.files[f].text != null; }).sort();
+    var others = Object.keys(S.proj.files).filter(function (f) { return S.proj.files[f].text == null; }).sort();
+    if (!H.codeFile || !S.proj.files[H.codeFile]) H.codeFile = S.page;
+    var ro = !canEdit();
+    el.innerHTML = '<h3>Code</h3><p class="hint">Edit any file of your site. Changes to the page you\u2019re on show right away.</p>' +
+      '<div class="fld"><label for="cdFile">File</label><select class="in-t" id="cdFile">' + texts.map(function (f) { return "<option" + (f === H.codeFile ? " selected" : "") + ">" + esc(f) + "</option>"; }).join("") + "</select></div>" +
+      '<textarea class="in-t code" id="cdText" rows="18" spellcheck="false"' + (ro ? " readonly" : "") + ">" + esc(S.proj.files[H.codeFile].text) + "</textarea>" +
+      (ro ? "" : '<div class="row" style="margin-top:8px;flex-wrap:wrap"><button class="btn sm primary" type="button" id="cdApply">Apply changes</button><button class="btn sm ghost" type="button" id="cdNew">New file</button>' + (HP.isPage(H.codeFile) && S.proj.pages.length < 2 ? "" : '<button class="btn sm ghost danger" type="button" id="cdDel">Delete file</button>') + "</div>") +
+      (others.length ? "<h4>Pictures and other files</h4><div class=\"items\">" + others.map(function (f) { return '<div class="it"><span class="lab"><span>' + esc(f) + "</span><small>" + Math.max(1, Math.round((S.proj.files[f].data || "").length * 0.75 / 1024)) + " KB</small></span>" + (ro ? "" : '<button class="iconbtn" type="button" data-rmf="' + esc(f) + '" aria-label="Delete file">' + ic("trash", 16) + "</button>") + "</div>"; }).join("") + "</div>" : "") +
+      (ro ? "" : '<button class="btn xs" type="button" id="cdUp" style="margin-top:10px">' + ic("upload", 14) + " Add files</button>");
+    $("#cdFile", el).onchange = function () { H.codeFile = this.value; renderPanel(); };
+    if (ro) return;
+    $("#cdApply", el).onclick = function () {
+      var path = H.codeFile, v = $("#cdText").value;
+      if (HE && path === S.page) { HE.undo.push({ path: path, html: HE.base }); HE.redo = []; }
+      mutate(function () { S.proj.files[path] = { type: S.proj.files[path].type, text: v }; var pg = S.proj.pages.filter(function (p) { return p.id === path; })[0]; if (pg) pg.title = HP.titleOf(v, pg.title); });
+      if (HE) HE.load(S.page, true).then(paintUndo);
+      paintPageSel(); toast("Saved " + path);
+    };
+    $("#cdNew", el).onclick = function () {
+      ask("New file", '<div class="fld"><label for="nfName">File name</label><input class="in-t" id="nfName" placeholder="styles.css, script.js or about.html" spellcheck="false"></div>', [["Cancel"], ["Create", "primary", function () {
+        var name = HP.cleanPath($("#nfName").value.trim()); if (!name) return false;
+        if (S.proj.files[name]) { toast("That file already exists."); return false; }
+        mutate(function () { S.proj.files[name] = { type: HP.mimeOf(name), text: HP.isPage(name) ? HP.blankPage(name.replace(/\.html?$/i, "")) : "" }; if (HP.isPage(name)) S.proj.pages.push({ id: name, title: name }); });
+        H.codeFile = name; paintPageSel(); renderPanel();
+      }]]);
+    };
+    var del = $("#cdDel", el); if (del) del.onclick = function () { removeFile(H.codeFile); };
+    $$("[data-rmf]", el).forEach(function (b) { b.onclick = function () { removeFile(b.getAttribute("data-rmf")); }; });
+    $("#cdUp", el).onclick = function () { addFiles(function () { renderPanel(); }); };
+  }
+  function removeFile(path) {
+    ask("Delete " + path + "?", "<p>Anything on your pages that uses it stops showing it. This can't be undone, but saved versions keep it.</p>", [["Cancel"], ["Delete", "danger", function () {
+      mutate(function () { delete S.proj.files[path]; S.proj.pages = S.proj.pages.filter(function (p) { return p.id !== path; }); if (S.proj.main === path) S.proj.main = S.proj.pages[0].id; });
+      H.codeFile = null; paintPageSel();
+      if (path === S.page || HP.isPage(path)) loadHtmlPage(S.proj.files[S.page] ? S.page : S.proj.main); else loadHtmlPage(S.page);
+      renderPanel();
+    }]]);
+  }
+  function htmlChanges(a, b) {
+    var out = [], fa = a.files || {}, fb = b.files || {};
+    Object.keys(fb).forEach(function (k) { if (!fa[k]) out.push("Adds " + k); else if (JSON.stringify(fa[k]) !== JSON.stringify(fb[k])) out.push("Changes " + k); });
+    Object.keys(fa).forEach(function (k) { if (!fb[k]) out.push("Removes " + k); });
+    if ((a.app || {}).name !== (b.app || {}).name) out.push("App name: \u201c" + a.app.name + "\u201d \u2192 \u201c" + b.app.name + "\u201d");
+    return out;
+  }
+  function zipBytes(p) { return IAZip.write(HP.zipFiles(p)); }
+  function exportHtmlBlock() {
+    return '<h4>Download</h4><p class="note">Take your site anywhere: the ZIP has every page and file, ready for any web host or for instApped\u2019s Website or HTML builder. The single HTML file puts the page you\u2019re on, with its styles and pictures, in one file.</p><div class="row" style="flex-wrap:wrap"><button class="btn xs" type="button" id="exZip">' + ic("download", 14) + ' Site as ZIP</button><button class="btn xs" type="button" id="exOne">' + ic("download", 14) + ' This page as one HTML file</button><button class="btn xs" type="button" id="exProj">' + ic("download", 14) + " Project file</button></div>";
+  }
+  function bindHtmlExport(el) {
+    $("#exZip", el).onclick = function () { download(fileBase() + ".zip", zipBytes(S.proj), "application/zip"); };
+    $("#exOne", el).onclick = function () { download(fileBase() + (S.page === S.proj.main ? "" : "-" + S.page.replace(/\.html?$/i, "").replace(/[^\w-]+/g, "-")) + ".html", HP.inline(S.proj, S.page), "text/html"); };
+    $("#exProj", el).onclick = function () { download(fileBase() + ".instapped.json", JSON.stringify(C.exportFile(S.proj)), "application/json"); };
+  }
+
   /* ---------- preview ---------- */
   function openPreview() {
     if (!S.proj) return;
+    if (isHtml()) return openHtmlPreview(S.page);
     $("#prevDlg").showModal();
     frameState.delete($("#prevFrame"));
     loadRuntime().then(function () { frameRender($("#prevFrame"), S.proj, { editing: false, page: S.proj.pages[0].id, reload: true }); });
   }
   $("#previewBtn").onclick = openPreview;
   $("#stagePreview").onclick = openPreview;
-  $("#prevRestart").onclick = function () { frameState.delete($("#prevFrame")); frameRender($("#prevFrame"), S.proj, { editing: false, reload: true }); };
+  // Imported sites run with their own scripts here, in a frame with no access to this page or the account.
+  function openHtmlPreview(path) {
+    var dlg = $("#prevDlg");
+    if (!dlg.open) dlg.showModal();
+    dlg.classList.add("web"); dlg.classList.toggle("wide", H.device !== "phone");
+    H.prevPage = path;
+    var f = $("#prevFrame");
+    frameState.set(f, { ready: true, html: true });
+    f.srcdoc = HP.inline(S.proj, path, { nav: true, preview: true });
+  }
+  $("#prevDlg").addEventListener("close", function () { this.classList.remove("web", "wide"); });
+  $("#prevRestart").onclick = function () { if (isHtml()) return openHtmlPreview(S.proj.main);  frameState.delete($("#prevFrame")); frameRender($("#prevFrame"), S.proj, { editing: false, reload: true }); };
   $("#prevBuild").onclick = function () { $("#prevDlg").close(); openBuild(); };
+
+  /* ---------- sending an app to instApped (the Android app, or the website on a computer) ---------- */
+  var ANDROID = /Android/i.test(navigator.userAgent);
+  var FACTORY_URL = "https://create.instapped.com/", PLAY_APP_ID = "com.instapped.app";
+  function sendToInstapped() {
+    if (!S.user) return signIn(function () { openBuild(); }, "signin");
+    var btn = $("#bHand"); btn.disabled = true; btn.textContent = "Sending…";
+    flushSave();
+    var p = S.proj;
+    var body = { project_id: S.cloud ? p.id : "", app: { name: p.app.name, packageName: p.app.packageName, versionName: p.app.versionName, versionCode: p.app.versionCode, icon: p.app.icon || autoIcon(p) } };
+    (isHtml(p) ? Promise.resolve(null) : loadRuntime()).then(function (rt) {
+      if (isHtml(p)) body.zip = HP.b64FromBytes(zipBytes(p)); else body.html = C.compile(p, rt);
+      return api("builder/handoff", { method: "POST", body: body });
+    }).then(function (j) {
+      var web = FACTORY_URL + "?handoff=" + encodeURIComponent(j.code);
+      btn.disabled = false; btn.textContent = ANDROID ? "Publish with the instApped app" : "Open in instApped";
+      if (ANDROID) location.href = "intent://open?handoff=" + encodeURIComponent(j.code) + "#Intent;scheme=instapped;package=" + PLAY_APP_ID + ";S.browser_fallback_url=" + encodeURIComponent(web) + ";end";
+      else { var w = window.open(web, "_blank", "noopener"); if (!w) location.href = web; }
+      toast(ANDROID ? "Opening the instApped app…" : "Opened in instApped. The link works for 30 minutes.");
+    }).catch(function (e) { btn.disabled = false; btn.textContent = ANDROID ? "Publish with the instApped app" : "Open in instApped"; toast(e.message); });
+  }
 
   /* ---------- build ---------- */
   var B = { plan: null, planKey: null, running: false };
@@ -1009,7 +1455,7 @@
     body.innerHTML = '<p class="note">Checking your app…</p>';
     checkPlan().then(function (plan) {
       var premium = plan.plan && plan.plan !== "free";
-      var issues = C.validate(S.proj, { premium: premium });
+      var issues = isHtml() ? HP.validate(S.proj, { premium: premium }) : C.validate(S.proj, { premium: premium });
       var errors = issues.filter(function (i) { return i.level === "error"; }), warns = issues.filter(function (i) { return i.level === "warning"; });
       var hist = buildHistory();
       body.innerHTML = '<div class="callout"><b>A test APK, not a release</b>This builds an APK you can install on an Android phone to test. Nothing is published to Google Play or Community. Builds usually take a few minutes.</div>' +
@@ -1017,10 +1463,12 @@
         '<h4>Plan</h4><div class="row"><input class="in-t grow" id="licIn" placeholder="License key or promo license (optional)" value="' + esc(licenseKey()) + '" spellcheck="false" autocomplete="off"><button class="btn xs" type="button" id="licSave">Save</button></div><p class="note">' + (premium ? "Using " + esc(plan.name || plan.plan) + ". Pro features are on." : (plan.error ? esc(plan.error) + " " : "") + "Free plan: up to 5 builds a day, and the app shows a small \u201cmade with instApped\u201d mark. Get a license in instApped under Plans.") + "</p>" +
         '<div id="bRun" style="margin:16px 0"><button class="btn primary" type="button" id="bGo"' + (errors.length || B.running ? " disabled" : "") + ">Build test APK</button>" + (errors.length ? '<p class="err-t">Fix the ' + errors.length + " item" + (errors.length === 1 ? "" : "s") + " marked in red first.</p>" : warns.length ? '<p class="note">' + warns.length + " suggestion" + (warns.length === 1 ? "" : "s") + " above won\u2019t stop the build.</p>" : "") + '</div><div id="bProg" hidden><div class="row" style="justify-content:space-between"><b id="bPhase">Starting</b><span class="note" id="bPct">0%</span></div><div class="prog" style="margin:8px 0"><i id="bBar"></i></div><p class="note" id="bTip"></p></div><div id="bDone"></div>' +
         "<h4>Build history</h4>" + (hist.length ? '<div class="bhist">' + hist.slice(0, 10).map(histRow).join("") + "</div>" : '<p class="note">No builds yet.</p>') +
-        '<h4>Publishing</h4><p class="note">Publishing is a separate step you take when your test build works. A signed, Play-ready AAB needs instApped Pro.</p><button class="btn sm" type="button" id="bPlay"' + (errors.length || B.running ? " disabled" : "") + ">Build for Google Play (signed AAB)</button>";
+        '<h4>Publishing</h4><p class="note">Publishing is a separate step you take when your test build works. A signed, Play-ready AAB needs instApped Pro.</p><div class="row" style="flex-wrap:wrap"><button class="btn sm" type="button" id="bPlay"' + (errors.length || B.running ? " disabled" : "") + ">Build for Google Play (signed AAB)</button>" +
+        '<button class="btn sm gold" type="button" id="bHand"' + (errors.length ? " disabled" : "") + ">" + (ANDROID ? "Publish with the instApped app" : "Open in instApped") + '</button></div><p class="note" style="margin-top:6px">' + (ANDROID ? "Sends this app to the instApped app on your phone, where you can set up its Play listing, sign it and build it. If the app isn't installed, it opens instApped on the web." : "Opens this app in instApped on the web, with every setting for builds, signing and publishing.") + "</p>";
       $$("[data-fix]", body).forEach(function (b) { b.onclick = function () { var i = issues[+b.getAttribute("data-fix")]; applyFix(i.fix); }; });
       $("#licSave").onclick = function () { var v = $("#licIn").value.trim(); if (v) localStorage.setItem(LICENSE_KEY, v); else localStorage.removeItem(LICENSE_KEY); B.plan = null; paintBuild(); };
       $("#bGo").onclick = function () { startBuild(false, premium); };
+      $("#bHand").onclick = sendToInstapped;
       $("#bPlay").onclick = function () {
         if (!premium) { ask("Google Play builds need Pro", "<p>A signed AAB for Google Play is part of instApped Pro. Add a license key above, then try again. Test APKs stay free.</p>"); return; }
         ask("Build for Google Play?", "<p>This makes a signed AAB of version " + esc(S.proj.app.versionName) + " (" + S.proj.app.versionCode + ") for you to upload to Google Play Console yourself. Nothing is published automatically.</p>", [["Cancel"], ["Build signed AAB", "primary", function () { startBuild(true, premium); }]]);
@@ -1035,6 +1483,7 @@
   function applyFix(fix) {
     if (fix.action === "bumpVersion") { mutate(function () { S.proj.app.versionCode = S.proj.app.lastBuiltCode + 1; }); paintBuild(); if (S.tab === "app") renderPanel(); return; }
     $("#buildDlg").close();
+    if (isHtml()) { if (fix.page) loadHtmlPage(fix.page); setTab(fix.tab === "code" ? "code" : fix.tab === "pages" ? "pages" : "app"); return; }
     if (fix.page) { S.page = fix.page; paintPageSel(); }
     if (fix.block) { selectBlock(fix.block); return; }
     setTab(fix.tab === "nav" ? "nav" : fix.tab === "pages" ? "pages" : "app");
@@ -1060,7 +1509,12 @@
     var p = S.proj;
     var prev = buildHistory().filter(function (h) { return h.status === "success"; })[0];
     loadRuntime().then(function (rt) {
-      var req = C.buildRequest(p, { runtime: rt, base64: b64, licenseKey: licenseKey(), premium: premium, previousBuildId: prev ? prev.id : "", autoIcon: p.app.icon ? "" : autoIcon(p) });
+      var req = C.buildRequest(isHtml(p) ? C.normalize({ app: p.app, theme: p.theme, id: p.id }) : p, { runtime: rt, base64: b64, licenseKey: licenseKey(), premium: premium, previousBuildId: prev ? prev.id : "", autoIcon: p.app.icon ? "" : autoIcon(p) });
+      if (isHtml(p)) {
+        // An imported site goes to the build service as a ZIP with all its pages and files, like the ZIP upload in instApped.
+        req.sourceType = "Uploaded HTML/ZIP"; req.sourceFileName = "site.zip"; req.sourceBase64 = HP.b64FromBytes(zipBytes(p));
+        req.userAgentSuffix = "instApped-Builder/1";
+      }
       if (signed) req.signing = true;
       setProg(8, "Sending to the build service", "");
       return fetch(BUILD_API + "/build", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(req) }).then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok || j.ok === false) { var e = new Error(j.error || "The build service returned an error (" + r.status + ")."); e.code = j.code; throw e; } return j; }); });

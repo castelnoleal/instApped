@@ -559,6 +559,10 @@ def generate():
     # website apps always use the private local address.
     local_host = clean_local_domain(cfg.get("localDomain")) if not web_source else ""
     local_host = local_host or "appassets.androidplatform.net"
+    # Optional custom-scheme deep link (scheme://open?handoff=CODE), used by the instApped app for builder hand-offs.
+    deep_link_scheme = str(cfg.get("deepLinkScheme", "") or "").strip().lower()
+    if deep_link_scheme and (not re.fullmatch(r"[a-z][a-z0-9+.-]{2,30}", deep_link_scheme) or deep_link_scheme in {"http", "https", "file", "content", "intent", "javascript", "data", "market", "tel", "mailto", "sms", "geo"}):
+        fail("Invalid deepLinkScheme")
     java_options = {
         "OFFLINE_STORAGE": java_bool(cfg.get("offlineStorage", False)),
         "AUTO_UPDATE": java_bool(cfg.get("autoUpdate", False)),
@@ -591,6 +595,7 @@ def generate():
         "LOCAL_FILES": java_bool(local_files),
         "DEVICE_TRUST": java_bool(device_trust),
         "APP_LINKS": java_bool(cfg.get("appLinks", True)),
+        "DEEP_LINK_SCHEME": java_string(deep_link_scheme),
         "CONTACT_TYPE": java_string(contact["type"]),
         "CONTACT_VALUE": java_string(contact["value"]),
         "CONTACT_LABEL": java_string(contact["label"]),
@@ -638,6 +643,19 @@ def generate():
     if orientation not in {"unspecified", "portrait", "landscape", "sensor", "fullSensor", "fullUser"}:
         fail("Invalid orientation")
     manifest_text = re.sub(r'android:screenOrientation="[^"]*"', f'android:screenOrientation="{orientation}"', manifest_text, count=1)
+    if deep_link_scheme:
+        manifest_text = manifest_text.replace('android:windowSoftInputMode="adjustResize">', 'android:windowSoftInputMode="adjustResize" android:launchMode="singleTask">', 1)
+        manifest_text = manifest_text.replace(
+            '                <category android:name="android.intent.category.LAUNCHER" />\n            </intent-filter>',
+            '                <category android:name="android.intent.category.LAUNCHER" />\n            </intent-filter>\n'
+            '            <intent-filter>\n'
+            '                <action android:name="android.intent.action.VIEW" />\n'
+            '                <category android:name="android.intent.category.DEFAULT" />\n'
+            '                <category android:name="android.intent.category.BROWSABLE" />\n'
+            f'                <data android:scheme="{deep_link_scheme}" android:host="open" />\n'
+            '            </intent-filter>', 1)
+        if f'android:scheme="{deep_link_scheme}"' not in manifest_text:
+            fail("Could not add the deep link to the manifest")
     extra_permissions = []
     if cfg.get("allowCamera"):
         extra_permissions.append("android.permission.CAMERA")

@@ -405,3 +405,39 @@ def trust_case():
 
 trust_case()
 print("Device trust checks passed.")
+
+
+def deep_link_case():
+    """The instApped app's hand-off link (instapped://open?handoff=CODE) is added only when asked for."""
+    for scheme, expect in (("instapped", True), ("", False)):
+        with tempfile.TemporaryDirectory() as td:
+            tmp = Path(td)
+            output = tmp / "generated"
+            manifest = tmp / "manifest.json"
+            cfg = {"appName": "Hand-off", "packageName": "com.castel.handoff", "versionName": "1.0.0", "versionCode": 1,
+                   "sourceType": "HTTPS website", "sourceMode": "website", "sourceUrl": "https://example.com/"}
+            if scheme:
+                cfg["deepLinkScheme"] = scheme
+            manifest.write_text(json.dumps(cfg), encoding="utf-8")
+            env = os.environ.copy()
+            env.update(BUILD_MANIFEST=str(manifest), BUILD_OUTPUT=str(output), SOURCE_FILE="", ICON_FILE="", SPLASH_FILE="")
+            subprocess.run(["python3", str(GENERATOR)], cwd=ROOT, env=env, check=True)
+            xml = (output / "app" / "src" / "main" / "AndroidManifest.xml").read_text(encoding="utf-8")
+            main = next((output / "app" / "src").rglob("MainActivity.java")).read_text(encoding="utf-8")
+            assert ('android:scheme="instapped" android:host="open"' in xml) == expect
+            assert ('android:launchMode="singleTask"' in xml) == expect
+            assert ('DEEP_LINK_SCHEME = "instapped";' in main) == expect
+            assert expect or 'DEEP_LINK_SCHEME = "";' in main
+    # Schemes that would take over web links or other apps are refused.
+    with tempfile.TemporaryDirectory() as td:
+        tmp = Path(td)
+        manifest = tmp / "manifest.json"
+        manifest.write_text(json.dumps({"appName": "Bad", "packageName": "com.castel.bad", "versionName": "1.0.0", "versionCode": 1,
+            "sourceType": "HTTPS website", "sourceMode": "website", "sourceUrl": "https://example.com/", "deepLinkScheme": "https"}), encoding="utf-8")
+        env = os.environ.copy()
+        env.update(BUILD_MANIFEST=str(manifest), BUILD_OUTPUT=str(tmp / "g"), SOURCE_FILE="", ICON_FILE="", SPLASH_FILE="")
+        assert subprocess.run(["python3", str(GENERATOR)], cwd=ROOT, env=env).returncode != 0
+
+
+deep_link_case()
+print("Deep link checks passed.")

@@ -164,6 +164,9 @@ public class MainActivity extends ComponentActivity {
     private static final boolean LOCAL_FILES = false;
     private static final boolean DEVICE_TRUST = false;
     private static final boolean APP_LINKS = true;
+    // Optional: a link like <scheme>://open?handoff=CODE opens the app on its start page with that hand-off code
+    // (the instApped builder uses it to send an app to the instApped app for publishing). Empty turns it off.
+    private static final String DEEP_LINK_SCHEME = "";
     private static final String CONTACT_TYPE = "";
     private static final String CONTACT_VALUE = "";
     private static final String CONTACT_LABEL = "";
@@ -658,7 +661,30 @@ public class MainActivity extends ComponentActivity {
         Log.i(TAG, "WEBVIEW_READY:" + (restored ? "restored" : "fresh"));
         if (!restored) {
             // Android can recreate the screen before this runs (it then has no WebView): skip it there.
-            webView.post(() -> { if (webView != null) webView.loadUrl("__TARGET_URL__"); });
+            final String first = deepLinkTarget(getIntent());
+            webView.post(() -> { if (webView != null) webView.loadUrl(first != null ? first : "__TARGET_URL__"); });
+        }
+    }
+
+    /** The start page with a hand-off code, for a deep link like scheme://open?handoff=CODE; null for anything else. */
+    static String deepLinkTarget(Intent intent) {
+        if (DEEP_LINK_SCHEME.isEmpty() || intent == null || !Intent.ACTION_VIEW.equals(intent.getAction())) return null;
+        Uri data = intent.getData();
+        if (data == null || !DEEP_LINK_SCHEME.equalsIgnoreCase(data.getScheme()) || !"open".equalsIgnoreCase(data.getHost())) return null;
+        String code;
+        try { code = data.getQueryParameter("handoff"); } catch (Exception e) { return null; }
+        if (code == null || !code.matches("[A-Za-z0-9_-]{32}")) return null;
+        return START_URL + (START_URL.contains("?") ? "&" : "?") + "handoff=" + code;
+    }
+
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        setIntent(intent);
+        String target = deepLinkTarget(intent);
+        if (target != null && webView != null) {
+            Log.i(TAG, "DEEP_LINK_OPEN");
+            webView.loadUrl(target);
         }
     }
 

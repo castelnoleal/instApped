@@ -3,8 +3,8 @@
     "id": "pplaylite",
     "name": "instApped",
     "pkg": "com.instapped.app",
-    "vname": "1.0.0",
-    "vcode": 1,
+    "vname": "1.1.0",
+    "vcode": 2,
     "orient": "any",
     "back": true,
     "zoom": false,
@@ -34,7 +34,7 @@
     "feedh": "6",
     "pnotif": false,
     "gbill": false,
-    "whatsnew": "",
+    "whatsnew": "Create an app opens the instApped builder in your browser, and apps you publish from the builder come straight back here, ready to build.",
     "devName": "instApped",
     "devEmail": "",
     "devSite": "https://instapped.com",
@@ -57,6 +57,7 @@
     "splashW": 0,
     "splashH": 0,
     "trust": true,
-    "appLinks": true
+    "appLinks": true,
+    "deep": "instapped"
   }
 ]

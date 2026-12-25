@@ -33,6 +33,26 @@ sleep 2
 adb shell am start -n "$PKG/.MainActivity"
 wait_for 3-offline "Fresh every morning" || fail "the app did not open offline"
 echo "::notice title=Builder app::works offline"
+# Hand-off link: instapped://open?handoff=CODE opens the start page with the code, cold and while running.
+adb shell cmd connectivity airplane-mode disable || true
+CODE=AbCdEfGhIjKlMnOpQrStUvWxYz012345
+adb shell am force-stop "$PKG"; adb logcat -c
+adb shell am start -a android.intent.action.VIEW -d "instapped://open?handoff=$CODE" "$PKG"
+sleep 8
+adb logcat -d -s CastelAppFactory > "$OUT/deeplink-cold.txt" 2>/dev/null || true
+grep -F "handoff=$CODE" "$OUT/deeplink-cold.txt" >/dev/null || fail "the hand-off link did not open the start page with its code"
+echo "::notice title=Builder app::hand-off link opens the app (cold start)"
+adb logcat -c
+adb shell am start -a android.intent.action.VIEW -d "instapped://open?handoff=${CODE}x" "$PKG"
+sleep 3
+adb logcat -d -s CastelAppFactory > "$OUT/deeplink-bad.txt" 2>/dev/null || true
+grep -F "handoff=${CODE}x" "$OUT/deeplink-bad.txt" >/dev/null && fail "a malformed hand-off code was passed to the page"
+adb logcat -c
+adb shell am start -a android.intent.action.VIEW -d "instapped://open?handoff=ZZZZ${CODE:4}" "$PKG"
+sleep 5
+adb logcat -d -s CastelAppFactory > "$OUT/deeplink-warm.txt" 2>/dev/null || true
+grep -F "DEEP_LINK_OPEN" "$OUT/deeplink-warm.txt" >/dev/null || fail "the hand-off link did not reach the running app"
+echo "::notice title=Builder app::hand-off link reaches the running app"
 adb logcat -d -b crash > "$OUT/crash-buffer.txt" 2>/dev/null || true
 grep -A8 "Process: $PKG" "$OUT/crash-buffer.txt" > "$OUT/crashes.txt" || true
 if [ -s "$OUT/crashes.txt" ]; then while IFS= read -r l; do echo "::error title=App crash::$l"; done < "$OUT/crashes.txt"; fail "the app crashed"; fi

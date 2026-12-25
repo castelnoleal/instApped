@@ -36,7 +36,13 @@ body{font-size:15.5px;line-height:1.5}
 main.view{padding:28px 18px 80px;max-width:1120px;margin:0 auto}
 h1.ttl{font-size:clamp(30px,4.4vw,46px);line-height:1.05;letter-spacing:-.035em;margin:6px 0 10px}
 .sub{color:var(--muted);margin:0 0 22px;max-width:60ch}
-.start{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:8px 0 40px}
+.start{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:8px 0 40px}
+@media (max-width:1100px){.start{grid-template-columns:repeat(2,minmax(0,1fr))}}
+#importSite{background:linear-gradient(160deg,color-mix(in srgb,var(--gold) 16%,var(--surface)),var(--surface) 60%);border-color:color-mix(in srgb,var(--gold) 45%,var(--line))}
+.dropzone{position:fixed;inset:0;z-index:90;display:grid;place-items:center;background:rgba(10,14,26,.55);backdrop-filter:blur(3px);opacity:0;pointer-events:none;transition:opacity .15s}
+.dropzone.on{opacity:1}
+.dropzone>div{background:var(--surface);border:2px dashed var(--gold-deep);border-radius:22px;padding:40px 48px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:6px;transform:scale(.96);transition:transform .2s}
+.dropzone.on>div{transform:none}.dropzone svg{width:40px;height:40px;color:var(--gold-deep)}.dropzone b{font-size:19px}.dropzone small{color:var(--muted)}
 .start button{all:unset;cursor:pointer;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:20px;display:flex;flex-direction:column;gap:6px;box-shadow:var(--shadow);transition:transform .12s,border-color .12s}
 .start button:hover{transform:translateY(-2px);border-color:var(--gold-deep)}
 .start button:focus-visible{outline:2px solid var(--gold-deep);outline-offset:2px}
@@ -86,6 +92,75 @@ textarea.in-t{min-height:84px;resize:vertical}
 .tcard .sw i{width:40px;height:40px;border-radius:11px;background:rgba(255,255,255,.2);display:grid;place-items:center}
 .tcard .bd{padding:12px 14px 14px}.tcard b{font-size:16px}.tcard p{margin:4px 0 8px;color:var(--muted);font-size:14px}
 .tcard ul{margin:0;padding:0;list-style:none;display:flex;flex-wrap:wrap;gap:5px}.tcard li{font-size:12px;background:var(--surface-2);border-radius:999px;padding:2px 8px;color:var(--muted)}
+
+/* dashboard */
+.pstats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:0 0 14px}
+.pstat{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 14px;display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto;column-gap:10px;align-items:center}
+.pstat span{grid-row:1/3;width:36px;height:36px;border-radius:10px;display:grid;place-items:center;background:var(--surface-2);color:var(--accent)}
+.pstat b{font-size:22px;line-height:1.1}.pstat small{color:var(--muted);font-size:12.5px}
+.ptools{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:0 0 16px}.ptools #pq{max-width:280px}.ptools #psort{width:auto}.ptools .chips{margin:0}
+.chip .ct{display:inline-block;min-width:18px;padding:0 5px;border-radius:999px;background:var(--surface-2);color:var(--muted);font-size:12px;margin-left:2px}.chip.on .ct{background:rgba(255,255,255,.2);color:inherit}
+.chip{display:inline-flex;align-items:center;gap:6px;transition:background .15s,color .15s,transform .15s}.chip:hover{transform:translateY(-1px)}.chip svg{width:15px;height:15px}
+.plist{grid-template-columns:repeat(auto-fill,minmax(270px,1fr))}
+.pcard{padding:0;overflow:hidden;flex-direction:column;gap:0;transition:transform .15s,box-shadow .15s,border-color .15s;animation:rise .45s both;animation-delay:calc(var(--i,0)*45ms)}
+.pcard:hover{transform:translateY(-3px);box-shadow:0 14px 30px -18px rgba(0,0,0,.35);border-color:color-mix(in srgb,var(--gold) 50%,var(--line))}
+.pthumb{position:relative;display:grid;place-items:center;height:96px;width:100%;background:radial-gradient(circle at 80% 20%,color-mix(in srgb,var(--c) 55%,#fff) 0,transparent 55%),linear-gradient(135deg,var(--c),var(--c2));overflow:hidden}
+.pthumb::after{content:"";position:absolute;inset:auto -20% -60% auto;width:160px;height:160px;border-radius:50%;background:rgba(255,255,255,.12)}
+.pthumb .av{width:52px;height:52px;border-radius:15px;background:rgba(255,255,255,.18)!important;border:1px solid rgba(255,255,255,.35);font-size:22px;box-shadow:0 6px 18px rgba(0,0,0,.18);transition:transform .2s}
+.pcard:hover .pthumb .av{transform:scale(1.07) rotate(-3deg)}
+.pthumb .kind{position:absolute;top:8px;right:8px;width:26px;height:26px;border-radius:8px;display:grid;place-items:center;background:rgba(0,0,0,.25);color:#fff}
+.pcard .tx{padding:12px 14px 14px;width:100%;box-sizing:border-box}
+.pcard .pname{display:block;font-weight:700;font-size:16px;color:var(--text);text-decoration:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pcard .pname:hover{text-decoration:underline}
+.pcard .tags{min-height:4px;margin:2px 0 2px -6px}
+.tag.imp{background:color-mix(in srgb,var(--accent) 14%,transparent);color:var(--accent)}
+.pskel{background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden}.pskel span{display:block;height:96px;background:var(--surface-2)}.pskel div{padding:14px;display:flex;flex-direction:column;gap:8px}.pskel i{display:block;height:10px;border-radius:6px;background:var(--surface-2);animation:pulse 1.2s infinite alternate}.pskel i:nth-child(2){width:60%}.pskel i:nth-child(3){width:40%}
+@keyframes pulse{to{opacity:.45}}
+@keyframes rise{from{opacity:0;transform:translateY(12px)}}
+/* template gallery */
+.thero{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:18px;align-items:center;margin:4px 0 8px}
+.thero .tsearch input{max-width:420px}
+.thero-art{position:relative;height:230px}
+.thero-art .tmock{position:absolute;width:118px;height:220px;box-shadow:0 20px 40px -18px rgba(0,0,0,.45)}
+.thero-art .f0{left:6%;top:12px;transform:rotate(-8deg);animation:float 6s ease-in-out infinite}
+.thero-art .f1{left:36%;top:0;z-index:2;animation:float 6s ease-in-out -2s infinite}
+.thero-art .f2{left:66%;top:16px;transform:rotate(8deg);animation:float 6s ease-in-out -4s infinite}
+@keyframes float{0%,100%{translate:0 0}50%{translate:0 -10px}}
+.tcats{position:sticky;top:60px;z-index:5;background:color-mix(in srgb,var(--bg) 94%,transparent);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);padding:10px 0;margin:0 0 6px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin}
+.tcats .chip{flex:none}
+.tsec{margin:18px 0 26px}.tsec h2{display:flex;align-items:center;gap:10px;font-size:19px;margin:0 0 12px}.tsec h2 small{color:var(--muted);font-weight:500;font-size:13.5px}.tsec h2 .linkbtn{margin-left:auto;font-size:13.5px}
+.tsec .ci{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:color-mix(in srgb,var(--c) 14%,var(--surface));color:var(--c)}
+.tgrid{grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px}
+.tcard{transition:transform .2s,box-shadow .2s,border-color .2s;animation:rise .5s both;animation-delay:calc(var(--i,0)*35ms)}
+.tcard:hover,.tcard:focus-visible{transform:translateY(-4px);box-shadow:0 22px 40px -22px color-mix(in srgb,var(--p) 70%,#000);border-color:color-mix(in srgb,var(--p) 50%,var(--line))}
+.tstage{position:relative;height:178px;display:flex;align-items:flex-end;justify-content:center;overflow:hidden;background:radial-gradient(circle at 20% 15%,color-mix(in srgb,var(--a) 45%,transparent),transparent 55%),linear-gradient(150deg,var(--p),color-mix(in srgb,var(--p) 55%,#000))}
+.tstage::before{content:"";position:absolute;width:220px;height:220px;border-radius:50%;right:-70px;top:-90px;background:rgba(255,255,255,.1)}
+.tmock{position:relative;display:flex;flex-direction:column;width:124px;height:200px;border-radius:18px;border:5px solid #0d1220;overflow:hidden;background:#fff;margin-bottom:-38px;transform:translateY(0) rotate(-4deg);transition:transform .35s cubic-bezier(.2,.8,.2,1)}
+.tcard:hover .tmock,.tcard:focus-visible .tmock{transform:translateY(-14px) rotate(0)}
+.tm-bar{display:flex;align-items:center;gap:4px;padding:6px 7px;color:#fff;font:600 9px var(--font);white-space:nowrap;overflow:hidden}.tm-bar svg{width:11px;height:11px;flex:none}.tm-bar em{font-style:normal;overflow:hidden;text-overflow:ellipsis}
+.tm-img{width:100%;height:76px;object-fit:cover;display:block;transition:transform .5s}.tcard:hover .tm-img{transform:scale(1.08)}
+.tm-l{display:block;height:6px;margin:7px 8px 0;border-radius:4px;background:color-mix(in srgb,var(--p) 30%,#ddd)}.tm-l.s{width:55%}
+.tm-row{display:flex;gap:5px;margin:7px 8px 0}.tm-row i{flex:1;height:22px;border-radius:5px;background:color-mix(in srgb,var(--a) 30%,#eee)}
+.tm-tabs{margin-top:auto;display:flex;justify-content:space-around;padding:5px 0;border-top:1px solid rgba(0,0,0,.08);background:#fff}.tm-tabs i{width:10px;height:10px;border-radius:3px;background:color-mix(in srgb,var(--p) 40%,#ccc)}.tm-tabs i:first-child{background:var(--p)}
+.thero-art .tmock{--p:#3157D5;--a:#F2A93B;margin:0}
+.tcat{position:absolute;left:10px;top:10px;display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:999px;background:rgba(255,255,255,.2);color:#fff;font-size:12px;font-weight:600;backdrop-filter:blur(4px)}.tcat svg{width:13px;height:13px}
+.tcard .bd{position:relative;z-index:1;background:var(--surface)}
+.tgo{display:inline-flex;align-items:center;gap:4px;margin-top:10px;font-weight:600;font-size:14px;color:var(--p)}.tgo svg{width:14px;height:14px;transition:transform .2s}.tcard:hover .tgo svg{transform:translateX(3px)}
+/* Aster */
+.aster{position:relative;overflow:hidden;margin:40px 0 0;padding:28px;border-radius:24px;display:flex;gap:24px;align-items:flex-start;color:#eef0ff;background:linear-gradient(135deg,#1b2147,#2b2f7a 55%,#5367d9)}
+.aster-glow{position:absolute;inset:-40% -10% auto auto;width:420px;height:420px;border-radius:50%;background:radial-gradient(circle,rgba(167,139,250,.55),transparent 65%);animation:glow 7s ease-in-out infinite alternate;pointer-events:none}
+@keyframes glow{to{transform:translate(-60px,40px) scale(1.15)}}
+.aster-ic{width:88px;height:88px;border-radius:22px;flex:none;box-shadow:0 14px 34px rgba(0,0,0,.35);position:relative;animation:float 6s ease-in-out infinite}
+.aster-tx{position:relative;flex:1;min-width:0}
+.aster-k{display:inline-block;font-size:12.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#c7cdff}
+.aster h2{margin:4px 0 6px;font-size:clamp(22px,3vw,30px);line-height:1.15;color:#fff}
+.aster p{margin:0 0 14px;color:#d7dbff;max-width:60ch}
+.aster-f{list-style:none;margin:0 0 18px;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px}
+.aster-f li{display:flex;align-items:center;gap:8px;font-size:14px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);border-radius:12px;padding:8px 10px}
+.aster-f svg{width:17px;height:17px;flex:none;color:#c7cdff}
+.play-btn{display:inline-flex;align-items:center;gap:10px;background:#000;color:#fff;text-decoration:none;border-radius:12px;padding:8px 16px 8px 12px;border:1px solid rgba(255,255,255,.35);transition:transform .15s}.play-btn:hover{transform:translateY(-2px)}
+.play-btn svg{width:26px;height:26px}.play-btn span{display:flex;flex-direction:column;line-height:1.1;font-weight:600;font-size:17px}.play-btn small{font-size:10.5px;font-weight:500;letter-spacing:.04em;text-transform:uppercase}
+@media (max-width:760px){.thero{grid-template-columns:1fr}.thero-art{display:none}.pstats{grid-template-columns:repeat(2,minmax(0,1fr))}.aster{flex-direction:column;padding:22px}.ptools #pq{max-width:none;flex:1 1 100%}}
+@media (prefers-reduced-motion:reduce){.pcard,.tcard,.aster-ic,.aster-glow,.thero-art .tmock{animation:none!important}.tmock,.tm-img{transition:none}}
 /* dialog */
 dialog{border:0;border-radius:18px;padding:0;background:var(--surface);color:var(--text);box-shadow:0 30px 80px rgba(0,0,0,.35);max-width:min(960px,96vw);width:100%}
 dialog::backdrop{background:rgba(10,14,26,.55)}
@@ -160,6 +235,23 @@ dialog::backdrop{background:rgba(10,14,26,.55)}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);background:#101a2e;color:#fff;padding:11px 18px;border-radius:12px;font-size:14.5px;z-index:100;opacity:0;transition:.2s;pointer-events:none;max-width:90vw;box-shadow:0 10px 30px rgba(0,0,0,.3)}
 .toast.on{opacity:1;transform:translateX(-50%)}
 .mobtoggle{display:none}
+/* imported sites */
+.webwrap{width:100%;flex:1;min-height:420px;display:flex;justify-content:center}
+.webdev{width:100%;height:100%;min-height:420px;background:#fff;border-radius:10px;box-shadow:0 1px 0 var(--line),0 14px 40px -20px rgba(0,0,0,.35);overflow:hidden;transition:width .25s ease;max-width:100%}
+.webdev.framed{border:10px solid #0d1220;border-radius:30px}
+.webdev iframe{width:100%;height:100%;border:0;display:block;background:#fff}
+.ed.htmlmode .stage{padding-bottom:16px}.ed.htmlmode .stage .bar{max-width:none}
+.seg.sm{margin:0;padding:3px}.seg.sm button{flex:none;padding:6px 10px;font-size:13px;display:inline-flex;align-items:center;gap:5px}.seg.sm button svg{width:16px;height:16px}
+.pal button.drag{position:relative;touch-action:none;user-select:none;-webkit-user-select:none}.pal button.drag .grip{margin-left:auto;color:var(--muted);font-style:normal;letter-spacing:-2px;opacity:.6}
+.pal button.drag:active{cursor:grabbing}
+.iab-ghost{position:fixed;z-index:200;pointer-events:none;background:#101a2e;color:#fff;font:600 13px var(--font);padding:7px 12px;border-radius:10px;box-shadow:0 10px 24px rgba(0,0,0,.3)}
+textarea.in-t.code{font:12.5px/1.5 var(--mono);white-space:pre;tab-size:2;min-height:120px}
+#cdText{min-height:340px}
+details.adv{margin-top:14px;border-top:1px solid var(--line);padding-top:10px}details.adv summary{cursor:pointer;font-weight:600;font-size:14px}
+.crumbs{display:flex;flex-wrap:wrap;gap:4px;align-items:center}.crumbs .linkbtn{font-size:13px;text-decoration:none}
+#prevDlg.web .phone iframe{background:#fff}
+#prevDlg.web.wide{max-width:min(1180px,96vw)}#prevDlg.web.wide .phone{width:100%;aspect-ratio:auto;height:calc(100dvh - 260px);border-radius:14px;padding:0;background:transparent;box-shadow:0 0 0 1px var(--line)}#prevDlg.web.wide .phone iframe{border-radius:14px}
+@media (max-width:620px){.hide-s{display:none}}
 .kbd{font:12px var(--mono);background:var(--surface-2);border-radius:5px;padding:1px 5px}
 @media (max-width:980px){
   .ed{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;height:calc(100dvh - 58px)}
@@ -202,24 +294,53 @@ dialog::backdrop{background:rgba(10,14,26,.55)}
       <button type="button" data-start="templates"><span class="ic" data-ic="grid"></span><b>Start from a template</b><span>Ready-made apps for shops, events, classes, games and more. No AI needed.</span></button>
       <button type="button" data-start="blank"><span class="ic" data-ic="plus"></span><b>Start blank</b><span>One empty page. Add pages and blocks yourself.</span></button>
       <button type="button" data-start="ai"><span class="ic" data-ic="sparkle"></span><b>Describe it to AI</b><span>Say what the app should do, then refine it in a chat. Uses your own OpenAI or Anthropic key.</span></button>
+      <button type="button" data-start="import" id="importSite"><span class="ic" data-ic="upload"></span><b>Bring your own site</b><span>Upload an HTML file or a ZIP made anywhere. Edit it live: drag, move and add buttons, then make it an app.</span></button>
     </div>
-    <div class="sec-t"><h2>Your projects</h2><span class="sp"></span><button class="btn xs" type="button" id="importBtn">Import project</button></div>
+    <div class="dropzone" id="dropZone" aria-hidden="true"><div><span data-ic="upload"></span><b>Drop your HTML or ZIP to import it</b><small>Pages, styles, scripts and pictures come along.</small></div></div>
+    <div class="sec-t"><h2>Your projects</h2><span class="sp"></span><button class="btn xs" type="button" id="importBtn" title="Open an instApped project file, an HTML file or a ZIP">Import a file</button></div>
+    <div id="ptools" hidden>
+      <div class="pstats" id="pstats"></div>
+      <div class="ptools"><input class="in-t" id="pq" type="search" placeholder="Search your projects" aria-label="Search your projects"><div class="chips" id="pfilt" role="group" aria-label="Show"></div><select class="in-t" id="psort" aria-label="Sort"><option value="recent">Recently saved</option><option value="name">Name A to Z</option></select></div>
+    </div>
     <div id="cloudBox"></div>
     <div id="localWrap" hidden>
       <div class="sec-t" style="margin-top:26px"><h2>On this device</h2></div>
       <p class="note" style="margin-top:-6px">These drafts are only in this browser. Sign in to keep them in your instApped account.</p>
       <div class="plist" id="localList"></div>
     </div>
+    <section class="aster" id="aster" aria-labelledby="asterT">
+      <div class="aster-glow" aria-hidden="true"></div>
+      <img class="aster-ic" src="/assets/aster-icon.png" alt="" width="88" height="88">
+      <div class="aster-tx">
+        <span class="aster-k">From the maker of instApped</span>
+        <h2 id="asterT">Meet Aster, your AI that stays on your phone</h2>
+        <p>Chat with AI models that run right on your device: private, and working even with no internet.</p>
+        <ul class="aster-f">
+          <li><span data-ic="key"></span>Private: chats stay on your phone</li>
+          <li><span data-ic="globe"></span>Works offline once a model is downloaded</li>
+          <li><span data-ic="chat"></span>Your own assistants and chat history</li>
+          <li><span data-ic="music"></span>Talk to it and hear it reply</li>
+          <li><span data-ic="sparkle"></span>Pick models, or connect your own server</li>
+          <li><span data-ic="chart"></span>Uses your phone's speed boost, with a benchmark</li>
+        </ul>
+        <a class="play-btn" id="asterPlay" href="https://play.google.com/store/apps/details?id=com.castelnoleal.asterai" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#34A853" d="M3.6 2.2 13.4 12l-9.8 9.8c-.3-.2-.6-.6-.6-1.1V3.3c0-.5.2-.9.6-1.1z"/><path fill="#FBBC04" d="m16.7 15.3-3.3-3.3 3.3-3.3 3.8 2.2c1 .6 1 1.6 0 2.2z"/><path fill="#EA4335" d="M16.7 15.3 13.4 12l-9.8 9.8c.4.3 1 .3 1.6 0z"/><path fill="#4285F4" d="M16.7 8.7 5.2 2.2c-.6-.3-1.2-.3-1.6 0L13.4 12z"/></svg><span><small>Get it on</small>Google Play</span></a>
+      </div>
+    </section>
   </main>
 
   <!-- Templates -->
   <main class="view" id="v-templates" hidden>
     <button class="btn ghost sm" type="button" data-go="#/">← Back</button>
-    <h1 class="ttl" style="font-size:34px">Choose a template</h1>
-    <p class="sub">Every template has pages, navigation, colours and sample content you can change. They all work without AI and without internet in the finished app.</p>
-    <div class="tsearch"><input class="in-t" id="tq" type="search" placeholder="Search templates, like menu, quiz or booking" style="max-width:380px" aria-label="Search templates"></div>
-    <div class="chips" id="tcats" role="group" aria-label="Categories"></div>
-    <div class="tgrid" id="tgrid"></div>
+    <div class="thero">
+      <div class="thero-tx">
+        <h1 class="ttl" style="font-size:clamp(30px,4vw,42px)">Choose a template</h1>
+        <p class="sub">Every template has pages, navigation, colours and sample pictures you can replace with your own. They all work without AI and without internet in the finished app.</p>
+        <div class="tsearch"><input class="in-t" id="tq" type="search" placeholder="Search templates, like menu, quiz or wedding" aria-label="Search templates"><span class="note" id="tcount" aria-live="polite"></span></div>
+      </div>
+      <div class="thero-art" id="theroArt" aria-hidden="true"></div>
+    </div>
+    <div class="chips tcats" id="tcats" role="group" aria-label="Categories"></div>
+    <div id="tgrid"></div>
   </main>
 
   <!-- AI start -->
@@ -248,8 +369,10 @@ dialog::backdrop{background:rgba(10,14,26,.55)}
       <section class="panel" id="panel" aria-live="polite"></section>
       <section class="stage" id="stage">
         <div class="bar"><label class="lbl" for="pageSel">Page</label><select class="in-t" id="pageSel" style="width:auto;max-width:220px"></select><button class="btn xs" type="button" id="stagePreview">Try it</button></div>
+        <div class="bar hbar" hidden><div class="seg sm" role="group" aria-label="Screen size"><button type="button" data-dev="phone" title="Phone"><span data-ic="device"></span><span class="hide-s">Phone</span></button><button type="button" data-dev="tablet" title="Tablet"><span data-ic="tablet"></span><span class="hide-s">Tablet</span></button><button type="button" data-dev="desktop" title="Computer"><span data-ic="desktop"></span><span class="hide-s">Computer</span></button></div><div class="seg sm" role="group" aria-label="How dragging moves things"><button type="button" data-mode="flow" class="on" aria-pressed="true" title="Drag between other parts">In order</button><button type="button" data-mode="free" aria-pressed="false" title="Drag anything to any spot">Free move</button></div></div>
         <div class="ro" id="stageNote">Tap a block on the phone to edit it. This is the editing view: links and buttons don't act here. Use Preview to try the app.</div>
-        <div class="phone"><iframe id="canvas" title="App editing canvas" sandbox="allow-scripts"></iframe></div>
+        <div class="phone" id="phoneWrap"><iframe id="canvas" title="App editing canvas" sandbox="allow-scripts"></iframe></div>
+        <div class="webwrap" id="webWrap" hidden><div class="webdev framed" id="webDev"><iframe id="hcanvas" title="Page editing canvas" sandbox="allow-same-origin"></iframe></div></div>
       </section>
     </div>
   </section>
@@ -290,12 +413,17 @@ dialog::backdrop{background:rgba(10,14,26,.55)}
   <div class="dlg-f" id="askFoot"></div>
 </dialog>
 
-<input type="file" id="importFile" accept=".json,application/json" hidden>
+<input type="file" id="importFile" accept=".json,application/json,.zip,application/zip,.html,.htm,text/html" hidden>
+<input type="file" id="siteFile" accept=".zip,application/zip,application/x-zip-compressed,.html,.htm,text/html" hidden>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="/builder/runtime.js?v=20261225b"></script>
-<script src="/builder/templates.js?v=20261225b"></script>
-<script src="/builder/core.js?v=20261225b"></script>
-<script src="/builder/app.js?v=20261225b"></script>
+<script src="/builder/runtime.js?v=20261226a"></script>
+<script src="/builder/samples.js?v=20261226a"></script>
+<script src="/builder/templates.js?v=20261226a"></script>
+<script src="/builder/core.js?v=20261226a"></script>
+<script src="/builder/zip.js?v=20261226a"></script>
+<script src="/builder/htmlproj.js?v=20261226a"></script>
+<script src="/builder/html-editor.js?v=20261226a"></script>
+<script src="/builder/app.js?v=20261226a"></script>
 </body>
 </html>

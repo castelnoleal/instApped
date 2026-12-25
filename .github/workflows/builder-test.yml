@@ -9,6 +9,9 @@ on:
       - 'tests/site-guide.mjs'
       - 'tests/builder-*.mjs'
       - 'tests/factory-builder-link.mjs'
+      - 'tests/factory-handoff.mjs'
+      - 'presets/**'
+      - 'android-template/**'
       - 'tests/worker.test.mjs'
       - 'scripts/builder-sample.mjs'
       - 'scripts/ci/builder-emulator.sh'
@@ -24,6 +27,9 @@ on:
       - 'tests/site-guide.mjs'
       - 'tests/builder-*.mjs'
       - 'tests/factory-builder-link.mjs'
+      - 'tests/factory-handoff.mjs'
+      - 'presets/**'
+      - 'android-template/**'
       - 'scripts/builder-sample.mjs'
       - 'scripts/ci/builder-emulator.sh'
       - 'factory/index.html'
@@ -82,8 +88,22 @@ jobs:
         env:
           COMMUNITY_WORKER: ${{ github.workspace }}/community/worker/src/index.js
         run: node tests/builder-auth.mjs
+      - name: Bring your own site - import, live editing, export and build (browser)
+        env:
+          COMMUNITY_WORKER: ${{ github.workspace }}/community/worker/src/index.js
+          SHOTS_DIR: import-shots
+        run: node tests/builder-import.mjs
+      - name: Keep the import screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: import-shots
+          path: import-shots/
+          if-no-files-found: ignore
       - name: Factory links to the builder and keeps its HTML and website paths
         run: node tests/factory-builder-link.mjs
+      - name: Factory opens apps sent from the builder (hand-off)
+        run: node tests/factory-handoff.mjs
       - name: Factory smoke test (HTML upload path)
         run: node tests/factory-smoke.mjs
 
@@ -116,7 +136,10 @@ jobs:
         with:
           gradle-version: '9.3.1'
       - name: Make a builder app the way the builder compiles it
-        run: node scripts/builder-sample.mjs builder-test cafe
+        run: |
+          node scripts/builder-sample.mjs builder-test cafe
+          # Also check the instApped app's hand-off link (instapped://open?handoff=CODE) on this app.
+          python3 -c "import json;p='builder-test/manifest.json';d=json.load(open(p));d['deepLinkScheme']='instapped';json.dump(d,open(p,'w'))"
       - name: Generate the Android project (same generator as the build service)
         env:
           BUILD_MANIFEST: builder-test/manifest.json

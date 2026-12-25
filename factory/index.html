@@ -1014,6 +1014,35 @@ $$("nav button").forEach(b=>b.onclick=()=>view(b.dataset.view));
 const BUILDER_URL="https://instapped.com/builder/";
 function openBuilder(e){if(e)e.preventDefault();try{if(window.CastelApp&&typeof window.CastelApp.openExternal==="function"){window.CastelApp.openExternal(BUILDER_URL);return}}catch{}location.href=BUILDER_URL}
 $("#navBuilder").onclick=openBuilder;$("#builderLink").onclick=openBuilder;
+// Publishing from the builder: it sends people here with ?handoff=CODE (in the instApped app through
+// instapped://open?handoff=CODE). The code opens the app the builder made, ready to build. It lapses after 30 minutes.
+const HANDOFF_API="https://instapped.com/community/api/builder/handoff/",HANDOFF_CODE=new URLSearchParams(location.search).get("handoff");
+async function takeHandoff(){
+  const code=HANDOFF_CODE;
+  if(!code)return;
+  try{if(/[?&]handoff=/.test(location.search))history.replaceState(history.state,"",location.pathname+location.hash)}catch{}
+  if(!/^[A-Za-z0-9_-]{32}$/.test(code))return toast("That link from the builder isn't valid.");
+  toast("Opening your app from the builder…");
+  try{
+    const r=await fetch(HANDOFF_API+code,{cache:"no-store"});const j=await r.json().catch(()=>({}));
+    if(!r.ok)throw new Error((j.error&&j.error.message)||"The link from the builder didn't open.");
+    const a=j.app||{};
+    S=blank();lastPlanPkg=S.pkg;srcFile=null;A=emptyA();pvKey="";try{resetBuildUI()}catch{}
+    S.name=String(a.name||"My app").slice(0,30);
+    if(a.packageName){S.pkg=a.packageName;pkgTouched=true}else{S.pkg=suggestPkg(S.name);pkgTouched=false}
+    if(/^\d+(\.\d+){0,2}$/.test(a.versionName||""))S.vname=a.versionName;
+    if(Number(a.versionCode)>0)S.vcode=Math.floor(Number(a.versionCode));
+    if(/^data:image\/(png|jpeg|webp);base64,/.test(a.icon||"")){S.icon=a.icon;S.iconFileName="app-icon.png";S.iconSize=512;S.iconSquare=true}
+    let f;
+    if(j.zip){const bin=atob(j.zip),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);f=new File([u],(S.name.replace(/[^\w-]+/g,"-")||"site")+".zip",{type:"application/zip"})}
+    else f=new File([j.html||""],(S.name.replace(/[^\w-]+/g,"-")||"app")+".html",{type:"text/html"});
+    S.stype="file";persist();view("create");
+    await takeFile(f);
+    try{applyPlanUI()}catch{}
+    bind();runCheck();
+    toast("Your app from the builder is here. Check it, then build.");
+  }catch(e){toast(e.message||"The link from the builder didn't open.")}
+}
 function go(n){
   step=Math.max(0,Math.min(STEPS.length-1,n));
   $$(".step").forEach(e=>e.classList.toggle("on",+e.dataset.s===step));
@@ -1451,7 +1480,7 @@ $("#buildBtn").onclick=async()=>{
       themeColor:HEX.test(S.theme)?S.theme:"#080B14",splashBackground:HEX.test(S.sbg)?S.sbg:"#080B14",
       splashMode:S.splash==="art"&&S.splashName?"art":"icon",splashFit:S.sfit==="contain"?"contain":"cover",splashMinMs:Number(S.smin)||0,
       splashFileName:"",splashBase64:"",
-      pullToRefresh:Boolean(S.ptr),keepAwake:Boolean(S.awake),allowCamera:Boolean(S.cam),allowMicrophone:Boolean(S.mic),allowLocation:Boolean(S.loc),...(S.music?{mediaPlayer:true}:{}),allowCleartext:Boolean(S.http),updateAlerts:Boolean(S.upd),playUpdates:S.playupd!==false,updateFeedUrl:S.upd?String(S.feed||"").trim():"",updateCheckHours:Number(S.feedh)||12,pageNotifications:Boolean(S.pnotif),playBilling:Boolean(S.gbill),appLinks:S.appLinks!==false,localDomain:S.stype==="file"?String(S.ldomain||"").trim():"",contactButton:S.ctype&&String(S.cval||"").trim()?{type:S.ctype,value:String(S.cval).trim(),label:String(S.clabel||"").trim()}:null,ratePrompt:Boolean(S.rate),...(S.trust===true?{deviceTrust:true}:{}),
+      pullToRefresh:Boolean(S.ptr),keepAwake:Boolean(S.awake),allowCamera:Boolean(S.cam),allowMicrophone:Boolean(S.mic),allowLocation:Boolean(S.loc),...(S.music?{mediaPlayer:true}:{}),allowCleartext:Boolean(S.http),updateAlerts:Boolean(S.upd),playUpdates:S.playupd!==false,updateFeedUrl:S.upd?String(S.feed||"").trim():"",updateCheckHours:Number(S.feedh)||12,pageNotifications:Boolean(S.pnotif),playBilling:Boolean(S.gbill),appLinks:S.appLinks!==false,localDomain:S.stype==="file"?String(S.ldomain||"").trim():"",contactButton:S.ctype&&String(S.cval||"").trim()?{type:S.ctype,value:String(S.cval).trim(),label:String(S.clabel||"").trim()}:null,ratePrompt:Boolean(S.rate),...(S.trust===true?{deviceTrust:true}:{}),...(S.deep==="instapped"?{deepLinkScheme:"instapped"}:{}),
       internalHosts:String(S.hosts||"").split(",").map(h=>h.trim().replace(/^https?:\/\//i,"").split("/")[0].toLowerCase()).filter(h=>/^(?=.{1,253}$)([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/.test(h)),
       userAgentSuffix:String(S.ua||"").trim()
     };
@@ -3069,6 +3098,7 @@ addEventListener("online",()=>scheduleCheck());
   navStart();
   if(wantOwner)view("owner");
   if(wantPlans)view("plans");
+  takeHandoff();
 })();
 addEventListener("hashchange",()=>{
   if(location.hash==="#plans"){if(navReady)history.replaceState({ia:1,v:curView,s:step,o:""},"",navUrl());view("plans")}
