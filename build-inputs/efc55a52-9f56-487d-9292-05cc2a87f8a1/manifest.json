@@ -1,0 +1,16 @@
+{
+  "buildId": "efc55a52-9f56-487d-9292-05cc2a87f8a1",
+  "appName": "Flutter Test",
+  "packageName": "com.castel.fluttertest",
+  "versionName": "1.2.3",
+  "versionCode": 5,
+  "sourceMode": "native",
+  "nativeFramework": "flutter",
+  "sourceType": "App project (flutter)",
+  "sourceFileName": "FlutterSample.zip",
+  "signing": false,
+  "testBuild": false,
+  "sourceChunkCount": 1,
+  "iconChunkCount": 1,
+  "previousBuildId": ""
+}
