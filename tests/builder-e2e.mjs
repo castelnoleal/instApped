@@ -162,6 +162,7 @@ try {
   await page.click("#bGo");
   await page.waitForSelector("text=Test APK ready", { timeout: 30000 });
   assert(buildPosts[1].versionCode === 2 && buildPosts[1].previousBuildId === BUILD_ID, "rebuilding sends the next version and replaces the previous build");
+  await page.click("#buildDlg [data-close]");
 
   /* ---------- versions: restore ---------- */
   await page.click("[data-tab=versions]");

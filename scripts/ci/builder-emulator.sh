@@ -33,6 +33,7 @@ sleep 2
 adb shell am start -n "$PKG/.MainActivity"
 wait_for 3-offline "Fresh every morning" || fail "the app did not open offline"
 echo "::notice title=Builder app::works offline"
-adb logcat -d | grep -E "FATAL EXCEPTION|Process: $PKG" | grep -v uiautomator | head -n 20 > "$OUT/crashes.txt" || true
-[ -s "$OUT/crashes.txt" ] && fail "the app logged a crash"
+adb logcat -d -b crash > "$OUT/crash-buffer.txt" 2>/dev/null || true
+grep -A8 "Process: $PKG" "$OUT/crash-buffer.txt" > "$OUT/crashes.txt" || true
+if [ -s "$OUT/crashes.txt" ]; then while IFS= read -r l; do echo "::error title=App crash::$l"; done < "$OUT/crashes.txt"; fail "the app crashed"; fi
 echo "Builder app acceptance passed."
