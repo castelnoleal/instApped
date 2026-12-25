@@ -154,7 +154,7 @@ try {
   await page.waitForFunction(() => !document.querySelector("#hcanvas").getAttribute("data-scale"));
   await page.waitForTimeout(400);
   const pb = await page.frameLocator("#hcanvas").locator("#p").boundingBox();
-  await page.mouse.click(pb.x + pb.width - 6, pb.y + pb.height / 2);
+  await page.mouse.click(pb.x + 5, pb.y + pb.height / 2); // the picked heading's toolbar sits right-aligned below it
   await page.waitForFunction(() => { const m = document.querySelector("#cpBody .cv-sel"); return m && /<p id="p">/.test(m.textContent); });
   await typeCode(page, "<title>Mine</title>", "<title>Mine 2</title>");
   await page.waitForFunction(() => document.querySelector("#cpStatus").textContent === "Updated", null, { timeout: 8000 });
