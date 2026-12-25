@@ -1284,6 +1284,7 @@
     var hit = null; Object.keys(st.ranges).forEach(function (id) { var r = st.ranges[id]; if (pos >= r[0] && pos <= r[1]) hit = id; });
     if (hit && hit !== S.sel) { S.sel = hit; CV.lastSel = S.page + "|" + hit; st.range = st.ranges[hit]; CV.ed.setRange(st.range, false); renderCanvas(); if (S.tab === "edit") renderPanel(); }
   }
+  window.__iabCode = function () { return { on: CV.on, typing: CV.typing, focused: CV.ed && CV.ed.focused(), sel: HE && HE.sel && HE.sel.outerHTML.slice(0, 60), last: CV.lastSel && CV.lastSel.outerHTML ? CV.lastSel.outerHTML.slice(0, 60) : String(CV.lastSel), range: CV.st && CV.st.range, tab: S.tab }; };
   $("#codeBtn").onclick = function () { setCodeView(!CV.on); };
   $("#cpClose").onclick = function () { setCodeView(false); };
 

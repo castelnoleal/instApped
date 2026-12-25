@@ -150,6 +150,8 @@ try {
   await page.frameLocator("#hcanvas").locator("text=Hello live").waitFor();
   assert(true, "the page changes right away");
   await page.frameLocator("#hcanvas").locator("#p").click();
+  await page.waitForTimeout(600);
+  console.log("code state", JSON.stringify(await page.evaluate(() => window.__iabCode && window.__iabCode())), JSON.stringify(await page.evaluate(() => (document.querySelector("#cpBody .cv-sel") || {}).textContent)));
   await page.waitForFunction(() => { const m = document.querySelector("#cpBody .cv-sel"); return m && /<p id="p">/.test(m.textContent); });
   await typeCode(page, "<title>Mine</title>", "<title>Mine 2</title>");
   await page.waitForFunction(() => document.querySelector("#cpStatus").textContent === "Updated", null, { timeout: 8000 });
