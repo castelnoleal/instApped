@@ -1,9 +1,8 @@
 {
   "buildId": "a88e9471-3c59-47d8-be2c-d424298b0934",
-  "status": "running",
-  "message": "Installing packages and compiling your app project (this can take 10–25 minutes)",
-  "progress": 20,
+  "status": "failed",
   "runId": 51863034503,
   "runUrl": "https://github.com/castelnoleal/instApped/actions/runs/51863034503",
-  "updatedAt": "2026-12-25T23:17:24Z"
+  "updatedAt": "2026-12-25T23:17:57Z",
+  "error": "Building failed. FileNotFoundError: [Errno 2] No such file or directory: 'convert'"
 }
