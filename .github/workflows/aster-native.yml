@@ -27,6 +27,6 @@ jobs:
         run: echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
   android:
     needs: resolve
-    uses: castelnoleal/Aster/.github/workflows/aster-android-preview.yml@05f79c9dc465de1c2856bf02e90ca786aad75f62
+    uses: castelnoleal/Aster/.github/workflows/aster-android-preview.yml@a49587ae371fd694b60d05de07d76cb3e0bf5fb5
     with:
       source_revision: ${{ needs.resolve.outputs.sha }}
