@@ -174,11 +174,13 @@ try {
   await ed(page).locator("#p2").click();
   const p2 = await frameBox(page, "#p2"), h1 = await frameBox(page, "#hello");
   lastStep = "reorder drag starting"; console.log("reorder from", JSON.stringify(p2), "to", JSON.stringify(h1));
+  await page.locator("#hcanvas").evaluate((f) => { const c = window.__ev = {}; ["pointerdown", "pointermove", "pointerup", "mousemove", "mouseup"].forEach((t) => f.contentDocument.addEventListener(t, () => { c[t] = (c[t] || 0) + 1; }, true)); });
   await page.mouse.move(p2.x + 30, p2.y + p2.h / 2); await page.mouse.down();
   await page.mouse.move(p2.x + 40, p2.y - 20, { steps: 4 });
   await page.mouse.move(h1.x + 40, h1.y + 4, { steps: 10 });
   await page.mouse.up();
   const order = await page.locator("#hcanvas").evaluate((f) => Array.from(f.contentDocument.getElementById("main").children).map((c) => c.id || c.tagName).slice(0, 3).join(","));
+  console.log("events in the page while dragging:", JSON.stringify(await page.evaluate(() => window.__ev)), "editor dragging:", await page.evaluate(() => IABuilderHtmlEditor.current.dragging), "selected:", await page.evaluate(() => IABuilderHtmlEditor.current.sel && IABuilderHtmlEditor.current.sel.id));
   assert(order.startsWith("p2,hello"), "dragging a part moves it above the heading (" + order + ")");
 
   /* ---------- free move ---------- */

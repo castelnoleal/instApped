@@ -212,7 +212,7 @@
       if (self.editing && self.editing.contains(e.target)) return;
       var t = e.target;
       // With a finger, dragging the page scrolls it; parts move with the toolbar's move handle instead.
-      if (e.pointerType === "mouse" && self.sel && (t === self.sel || self.sel.contains(t)) && self.sel !== doc.body) { e.preventDefault(); self.armDrag(e); }
+      if (e.pointerType === "mouse" && self.sel && (t === self.sel || self.sel.contains(t)) && self.sel !== doc.body) self.armDrag(e);
     }, true);
     doc.addEventListener("keydown", function (e) { self.key(e); }, true);
     win.addEventListener("scroll", function () { self.paint(); }, true);
@@ -434,9 +434,16 @@
     var self = this, sx = e.clientX, sy = e.clientY, el = this.sel;
     function mv(ev) { if (Math.abs(ev.clientX - sx) + Math.abs(ev.clientY - sy) > 6) { cleanup(); self.startDrag(ev, el, false, { x: sx, y: sy }); } }
     function up() { cleanup(); }
-    function cleanup() { self.doc.removeEventListener("pointermove", mv, true); self.doc.removeEventListener("pointerup", up, true); }
-    this.doc.addEventListener("pointermove", mv, true); this.doc.addEventListener("pointerup", up, true);
+    function noSel(ev) { ev.preventDefault(); }
+    function cleanup() { listen(self.doc, false, mv, up); self.doc.removeEventListener("selectstart", noSel, true); }
+    listen(this.doc, true, mv, up); this.doc.addEventListener("selectstart", noSel, true);
   };
+  // Pointer events, with mouse events too: some browsers send only one kind to a frame without scripts of its own.
+  function listen(doc, on, mv, up) {
+    var f = on ? "addEventListener" : "removeEventListener";
+    doc[f]("pointermove", mv, true); doc[f]("mousemove", mv, true);
+    doc[f]("pointerup", up, true); doc[f]("mouseup", up, true); doc[f]("pointercancel", up, true);
+  }
   /** Finds where a dragged element would land at a point in the page. */
   E.dropAt = function (x, y, dragged) {
     var doc = this.doc, layer = this.layer;
@@ -490,7 +497,8 @@
       self.autoScroll(ev.clientY);
     }
     function up() {
-      doc.removeEventListener("pointermove", mv, true); doc.removeEventListener("pointerup", up, true);
+      if (done) return; done = true;
+      listen(doc, false, mv, up);
       doc.documentElement.classList.remove("iab-dragging");
       el.style.opacity = ""; if (!el.getAttribute("style")) el.removeAttribute("style");
       self.dragging = false; self.showLine(null); self.suppressClick = true;
@@ -499,7 +507,8 @@
       self.select(el);
       self.commit("Move");
     }
-    doc.addEventListener("pointermove", mv, true); doc.addEventListener("pointerup", up, true);
+    var done = false;
+    listen(doc, true, mv, up);
   };
   E.autoScroll = function (y) {
     var h = this.win.innerHeight;

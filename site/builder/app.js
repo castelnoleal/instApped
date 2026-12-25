@@ -1132,6 +1132,7 @@
       onHistory: function () { paintUndo(); if (S.tab === "edit" || S.tab === "code") renderPanel(); },
       onInsert: function () { if (canEdit()) setTab("edit"); }
     });
+    IABuilderHtmlEditor.current = HE;
     HE.setMode($$("[data-mode].on")[0] ? $$("[data-mode].on")[0].getAttribute("data-mode") : "flow");
     paintDevice();
     return loadHtmlPage(S.page);
