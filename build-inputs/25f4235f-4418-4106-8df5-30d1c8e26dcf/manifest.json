@@ -1,0 +1,16 @@
+{
+  "buildId": "25f4235f-4418-4106-8df5-30d1c8e26dcf",
+  "appName": "Cap Test",
+  "packageName": "com.castel.captest",
+  "versionName": "1.2.3",
+  "versionCode": 5,
+  "sourceMode": "native",
+  "nativeFramework": "capacitor",
+  "sourceType": "App project (capacitor)",
+  "sourceFileName": "CapSample.zip",
+  "signing": false,
+  "testBuild": false,
+  "sourceChunkCount": 1,
+  "iconChunkCount": 1,
+  "previousBuildId": ""
+}
