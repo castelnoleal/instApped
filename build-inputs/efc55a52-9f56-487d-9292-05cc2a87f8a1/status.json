@@ -1,9 +1,8 @@
 {
   "buildId": "efc55a52-9f56-487d-9292-05cc2a87f8a1",
-  "status": "running",
-  "message": "Installing packages and compiling your app project (this can take 10–25 minutes)",
-  "progress": 20,
+  "status": "failed",
   "runId": 51863025379,
   "runUrl": "https://github.com/castelnoleal/instApped/actions/runs/51863025379",
-  "updatedAt": "2026-12-25T23:17:18Z"
+  "updatedAt": "2026-12-25T23:19:06Z",
+  "error": "Installing Flutter packages failed. FileNotFoundError: [Errno 2] No such file or directory: 'convert'"
 }
