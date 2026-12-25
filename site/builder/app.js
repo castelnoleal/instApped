@@ -1217,9 +1217,13 @@
     codeStatus("");
   }
   function syncCode() {
-    if (!CV.on || CV.typing || !CV.ed || CV.ed.focused()) return;
+    if (!CV.on || CV.typing || !CV.ed) return;
     var key = isHtml() ? (HE && HE.sel) : S.page + "|" + S.sel;
-    var moved = key !== CV.lastSel; CV.lastSel = key;
+    var moved = key !== CV.lastSel;
+    // A new pick on the canvas always shows its code; other changes wait while someone types in the code.
+    if (CV.ed.focused() && !moved) return;
+    if (moved) { clearTimeout(CV.timer); if (CV.ed.focused()) CV.ed.ta.blur(); }
+    CV.lastSel = key;
     refreshCode(moved);
   }
   function codeInput(text) {
