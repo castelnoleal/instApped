@@ -172,7 +172,8 @@ try {
 
   /* ---------- reorder by dragging a selected part ---------- */
   await page.click("[data-dev=desktop]");
-  assert(await page.locator("#webDev").evaluate((e) => e.getBoundingClientRect().width > 700), "the computer size shows the page wider");
+  await page.waitForFunction(() => document.getElementById("webDev").getBoundingClientRect().width > 700, null, { timeout: 5000 }).catch(() => {});
+  assert(await page.locator("#webDev").evaluate((e) => e.getBoundingClientRect().width > 700), "the computer size shows the page wider (" + await page.locator("#webDev").evaluate((e) => Math.round(e.getBoundingClientRect().width)) + "px)");
   await page.locator("#hcanvas").evaluate((f) => f.contentWindow.scrollTo(0, 0));
   await page.waitForTimeout(400);
   await ed(page).locator("#p2").click();
