@@ -74,6 +74,7 @@ try {
   await page.click("#hClose");
   /* ---------- the guide for connecting Claude or ChatGPT ---------- */
   await page.click("#helpFab");
+  if (await page.locator("#hBack").count()) await page.click("#hBack");
   await page.locator("#helpSheet .hcard", { hasText: "Connect Claude or ChatGPT" }).click();
   await page.locator("#helpSheet .hfr.on").waitFor();
   assert(await page.locator("#helpSheet .hbeats li").count() === 3, "the connector guide gives numbered instructions");
