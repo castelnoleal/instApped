@@ -83,6 +83,18 @@
         ta.dispatchEvent(new Event("input"));
       }
     });
+    // Copy and cut can add to what goes on the clipboard (the "made with instApped" mark on free plans).
+    function clip(e) {
+      if (!opts.onCopy || !e.clipboardData) return;
+      var s = ta.selectionStart, en = ta.selectionEnd; if (en <= s) return;
+      var t = ta.value.slice(s, en), out = opts.onCopy(t);
+      if (out == null || out === t) return;
+      e.preventDefault();
+      e.clipboardData.setData("text/plain", out);
+      if (e.type === "cut" && !ta.readOnly) { ta.setRangeText("", s, en, "start"); ta.dispatchEvent(new Event("input")); }
+    }
+    ta.addEventListener("copy", clip);
+    ta.addEventListener("cut", clip);
     ["click", "keyup"].forEach(function (ev) { ta.addEventListener(ev, function () { if (opts.onCaret) opts.onCaret(ta.selectionStart); }); });
     api.setText = function (t, keepScroll) { var st = ta.scrollTop; if (ta.value !== t) ta.value = t; if (keepScroll) ta.scrollTop = st; paint(); };
     api.getText = function () { return ta.value; };

@@ -177,7 +177,9 @@ try {
   const exported = JSON.parse(await (await import("node:fs/promises")).readFile(await dl.path(), "utf8"));
   assert(exported.format === "instapped-builder-project" && exported.project.pages.length >= 5, "the project exports as a file");
   const [dl2] = await Promise.all([page.waitForEvent("download"), page.click("#exHtml")]);
-  assert(/IABuilderRuntime/.test(await (await import("node:fs/promises")).readFile(await dl2.path(), "utf8")), "the app exports as one HTML file");
+  const appHtml = await (await import("node:fs/promises")).readFile(await dl2.path(), "utf8");
+  assert(/IABuilderRuntime/.test(appHtml), "the app exports as one HTML file");
+  assert(/<script data-instapped-mark>/.test(appHtml) && /made with instApped/.test(appHtml) && appHtml.indexOf("data-instapped-mark") < appHtml.lastIndexOf("</body>"), "on the free plan the exported app carries the made with instApped mark");
 
   /* ---------- sharing and Community ---------- */
   await page.click("[data-tab=share]");

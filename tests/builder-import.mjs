@@ -239,12 +239,20 @@ try {
 
   /* ---------- code ---------- */
   await page.click("[data-tab=code]");
-  await page.selectOption("#cdFile", "css/site.css");
-  const css = await page.inputValue("#cdText");
-  await page.fill("#cdText", css + "h1{color:rgb(200, 30, 30)}\n");
-  await page.click("#cdApply");
+  await page.locator("#codePane:not([hidden]) textarea").waitFor();
+  const cpBox = await page.locator("#codePane").boundingBox(), stBox = await page.locator("#stage").boundingBox();
+  assert(cpBox.x < stBox.x && await page.locator("#panel").isHidden(), "the code takes the left side and the page stays on the right");
+  await page.selectOption("#cpFileSel", "css/site.css");
+  await page.waitForFunction(() => /font-family/.test(document.querySelector("#cpBody textarea").value));
+  const css = await page.inputValue("#cpBody textarea");
+  await page.fill("#cpBody textarea", css + "h1{color:rgb(200, 30, 30)}\n");
   await page.waitForFunction(() => { const d = document.querySelector("#hcanvas").contentDocument; const h = d && d.querySelector("h1"); return h && getComputedStyle(h).color === "rgb(200, 30, 30)"; });
-  assert(true, "editing the stylesheet in Code updates the page");
+  assert(true, "editing the stylesheet in the code updates the page");
+  await ed(page).locator("h1").click();
+  await page.waitForFunction(() => { const m = document.querySelector("#cpBody .cv-sel"); return m && /<h1/.test(m.textContent); });
+  assert(await page.inputValue("#cpFileSel") === "about.html", "clicking a part of the page brings the code back to that page");
+  const copied = await page.evaluate(() => { const ta = document.querySelector("#cpBody textarea"); ta.focus(); ta.setSelectionRange(0, ta.value.length); const dt = new DataTransfer(); ta.dispatchEvent(new ClipboardEvent("copy", { clipboardData: dt, bubbles: true, cancelable: true })); return dt.getData("text/plain"); });
+  assert(/<script data-instapped-mark>/.test(copied) && copied.indexOf("data-instapped-mark") < copied.lastIndexOf("</body>"), "code copied on the free plan carries the made with instApped mark");
 
   /* ---------- pictures ---------- */
   await ed(page).locator("h1").click();
@@ -278,9 +286,11 @@ try {
   const z = zipList(fs.readFileSync(zipFile));
   assert(["index.html", "about.html", "contact.html", "css/site.css", "js/app.js", "img/logo.png"].every((n) => n in z), "Site as ZIP has every page and file");
   assert(/Welcome to Lumen/.test(z["index.html"]), "the ZIP has the edited page");
+  assert(/<script data-instapped-mark>/.test(z["index.html"]) && /<script data-instapped-mark>/.test(z["about.html"]) && !/instapped-mark/.test(z["css/site.css"]), "on the free plan every page in the ZIP carries the mark");
   const [dl2] = await Promise.all([page.waitForEvent("download"), page.click("#exOne")]);
   const one = fs.readFileSync(await dl2.path(), "utf8");
   assert(/data:image\/png;base64/.test(one) && /SCRIPT RAN/.test(one) && /font-family:sans-serif/.test(one), "single HTML file has its styles, script and pictures inside");
+  assert((one.match(/<script data-instapped-mark>/g) || []).length === 1, "the single HTML file carries the mark once");
 
   /* ---------- versions ---------- */
   await page.fill("#verLabel", "Before launch");

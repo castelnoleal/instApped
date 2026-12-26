@@ -48,11 +48,11 @@
       { t: "Keyboard shortcuts", sc: "keys", d: "On a computer: <b>Delete</b> removes, <b>Ctrl+D</b> duplicates, <b>Ctrl+Z</b> undoes, <b>Esc</b> picks the part around, and arrows nudge in Free move." }
     ] },
     { id: "code", icon: "code", title: "Code view", sub: "On a computer: see and edit the code live", desktop: true, steps: [
-      { t: "Open the code view", sc: "codeopen", d: "On a computer, tap <b>Code view</b> above the canvas. The page's code opens beside it. Code view is only on desktop browsers.", go: { view: "edit", sel: "#codeBtn" } },
+      { t: "Open the code", sc: "codeopen", d: "On a computer, open <b>Code</b> in the left bar, or tap <b>Code view</b> above the page. The code takes the left side and your page stays on the right. Code is only on desktop browsers.", go: { view: "edit", sel: "#codeBtn" } },
       { t: "Click to find the code", sc: "code", d: "Click any part of the page, like the banner. Its code is marked in gold and scrolled into view, so you always know which lines you're changing." },
       { t: "Edit it live", sc: "codetype", d: "Type in the marked code and the page changes as you go. Type anywhere else and the page updates when you pause. Undo works here too." },
       { t: "Template apps", sc: "codejson", d: "In a template app, the code view lists each block's settings. Click a block on the phone to mark it, or click inside a block's code to pick it on the phone." },
-      { t: "Styles and scripts", sc: "files", d: "For imported sites, open the <b>Code</b> tab to edit any file, like your stylesheet or scripts, and to add new files.", go: { view: "edit", mode: "html", tab: "code" } }
+      { t: "Styles and scripts", sc: "files", d: "In an imported site, pick a file at the top of the code, like your stylesheet or a script, to edit it. <b>Files</b> adds pictures and new files. Code you copy or download on the free plan carries a small \u201cmade with instApped\u201d mark.", go: { view: "edit", mode: "html", tab: "code" } }
     ] },
     { id: "finish", icon: "download", title: "Try, build and share", sub: "Preview, APK, export, versions and sharing", steps: [
       { t: "Try your app", sc: "preview", d: "Tap <b>Preview</b> to use your app like a real one: buttons, links and forms all work there.", go: { view: "edit", sel: "#previewBtn, #stagePreview" } },
@@ -123,7 +123,7 @@
     typeweb: function () { return web("", "") + finger("f-dbl"); },
     device: function () { return '<div class="hs-dev">' + web() + "</div>"; },
     keys: function () { return '<div class="hs-keys"><kbd class="k0">Delete</kbd><kbd class="k1">Ctrl+D</kbd><kbd class="k2">Ctrl+Z</kbd><kbd class="k3">Esc</kbd><kbd class="k4">\u2190 \u2191 \u2192</kbd></div>'; },
-    codeopen: function () { return '<div class="hs-split open"><div class="hs-sl">' + web() + '</div><div class="hs-code">' + codeLines(12) + "</div></div>" + finger("f-codebtn"); },
+    codeopen: function () { return '<div class="hs-split open"><div class="hs-code">' + codeLines(12) + '</div><div class="hs-sl">' + web() + "</div></div>" + finger("f-codebtn"); },
     code: function () { return '<div class="hs-split open"><div class="hs-sl">' + web() + '</div><div class="hs-code find">' + codeLines(12, [3, 6]) + "</div></div>" + finger("f-banner"); },
     codetype: function () { return '<div class="hs-split open live"><div class="hs-sl">' + web() + '</div><div class="hs-code find">' + codeLines(12, [3, 6]) + '<span class="hs-ctyped">&lt;h1&gt;Bright lamps&lt;/h1&gt;</span></div></div>'; },
     codejson: function () { return '<div class="hs-split open"><div class="hs-sl">' + phone("", "sel-hero mini") + '</div><div class="hs-code json find">' + codeLines(12, [2, 5]) + "</div></div>"; },

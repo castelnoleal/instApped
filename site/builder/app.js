@@ -7,7 +7,7 @@
  */
 (function () {
   "use strict";
-  var R = window.IABuilderRuntime, T = window.IABuilderTemplates, C = window.IABuilderCore;
+  var R = window.IABuilderRuntime, T = window.IABuilderTemplates, C = window.IABuilderCore, MK = window.IABuilderMark;
   var CFG = window.IAB_CONFIG || {};
   var API = CFG.communityApi || (location.origin + "/community/api");
   var BUILD_API = CFG.buildApi || "https://api.instapped.com";
@@ -444,7 +444,8 @@
     $("#phoneWrap").hidden = html; $("#webWrap").hidden = !html; $$(".hbar").forEach(function (b) { b.hidden = !html || !canEdit(); });
     paintRail(); renderPanel(); paintPageSel(); paintUndo(); paintSave();
     if (html) startHtmlEditor(); else { if (HE) { HE.destroy(); HE = null; } frameState.delete($("#canvas")); renderCanvas(true); }
-    setCodeView(lsGet("iab.codeview", 0) === 1);
+    if (S.tab === "code" || (lsGet("iab.codeview", 0) === 1 && canEdit() && codeOk())) { S.tab = "code"; paintRail(); }
+    CV.file = null; setCodeView(S.tab === "code");
     $("#stageNote").textContent = !canEdit() ? "View only: you can look around and preview, but not change this project." : html ? "Click anything to select it, double-click text to type, drag to move it. Your page's scripts are paused while you edit; Try it runs them." : "Tap a block on the phone to edit it. This is the editing view: links and buttons don't act here. Use Try it or Preview to use the app.";
   }
   function leaveEditor() { if (S.proj && S.dirty) flushSave(); S.proj = null; }
@@ -554,7 +555,7 @@
     S.sel = id;
     for (var i = 0; i < S.proj.pages.length; i++) if (S.proj.pages[i].blocks.some(function (b) { return b.id === id; })) S.page = S.proj.pages[i].id;
     paintPageSel();
-    if (canEdit()) setTab("edit"); else renderPanel();
+    if (canEdit() && S.tab !== "code") setTab("edit"); else renderPanel();
     renderCanvas();
   }
   $("#phoneToggle").onclick = function () { var ed = $("#ed"); ed.classList.toggle("show-phone"); this.textContent = ed.classList.contains("show-phone") ? "Edit" : "Phone"; };
@@ -568,12 +569,12 @@
     $("#rail").innerHTML = tabs.map(function (t) { return '<button type="button" data-tab="' + t[0] + '" class="' + (S.tab === t[0] ? "on" : "") + '" aria-pressed="' + (S.tab === t[0]) + '">' + ic(t[2]) + "<span>" + t[1] + "</span></button>"; }).join("");
     $$("[data-tab]", $("#rail")).forEach(function (b) { b.onclick = function () { setTab(b.getAttribute("data-tab")); }; });
   }
-  function setTab(t) { S.tab = t; if (t === "code" && codeOk() && !CV.on) setCodeView(true); paintRail(); renderPanel(); var ed = $("#ed"); if (ed.classList.contains("show-phone")) { ed.classList.remove("show-phone"); $("#phoneToggle").textContent = "Phone"; } }
+  function setTab(t) { if (t === "code" && !codeOk()) t = "pages"; if (t !== "code") CV.prevTab = t; S.tab = t; setCodeView(t === "code"); paintRail(); renderPanel(); var ed = $("#ed"); if (ed.classList.contains("show-phone")) { ed.classList.remove("show-phone"); $("#phoneToggle").textContent = "Phone"; } }
   function renderPanel() {
     if (!S.proj) return;
     var p = $("#panel");
-    var fn = isHtml() ? ({ pages: panelHPages, add: panelHAdd, edit: panelHEdit, code: panelHCode, app: panelApp, versions: panelVersions, share: panelShare }[S.tab] || panelHPages)
-      : ({ pages: panelPages, add: panelAdd, edit: panelEdit, theme: panelTheme, nav: panelNav, code: panelBCode, app: panelApp, ai: panelAi, versions: panelVersions, share: panelShare }[S.tab] || panelPages);
+    var fn = isHtml() ? ({ pages: panelHPages, add: panelHAdd, edit: panelHEdit, code: panelCodeBehind, app: panelApp, versions: panelVersions, share: panelShare }[S.tab] || panelHPages)
+      : ({ pages: panelPages, add: panelAdd, edit: panelEdit, theme: panelTheme, nav: panelNav, code: panelCodeBehind, app: panelApp, ai: panelAi, versions: panelVersions, share: panelShare }[S.tab] || panelPages);
     fn(p);
     paintIcons(p);
   }
@@ -862,13 +863,17 @@
       ask("Restore \u201c" + j.version.label + "\u201d?", "<p>Your project goes back to this version. You can undo this.</p>" + (changes.length ? "<ul>" + changes.slice(0, 12).map(function (c) { return "<li>" + esc(c) + "</li>"; }).join("") + "</ul>" : "<p class=\"note\">It matches what you have now.</p>") + "<p class=\"note\">The version code stays at " + old.app.versionCode + " so the next build still updates installed apps.</p>", [["Cancel"], ["Restore", "primary", function () { var wasHtml = isHtml(); mutate(function () { S.proj = old; }); if (wasHtml || isHtml()) { startEditor(S.proj, { cloud: S.cloud, meta: S.meta, role: S.role, rev: S.rev }); S.dirty = true; paintSave(); scheduleSave(); toast("Version restored"); return; } fixSelection(); paintPageSel(); renderPanel(); toast("Version restored"); }]]);
     }).catch(function (e) { toast(e.message); });
   }
-  function exportBlock() { if (isHtml()) return exportHtmlBlock(); return '<h4>Export and import</h4><p class="note">Take your project anywhere. The project file opens again in the builder; the HTML file is the finished app, which you can also upload in instApped\u2019s Website or HTML builder.</p><div class="row" style="flex-wrap:wrap"><button class="btn xs" type="button" id="exProj">' + ic("download", 14) + ' Project file</button><button class="btn xs" type="button" id="exHtml">' + ic("download", 14) + ' App as HTML</button>' + (canEdit() ? '<button class="btn xs" type="button" id="imProj">' + ic("upload", 14) + " Replace from file</button>" : "") + "</div>"; }
+  function exportBlock() { if (isHtml()) return exportHtmlBlock(); return '<h4>Export and import</h4><p class="note">Take your project anywhere. The project file opens again in the builder; the HTML file is the finished app, which you can also upload in instApped\u2019s Website or HTML builder.</p><div class="row" style="flex-wrap:wrap"><button class="btn xs" type="button" id="exProj">' + ic("download", 14) + ' Project file</button><button class="btn xs" type="button" id="exHtml">' + ic("download", 14) + ' App as HTML</button>' + (canEdit() ? '<button class="btn xs" type="button" id="imProj">' + ic("upload", 14) + " Replace from file</button>" : "") + "</div>" + markNote(); }
+  /* Downloads carry the "made with instApped" mark unless the plan is paid. */
+  function paidPlan() { return (PRO.checked ? Promise.resolve(PRO.on) : refreshPro()).catch(function () { return false; }); }
+  function markedProject(p, paid) { var c = JSON.parse(JSON.stringify(p)); if (c.files) c.files = MK.files(c.files, paid); return c; }
+  function markNote() { return PRO.on ? "" : '<p class="note">On the free plan, downloaded pages carry a small \u201cmade with instApped\u201d mark. instApped Pro removes it.</p>'; }
   function download(name, text, type) { var a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([text], { type: type })); a.download = name; document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1000); }
   function fileBase() { return (S.proj.app.name || "app").replace(/[^A-Za-z0-9._-]+/g, "-").replace(/^-|-$/g, "") || "app"; }
   function bindExport(el) {
     if (isHtml()) return bindHtmlExport(el);
     $("#exProj", el).onclick = function () { download(fileBase() + ".instapped.json", JSON.stringify(C.exportFile(S.proj), null, 2), "application/json"); };
-    $("#exHtml", el).onclick = function () { loadRuntime().then(function (rt) { download(fileBase() + ".html", C.compile(S.proj, rt), "text/html"); }); };
+    $("#exHtml", el).onclick = function () { Promise.all([loadRuntime(), paidPlan()]).then(function (r) { var html = C.compile(S.proj, r[0]); download(fileBase() + ".html", r[1] ? MK.strip(html) : MK.page(html), "text/html"); }); };
     if ($("#imProj", el)) $("#imProj", el).onclick = function () { importInto = "replace"; $("#importFile").click(); };
   }
   var importInto = "new";
@@ -1171,21 +1176,40 @@
   function htmlRedo() { if (HE && canEdit() && HE.doRedo()) { paintUndo(); renderPanel(); } }
 
   /* ---------- the code view (desktop browsers only) ----------
-     The page's code beside the canvas. Picking a part on the canvas marks its code; typing in the code
+     The page's code on the left, where the panel is, with the page on the right. Picking a part on the canvas marks its code; typing in the code
      changes the page right away. Builder apps show the page's data; imported sites show their HTML. */
-  var CV = { on: false, ed: null, st: null, timer: 0, typing: false, lastSel: null };
+  var CV = { on: false, ed: null, st: null, timer: 0, typing: false, lastSel: null, file: null, prevTab: "pages" };
   function codeOk() { return !!(window.IABuilderCode && IABuilderCode.allowed()); }
   function paintCodeBtn() { var b = $("#codeBtn"); if (!b) return; b.hidden = !codeOk() || !S.proj; b.classList.toggle("on", CV.on); b.setAttribute("aria-pressed", String(CV.on)); }
   function codeStatus(t, bad) { var el = $("#cpStatus"); if (el) { el.textContent = t || ""; el.classList.toggle("bad", !!bad); } }
+  // The code takes the left side of the editor, where the panel is; the page stays on the right.
   function setCodeView(on) {
+    var was = CV.on;
     CV.on = !!on && codeOk() && !!S.proj;
-    $("#codePane").hidden = !CV.on; $("#stage").classList.toggle("code-open", CV.on);
+    $("#codePane").hidden = !CV.on; $("#ed").classList.toggle("code-left", CV.on);
     if (CV.on) {
-      if (!CV.ed) CV.ed = IABuilderCode.create($("#cpBody"), { label: "Code of this page", onInput: codeInput, onCaret: codeCaret });
-      CV.ed.setReadOnly(!canEdit()); CV.lastSel = null; refreshCode(true);
+      if (!CV.ed) CV.ed = IABuilderCode.create($("#cpBody"), { label: "Code of this page", onInput: codeInput, onCaret: codeCaret, onCopy: codeCopy });
+      CV.ed.setReadOnly(!canEdit()); if (!was) { CV.lastSel = null; refreshCode(true); }
     }
-    paintCodeBtn(); lsSet("iab.codeview", CV.on ? 1 : 0);
-    if (isHtml()) setTimeout(fitDevice, 40);
+    paintCodeBtn(); if (S.proj) lsSet("iab.codeview", CV.on ? 1 : 0);
+    if (was !== CV.on) setTimeout(function () { if (!S.proj) return; if (isHtml()) fitDevice(); else if (typeof fitPhone === "function") fitPhone(); }, 40);
+  }
+  // Code copied out of the code view carries the "made with instApped" mark on free plans.
+  function codeCopy(text) {
+    if (PRO.on || !CV.st || CV.st.mode === "json") return text;
+    if (CV.st.mode === "file" && !/\.(html?|svg)$/i.test(CV.st.path)) return /\.css$/i.test(CV.st.path) ? text.replace(/\s*$/, "") + "\n/* " + MK.TEXT + " \u00b7 https://instapped.com */\n" : /\.js$/i.test(CV.st.path) ? text.replace(/\s*$/, "") + "\n// " + MK.TEXT + " \u00b7 https://instapped.com\n" : text;
+    return MK.clip(text);
+  }
+  function codeLang(path) { return /\.css$/i.test(path) ? "css" : /\.(html?|svg|xml)$/i.test(path) ? "html" : /\.json$/i.test(path) ? "json" : "text"; }
+  function paintFileSel() {
+    var sel = $("#cpFileSel"), html = isHtml();
+    sel.hidden = !html; $("#cpFiles").hidden = !html || !canEdit(); $("#cpFile").hidden = html;
+    if (!html) return;
+    var pages = S.proj.pages.map(function (p) { return p.id; });
+    var others = Object.keys(S.proj.files).filter(function (f) { return S.proj.files[f].text != null && pages.indexOf(f) < 0; }).sort();
+    var cur = CV.file || S.page;
+    sel.innerHTML = '<optgroup label="Pages">' + S.proj.pages.map(function (p) { return '<option value="' + esc(p.id) + '"' + (p.id === cur ? " selected" : "") + ">" + esc(p.id) + "</option>"; }).join("") + "</optgroup>" +
+      (others.length ? '<optgroup label="Styles, scripts and other files">' + others.map(function (f) { return '<option value="' + esc(f) + '"' + (f === cur ? " selected" : "") + ">" + esc(f) + "</option>"; }).join("") + "</optgroup>" : "");
   }
   function pageJson(page) {
     var head = "{\n", keys = Object.keys(page).filter(function (k) { return k !== "blocks"; }), ranges = {};
@@ -1200,18 +1224,25 @@
   }
   function refreshCode(scroll) {
     if (!CV.on || !CV.ed || !S.proj) return;
-    if (isHtml()) {
+    if (isHtml() && CV.file && (!S.proj.files[CV.file] || S.proj.files[CV.file].text == null || HP.isPage(CV.file))) CV.file = null;
+    if (isHtml() && CV.file) {
+      var ft = S.proj.files[CV.file].text;
+      CV.st = { mode: "file", path: CV.file, text: ft, range: null };
+      CV.ed.setLang(codeLang(CV.file)); CV.ed.setText(ft, !scroll); CV.ed.setRange(null, false);
+      paintFileSel();
+      $("#cpHint").textContent = "Your changes to " + CV.file + " show on the page when you pause typing. Click a part of the page to go back to its code.";
+    } else if (isHtml()) {
       var text = HE && HE.base ? HE.base : (S.proj.files[S.page] || {}).text || "";
       var r = HE && HE.sel && HE.doc && HE.sel !== HE.doc.body ? HE.locate(HE.sel) : null;
       CV.st = { mode: "html", text: text, range: r };
       CV.ed.setLang("html"); CV.ed.setText(text, !scroll); CV.ed.setRange(r, !!(scroll && r));
-      $("#cpFile").textContent = S.page; $("#cpHtml").hidden = true;
+      paintFileSel(); $("#cpHtml").hidden = true;
       $("#cpHint").textContent = r ? "The marked code is the part you picked. Type in it and the page changes as you go." : "Click a part of the page to find its code. Type anywhere and the page updates when you pause.";
     } else {
       var pg = curPage(), pj = pageJson(pg), rr = S.sel && pj.ranges[S.sel] || null;
       CV.st = { mode: "json", text: pj.text, ranges: pj.ranges, range: rr };
       CV.ed.setLang("json"); CV.ed.setText(pj.text, !scroll); CV.ed.setRange(rr, !!(scroll && rr));
-      $("#cpFile").textContent = pg.title + " page";
+      paintFileSel(); $("#cpFile").textContent = pg.title + " page";
       $("#cpHtml").hidden = !canEdit();
       $("#cpHint").textContent = rr ? "The marked code is the block you picked. Change a value and the app updates when you pause." : "Click a block on the phone to find its code. Each block's settings are listed under blocks.";
     }
@@ -1221,6 +1252,7 @@
     if (!CV.on || CV.typing || !CV.ed) return;
     var key = isHtml() ? (HE && HE.sel) : S.page + "|" + S.sel;
     var moved = key !== CV.lastSel;
+    if (moved && CV.file) { if (!(HE && HE.sel && HE.sel !== HE.doc.body)) { CV.lastSel = key; return refreshCode(false); } CV.file = null; }
     // A new pick on the canvas always shows its code; other changes wait while someone types in the code.
     if (CV.ed.focused() && !moved) return;
     if (moved) { clearTimeout(CV.timer); if (CV.ed.focused()) CV.ed.ta.blur(); }
@@ -1234,6 +1266,18 @@
     if (!canEdit() || !CV.st) return;
     codeStatus("Typing\u2026");
     var st = CV.st;
+    if (st.mode === "file") {
+      st.text = text;
+      CV.timer = setTimeout(function () {
+        var path = st.path; if (!S.proj.files[path] || S.proj.files[path].text === text) { codeStatus(""); return; }
+        S.proj.files[path] = { type: S.proj.files[path].type, text: text };
+        S.dirty = true; S.saveErr = ""; paintSave(); scheduleSave();
+        if (!HE) { codeStatus("Saved"); return; }
+        CV.typing = true;
+        HE.load(S.page, true).then(function () { CV.typing = false; codeStatus("Updated"); });
+      }, quick ? 60 : 600);
+      return;
+    }
     if (st.mode === "html") {
       var r = st.range;
       if (r && HE && HE.sel) {
@@ -1288,16 +1332,8 @@
     if (hit && hit !== S.sel) { S.sel = hit; CV.lastSel = S.page + "|" + hit; st.range = st.ranges[hit]; CV.ed.setRange(st.range, false); renderCanvas(); if (S.tab === "edit") renderPanel(); }
   }
   window.__iabCode = function () { return { on: CV.on, typing: CV.typing, focused: CV.ed && CV.ed.focused(), sel: HE && HE.sel && HE.sel.outerHTML.slice(0, 60), last: CV.lastSel && CV.lastSel.outerHTML ? CV.lastSel.outerHTML.slice(0, 60) : String(CV.lastSel), range: CV.st && CV.st.range, tab: S.tab }; };
-  /* The Code tab of a template app: the page's code beside the phone, and a way to turn the app into plain HTML. */
-  function panelBCode(el) {
-    el.innerHTML = '<h3>Code</h3><p class="hint">The code view beside the phone shows this page as code. Click a block on the phone and its code is marked; change it, or paste code, and the phone updates as you go.</p>' +
-      '<div class="row" style="flex-wrap:wrap;gap:8px"><button class="btn sm' + (CV.on ? "" : " primary") + '" type="button" id="bcOpen">' + ic("code", 16) + (CV.on ? " Code view is open" : " Open the code view") + "</button></div>" +
-      '<h4>Edit every line as HTML</h4><p class="hint">Want the full HTML and CSS instead? Make an HTML copy of this app. It opens as its own project, where clicking any part marks its HTML and you can edit or paste anything. Your template app stays as it is.</p>' +
-      '<div class="callout"><b>Good to know</b>In the HTML copy, the to-do lists, quizzes, timers, games and saved notes become plain HTML, so they look the same but stop working until you add your own scripts. Forms, links and call or WhatsApp buttons keep working.</div>' +
-      (canEdit() ? '<button class="btn sm" type="button" id="bcHtml" style="margin-top:10px">' + ic("copy", 16) + " Make an HTML copy</button>" : "");
-    $("#bcOpen", el).onclick = function () { setCodeView(true); renderPanel(); };
-    var bh = $("#bcHtml", el); if (bh) bh.onclick = makeHtmlCopy;
-  }
+  /* Behind the code: while the Code tab is open the code fills the left side, so the panel stays empty. */
+  function panelCodeBehind(el) { el.innerHTML = ""; }
   function makeHtmlCopy() {
     ask("Make an HTML copy?", "<p>This makes a new project with the HTML and CSS of every page of \u201c" + esc(S.proj.name) + "\u201d. Interactive parts like to-do lists, quizzes and timers become plain HTML. This app stays as it is.</p>", [["Cancel"], ["Make the copy", "primary", function () {
       var copy;
@@ -1330,8 +1366,14 @@
     return HP.normalize({ kind: "html", name: p.name, app: p.app, theme: p.theme, files: files, pages: pages, main: "index.html" });
   }
 
-  $("#codeBtn").onclick = function () { setCodeView(!CV.on); };
-  $("#cpClose").onclick = function () { setCodeView(false); };
+  $("#codeBtn").onclick = function () { setTab(CV.on ? (CV.prevTab || "pages") : "code"); };
+  $("#cpClose").onclick = function () { setTab(CV.prevTab && CV.prevTab !== "code" ? CV.prevTab : "pages"); };
+  $("#cpFileSel").onchange = function () {
+    var v = this.value;
+    if (HP.isPage(v)) { CV.file = null; if (v !== S.page) loadHtmlPage(v).then(function () { refreshCode(true); }); else refreshCode(true); }
+    else { CV.file = v; CV.lastSel = HE && HE.sel; refreshCode(true); }
+  };
+  $("#cpFiles").onclick = function () { filesDialog(); };
   $("#cpHtml").onclick = function () { makeHtmlCopy(); };
 
   /* ---------- instApped Pro in the builder ----------
@@ -1552,43 +1594,33 @@
     var hha = $("#hHtmlApply", el); if (hha) hha.onclick = function () { if (!HE.replaceHtml($("#hHtml").value)) toast("That HTML is empty."); };
     var hsc = $("#hShowCode", el); if (hsc) hsc.onclick = function () { setCodeView(true); };
   }
-  function panelHCode(el) {
-    var texts = Object.keys(S.proj.files).filter(function (f) { return S.proj.files[f].text != null; }).sort();
-    var others = Object.keys(S.proj.files).filter(function (f) { return S.proj.files[f].text == null; }).sort();
-    if (!H.codeFile || !S.proj.files[H.codeFile]) H.codeFile = S.page;
+  /* Files of an imported site: add pictures, styles and scripts, make a new file, or delete one. */
+  function filesDialog() {
     var ro = !canEdit();
-    el.innerHTML = '<h3>Code</h3><p class="hint">Edit any file of your site. Changes to the page you\u2019re on show right away.</p>' +
-      '<div class="fld"><label for="cdFile">File</label><select class="in-t" id="cdFile">' + texts.map(function (f) { return "<option" + (f === H.codeFile ? " selected" : "") + ">" + esc(f) + "</option>"; }).join("") + "</select></div>" +
-      '<textarea class="in-t code" id="cdText" rows="18" spellcheck="false"' + (ro ? " readonly" : "") + ">" + esc(S.proj.files[H.codeFile].text) + "</textarea>" +
-      (ro ? "" : '<div class="row" style="margin-top:8px;flex-wrap:wrap"><button class="btn sm primary" type="button" id="cdApply">Apply changes</button><button class="btn sm ghost" type="button" id="cdNew">New file</button>' + (HP.isPage(H.codeFile) && S.proj.pages.length < 2 ? "" : '<button class="btn sm ghost danger" type="button" id="cdDel">Delete file</button>') + "</div>") +
-      (others.length ? "<h4>Pictures and other files</h4><div class=\"items\">" + others.map(function (f) { return '<div class="it"><span class="lab"><span>' + esc(f) + "</span><small>" + Math.max(1, Math.round((S.proj.files[f].data || "").length * 0.75 / 1024)) + " KB</small></span>" + (ro ? "" : '<button class="iconbtn" type="button" data-rmf="' + esc(f) + '" aria-label="Delete file">' + ic("trash", 16) + "</button>") + "</div>"; }).join("") + "</div>" : "") +
-      (ro ? "" : '<button class="btn xs" type="button" id="cdUp" style="margin-top:10px">' + ic("upload", 14) + " Add files</button>");
-    $("#cdFile", el).onchange = function () { H.codeFile = this.value; renderPanel(); };
-    if (ro) return;
-    $("#cdApply", el).onclick = function () {
-      var path = H.codeFile, v = $("#cdText").value;
-      if (HE && path === S.page) { HE.undo.push({ path: path, html: HE.base }); HE.redo = []; }
-      mutate(function () { S.proj.files[path] = { type: S.proj.files[path].type, text: v }; var pg = S.proj.pages.filter(function (p) { return p.id === path; })[0]; if (pg) pg.title = HP.titleOf(v, pg.title); });
-      if (HE) HE.load(S.page, true).then(paintUndo);
-      paintPageSel(); toast("Saved " + path);
-    };
-    $("#cdNew", el).onclick = function () {
-      ask("New file", '<div class="fld"><label for="nfName">File name</label><input class="in-t" id="nfName" placeholder="styles.css, script.js or about.html" spellcheck="false"></div>', [["Cancel"], ["Create", "primary", function () {
-        var name = HP.cleanPath($("#nfName").value.trim()); if (!name) return false;
-        if (S.proj.files[name]) { toast("That file already exists."); return false; }
-        mutate(function () { S.proj.files[name] = { type: HP.mimeOf(name), text: HP.isPage(name) ? HP.blankPage(name.replace(/\.html?$/i, "")) : "" }; if (HP.isPage(name)) S.proj.pages.push({ id: name, title: name }); });
-        H.codeFile = name; paintPageSel(); renderPanel();
-      }]]);
-    };
-    var del = $("#cdDel", el); if (del) del.onclick = function () { removeFile(H.codeFile); };
-    $$("[data-rmf]", el).forEach(function (b) { b.onclick = function () { removeFile(b.getAttribute("data-rmf")); }; });
-    $("#cdUp", el).onclick = function () { addFiles(function () { renderPanel(); }); };
+    var all = Object.keys(S.proj.files).sort();
+    var size = function (f) { var x = S.proj.files[f]; return Math.max(1, Math.round((x.text != null ? x.text.length : (x.data || "").length * 0.75) / 1024)) + " KB"; };
+    ask("Files", '<p class="hint">Pick a file at the top of the code to edit it. Pictures and other files are used by your pages.</p><div class="items flist">' + all.map(function (f) {
+      var lone = HP.isPage(f) && S.proj.pages.length < 2;
+      return '<div class="it"><span class="lab"><span>' + esc(f) + "</span><small>" + size(f) + "</small></span>" + (ro || lone ? "" : '<button class="iconbtn" type="button" data-rmf="' + esc(f) + '" aria-label="Delete ' + esc(f) + '">' + ic("trash", 16) + "</button>") + "</div>";
+    }).join("") + "</div>", ro ? [["Close"]] : [["Close"], ["New file", "", function () { newFileDialog(); return false; }], ["Add files", "primary", function () { closeAsk(); addFiles(function () { paintFileSel(); }); }]]);
+    paintIcons($("#askBody"));
+    $$("#askBody [data-rmf]").forEach(function (b) { b.onclick = function () { removeFile(b.getAttribute("data-rmf")); }; });
+  }
+  function newFileDialog() {
+    ask("New file", '<div class="fld"><label for="nfName">File name</label><input class="in-t" id="nfName" placeholder="styles.css, script.js or about.html" spellcheck="false"></div>', [["Cancel"], ["Create", "primary", function () {
+      var name = HP.cleanPath($("#nfName").value.trim()); if (!name) return false;
+      if (S.proj.files[name]) { toast("That file already exists."); return false; }
+      mutate(function () { S.proj.files[name] = { type: HP.mimeOf(name), text: HP.isPage(name) ? HP.blankPage(name.replace(/\.html?$/i, "")) : "" }; if (HP.isPage(name)) S.proj.pages.push({ id: name, title: name }); });
+      paintPageSel();
+      if (HP.isPage(name)) { CV.file = null; loadHtmlPage(name).then(function () { refreshCode(true); }); }
+      else { CV.file = name; refreshCode(true); }
+    }]]);
   }
   function removeFile(path) {
     ask("Delete " + path + "?", "<p>Anything on your pages that uses it stops showing it. This can't be undone, but saved versions keep it.</p>", [["Cancel"], ["Delete", "danger", function () {
       mutate(function () { delete S.proj.files[path]; S.proj.pages = S.proj.pages.filter(function (p) { return p.id !== path; }); if (S.proj.main === path) S.proj.main = S.proj.pages[0].id; });
-      H.codeFile = null; paintPageSel();
-      if (path === S.page || HP.isPage(path)) loadHtmlPage(S.proj.files[S.page] ? S.page : S.proj.main); else loadHtmlPage(S.page);
+      if (CV.file === path) CV.file = null; paintPageSel();
+      (path === S.page || HP.isPage(path) ? loadHtmlPage(S.proj.files[S.page] ? S.page : S.proj.main) : loadHtmlPage(S.page)).then(function () { refreshCode(true); });
       renderPanel();
     }]]);
   }
@@ -1601,12 +1633,12 @@
   }
   function zipBytes(p) { return IAZip.write(HP.zipFiles(p)); }
   function exportHtmlBlock() {
-    return '<h4>Download</h4><p class="note">Take your site anywhere: the ZIP has every page and file, ready for any web host or for instApped\u2019s Website or HTML builder. The single HTML file puts the page you\u2019re on, with its styles and pictures, in one file.</p><div class="row" style="flex-wrap:wrap"><button class="btn xs" type="button" id="exZip">' + ic("download", 14) + ' Site as ZIP</button><button class="btn xs" type="button" id="exOne">' + ic("download", 14) + ' This page as one HTML file</button><button class="btn xs" type="button" id="exProj">' + ic("download", 14) + " Project file</button></div>";
+    return '<h4>Download</h4><p class="note">Take your site anywhere: the ZIP has every page and file, ready for any web host or for instApped\u2019s Website or HTML builder. The single HTML file puts the page you\u2019re on, with its styles and pictures, in one file.</p><div class="row" style="flex-wrap:wrap"><button class="btn xs" type="button" id="exZip">' + ic("download", 14) + ' Site as ZIP</button><button class="btn xs" type="button" id="exOne">' + ic("download", 14) + ' This page as one HTML file</button><button class="btn xs" type="button" id="exProj">' + ic("download", 14) + " Project file</button></div>" + markNote();
   }
   function bindHtmlExport(el) {
-    $("#exZip", el).onclick = function () { download(fileBase() + ".zip", zipBytes(S.proj), "application/zip"); };
-    $("#exOne", el).onclick = function () { download(fileBase() + (S.page === S.proj.main ? "" : "-" + S.page.replace(/\.html?$/i, "").replace(/[^\w-]+/g, "-")) + ".html", HP.inline(S.proj, S.page), "text/html"); };
-    $("#exProj", el).onclick = function () { download(fileBase() + ".instapped.json", JSON.stringify(C.exportFile(S.proj)), "application/json"); };
+    $("#exZip", el).onclick = function () { paidPlan().then(function (paid) { download(fileBase() + ".zip", zipBytes(markedProject(S.proj, paid)), "application/zip"); }); };
+    $("#exOne", el).onclick = function () { paidPlan().then(function (paid) { var html = HP.inline(S.proj, S.page); download(fileBase() + (S.page === S.proj.main ? "" : "-" + S.page.replace(/\.html?$/i, "").replace(/[^\w-]+/g, "-")) + ".html", paid ? MK.strip(html) : MK.page(html), "text/html"); }); };
+    $("#exProj", el).onclick = function () { paidPlan().then(function (paid) { download(fileBase() + ".instapped.json", JSON.stringify(C.exportFile(markedProject(S.proj, paid))), "application/json"); }); };
   }
 
   /* ---------- preview ---------- */

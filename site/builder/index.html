@@ -270,21 +270,22 @@ details.adv{margin-top:14px;border-top:1px solid var(--line);padding-top:10px}de
 }
 @media (max-width:520px){.bhead nav a.lk{display:none}}
 
-/* code view (desktop) */
+/* code (desktop): the code takes the left side, the page stays on the right */
 .stagerow{flex:1;width:100%;display:flex;flex-direction:column;align-items:center;gap:12px;min-height:0}
-.stage.code-open{align-items:stretch}.stage.code-open .bar,.stage.code-open .ro{align-self:center}
-.stage.code-open .stagerow{flex-direction:row;align-items:stretch}
-.stage.code-open .stagerow>.phone{align-self:flex-start;margin:0}
-.stage.code-open .webwrap{flex:1;min-width:0;width:auto}
-.codepane{position:relative;flex:1 1 46%;min-width:340px;max-width:760px;min-height:460px;display:flex;flex-direction:column;background:#0f1424;color:#e6e9f2;border-radius:14px;overflow:hidden;box-shadow:0 18px 40px -22px rgba(0,0,0,.55);animation:cpIn .3s cubic-bezier(.2,.8,.2,1)}
-@keyframes cpIn{from{opacity:0;transform:translateX(14px)}}
-.cp-head{display:flex;align-items:center;gap:8px;padding:8px 8px 8px 12px;border-bottom:1px solid rgba(255,255,255,.08);font-size:13px}.cp-head svg{color:#F2C14E}
+.ed.code-left{grid-template-columns:72px minmax(440px,48%) minmax(0,1fr)}
+.ed.code-left .panel{display:none}
+.codepane{grid-column:2;grid-row:1;min-width:0;min-height:0;display:flex;flex-direction:column;background:#0f1424;color:#e6e9f2;border-right:1px solid var(--line);overflow:hidden;animation:cpIn .25s cubic-bezier(.2,.8,.2,1)}
+@keyframes cpIn{from{opacity:0;transform:translateX(-12px)}}
+.cp-head{display:flex;align-items:center;gap:8px;padding:8px 8px 8px 12px;border-bottom:1px solid rgba(255,255,255,.08);font-size:13px;flex-wrap:wrap}.cp-head svg{color:#F2C14E}
 .cp-file{color:#9aa3b8;font:12px ui-monospace,Menlo,Consolas,monospace;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.cp-fsel{background:#1a2036;color:#e6e9f2;border:1px solid rgba(255,255,255,.16);border-radius:8px;padding:4px 8px;font:12px ui-monospace,Menlo,Consolas,monospace;max-width:220px}
 .cp-status{margin-left:auto;color:#9be29b;font-size:12px;white-space:nowrap}.cp-status.bad{color:#ffb4a6}
 .cp-head .btn.ghost{color:#e6e9f2;font-size:18px;line-height:1;padding:4px 9px}.cp-head .cp-html{font-size:12px;border:1px solid rgba(255,255,255,.18);padding:5px 9px}
 .cp-body{flex:1;position:relative;min-height:0}
 .cp-hint{margin:0;padding:8px 12px;font-size:12px;color:#9aa3b8;border-top:1px solid rgba(255,255,255,.08)}
 .codebtn.on{background:#0f1424;color:#fff;border-color:#0f1424}
+.flist .it .lab small{white-space:nowrap}
+@media (max-width:980px){.ed.code-left .codepane{grid-column:1;grid-row:1}.ed.code-left.show-phone .codepane{display:none}}
 .cv{position:relative;display:flex;font:12.5px/1.6 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
 .cv-gut{width:48px;flex:none;overflow:hidden;text-align:right;padding:10px 8px 10px 0;color:#59617a;user-select:none;background:#0c1020}
 .cv-gut b{display:block;font-weight:400}.cv-gut b.on{color:#F2C14E;background:rgba(242,193,78,.08)}
@@ -296,7 +297,6 @@ details.adv{margin-top:14px;border-top:1px solid var(--line);padding-top:10px}de
 .cv.ro .cv-ta{caret-color:transparent}
 .cv-sel{background:rgba(242,193,78,.16);color:inherit;border-radius:2px;box-shadow:0 0 0 1px rgba(242,193,78,.45)}
 .c-tg{color:#7cc4ff}.c-at{color:#f2c14e}.c-st{color:#9be29b}.c-pn{color:#8891a8}.c-cm{color:#69738c}.c-dt{color:#c792ea}.c-kw{color:#ff9e7a}.c-nm{color:#f78c6c}
-@media (max-width:1180px){.stage.code-open .stagerow{flex-direction:column}.stage.code-open .stagerow>.phone{align-self:center}.codepane{width:100%;max-width:none;min-height:380px;flex:none}}
 /* Pro */
 .tpro{position:absolute;right:10px;top:10px;display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:800;letter-spacing:.03em;color:#5a3a00;background:linear-gradient(135deg,#F7D774,#F2A93B);padding:4px 8px;border-radius:999px;box-shadow:0 6px 14px -6px rgba(178,106,0,.6)}
 .tcard.is-pro{background:linear-gradient(180deg,rgba(242,193,78,.10),transparent 40%),var(--surface)}
@@ -403,18 +403,18 @@ details.adv{margin-top:14px;border-top:1px solid var(--line);padding-top:10px}de
     <div class="ed" id="ed">
       <nav class="rail" id="rail" aria-label="Editor sections"></nav>
       <section class="panel" id="panel" aria-live="polite"></section>
+      <section class="codepane" id="codePane" hidden aria-label="Code">
+        <div class="cp-head"><span data-ic="code"></span><b>Code</b><span class="cp-file" id="cpFile"></span><select class="cp-fsel" id="cpFileSel" hidden aria-label="File to edit"></select><button class="btn xs ghost cp-html" type="button" id="cpFiles" hidden title="Add, make or delete files">Files</button><span class="cp-status" id="cpStatus" role="status"></span><button class="btn xs ghost cp-html" type="button" id="cpHtml" hidden title="Make an HTML copy of this app to edit every line">Edit as HTML</button><button class="btn xs ghost" type="button" id="cpClose" aria-label="Close the code" title="Close the code">&times;</button></div>
+        <div class="cp-body" id="cpBody"></div>
+        <p class="cp-hint" id="cpHint"></p>
+      </section>
       <section class="stage" id="stage">
-        <div class="bar"><label class="lbl" for="pageSel">Page</label><select class="in-t" id="pageSel" style="width:auto;max-width:220px"></select><button class="btn xs" type="button" id="stagePreview">Try it</button><button class="btn xs codebtn" type="button" id="codeBtn" hidden aria-pressed="false" title="Show the code beside the page (desktop only)"><span data-ic="code"></span> Code view</button></div>
+        <div class="bar"><label class="lbl" for="pageSel">Page</label><select class="in-t" id="pageSel" style="width:auto;max-width:220px"></select><button class="btn xs" type="button" id="stagePreview">Try it</button><button class="btn xs codebtn" type="button" id="codeBtn" hidden aria-pressed="false" title="Open the code on the left (desktop only)"><span data-ic="code"></span> Code view</button></div>
         <div class="bar hbar" hidden><div class="seg sm" role="group" aria-label="Screen size"><button type="button" data-dev="phone" title="Phone"><span data-ic="device"></span><span class="hide-s">Phone</span></button><button type="button" data-dev="tablet" title="Tablet"><span data-ic="tablet"></span><span class="hide-s">Tablet</span></button><button type="button" data-dev="desktop" title="Computer"><span data-ic="desktop"></span><span class="hide-s">Computer</span></button></div><div class="seg sm" role="group" aria-label="How dragging moves things"><button type="button" data-mode="flow" class="on" aria-pressed="true" title="Drag between other parts">In order</button><button type="button" data-mode="free" aria-pressed="false" title="Drag anything to any spot">Free move</button></div></div>
         <div class="ro" id="stageNote">Tap a block on the phone to edit it. This is the editing view: links and buttons don't act here. Use Preview to try the app.</div>
         <div class="stagerow" id="stageRow">
           <div class="phone" id="phoneWrap"><iframe id="canvas" title="App editing canvas" sandbox="allow-scripts"></iframe></div>
           <div class="webwrap" id="webWrap" hidden><div class="webdev framed" id="webDev"><iframe id="hcanvas" title="Page editing canvas" sandbox="allow-same-origin"></iframe></div></div>
-          <section class="codepane" id="codePane" hidden aria-label="Code view">
-            <div class="cp-head"><span data-ic="code"></span><b>Code</b><span class="cp-file" id="cpFile"></span><span class="cp-status" id="cpStatus" role="status"></span><button class="btn xs ghost cp-html" type="button" id="cpHtml" hidden title="Make an HTML copy of this app to edit every line">Edit as HTML</button><button class="btn xs ghost" type="button" id="cpClose" aria-label="Close the code view">&times;</button></div>
-            <div class="cp-body" id="cpBody"></div>
-            <p class="cp-hint" id="cpHint"></p>
-          </section>
         </div>
       </section>
     </div>
@@ -460,16 +460,17 @@ details.adv{margin-top:14px;border-top:1px solid var(--line);padding-top:10px}de
 <input type="file" id="siteFile" accept=".zip,application/zip,application/x-zip-compressed,.html,.htm,text/html" hidden>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="/builder/runtime.js?v=20261227a"></script>
-<script src="/builder/samples.js?v=20261227a"></script>
-<script src="/builder/templates.js?v=20261227a"></script>
-<script src="/builder/core.js?v=20261227a"></script>
-<script src="/builder/zip.js?v=20261227a"></script>
-<script src="/builder/htmlproj.js?v=20261227a"></script>
-<script src="/builder/html-editor.js?v=20261227a"></script>
-<script src="/builder/fit.js?v=20261227a"></script>
-<script src="/builder/codeview.js?v=20261227a"></script>
-<script src="/builder/help.js?v=20261227a"></script>
-<script src="/builder/app.js?v=20261227a"></script>
+<script src="/builder/runtime.js?v=20261227b"></script>
+<script src="/builder/samples.js?v=20261227b"></script>
+<script src="/builder/templates.js?v=20261227b"></script>
+<script src="/builder/core.js?v=20261227b"></script>
+<script src="/builder/zip.js?v=20261227b"></script>
+<script src="/builder/htmlproj.js?v=20261227b"></script>
+<script src="/builder/html-editor.js?v=20261227b"></script>
+<script src="/builder/fit.js?v=20261227b"></script>
+<script src="/builder/codeview.js?v=20261227b"></script>
+<script src="/builder/mark.js?v=20261227b"></script>
+<script src="/builder/help.js?v=20261227b"></script>
+<script src="/builder/app.js?v=20261227b"></script>
 </body>
 </html>

@@ -130,8 +130,8 @@ try {
   await page.waitForFunction(() => document.querySelector("#cpStatus").textContent === "Updated");
   assert(await page.locator("#rail [data-tab=code]").count() === 1, "template apps have a Code tab on a computer");
   await page.click("#rail [data-tab=code]");
-  await page.locator("#bcHtml").waitFor();
-  assert(await page.locator("#codePane:not([hidden])").count() === 1, "the Code tab opens the code view");
+  await page.locator("#cpHtml").waitFor();
+  assert(await page.locator("#codePane:not([hidden])").count() === 1 && await page.locator("#panel").isHidden(), "the Code tab opens the code on the left, in place of the panel");
   await page.frameLocator("#canvas").locator('[data-type="hero"]').first().click();
   await page.locator("#cpBody .cv-sel").waitFor();
   assert(await pasteCode(page, "Coded live title", "Pasted title"), "pasting into the marked code");
@@ -167,8 +167,10 @@ try {
   await page.click("[data-tab=add]");
   await page.locator(".ptag").waitFor();
   assert(await page.locator('[data-snip="p-pricing"]').isVisible(), "Pro pieces show in Add, unlocked with the Pro license");
+  assert(await page.locator("#codePane").isHidden() && await page.locator("#panel").isVisible(), "another tab puts the panel back where the code was");
+  await page.click("#codeBtn");
   await page.locator("#codePane:not([hidden]) textarea").waitFor();
-  assert(/<h1 id="t">Hello code<\/h1>/.test(await page.inputValue("#cpBody textarea")), "the code view stays open and shows the page's HTML");
+  assert(/<h1 id="t">Hello code<\/h1>/.test(await page.inputValue("#cpBody textarea")), "Code view opens the code on the left with the page's HTML");
   await page.frameLocator("#hcanvas").locator("#t").click();
   await page.waitForFunction(() => { const m = document.querySelector("#cpBody .cv-sel"); return m && /<h1 id="t">/.test(m.textContent); });
   assert(true, "clicking the heading marks exactly its HTML");
@@ -191,12 +193,14 @@ try {
   assert(await pasteCode(page, '<p id="p">Text</p>', '<p id="p">Text</p><section id="pasted"><h2>Pasted section</h2><a href="#">Pasted button</a></section>'), "pasting new HTML into the marked code");
   await page.frameLocator("#hcanvas").locator("text=Pasted section").waitFor({ timeout: 2500 });
   assert(true, "pasted HTML shows on the page right away");
+  const proCopy = await page.evaluate(() => { const ta = document.querySelector("#cpBody textarea"); ta.focus(); ta.setSelectionRange(0, ta.value.length); const dt = new DataTransfer(); ta.dispatchEvent(new ClipboardEvent("copy", { clipboardData: dt, bubbles: true, cancelable: true })); return dt.getData("text/plain"); });
+  assert(!/instapped-mark/.test(proCopy), "with Pro, copied code has no mark");
   await page.screenshot({ path: SHOTS + "/5-code-html.png" });
   await page.click("#edHelp");
   await page.locator("#helpSheet .hcard.sug", { hasText: "Editing your own site" }).waitFor();
   assert(true, "in an imported site, Help suggests the guide for it");
   await page.locator("#helpSheet .hcard", { hasText: "Code view" }).click();
-  assert(/Open the code view/.test(await page.locator("#helpSheet .hstep h3").textContent()), "desktop browsers get the code view guide");
+  assert(/Open the code/.test(await page.locator("#helpSheet .hstep h3").textContent()), "desktop browsers get the code view guide");
   await page.click("#hClose");
 
   /* ---------- phones get no code editing ---------- */
