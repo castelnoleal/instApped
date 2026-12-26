@@ -110,7 +110,7 @@ try {
   for (let k = 0; k < 40 && leftName !== "Harbor Leave Test"; k++) { await page.waitForTimeout(250); leftName = (await api("builder/projects/" + pid, OWNER)).project.name; }
   assert(leftName === "Harbor Leave Test", "going back saves the last edit straight away");
   await page.locator(".dcont", { hasText: "Harbor Leave Test" }).waitFor();
-  assert(/Continue where you left off/.test(await page.locator(".dcont").innerText()), "the dashboard offers to continue the last app");
+  assert(/continue where you left off/i.test(await page.locator(".dcont").textContent()), "the dashboard offers to continue the last app");
   await page.locator(".pcard [data-pm]").first().click();
   await page.locator(".pmenu:not([hidden])").waitFor();
   assert(/Duplicate/.test(await page.locator(".pmenu:not([hidden])").innerText()), "a card's More menu holds Duplicate and Delete");

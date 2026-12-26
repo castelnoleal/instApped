@@ -413,11 +413,12 @@
     var st = frameState.get(frame);
     var msg = { type: "render", project: C.appData(project), editing: !!opts.editing, page: opts.page || null, selected: opts.selected || null };
     if (!st || opts.reload) {
-      st = { ready: false, pending: msg };
+      st = { ready: false, pending: msg, last: msg };
       frameState.set(frame, st);
       frame.srcdoc = frameDoc();
       return;
     }
+    st.last = msg;
     if (!st.ready) { st.pending = msg; return; }
     frame.contentWindow.postMessage(msg, "*");
   }
@@ -427,7 +428,7 @@
       if (e.source !== f.contentWindow) return;
       var st = frameState.get(f);
       if (f.id === "prevFrame" && d.type === "iab-page" && typeof d.page === "string" && isHtml() && S.proj.files[d.page]) { openHtmlPreview(d.page); return; }
-      if (d.type === "ia-ready" && st) { st.ready = true; if (st.pending) { f.contentWindow.postMessage(st.pending, "*"); st.pending = null; } }
+      if (d.type === "ia-ready" && st) { st.ready = true; var m = st.pending || st.last; st.pending = null; if (m) f.contentWindow.postMessage(m, "*"); }
       if (f.id === "canvas" && d.type === "ia-select" && typeof d.block === "string") { S.page = d.page; selectBlock(d.block); }
       if (f.id === "canvas" && d.type === "ia-nav" && typeof d.page === "string" && d.page !== S.page) { S.page = d.page; S.sel = null; paintPageSel(); if (S.tab === "pages" || S.tab === "edit") renderPanel(); }
     });
