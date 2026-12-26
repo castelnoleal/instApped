@@ -1,0 +1,79 @@
+name: Sign the tested Aster bundle
+# Signs the exact bundle that passed Aster's inspection and Android 16 tests,
+# with instApped's existing Play upload key. Nothing is rebuilt or published.
+on:
+  push:
+    branches: [aster-play-release]
+    paths: ['.github/workflows/aster-sign-tested.yml']
+permissions:
+  contents: read
+  actions: read
+env:
+  NAME: Aster-0.3.0-4-25ce7a00
+  TESTED_RUN: '51882798838'
+  TESTED_COMMIT: 25ce7a003cfac11f31de2a77b58f2f000e875131
+  TESTED_SHA256: 8616f67f7504de5507a94798ddcfef4eb122354cbd513b091490a924bf5215ae
+  # Certificate of the upload key that instApped already signs Play bundles with.
+  UPLOAD_CERT: E7C464DB9EF8AC92E7F5E120A7E7EA618F6A2A9ED0D2FBFC18CF836FF907F11A
+jobs:
+  sign:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      # No checkout, npm or Gradle: nothing else runs beside the key.
+      - uses: actions/download-artifact@v4
+        with:
+          name: aster-build-files
+          path: out
+          repository: castelnoleal/Aster
+          run-id: ${{ env.TESTED_RUN }}
+          github-token: ${{ github.token }}
+      - name: Confirm this is the tested bundle
+        run: |
+          set -euo pipefail
+          echo "$TESTED_SHA256  out/unsigned.aab" | sha256sum --check
+          jq -e --arg c "$TESTED_COMMIT" '.sourceCommit == $c and .app == "com.castelnoleal.asterai" and .versionCode == 4' out/build-info.json
+      - name: Sign with the existing Play upload key
+        env:
+          KEYSTORE: ${{ secrets.CASTEL_RELEASE_KEYSTORE_B64 }}
+          STORE_PASSWORD: ${{ secrets.CASTEL_RELEASE_STORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.CASTEL_RELEASE_KEY_ALIAS }}
+        run: |
+          set -euo pipefail
+          umask 077
+          for name in KEYSTORE STORE_PASSWORD KEY_ALIAS; do
+            [[ -n "${!name}" ]] || { echo "::error::The upload key is not available. Nothing was signed."; exit 1; }
+          done
+          key="$RUNNER_TEMP/play.keystore"
+          trap 'rm -f "$key"' EXIT
+          printf '%s' "$KEYSTORE" | base64 --decode > "$key"
+          fingerprint() { sed -n 's/^.*SHA256: //p' | head -1 | tr -d ':[:space:]'; }
+          actual=$(keytool -list -v -keystore "$key" -storepass:env STORE_PASSWORD -alias "$KEY_ALIAS" | fingerprint)
+          [[ "$actual" == "$UPLOAD_CERT" ]] || { echo "::error::This is not the approved upload key. Nothing was signed."; exit 1; }
+          mkdir -p release
+          cp out/unsigned.aab "release/$NAME.aab"
+          # A PKCS12 keystore uses one password for the store and the key.
+          jarsigner -keystore "$key" -storepass:env STORE_PASSWORD -keypass:env STORE_PASSWORD \
+            -sigalg SHA256withRSA -digestalg SHA-256 "release/$NAME.aab" "$KEY_ALIAS" > /dev/null
+          jarsigner -verify "release/$NAME.aab" > verify.txt
+          grep -q 'jar verified' verify.txt
+          keytool -printcert -jarfile "release/$NAME.aab" > cert.txt
+          signed=$(fingerprint < cert.txt)
+          [[ "$signed" == "$UPLOAD_CERT" ]]
+          # Signing may only add signature files; every app file stays identical.
+          python3 - "out/unsigned.aab" "release/$NAME.aab" <<'PY'
+          import sys, zipfile
+          before, after = ({i.filename: i.CRC for i in zipfile.ZipFile(p).infolist() if not i.filename.startswith('META-INF/')} for p in sys.argv[1:])
+          assert before == after and before, 'app files changed'
+          print(len(after), 'app files unchanged')
+          PY
+          (cd release && sha256sum "$NAME.aab" | tee "$NAME.aab.sha256")
+          jq --arg h "$(cut -d' ' -f1 "release/$NAME.aab.sha256")" --arg c "$signed" '. + {sha256:$h, uploadCertificateSha256:$c}' out/build-info.json | tee release/build-info.json
+          chmod -R a+rX release
+          ls -l release
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ env.NAME }}-PLAY-RELEASE
+          path: release/
+          if-no-files-found: error
+          retention-days: 90
