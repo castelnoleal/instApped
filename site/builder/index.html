@@ -296,6 +296,9 @@ details.adv{margin-top:14px;border-top:1px solid var(--line);padding-top:10px}de
 .cv-ta{overflow:auto;background:transparent;color:transparent;caret-color:#fff;resize:none;outline:none;-webkit-text-fill-color:transparent}
 .cv-ta::selection{background:rgba(120,150,255,.38)}
 .cv.ro .cv-ta{caret-color:transparent}
+.cv-band{position:absolute;left:0;right:0;background:rgba(74,210,149,.13);border-left:3px solid #4ad295;pointer-events:none;transition:opacity .9s ease;animation:cvBand .6s ease-out;z-index:0}.cv-band.fade{opacity:0}
+@keyframes cvBand{from{background:rgba(74,210,149,.42)}}
+.cv-gut b.chg{color:#4ad295;background:rgba(74,210,149,.12)}
 .cv-sel{background:rgba(242,193,78,.16);color:inherit;border-radius:2px;box-shadow:0 0 0 1px rgba(242,193,78,.45)}
 .c-tg{color:#7cc4ff}.c-at{color:#f2c14e}.c-st{color:#9be29b}.c-pn{color:#8891a8}.c-cm{color:#69738c}.c-dt{color:#c792ea}.c-kw{color:#ff9e7a}.c-nm{color:#f78c6c}
 /* Pro */
@@ -303,6 +306,92 @@ details.adv{margin-top:14px;border-top:1px solid var(--line);padding-top:10px}de
 .tcard.is-pro{background:linear-gradient(180deg,rgba(242,193,78,.10),transparent 40%),var(--surface)}
 .ptag{display:inline-flex;align-items:center;gap:4px;margin-left:6px;font-size:11px;font-weight:700;color:#8a5a00;background:rgba(242,193,78,.25);padding:2px 8px;border-radius:999px;vertical-align:middle}
 .pal.locked button{opacity:.62}.pal.locked button:hover{opacity:1}
+
+.save-st{cursor:default}body.ed-on .save-st:not(:empty){cursor:pointer}
+.resume{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:10px 16px;background:linear-gradient(90deg,rgba(242,193,78,.16),rgba(49,87,213,.07));border-bottom:1px solid var(--line);transform:translateY(-8px);opacity:0;transition:transform .32s cubic-bezier(.2,.8,.2,1),opacity .32s}
+.resume.on{transform:none;opacity:1}
+.rb-ic{flex:none;width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:#fff;color:#b26a00;box-shadow:0 4px 12px -6px rgba(0,0,0,.3)}
+.rb-t{display:flex;flex-direction:column;min-width:0}.rb-t b{font-size:14px}.rb-t small{color:var(--muted);font-size:12.5px}
+.rb-vs{display:flex;gap:8px;flex-wrap:wrap;flex:1}
+.rb-v{display:flex;flex-direction:column;align-items:flex-start;gap:1px;text-align:left;border:1px solid var(--line);background:var(--surface);color:inherit;border-radius:11px;padding:6px 11px;font:inherit;cursor:pointer;opacity:0;animation:rbIn .4s cubic-bezier(.2,.8,.2,1) forwards;animation-delay:calc(.08s * var(--k) + .15s);transition:transform .15s,box-shadow .15s}
+.rb-v:hover{transform:translateY(-1px);box-shadow:0 8px 18px -12px rgba(0,0,0,.45)}.rb-v b{font-size:13px;font-weight:600}.rb-v small{font-size:11.5px;color:var(--muted)}
+@keyframes rbIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.rb-x{margin-left:auto}
+.hxs{display:grid;gap:6px;max-height:min(60vh,520px);overflow:auto;padding:2px}
+.hx{border:1px solid var(--line);border-radius:12px;background:var(--surface);opacity:0;animation:rbIn .35s cubic-bezier(.2,.8,.2,1) forwards;animation-delay:calc(.03s * min(var(--k),12))}
+.hx.und{opacity:.6}.hx.und[open]{opacity:1}
+.hx summary{display:flex;align-items:center;gap:10px;padding:9px 12px;cursor:pointer;list-style:none}.hx summary::-webkit-details-marker{display:none}
+.hx-dot{flex:none;width:9px;height:9px;border-radius:50%;background:#4ad295}.hx-dot.ns{background:#F2A93B;box-shadow:0 0 0 3px rgba(242,169,59,.2);animation:hxPulse 1.6s ease-in-out infinite}.hx.und .hx-dot{background:#c3c8d4}
+@keyframes hxPulse{50%{box-shadow:0 0 0 6px rgba(242,169,59,.05)}}
+.hx-t{display:flex;flex-direction:column;min-width:0}.hx-t b{font-size:13.5px;font-weight:600}.hx-t small{font-size:12px;color:var(--muted)}
+.hx-b{padding:0 12px 12px}.hx-l{margin:2px 0 8px;padding-left:18px;font-size:13px}.hx-sum{font-size:12px;color:var(--muted);margin-bottom:6px}.hx-sum .a{color:#1a8f5a;font-weight:700;margin-right:6px}.hx-sum .r{color:#c0392b;font-weight:700;margin-right:6px}
+.hx-diff{margin:0 0 10px;max-height:260px;overflow:auto;background:#0f1424;color:#d7dcea;border-radius:10px;padding:8px 0;font:12px/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+.hx-diff span{display:block;padding:0 10px 0 0;white-space:pre}.hx-diff i{display:inline-block;width:38px;text-align:right;padding-right:8px;color:#59617a;font-style:normal}
+.hx-diff .a{background:rgba(74,210,149,.16);color:#bff3d6}.hx-diff .r{background:rgba(255,107,107,.15);color:#ffc9c9}.hx-diff .m{color:#8891a8;font-style:italic}
+@media (max-width:760px){.resume{padding:8px 12px}.rb-vs{flex-basis:100%}}
+@media (prefers-reduced-motion:reduce){.resume,.rb-v,.hx{animation:none;opacity:1;transition:none;transform:none}}
+
+/* dashboard: simple and calm */
+#v-home{max-width:1080px}
+.dh{display:flex;align-items:flex-end;gap:16px;margin:4px 0 18px;animation:dUp .5s cubic-bezier(.2,.8,.2,1) both}
+.dh .ttl{margin:0 0 6px}.dh .sub{margin:0;font-size:15.5px}
+.start{grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:0 0 30px}
+.start button{flex-direction:row;align-items:center;gap:12px;padding:14px 16px;border-radius:16px;box-shadow:none;display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto;column-gap:12px;row-gap:1px;opacity:0;animation:dUp .5s cubic-bezier(.2,.8,.2,1) forwards;animation-delay:calc(.06s * var(--k) + .08s);transition:transform .18s cubic-bezier(.2,.8,.2,1),border-color .18s,box-shadow .18s}
+.start button:hover{transform:translateY(-3px);box-shadow:0 14px 28px -20px rgba(0,0,0,.45)}
+.start .ic{grid-row:1/3;margin:0;width:40px;height:40px;border-radius:12px;transition:transform .25s cubic-bezier(.2,.8,.2,1),background .2s,color .2s}
+.start button:hover .ic{transform:scale(1.08) rotate(-4deg);background:var(--gold);color:#1b1404}
+.start b{font-size:15px;line-height:1.2}.start span:not(.ic){font-size:13px;line-height:1.3}
+@keyframes dUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.dcont{display:flex;align-items:center;gap:18px;text-decoration:none;color:inherit;background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:16px 18px;margin:0 0 30px;position:relative;overflow:hidden;animation:dUp .55s cubic-bezier(.2,.8,.2,1) .15s both;transition:transform .2s cubic-bezier(.2,.8,.2,1),box-shadow .2s}
+.dcont::before{content:"";position:absolute;inset:0;background:radial-gradient(60% 120% at 0% 50%,color-mix(in srgb,var(--c) 14%,transparent),transparent 70%);pointer-events:none}
+.dcont:hover{transform:translateY(-2px);box-shadow:0 18px 36px -24px rgba(0,0,0,.45)}
+.dc-ph{position:relative;flex:none;width:58px;height:96px;border-radius:13px;background:#0d1220;padding:4px;box-shadow:0 10px 22px -12px rgba(0,0,0,.5);transform:rotate(-6deg);transition:transform .35s cubic-bezier(.2,.8,.2,1)}
+.dcont:hover .dc-ph{transform:rotate(0) translateY(-2px)}
+.dc-ph i{display:block;height:100%;border-radius:10px;background:linear-gradient(160deg,var(--c),var(--c2));position:relative;overflow:hidden}
+.dc-ph i::before,.dc-ph i::after{content:"";position:absolute;left:6px;right:6px;height:5px;border-radius:3px;background:rgba(255,255,255,.55)}
+.dc-ph i::before{top:30px;right:14px;animation:dcLine 2.6s ease-in-out infinite}.dc-ph i::after{top:41px;right:22px;animation:dcLine 2.6s ease-in-out .4s infinite}
+.dc-ph b{position:absolute;left:50%;top:13px;transform:translateX(-50%);color:#fff;font-size:13px}
+@keyframes dcLine{50%{opacity:.35;right:30px}}
+.dc-tx{position:relative;flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.dc-tx small{font-size:12px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--accent)}
+.dc-tx b{font-size:20px;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.dc-tx span{color:var(--muted);font-size:13.5px}
+.dcont .btn{position:relative;flex:none}.dcont .btn svg{transition:transform .2s}.dcont:hover .btn svg{transform:translateX(3px)}
+.sec-t{margin:0 0 10px}.sec-t h2{font-size:18px}
+.ptools{gap:8px;margin:0 0 14px}
+.dsearch{display:flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:0 12px;height:36px;color:var(--muted);width:180px;transition:width .25s cubic-bezier(.2,.8,.2,1),border-color .2s}
+.dsearch:focus-within{width:260px;border-color:var(--gold-deep)}.dsearch svg{width:16px;height:16px;flex:none}.dsearch input{all:unset;flex:1;min-width:0;font-size:14px;color:var(--text)}
+.ptools .chip{padding:6px 12px;font-size:13.5px}.ptools #psort{height:36px;padding:0 10px;border-radius:999px;font-size:13.5px}
+.plist{grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px}
+.pcard{border-radius:18px;position:relative;overflow:visible;transition:transform .22s cubic-bezier(.2,.8,.2,1),box-shadow .22s,border-color .22s;animation:dUp .5s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i,0)*55ms + .1s)}
+.pcard:hover{transform:translateY(-4px)}
+.pthumb{height:118px;border-radius:17px 17px 0 0;background-size:180% 180%;animation:pDrift 9s ease-in-out infinite alternate}
+@keyframes pDrift{from{background-position:0% 0%}to{background-position:100% 100%}}
+.pthumb .av{width:56px;height:56px;border-radius:17px}
+.pcard .tx{padding:12px 14px 12px}
+.pcard .pname{font-size:15.5px}
+.pcard small{font-size:12.5px;margin-top:1px}
+.pcard .tags{margin:4px 0 0 -6px;min-height:0}
+.pcard .acts{display:flex;align-items:center;gap:6px;margin-top:10px}
+.pcard .acts .btn.primary{flex:1;justify-content:center}
+.pmore{position:relative}
+.pmore>button{width:32px;height:32px}
+.pmenu{position:absolute;right:0;bottom:calc(100% + 6px);z-index:5;min-width:180px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:6px;box-shadow:0 20px 40px -18px rgba(0,0,0,.45);display:flex;flex-direction:column;transform-origin:bottom right;animation:pmIn .18s cubic-bezier(.2,.8,.2,1)}
+.pmenu[hidden]{display:none}
+.pmenu button{all:unset;display:flex;align-items:center;gap:9px;padding:8px 10px;border-radius:9px;font-size:14px;cursor:pointer;color:var(--text)}.pmenu button:hover{background:var(--surface-2)}.pmenu button.danger{color:#b4232c}.pmenu svg{width:16px;height:16px}
+@keyframes pmIn{from{opacity:0;transform:scale(.94) translateY(4px)}}
+.empty{border-radius:18px;padding:26px;animation:dUp .5s cubic-bezier(.2,.8,.2,1) both}
+.dempty{display:flex;flex-direction:column;align-items:center;gap:10px;padding:34px 20px}
+.dempty .de-art{position:relative;width:120px;height:78px}
+.dempty .de-art i{position:absolute;bottom:0;width:44px;height:74px;border-radius:11px;background:#0d1220;padding:3px;box-shadow:0 10px 20px -12px rgba(0,0,0,.5)}
+.dempty .de-art i::after{content:"";display:block;height:100%;border-radius:8px;background:linear-gradient(160deg,#3157D5,#F2A93B)}
+.dempty .de-art i:nth-child(1){left:6px;transform:rotate(-12deg);animation:deBob 3.4s ease-in-out infinite}.dempty .de-art i:nth-child(2){left:38px;z-index:1;animation:deBob 3.4s ease-in-out .3s infinite}.dempty .de-art i:nth-child(3){left:70px;transform:rotate(12deg);animation:deBob 3.4s ease-in-out .6s infinite}
+.dempty .de-art i:nth-child(1)::after{background:linear-gradient(160deg,#1f9d57,#9be29b)}.dempty .de-art i:nth-child(3)::after{background:linear-gradient(160deg,#c2410c,#F2C14E)}
+@keyframes deBob{50%{translate:0 -6px}}
+.dempty b{font-size:16px;color:var(--text)}.dempty p{margin:0;max-width:44ch}
+#localWrap .sec-t h2{font-size:16px}
+@media (max-width:980px){.start{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:760px){.dh .ttl{font-size:30px}.dcont{padding:14px;gap:14px}.dc-tx b{font-size:17px}.dcont .btn{display:none}.dsearch{flex:1 1 100%;width:auto}.dsearch:focus-within{width:auto}.plist{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.pthumb{height:92px}.start button{padding:12px}.start span:not(.ic){display:none}.start .ic{grid-row:1;width:36px;height:36px}.pcard .acts .btn.primary{padding-left:8px;padding-right:8px}}
+@media (max-width:420px){.plist{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){.dh,.start button,.dcont,.pcard,.empty,.pthumb,.dc-ph i::before,.dc-ph i::after,.dempty .de-art i,.pmenu{animation:none!important;opacity:1}}
 </style>
 </head>
 <body>
@@ -324,19 +413,21 @@ details.adv{margin-top:14px;border-top:1px solid var(--line);padding-top:10px}de
 <div id="app">
   <!-- Dashboard -->
   <main class="view" id="v-home" hidden>
-    <h1 class="ttl">Create an app</h1>
-    <p class="sub">Design an Android app without code. Pick how you want to start, change anything you like, preview it on a phone, then build a test APK. New here? <a href="/builder/guide/">Follow the step-by-step guide</a>.</p>
-    <div class="start">
-      <button type="button" data-start="templates"><span class="ic" data-ic="grid"></span><b>Start from a template</b><span>Ready-made apps for shops, events, classes, games and more. No AI needed.</span></button>
-      <button type="button" data-start="blank"><span class="ic" data-ic="plus"></span><b>Start blank</b><span>One empty page. Add pages and blocks yourself.</span></button>
-      <button type="button" data-start="ai"><span class="ic" data-ic="sparkle"></span><b>Describe it to AI</b><span>Say what the app should do, then refine it in a chat. Uses your own OpenAI or Anthropic key.</span></button>
-      <button type="button" data-start="import" id="importSite"><span class="ic" data-ic="upload"></span><b>Bring your own site</b><span>Upload an HTML file or a ZIP made anywhere. Edit it live: drag, move and add buttons, then make it an app.</span></button>
+    <header class="dh">
+      <div class="dh-t"><h1 class="ttl">Create an app</h1>
+      <p class="sub">Make an Android app, change anything, and build it when it’s ready. <a href="/builder/guide/">How it works</a></p></div>
+    </header>
+    <div class="start" role="group" aria-label="Start a new app">
+      <button type="button" data-start="templates" style="--k:0"><span class="ic" data-ic="grid"></span><b>Template</b><span>Ready-made apps</span></button>
+      <button type="button" data-start="blank" style="--k:1"><span class="ic" data-ic="plus"></span><b>Blank</b><span>Start from nothing</span></button>
+      <button type="button" data-start="ai" style="--k:2"><span class="ic" data-ic="sparkle"></span><b>Describe it to AI</b><span>Say what it should do</span></button>
+      <button type="button" data-start="import" id="importSite" style="--k:3"><span class="ic" data-ic="upload"></span><b>Your own site</b><span>HTML or ZIP file</span></button>
     </div>
     <div class="dropzone" id="dropZone" aria-hidden="true"><div><span data-ic="upload"></span><b>Drop your HTML or ZIP to import it</b><small>Pages, styles, scripts and pictures come along.</small></div></div>
-    <div class="sec-t"><h2>Your projects</h2><span class="sp"></span><button class="btn xs" type="button" id="importBtn" title="Open an instApped project file, an HTML file or a ZIP">Import a file</button></div>
+    <div id="dcont"></div>
+    <div class="sec-t"><h2>Your projects</h2><span class="sp"></span><button class="btn xs ghost" type="button" id="importBtn" title="Open an instApped project file, an HTML file or a ZIP"><span data-ic="upload"></span> Import</button></div>
     <div id="ptools" hidden>
-      <div class="pstats" id="pstats"></div>
-      <div class="ptools"><input class="in-t" id="pq" type="search" placeholder="Search your projects" aria-label="Search your projects"><div class="chips" id="pfilt" role="group" aria-label="Show"></div><select class="in-t" id="psort" aria-label="Sort"><option value="recent">Recently saved</option><option value="name">Name A to Z</option></select></div>
+      <div class="ptools"><label class="dsearch"><span data-ic="search"></span><input id="pq" type="search" placeholder="Search" aria-label="Search your projects"></label><div class="chips" id="pfilt" role="group" aria-label="Show"></div><select class="in-t" id="psort" aria-label="Sort"><option value="recent">Recent</option><option value="name">A to Z</option></select></div>
     </div>
     <div id="cloudBox"></div>
     <div id="localWrap" hidden>
@@ -396,11 +487,13 @@ details.adv{margin-top:14px;border-top:1px solid var(--line);padding-top:10px}de
       <span class="sp"></span>
       <button class="iconbtn" type="button" id="undoBtn" aria-label="Undo" title="Undo (Ctrl+Z)" data-ic="undo"></button>
       <button class="iconbtn" type="button" id="redoBtn" aria-label="Redo" title="Redo (Ctrl+Shift+Z)" data-ic="redo"></button>
+      <button class="iconbtn" type="button" id="histBtn" aria-label="Changes" title="Changes: see and undo what changed" data-ic="history"></button>
       <button class="iconbtn helpbtn" type="button" id="edHelp" aria-label="Help and tutorial" title="Help and tutorial" data-ic="help"></button>
       <button class="btn sm mobtoggle" type="button" id="phoneToggle">Phone</button>
       <button class="btn sm hide-m" type="button" id="previewBtn">Preview</button>
       <button class="btn sm primary" type="button" id="buildBtn">Build APK</button>
     </div>
+    <div class="resume" id="resumeBar" role="status" hidden></div>
     <div class="ed" id="ed">
       <nav class="rail" id="rail" aria-label="Editor sections"></nav>
       <section class="panel" id="panel" aria-live="polite"></section>
@@ -461,17 +554,18 @@ details.adv{margin-top:14px;border-top:1px solid var(--line);padding-top:10px}de
 <input type="file" id="siteFile" accept=".zip,application/zip,application/x-zip-compressed,.html,.htm,text/html" hidden>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="/builder/runtime.js?v=20261227b"></script>
-<script src="/builder/samples.js?v=20261227b"></script>
-<script src="/builder/templates.js?v=20261227b"></script>
-<script src="/builder/core.js?v=20261227b"></script>
-<script src="/builder/zip.js?v=20261227b"></script>
-<script src="/builder/htmlproj.js?v=20261227b"></script>
-<script src="/builder/html-editor.js?v=20261227b"></script>
-<script src="/builder/fit.js?v=20261227b"></script>
-<script src="/builder/codeview.js?v=20261227b"></script>
-<script src="/builder/mark.js?v=20261227b"></script>
-<script src="/builder/help.js?v=20261227b"></script>
-<script src="/builder/app.js?v=20261227b"></script>
+<script src="/builder/runtime.js?v=20261227c"></script>
+<script src="/builder/samples.js?v=20261227c"></script>
+<script src="/builder/templates.js?v=20261227c"></script>
+<script src="/builder/core.js?v=20261227c"></script>
+<script src="/builder/zip.js?v=20261227c"></script>
+<script src="/builder/htmlproj.js?v=20261227c"></script>
+<script src="/builder/html-editor.js?v=20261227c"></script>
+<script src="/builder/fit.js?v=20261227c"></script>
+<script src="/builder/codeview.js?v=20261227c"></script>
+<script src="/builder/mark.js?v=20261227c"></script>
+<script src="/builder/diff.js?v=20261227c"></script>
+<script src="/builder/help.js?v=20261227c"></script>
+<script src="/builder/app.js?v=20261227c"></script>
 </body>
 </html>

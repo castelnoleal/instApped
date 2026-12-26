@@ -140,22 +140,39 @@
     var html = this.serialize();
     if (html === this.base) return;
     var now = Date.now();
-    if (!(mergeKey && this.lastKey === mergeKey && now - this.lastAt < 1500)) { this.undo.push({ path: this.path, html: this.base }); if (this.undo.length > 80) this.undo.shift(); }
+    if (!(mergeKey && this.lastKey === mergeKey && now - this.lastAt < 1500)) { this.undo.push({ path: this.path, html: this.base, label: label || "Change", at: now }); if (this.undo.length > 80) this.undo.shift(); }
+    else if (this.undo.length) this.undo[this.undo.length - 1].at = now;
     this.lastKey = mergeKey || null; this.lastAt = now;
     this.redo = [];
     this.base = html;
     if (this.o.onChange) this.o.onChange(this.path, html, label);
   };
+  // A history step is a page's whole HTML (or, with file: true, a stylesheet's or script's text) from before a change.
   E.applyHistory = function (from, to) {
     var st = from.pop(); if (!st) return false;
-    to.push({ path: st.path, html: this.base });
-    this.o.project().files[st.path].text = st.html;
+    var proj = this.o.project(), f = proj.files[st.path];
+    var cur = !st.file && st.path === this.path ? this.base : (f ? f.text : "");
+    to.push({ path: st.path, html: cur, label: st.label, at: st.at, file: st.file });
+    if (st.file) {
+      proj.files[st.path] = { type: (f && f.type) || "text/plain", text: st.html };
+      if (this.o.onFile) this.o.onFile(st.path, st.html);
+      this.lastLoad = this.load(this.path, true);
+      return true;
+    }
+    if (f) f.text = st.html;
     if (this.o.onChange) this.o.onChange(st.path, st.html, "history");
-    this.load(st.path, true);
+    this.lastLoad = this.load(st.path, true);
     return true;
   };
-  E.doUndo = function () { this.endEdit(true); return this.applyHistory(this.undo, this.redo); };
-  E.doRedo = function () { this.endEdit(true); return this.applyHistory(this.redo, this.undo); };
+  /** Adds a step made outside the canvas, such as typing in the code. Steps made close together on the same file count as one. */
+  E.pushHistory = function (path, before, label, file) {
+    var now = Date.now(), top = this.undo[this.undo.length - 1];
+    if (top && top.path === path && !!top.file === !!file && top.label === label && now - top.at < 2500) top.at = now;
+    else { this.undo.push({ path: path, html: before, label: label, at: now, file: !!file }); if (this.undo.length > 80) this.undo.shift(); }
+    this.redo = [];
+  };
+  E.doUndo = function () { this.endEdit(); return this.applyHistory(this.undo, this.redo); };
+  E.doRedo = function () { this.endEdit(); return this.applyHistory(this.redo, this.undo); };
 
   /* ---------- the overlay: hover, selection, toolbar and drop line ---------- */
   E.attach = function () {

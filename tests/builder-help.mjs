@@ -72,6 +72,25 @@ try {
   assert(await page.locator("#hNext").isDisabled(), "a Pro guide shows its first step and locks the rest without Pro");
   await page.screenshot({ path: SHOTS + "/2-help-pro.png" });
   await page.click("#hClose");
+  /* ---------- the guide for connecting Claude or ChatGPT ---------- */
+  await page.click("#helpFab");
+  await page.locator("#helpSheet .hcard", { hasText: "Connect Claude or ChatGPT" }).click();
+  await page.locator("#helpSheet .hfr.on").waitFor();
+  assert(await page.locator("#helpSheet .hbeats li").count() === 3, "the connector guide gives numbered instructions");
+  assert(await page.locator("#helpSheet .hbeats li.on").getAttribute("data-bi") === "0", "the first instruction lights up with its picture");
+  await page.waitForFunction(() => { const l = document.querySelector("#helpSheet .hbeats li.on"); return l && l.getAttribute("data-bi") === "1"; }, null, { timeout: 6000 });
+  assert(await page.locator("#helpSheet .hfr.on").getAttribute("data-fi") === "1", "the next instruction lights up as its picture plays");
+  await page.click("#helpSheet .hbeats li[data-bi='2']");
+  assert(await page.locator("#helpSheet .hfr.on").getAttribute("data-fi") === "2", "tapping an instruction shows its picture");
+  await page.click("#hPlay");
+  assert(await page.locator("#helpSheet .hstage.paused").count() === 1, "the animation can be paused");
+  for (let k = 0; k < 3; k++) await page.click("#hNext");
+  assert(/Add it in Claude/.test(await page.locator("#helpSheet .hstep h3").textContent()) && await page.locator("#helpSheet .hbeats li").count() === 4, "the guide walks through adding instApped in Claude");
+  await page.waitForTimeout(1600);
+  await page.locator("#helpSheet .hstage").screenshot({ path: SHOTS + "/2b-help-connect.png" });
+  await page.click("#hNext");
+  assert(/Add it in ChatGPT/.test(await page.locator("#helpSheet .hstep h3").textContent()), "and in ChatGPT");
+  await page.click("#hClose");
   const totalSteps = await page.evaluate(() => window.IABuilderHelp.chapters.reduce((n, c) => n + c.steps.length, 0));
   assert(totalSteps >= 50, "the tutorial covers " + totalSteps + " editing steps");
 
@@ -137,6 +156,30 @@ try {
   assert(await pasteCode(page, "Coded live title", "Pasted title"), "pasting into the marked code");
   await page.frameLocator("#canvas").locator("text=Pasted title").waitFor({ timeout: 2500 });
   assert(true, "pasted code shows on the phone right away");
+  /* ---------- Undo covers the code ---------- */
+  await page.waitForTimeout(500);
+  await page.click("#undoBtn");
+  await page.frameLocator("#canvas").locator("text=Coded live title").waitFor();
+  assert(/Coded live title/.test(await page.inputValue("#cpBody textarea")), "Undo takes back a code change, on the phone and in the code");
+  await page.locator("#cpBody .cv-band:not([hidden])").waitFor();
+  assert(true, "the lines Undo changed light up in the code");
+  await page.click("#redoBtn");
+  await page.frameLocator("#canvas").locator("text=Pasted title").waitFor();
+  assert(true, "Redo puts the code change back");
+  await page.focus("#cpBody textarea");
+  await page.keyboard.press("Control+z");
+  await page.frameLocator("#canvas").locator("text=Coded live title").waitFor();
+  assert(true, "Ctrl+Z in the code undoes through the builder");
+  await page.keyboard.press("Control+Shift+z");
+  await page.frameLocator("#canvas").locator("text=Pasted title").waitFor();
+  await page.click("#histBtn");
+  await page.locator("#askBody .hx").first().waitFor();
+  assert(await page.locator("#askBody .hx").count() >= 2, "Changes lists each change");
+  await page.locator("#askBody .hx summary").first().click();
+  await page.locator("#askBody .hx-diff .a").first().waitFor();
+  assert(/Pasted title/.test(await page.locator("#askBody .hx-diff").first().textContent()), "a change shows the lines it changed");
+  await page.screenshot({ path: SHOTS + "/4b-changes.png" });
+  await page.click("#askFoot >> text=Close");
   await page.click("#cpHtml");
   await page.click("#askFoot .btn.primary");
   await page.waitForFunction(() => /#\/local\//.test(location.hash) && document.querySelector("#ed").classList.contains("htmlmode"));

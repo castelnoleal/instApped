@@ -46,10 +46,11 @@
   function create(host, opts) {
     opts = opts || {};
     host.classList.add("cv");
-    host.innerHTML = '<div class="cv-gut" aria-hidden="true"></div><div class="cv-main"><pre class="cv-pre" aria-hidden="true"></pre>' +
+    host.innerHTML = '<div class="cv-gut" aria-hidden="true"></div><div class="cv-main"><div class="cv-band" aria-hidden="true" hidden></div><pre class="cv-pre" aria-hidden="true"></pre>' +
       '<textarea class="cv-ta" spellcheck="false" autocapitalize="off" autocomplete="off" wrap="off" aria-label="' + esc(opts.label || "Code") + '"></textarea></div>';
-    var gut = host.querySelector(".cv-gut"), pre = host.querySelector(".cv-pre"), ta = host.querySelector(".cv-ta");
-    var api = { lang: opts.lang || "html", range: null, ta: ta, pre: pre };
+    var gut = host.querySelector(".cv-gut"), pre = host.querySelector(".cv-pre"), ta = host.querySelector(".cv-ta"), band = host.querySelector(".cv-band");
+    var api = { lang: opts.lang || "html", range: null, ta: ta, pre: pre, chg: null };
+    var chgTimer = 0;
     var raf = 0;
     function lines(t) { var n = 1, i = -1; while ((i = t.indexOf("\n", i + 1)) >= 0) n++; return n; }
     function paint() {
@@ -61,21 +62,35 @@
       pre.innerHTML = html + "\n";
       var n = lines(t), g = "";
       var a = r ? lines(t.slice(0, r[0])) : 0, b = r ? lines(t.slice(0, r[1])) : 0;
-      for (var i = 1; i <= n; i++) g += i >= a && i <= b && r ? '<b class="on">' + i + "</b>" : "<b>" + i + "</b>";
+      var ch = api.chg;
+      for (var i = 1; i <= n; i++) { var cls = (i >= a && i <= b && r ? "on" : "") + (ch && i >= ch[0] && i <= ch[1] ? " chg" : ""); g += cls ? '<b class="' + cls.trim() + '">' + i + "</b>" : "<b>" + i + "</b>"; }
       gut.innerHTML = g;
       sync();
     }
-    function sync() { pre.scrollTop = ta.scrollTop; pre.scrollLeft = ta.scrollLeft; gut.scrollTop = ta.scrollTop; }
+    function lineH() { return parseFloat(getComputedStyle(ta).lineHeight) || 18; }
+    function sync() {
+      pre.scrollTop = ta.scrollTop; pre.scrollLeft = ta.scrollLeft; gut.scrollTop = ta.scrollTop;
+      if (api.chg) { var lh = lineH(), pt = parseFloat(getComputedStyle(ta).paddingTop) || 0; band.hidden = false; band.style.top = (pt + (api.chg[0] - 1) * lh - ta.scrollTop) + "px"; band.style.height = ((api.chg[1] - api.chg[0] + 1) * lh) + "px"; }
+      else band.hidden = true;
+    }
     function later() { if (!raf) raf = requestAnimationFrame(paint); }
     ta.addEventListener("scroll", sync);
     var pasted = false;
     ta.addEventListener("paste", function () { pasted = true; });
     ta.addEventListener("input", function (e) {
+      if (api.chg) { api.chg = null; band.hidden = true; }
       later();
       var how = { paste: pasted || (e && e.inputType === "insertFromPaste") }; pasted = false;
       if (opts.onInput) opts.onInput(ta.value, how);
     });
     ta.addEventListener("keydown", function (e) {
+      // Undo and redo in the code go through the builder's own history, so they cover every kind of change.
+      var k = (e.key || "").toLowerCase();
+      if ((e.ctrlKey || e.metaKey) && !e.altKey && (k === "z" || k === "y") && opts.onUndo) {
+        e.preventDefault();
+        if (k === "y" || e.shiftKey) { if (opts.onRedo) opts.onRedo(); } else opts.onUndo();
+        return;
+      }
       if (e.key === "Tab" && !e.ctrlKey && !e.metaKey && !e.altKey) {
         e.preventDefault();
         var s = ta.selectionStart, en = ta.selectionEnd;
@@ -108,6 +123,19 @@
         ta.scrollTop = Math.max(0, (line - 3) * lh);
         sync();
       }
+    };
+    /** Marks lines (1-based, inclusive) that just changed, such as after Undo, and scrolls them into view. */
+    api.markChange = function (first, last, scroll) {
+      clearTimeout(chgTimer);
+      api.chg = first > 0 ? [first, Math.max(first, last || first)] : null;
+      band.classList.remove("fade"); void band.offsetWidth;
+      paint();
+      if (scroll && api.chg) {
+        var lh = lineH(), top = (api.chg[0] - 1) * lh, bottom = api.chg[1] * lh;
+        if (top < ta.scrollTop || bottom > ta.scrollTop + ta.clientHeight) ta.scrollTop = Math.max(0, top - 3 * lh);
+        sync();
+      }
+      if (api.chg) chgTimer = setTimeout(function () { band.classList.add("fade"); chgTimer = setTimeout(function () { api.chg = null; paint(); }, 900); }, 3200);
     };
     api.focused = function () { return document.activeElement === ta; };
     api.setReadOnly = function (ro) { ta.readOnly = !!ro; host.classList.toggle("ro", !!ro); };

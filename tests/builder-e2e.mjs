@@ -101,6 +101,36 @@ try {
   assert([...files.keys()].includes("data/builder_projects/" + pid + ".json"), "project record kept in the private data repo");
   assert(!(await (await r2.get("builder/projects/" + pid + "/current.json")).text()).includes("Specials"), "project content is stored encrypted");
 
+  /* ---------- versions from earlier sessions, saving on the way out, and coming back ---------- */
+  const sessVers = await api("builder/projects/" + pid + "/versions", OWNER);
+  assert((sessVers.versions || []).some((v) => /^Before your edits/.test(v.label)), "the first change keeps how the project looked before as a version");
+  await page.fill("#edName", "Harbor Leave Test");
+  await page.click("#edBack");
+  let leftName = "";
+  for (let k = 0; k < 40 && leftName !== "Harbor Leave Test"; k++) { await page.waitForTimeout(250); leftName = (await api("builder/projects/" + pid, OWNER)).project.name; }
+  assert(leftName === "Harbor Leave Test", "going back saves the last edit straight away");
+  await page.locator(".dcont", { hasText: "Harbor Leave Test" }).waitFor();
+  assert(/Continue where you left off/.test(await page.locator(".dcont").innerText()), "the dashboard offers to continue the last app");
+  await page.locator(".pcard [data-pm]").first().click();
+  await page.locator(".pmenu:not([hidden])").waitFor();
+  assert(/Duplicate/.test(await page.locator(".pmenu:not([hidden])").innerText()), "a card's More menu holds Duplicate and Delete");
+  await page.keyboard.press("Escape");
+  await page.screenshot({ path: "builder-dashboard.png" });
+  await page.click(".dcont");
+  await page.locator("#resumeBar.on").waitFor();
+  assert(/Before your edits/.test(await page.locator("#resumeBar").innerText()), "coming back shows earlier versions to open");
+  await page.click("#rbClose");
+  await page.fill("#edName", "Harbor Test Café");
+  await page.waitForFunction(() => document.querySelector("#saveSt").textContent === "Saved to your account", null, { timeout: 10000 });
+  await page.reload();
+  await page.locator("#edName").waitFor();
+  await page.fill("#edName", "Harbor Reload Test");
+  await page.reload();
+  await page.waitForFunction(() => document.querySelector("#edName") && document.querySelector("#edName").value === "Harbor Reload Test", null, { timeout: 10000 });
+  assert(true, "closing or reloading the page keeps the last edit");
+  await page.fill("#edName", "Harbor Test Café");
+  await page.waitForFunction(() => document.querySelector("#saveSt").textContent === "Saved to your account", null, { timeout: 10000 });
+
   /* ---------- preview vs build ---------- */
   await page.click("#previewBtn");
   await page.waitForSelector("#prevDlg[open]");

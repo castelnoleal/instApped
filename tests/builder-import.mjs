@@ -248,6 +248,14 @@ try {
   await page.fill("#cpBody textarea", css + "h1{color:rgb(200, 30, 30)}\n");
   await page.waitForFunction(() => { const d = document.querySelector("#hcanvas").contentDocument; const h = d && d.querySelector("h1"); return h && getComputedStyle(h).color === "rgb(200, 30, 30)"; });
   assert(true, "editing the stylesheet in the code updates the page");
+  await page.waitForTimeout(400);
+  await page.click("#undoBtn");
+  await page.waitForFunction(() => { const d = document.querySelector("#hcanvas").contentDocument; const h = d && d.querySelector("h1"); return h && getComputedStyle(h).color !== "rgb(200, 30, 30)"; });
+  assert(!/rgb\(200, 30, 30\)/.test(await page.inputValue("#cpBody textarea")) && await page.inputValue("#cpFileSel") === "css/site.css", "Undo takes back a stylesheet edit and shows the stylesheet");
+  await page.locator("#cpBody .cv-band:not([hidden])").waitFor();
+  await page.click("#redoBtn");
+  await page.waitForFunction(() => { const d = document.querySelector("#hcanvas").contentDocument; const h = d && d.querySelector("h1"); return h && getComputedStyle(h).color === "rgb(200, 30, 30)"; });
+  assert(/rgb\(200, 30, 30\)/.test(await page.inputValue("#cpBody textarea")), "Redo puts the stylesheet edit back");
   await ed(page).locator("h1").click();
   await page.waitForFunction(() => { const m = document.querySelector("#cpBody .cv-sel"); return m && /<h1/.test(m.textContent); });
   assert(await page.inputValue("#cpFileSel") === "about.html", "clicking a part of the page brings the code back to that page");
