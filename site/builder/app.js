@@ -6,6 +6,9 @@
  * Builds go to the instApped build service as one HTML file, the same path the HTML upload uses.
  */
 (function () {
+  window.DBG = function (t) { var b = document.getElementById("dbgbox"); if (!b) { b = document.createElement("pre"); b.id = "dbgbox"; b.style.cssText = "position:fixed;left:0;bottom:0;z-index:99999;background:#000;color:#0f0;font:11px monospace;max-height:40vh;overflow:auto;width:520px;margin:0;padding:4px"; document.body.appendChild(b); } b.textContent += new Date().toISOString().slice(17,23) + " " + t + "\n"; b.scrollTop = 1e9; };
+  window.addEventListener("error", function (e) { DBG("ERR " + e.message); });
+
   "use strict";
   var R = window.IABuilderRuntime, T = window.IABuilderTemplates, C = window.IABuilderCore, MK = window.IABuilderMark, DF = window.IABuilderDiff;
   var CFG = window.IAB_CONFIG || {};
@@ -409,6 +412,7 @@
   }
   function fitPhone(frame) { var box = frame && frame.parentElement; if (box && box.classList.contains("phone") && window.IABuilderFit) IABuilderFit.fit(box); }
   function frameRender(frame, project, opts) {
+    DBG("render " + frame.id + " reload=" + !!opts.reload + " st=" + (frameState.get(frame) ? JSON.stringify({r:frameState.get(frame).ready,p:!!frameState.get(frame).pending}) : "none") + " vis=" + frame.getBoundingClientRect().width);
     fitPhone(frame);
     var st = frameState.get(frame);
     var msg = { type: "render", project: C.appData(project), editing: !!opts.editing, page: opts.page || null, selected: opts.selected || null };
@@ -424,6 +428,7 @@
   }
   window.addEventListener("message", function (e) {
     var d = e.data || {};
+    if (d && d.type && d.type !== "ia-hover") DBG("msg " + d.type + " from " + ($$("iframe").filter(function (f) { return f.contentWindow === e.source; }).map(function (f) { return f.id; })[0] || "?"));
     $$("iframe").forEach(function (f) {
       if (e.source !== f.contentWindow) return;
       var st = frameState.get(f);
