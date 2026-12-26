@@ -35,6 +35,7 @@ async function newCtx(opts = {}) {
   watchPage = page;
   return { ctx, page };
 }
+const pasteCode = (page, from, to) => page.evaluate(([a, b]) => { const ta = document.querySelector("#cpBody textarea"); const i = ta.value.indexOf(a); if (i < 0) return false; ta.focus(); ta.setSelectionRange(i, i + a.length); ta.dispatchEvent(new Event("paste", { bubbles: true })); document.execCommand("insertText", false, b); return true; }, [from, to]);
 const typeCode = (page, from, to) => page.evaluate(([a, b]) => { const ta = document.querySelector("#cpBody textarea"); const i = ta.value.indexOf(a); if (i < 0) return false; ta.focus(); ta.setSelectionRange(i, i + a.length); document.execCommand("insertText", false, b); return true; }, [from, to]);
 
 try {
@@ -126,6 +127,31 @@ try {
   await page.locator("#cpStatus.bad").waitFor();
   assert(true, "broken code waits instead of breaking the app");
   await typeCode(page, '"blocks": [[', '"blocks": [');
+  await page.waitForFunction(() => document.querySelector("#cpStatus").textContent === "Updated");
+  assert(await page.locator("#rail [data-tab=code]").count() === 1, "template apps have a Code tab on a computer");
+  await page.click("#rail [data-tab=code]");
+  await page.locator("#bcHtml").waitFor();
+  assert(await page.locator("#codePane:not([hidden])").count() === 1, "the Code tab opens the code view");
+  await page.frameLocator("#canvas").locator('[data-type="hero"]').first().click();
+  await page.locator("#cpBody .cv-sel").waitFor();
+  assert(await pasteCode(page, "Coded live title", "Pasted title"), "pasting into the marked code");
+  await page.frameLocator("#canvas").locator("text=Pasted title").waitFor({ timeout: 2500 });
+  assert(true, "pasted code shows on the phone right away");
+  await page.click("#cpHtml");
+  await page.click("#askFoot .btn.primary");
+  await page.waitForFunction(() => /#\/local\//.test(location.hash) && document.querySelector("#ed").classList.contains("htmlmode"));
+  await page.frameLocator("#hcanvas").locator("text=Pasted title").waitFor();
+  assert(true, "Edit as HTML makes an HTML copy of the template app with every page");
+  assert(await page.evaluate(() => [...document.querySelectorAll("#pageSel option")].length) >= 3, "the HTML copy keeps all the pages");
+  await page.click("[data-dev=desktop]");
+  await page.waitForTimeout(400);
+  const hb = await page.frameLocator("#hcanvas").locator(".ia-hero h2").first().boundingBox();
+  await page.mouse.click(hb.x + 4, hb.y + hb.height / 2);
+  await page.waitForFunction(() => { const m = document.querySelector("#cpBody .cv-sel"); return m && /Pasted title/.test(m.textContent) && /<h2/.test(m.textContent); });
+  assert(true, "in the HTML copy, clicking the banner title marks its HTML");
+  assert(await typeCode(page, "Pasted title", "Hand-coded title"), "editing the copy's HTML");
+  await page.frameLocator("#hcanvas").locator("text=Hand-coded title").waitFor();
+  assert(true, "the HTML copy changes as the code is typed");
 
   /* ---------- Pro pieces and code view in an imported site ---------- */
   await page.goto(BASE + "/builder/");
@@ -159,6 +185,12 @@ try {
   await typeCode(page, "<title>Mine</title>", "<title>Mine 2</title>");
   await page.waitForFunction(() => document.querySelector("#cpStatus").textContent === "Updated", null, { timeout: 8000 });
   assert(true, "edits outside the marked part update the page when typing pauses");
+  const pb2 = await page.frameLocator("#hcanvas").locator("#p").boundingBox();
+  await page.mouse.click(pb2.x + 5, pb2.y + pb2.height / 2);
+  await page.waitForFunction(() => { const m = document.querySelector("#cpBody .cv-sel"); return m && /<p id="p">/.test(m.textContent); });
+  assert(await pasteCode(page, '<p id="p">Text</p>', '<p id="p">Text</p><section id="pasted"><h2>Pasted section</h2><a href="#">Pasted button</a></section>'), "pasting new HTML into the marked code");
+  await page.frameLocator("#hcanvas").locator("text=Pasted section").waitFor({ timeout: 2500 });
+  assert(true, "pasted HTML shows on the page right away");
   await page.screenshot({ path: SHOTS + "/5-code-html.png" });
   await page.click("#edHelp");
   await page.locator("#helpSheet .hcard.sug", { hasText: "Editing your own site" }).waitFor();

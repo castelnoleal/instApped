@@ -68,9 +68,12 @@
     function sync() { pre.scrollTop = ta.scrollTop; pre.scrollLeft = ta.scrollLeft; gut.scrollTop = ta.scrollTop; }
     function later() { if (!raf) raf = requestAnimationFrame(paint); }
     ta.addEventListener("scroll", sync);
-    ta.addEventListener("input", function () {
+    var pasted = false;
+    ta.addEventListener("paste", function () { pasted = true; });
+    ta.addEventListener("input", function (e) {
       later();
-      if (opts.onInput) opts.onInput(ta.value);
+      var how = { paste: pasted || (e && e.inputType === "insertFromPaste") }; pasted = false;
+      if (opts.onInput) opts.onInput(ta.value, how);
     });
     ta.addEventListener("keydown", function (e) {
       if (e.key === "Tab" && !e.ctrlKey && !e.metaKey && !e.altKey) {

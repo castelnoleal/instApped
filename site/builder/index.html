@@ -281,7 +281,7 @@ details.adv{margin-top:14px;border-top:1px solid var(--line);padding-top:10px}de
 .cp-head{display:flex;align-items:center;gap:8px;padding:8px 8px 8px 12px;border-bottom:1px solid rgba(255,255,255,.08);font-size:13px}.cp-head svg{color:#F2C14E}
 .cp-file{color:#9aa3b8;font:12px ui-monospace,Menlo,Consolas,monospace;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
 .cp-status{margin-left:auto;color:#9be29b;font-size:12px;white-space:nowrap}.cp-status.bad{color:#ffb4a6}
-.cp-head .btn.ghost{color:#e6e9f2;font-size:18px;line-height:1;padding:4px 9px}
+.cp-head .btn.ghost{color:#e6e9f2;font-size:18px;line-height:1;padding:4px 9px}.cp-head .cp-html{font-size:12px;border:1px solid rgba(255,255,255,.18);padding:5px 9px}
 .cp-body{flex:1;position:relative;min-height:0}
 .cp-hint{margin:0;padding:8px 12px;font-size:12px;color:#9aa3b8;border-top:1px solid rgba(255,255,255,.08)}
 .codebtn.on{background:#0f1424;color:#fff;border-color:#0f1424}
@@ -411,7 +411,7 @@ details.adv{margin-top:14px;border-top:1px solid var(--line);padding-top:10px}de
           <div class="phone" id="phoneWrap"><iframe id="canvas" title="App editing canvas" sandbox="allow-scripts"></iframe></div>
           <div class="webwrap" id="webWrap" hidden><div class="webdev framed" id="webDev"><iframe id="hcanvas" title="Page editing canvas" sandbox="allow-same-origin"></iframe></div></div>
           <section class="codepane" id="codePane" hidden aria-label="Code view">
-            <div class="cp-head"><span data-ic="code"></span><b>Code</b><span class="cp-file" id="cpFile"></span><span class="cp-status" id="cpStatus" role="status"></span><button class="btn xs ghost" type="button" id="cpClose" aria-label="Close the code view">&times;</button></div>
+            <div class="cp-head"><span data-ic="code"></span><b>Code</b><span class="cp-file" id="cpFile"></span><span class="cp-status" id="cpStatus" role="status"></span><button class="btn xs ghost cp-html" type="button" id="cpHtml" hidden title="Make an HTML copy of this app to edit every line">Edit as HTML</button><button class="btn xs ghost" type="button" id="cpClose" aria-label="Close the code view">&times;</button></div>
             <div class="cp-body" id="cpBody"></div>
             <p class="cp-hint" id="cpHint"></p>
           </section>
@@ -460,16 +460,16 @@ details.adv{margin-top:14px;border-top:1px solid var(--line);padding-top:10px}de
 <input type="file" id="siteFile" accept=".zip,application/zip,application/x-zip-compressed,.html,.htm,text/html" hidden>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="/builder/runtime.js?v=20261226c"></script>
-<script src="/builder/samples.js?v=20261226c"></script>
-<script src="/builder/templates.js?v=20261226c"></script>
-<script src="/builder/core.js?v=20261226c"></script>
-<script src="/builder/zip.js?v=20261226c"></script>
-<script src="/builder/htmlproj.js?v=20261226c"></script>
-<script src="/builder/html-editor.js?v=20261226c"></script>
-<script src="/builder/fit.js?v=20261226c"></script>
-<script src="/builder/codeview.js?v=20261226c"></script>
-<script src="/builder/help.js?v=20261226c"></script>
-<script src="/builder/app.js?v=20261226c"></script>
+<script src="/builder/runtime.js?v=20261227a"></script>
+<script src="/builder/samples.js?v=20261227a"></script>
+<script src="/builder/templates.js?v=20261227a"></script>
+<script src="/builder/core.js?v=20261227a"></script>
+<script src="/builder/zip.js?v=20261227a"></script>
+<script src="/builder/htmlproj.js?v=20261227a"></script>
+<script src="/builder/html-editor.js?v=20261227a"></script>
+<script src="/builder/fit.js?v=20261227a"></script>
+<script src="/builder/codeview.js?v=20261227a"></script>
+<script src="/builder/help.js?v=20261227a"></script>
+<script src="/builder/app.js?v=20261227a"></script>
 </body>
 </html>

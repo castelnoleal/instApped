@@ -560,20 +560,20 @@
   $("#phoneToggle").onclick = function () { var ed = $("#ed"); ed.classList.toggle("show-phone"); this.textContent = ed.classList.contains("show-phone") ? "Edit" : "Phone"; };
 
   /* ---------- panel tabs ---------- */
-  var BTABS = [["pages", "Pages", "file2"], ["add", "Add", "plus"], ["edit", "Edit", "edit"], ["theme", "Theme", "palette"], ["nav", "Menu", "menu"], ["app", "App", "settings"], ["ai", "AI", "sparkle"], ["versions", "Versions", "history"], ["share", "Share", "share"]];
+  var BTABS = [["pages", "Pages", "file2"], ["add", "Add", "plus"], ["edit", "Edit", "edit"], ["theme", "Theme", "palette"], ["nav", "Menu", "menu"], ["code", "Code", "code"], ["app", "App", "settings"], ["ai", "AI", "sparkle"], ["versions", "Versions", "history"], ["share", "Share", "share"]];
   var HTABS = [["pages", "Pages", "file2"], ["add", "Add", "plus"], ["edit", "Edit", "edit"], ["code", "Code", "code"], ["app", "App", "settings"], ["versions", "Versions", "history"], ["share", "Share", "share"]];
-  function TABS() { return isHtml() ? HTABS.filter(function (t) { return t[0] !== "code" || codeOk(); }) : BTABS; }
+  function TABS() { return (isHtml() ? HTABS : BTABS).filter(function (t) { return t[0] !== "code" || codeOk(); }); }
   function paintRail() {
     var tabs = TABS().filter(function (t) { return canEdit() || ["pages", "versions", "share"].indexOf(t[0]) >= 0; });
     $("#rail").innerHTML = tabs.map(function (t) { return '<button type="button" data-tab="' + t[0] + '" class="' + (S.tab === t[0] ? "on" : "") + '" aria-pressed="' + (S.tab === t[0]) + '">' + ic(t[2]) + "<span>" + t[1] + "</span></button>"; }).join("");
     $$("[data-tab]", $("#rail")).forEach(function (b) { b.onclick = function () { setTab(b.getAttribute("data-tab")); }; });
   }
-  function setTab(t) { S.tab = t; paintRail(); renderPanel(); var ed = $("#ed"); if (ed.classList.contains("show-phone")) { ed.classList.remove("show-phone"); $("#phoneToggle").textContent = "Phone"; } }
+  function setTab(t) { S.tab = t; if (t === "code" && codeOk() && !CV.on) setCodeView(true); paintRail(); renderPanel(); var ed = $("#ed"); if (ed.classList.contains("show-phone")) { ed.classList.remove("show-phone"); $("#phoneToggle").textContent = "Phone"; } }
   function renderPanel() {
     if (!S.proj) return;
     var p = $("#panel");
     var fn = isHtml() ? ({ pages: panelHPages, add: panelHAdd, edit: panelHEdit, code: panelHCode, app: panelApp, versions: panelVersions, share: panelShare }[S.tab] || panelHPages)
-      : ({ pages: panelPages, add: panelAdd, edit: panelEdit, theme: panelTheme, nav: panelNav, app: panelApp, ai: panelAi, versions: panelVersions, share: panelShare }[S.tab] || panelPages);
+      : ({ pages: panelPages, add: panelAdd, edit: panelEdit, theme: panelTheme, nav: panelNav, code: panelBCode, app: panelApp, ai: panelAi, versions: panelVersions, share: panelShare }[S.tab] || panelPages);
     fn(p);
     paintIcons(p);
   }
@@ -1205,13 +1205,14 @@
       var r = HE && HE.sel && HE.doc && HE.sel !== HE.doc.body ? HE.locate(HE.sel) : null;
       CV.st = { mode: "html", text: text, range: r };
       CV.ed.setLang("html"); CV.ed.setText(text, !scroll); CV.ed.setRange(r, !!(scroll && r));
-      $("#cpFile").textContent = S.page;
+      $("#cpFile").textContent = S.page; $("#cpHtml").hidden = true;
       $("#cpHint").textContent = r ? "The marked code is the part you picked. Type in it and the page changes as you go." : "Click a part of the page to find its code. Type anywhere and the page updates when you pause.";
     } else {
       var pg = curPage(), pj = pageJson(pg), rr = S.sel && pj.ranges[S.sel] || null;
       CV.st = { mode: "json", text: pj.text, ranges: pj.ranges, range: rr };
       CV.ed.setLang("json"); CV.ed.setText(pj.text, !scroll); CV.ed.setRange(rr, !!(scroll && rr));
       $("#cpFile").textContent = pg.title + " page";
+      $("#cpHtml").hidden = !canEdit();
       $("#cpHint").textContent = rr ? "The marked code is the block you picked. Change a value and the app updates when you pause." : "Click a block on the phone to find its code. Each block's settings are listed under blocks.";
     }
     codeStatus("");
@@ -1226,8 +1227,10 @@
     CV.lastSel = key;
     refreshCode(moved);
   }
-  function codeInput(text) {
+  function codeInput(text, how) {
     clearTimeout(CV.timer);
+    var quick = how && how.paste; // pasted code shows right away
+
     if (!canEdit() || !CV.st) return;
     codeStatus("Typing\u2026");
     var st = CV.st;
@@ -1243,7 +1246,7 @@
             CV.typing = true; var ok = false;
             try { ok = HE.replaceHtml(frag); } finally { CV.typing = false; }
             CV.lastSel = HE && HE.sel; codeStatus(ok ? "Updated" : "Waiting for valid code", !ok);
-          }, 300);
+          }, quick ? 30 : 300);
           return;
         }
       }
@@ -1257,7 +1260,7 @@
         var pg = S.proj.pages.filter(function (p) { return p.id === path; })[0]; if (pg) pg.title = HP.titleOf(text, pg.title);
         S.dirty = true; S.saveErr = ""; paintSave(); scheduleSave();
         HE.load(path, true).then(function () { CV.typing = false; CV.lastSel = null; paintUndo(); codeStatus("Updated"); });
-      }, 700);
+      }, quick ? 60 : 700);
       return;
     }
     CV.timer = setTimeout(function () {
@@ -1276,7 +1279,7 @@
       if (pj.text === text) { st.text = text; st.ranges = pj.ranges; st.range = S.sel && pj.ranges[S.sel] || null; CV.ed.setRange(st.range, false); }
       else { st.text = text; st.ranges = null; st.range = null; CV.ed.setRange(null, false); }
       codeStatus("Updated");
-    }, 450);
+    }, quick ? 40 : 450);
   }
   function codeCaret(pos) {
     var st = CV.st;
@@ -1285,8 +1288,51 @@
     if (hit && hit !== S.sel) { S.sel = hit; CV.lastSel = S.page + "|" + hit; st.range = st.ranges[hit]; CV.ed.setRange(st.range, false); renderCanvas(); if (S.tab === "edit") renderPanel(); }
   }
   window.__iabCode = function () { return { on: CV.on, typing: CV.typing, focused: CV.ed && CV.ed.focused(), sel: HE && HE.sel && HE.sel.outerHTML.slice(0, 60), last: CV.lastSel && CV.lastSel.outerHTML ? CV.lastSel.outerHTML.slice(0, 60) : String(CV.lastSel), range: CV.st && CV.st.range, tab: S.tab }; };
+  /* The Code tab of a template app: the page's code beside the phone, and a way to turn the app into plain HTML. */
+  function panelBCode(el) {
+    el.innerHTML = '<h3>Code</h3><p class="hint">The code view beside the phone shows this page as code. Click a block on the phone and its code is marked; change it, or paste code, and the phone updates as you go.</p>' +
+      '<div class="row" style="flex-wrap:wrap;gap:8px"><button class="btn sm' + (CV.on ? "" : " primary") + '" type="button" id="bcOpen">' + ic("code", 16) + (CV.on ? " Code view is open" : " Open the code view") + "</button></div>" +
+      '<h4>Edit every line as HTML</h4><p class="hint">Want the full HTML and CSS instead? Make an HTML copy of this app. It opens as its own project, where clicking any part marks its HTML and you can edit or paste anything. Your template app stays as it is.</p>' +
+      '<div class="callout"><b>Good to know</b>In the HTML copy, the to-do lists, quizzes, timers, games and saved notes become plain HTML, so they look the same but stop working until you add your own scripts. Forms, links and call or WhatsApp buttons keep working.</div>' +
+      (canEdit() ? '<button class="btn sm" type="button" id="bcHtml" style="margin-top:10px">' + ic("copy", 16) + " Make an HTML copy</button>" : "");
+    $("#bcOpen", el).onclick = function () { setCodeView(true); renderPanel(); };
+    var bh = $("#bcHtml", el); if (bh) bh.onclick = makeHtmlCopy;
+  }
+  function makeHtmlCopy() {
+    ask("Make an HTML copy?", "<p>This makes a new project with the HTML and CSS of every page of \u201c" + esc(S.proj.name) + "\u201d. Interactive parts like to-do lists, quizzes and timers become plain HTML. This app stays as it is.</p>", [["Cancel"], ["Make the copy", "primary", function () {
+      var copy;
+      try { copy = templateToHtml(S.proj); } catch (e) { toast("Couldn't make the HTML copy: " + (e.message || e)); return; }
+      copy.id = C.rid("prj_"); copy.name = (S.proj.name + " (HTML)").slice(0, 80); copy.app = JSON.parse(JSON.stringify(S.proj.app)); copy.app.lastBuiltCode = 0;
+      flushSave();
+      createProject(copy).then(function () { toast("HTML copy ready. Click any part to see its code."); });
+    }]]);
+  }
+  function templateToHtml(p) {
+    var doc = document;
+    var data = C.appData(p);
+    var fileOf = function (id, i) { return i === 0 ? "index.html" : String(id).replace(/[^A-Za-z0-9_-]+/g, "-").toLowerCase() + ".html"; };
+    var map = {}; data.pages.forEach(function (pg, i) { map[pg.id] = fileOf(pg.id, i); });
+    var files = { "css/app.css": { type: "text/css", text: R.css(data) } }, pages = [];
+    var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); };
+    data.pages.forEach(function (pg) {
+      var host = doc.createElement("div"); host.style.cssText = "position:absolute;left:-99999px;top:0;width:390px"; doc.body.appendChild(host);
+      var mount = doc.createElement("div"); mount.id = "ia-root"; host.appendChild(mount);
+      var app = R.render(mount, data, { editing: false, noHash: true, page: pg.id });
+      Array.prototype.forEach.call(mount.querySelectorAll("a[href^='#/']"), function (a) { var id = decodeURIComponent(a.getAttribute("href").slice(2)); if (map[id]) a.setAttribute("href", map[id]); });
+      Array.prototype.forEach.call(mount.querySelectorAll(".ia-toast"), function (n) { n.remove(); });
+      var body = mount.outerHTML;
+      try { if (app && app.destroy) app.destroy(); } catch (e) {}
+      host.remove();
+      var html = "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">\n<title>" + esc(pg.title) + "</title>\n<link rel=\"stylesheet\" href=\"css/app.css\">\n</head>\n<body>\n" + body + "\n</body>\n</html>\n";
+      files[map[pg.id]] = { type: "text/html", text: html };
+      pages.push({ id: map[pg.id], title: pg.title });
+    });
+    return HP.normalize({ kind: "html", name: p.name, app: p.app, theme: p.theme, files: files, pages: pages, main: "index.html" });
+  }
+
   $("#codeBtn").onclick = function () { setCodeView(!CV.on); };
   $("#cpClose").onclick = function () { setCodeView(false); };
+  $("#cpHtml").onclick = function () { makeHtmlCopy(); };
 
   /* ---------- instApped Pro in the builder ----------
      Pro is the same license as builds: a key checked by the build service. Pro unlocks the bonus templates,
