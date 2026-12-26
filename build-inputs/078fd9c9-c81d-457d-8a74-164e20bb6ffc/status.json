@@ -1,7 +1,9 @@
 {
   "buildId": "078fd9c9-c81d-457d-8a74-164e20bb6ffc",
   "status": "running",
+  "message": "Generating Android project",
+  "progress": 20,
   "runId": 51971755915,
   "runUrl": "https://github.com/castelnoleal/instApped/actions/runs/51971755915",
-  "updatedAt": "2026-12-26T15:59:20Z"
+  "updatedAt": "2026-12-26T15:59:22Z"
 }
