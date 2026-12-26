@@ -521,6 +521,30 @@
   }
   window.addEventListener("online", function () { if (S.dirty) flushSave(); });
   window.addEventListener("beforeunload", function (e) { if (S.proj && S.dirty) { flushSave(); if (S.cloud) { e.preventDefault(); e.returnValue = ""; } } });
+  function applyRemote(j) {
+    var page = S.page, sel = S.sel;
+    S.proj = norm(j.project); S.rev = j.rev; S.dirty = false; S.hist = []; S.fut = []; S.saveErr = "";
+    if (isHtml()) {
+      if (!S.proj.files[page]) page = S.proj.main;
+      paintPageSel(); loadHtmlPage(page).then(function () { CV.lastSel = null; refreshCode(false); });
+    } else {
+      if (!S.proj.pages.some(function (p) { return p.id === page; })) page = S.proj.pages[0].id;
+      S.page = page; S.sel = sel && blockOf(sel) ? sel : null;
+      paintPageSel(); renderCanvas(); refreshCode(false);
+    }
+    $("#edName").value = S.proj.name;
+    if (S.tab !== "ai") renderPanel();
+    paintUndo(); paintSave();
+    toast((j.saved_by_name || "Someone") + " changed this project");
+  }
+  setInterval(function () {
+    if (!S.proj || !S.cloud || S.saving || S.dirty || CV.typing || document.visibilityState !== "visible") return;
+    var id = S.proj.id;
+    api("builder/projects/" + id + "/rev").then(function (j) {
+      if (!S.proj || S.proj.id !== id || S.dirty || S.saving || !(j.rev > S.rev)) return;
+      return api("builder/projects/" + id).then(function (g) { if (S.proj && S.proj.id === id && !S.dirty && !S.saving && g.rev > S.rev) applyRemote(g); });
+    }).catch(function () {});
+  }, 5000);
   function conflict(d) {
     ask("Changed somewhere else", "<p>" + esc(d.saved_by_name || "Someone") + " saved this project " + esc(when(d.saved_at)) + ", after you opened it. Which version should stay?</p><p class=\"note\">Keeping yours replaces their changes. Loading theirs replaces the changes you made since then.</p>", [
       ["Load their version", "", function () { var id = S.proj.id; S.proj = null; S.dirty = false; openCloud(id); }],
@@ -562,7 +586,7 @@
 
   /* ---------- panel tabs ---------- */
   var BTABS = [["pages", "Pages", "file2"], ["add", "Add", "plus"], ["edit", "Edit", "edit"], ["theme", "Theme", "palette"], ["nav", "Menu", "menu"], ["code", "Code", "code"], ["app", "App", "settings"], ["ai", "AI", "sparkle"], ["versions", "Versions", "history"], ["share", "Share", "share"]];
-  var HTABS = [["pages", "Pages", "file2"], ["add", "Add", "plus"], ["edit", "Edit", "edit"], ["code", "Code", "code"], ["app", "App", "settings"], ["versions", "Versions", "history"], ["share", "Share", "share"]];
+  var HTABS = [["pages", "Pages", "file2"], ["add", "Add", "plus"], ["edit", "Edit", "edit"], ["code", "Code", "code"], ["app", "App", "settings"], ["ai", "AI", "sparkle"], ["versions", "Versions", "history"], ["share", "Share", "share"]];
   function TABS() { return (isHtml() ? HTABS : BTABS).filter(function (t) { return t[0] !== "code" || codeOk(); }); }
   function paintRail() {
     var tabs = TABS().filter(function (t) { return canEdit() || ["pages", "versions", "share"].indexOf(t[0]) >= 0; });
@@ -573,7 +597,7 @@
   function renderPanel() {
     if (!S.proj) return;
     var p = $("#panel");
-    var fn = isHtml() ? ({ pages: panelHPages, add: panelHAdd, edit: panelHEdit, code: panelCodeBehind, app: panelApp, versions: panelVersions, share: panelShare }[S.tab] || panelHPages)
+    var fn = isHtml() ? ({ pages: panelHPages, add: panelHAdd, edit: panelHEdit, code: panelCodeBehind, app: panelApp, ai: panelHAi, versions: panelVersions, share: panelShare }[S.tab] || panelHPages)
       : ({ pages: panelPages, add: panelAdd, edit: panelEdit, theme: panelTheme, nav: panelNav, code: panelCodeBehind, app: panelApp, ai: panelAi, versions: panelVersions, share: panelShare }[S.tab] || panelPages);
     fn(p);
     paintIcons(p);
@@ -1011,8 +1035,35 @@
       return { reply: j.reply, project: clean, summary: j.summary || [], diff: diff };
     }).catch(function (e) { S.chat.pop(); throw e; });
   }
+  /* ---------- the instApped connector: people use their own Claude or ChatGPT plan ----------
+     Claude or ChatGPT connects to instApped (a remote MCP server at /community/mcp) after the person
+     allows it on instApped's own page. Changes it makes save to the account and show here right away. */
+  var CONNECTOR = API.replace(/\/api\/?$/, "") + "/mcp";
+  function connectorHtml() {
+    var reach = !S.cloud ? '<div class="callout"><b>Save this project to your account first</b>Claude and ChatGPT can only reach projects saved to your instApped account. This one is saved only in this browser.' + (S.user ? "" : " Sign in, then save it.") + '<div style="margin-top:8px"><button class="btn xs" type="button" id="cnSave">' + (S.user ? "Save to my account" : "Sign in") + "</button></div></div>" : "";
+    return '<div class="cn" id="cnBox"><h4>Use your Claude or ChatGPT plan</h4><p class="hint">Add instApped as a connector in Claude or ChatGPT, then ask there for changes to your apps. It runs on the plan you already have, and the changes show here as they happen.</p>' + reach +
+      '<div class="fld"><label for="cnUrl">Connector address</label><div class="row"><input class="in-t grow" id="cnUrl" readonly value="' + esc(CONNECTOR) + '" spellcheck="false"><button class="btn xs" type="button" id="cnCopy">Copy</button></div></div>' +
+      '<details class="cn-how"><summary>In Claude</summary><ol><li>Open <b>Settings</b>, then <b>Connectors</b>.</li><li>Choose <b>Add custom connector</b>, name it instApped and paste the address.</li><li>Choose <b>Connect</b>, sign in to instApped if asked, and choose <b>Allow</b>.</li><li>In a chat, ask for example: \u201cIn instApped, change the banner title of my " + esc(S.proj ? S.proj.name : "app") + " app.\u201d</li></ol><p class="note">Claude\u2019s free plan can add one custom connector; paid plans can add more.</p></details>' +
+      '<details class="cn-how"><summary>In ChatGPT</summary><ol><li>On chatgpt.com, open <b>Settings</b> and turn on developer mode for apps.</li><li>Add a new app or connector, name it instApped, paste the address and choose OAuth.</li><li>Sign in to instApped if asked and choose <b>Allow</b>.</li><li>Turn the app on in a chat and ask for the change you want.</li></ol><p class="note">ChatGPT offers this on plans that allow developer mode.</p></details>' +
+      '<p class="note">Claude or ChatGPT can see your projects and change pages and files. It can\u2019t build, publish, share or spend money. instApped keeps a saved version before its changes, so you can go back in Versions.</p>' +
+      (S.user ? '<button class="btn xs ghost danger" type="button" id="cnOff">Disconnect all connections</button>' : "") + "</div>";
+  }
+  function bindConnector(el) {
+    var c = $("#cnCopy", el); if (c) c.onclick = function () { var i = $("#cnUrl", el); i.select(); try { navigator.clipboard.writeText(i.value); } catch (e) { document.execCommand("copy"); } toast("Connector address copied"); };
+    var sv = $("#cnSave", el); if (sv) sv.onclick = function () { if (!S.user) return signIn(function () { location.hash = "#/local/" + S.proj.id; }); flushSave(); uploadLocal(S.proj.id); };
+    var off = $("#cnOff", el); if (off) off.onclick = function () {
+      ask("Disconnect Claude and ChatGPT?", "<p>Every app you connected to instApped loses access now. You stay signed in here, and you can connect again anytime.</p>", [["Cancel"], ["Disconnect all", "danger", function () {
+        fetch(API.replace(/\/api\/?$/, "") + "/oauth/revoke-all", { method: "POST", headers: { authorization: "Bearer " + S.token } }).then(function (r) { toast(r.ok ? "All connections ended" : "Couldn't disconnect. Try again."); }, function () { toast("Can't connect right now."); });
+      }]]);
+    };
+  }
+  function panelHAi(el) {
+    el.innerHTML = '<h3>AI</h3>' + connectorHtml();
+    bindConnector(el);
+  }
   function panelAi(el) {
-    el.innerHTML = '<h3>AI workspace</h3><p class="hint">Ask for pages, features or changes. You see a summary and a preview before anything changes, and you can edit everything by hand afterwards.</p>';
+    el.innerHTML = '<h3>AI workspace</h3><p class="hint">Ask for pages, features or changes. You see a summary and a preview before anything changes, and you can edit everything by hand afterwards.</p>' + connectorHtml() + "<h4>Or use an AI key here</h4>";
+    bindConnector(el);
     aiHeader(el, function (pv) {
       var box = document.createElement("div");
       box.innerHTML = '<div class="chat" id="aiChat">' + S.chat.map(function (m) { return '<div class="msg ' + (m.role === "user" ? "me" : "ai") + '">' + esc(m.content) + "</div>"; }).join("") + "</div>" + (S.aiProposal ? proposalHtml(S.aiProposal) : "") + '<textarea class="in-t" id="aiIn" placeholder="For example: add a page with our opening hours and a booking form"></textarea><div class="row" style="margin-top:8px"><button class="btn sm primary" type="button" id="aiGo">Send</button><span class="note" id="aiSt"></span></div><p class="note">Each request is billed by ' + (pv === "openai" ? "OpenAI" : "Anthropic") + " to your account.</p>";

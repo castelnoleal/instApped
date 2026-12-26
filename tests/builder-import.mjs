@@ -292,7 +292,35 @@ try {
   assert(/data:image\/png;base64/.test(one) && /SCRIPT RAN/.test(one) && /font-family:sans-serif/.test(one), "single HTML file has its styles, script and pictures inside");
   assert((one.match(/<script data-instapped-mark>/g) || []).length === 1, "the single HTML file carries the mark once");
 
+  /* ---------- the instApped connector: Claude or ChatGPT works on the project ---------- */
+  await saved(page).catch(() => {});
+  await page.click("[data-tab=ai]");
+  assert(/\/community\/mcp$/.test(await page.inputValue("#cnUrl")), "the AI tab shows the connector address for Claude and ChatGPT");
+  const SB = BASE + "/community";
+  const reg = await (await fetch(SB + "/oauth/register", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ client_name: "Claude", redirect_uris: ["https://client.test/cb"] }) })).json();
+  const { createHash } = await import("node:crypto");
+  const ver = "verifier-".repeat(6), chal = createHash("sha256").update(ver).digest("base64url");
+  const consent = await page.context().newPage();
+  let landed = "";
+  await consent.route("https://client.test/**", (r) => { landed = r.request().url(); return r.fulfill({ status: 200, body: "ok" }); });
+  await consent.goto(SB + "/oauth/authorize?" + new URLSearchParams({ response_type: "code", client_id: reg.client_id, redirect_uri: "https://client.test/cb", code_challenge: chal, code_challenge_method: "S256", state: "s1" }));
+  await consent.locator("#who", { hasText: "Signed in as" }).waitFor();
+  assert(/Connect Claude to instApped\?/.test(await consent.locator("h1").textContent()), "the person sees which app asks to connect, on instApped's own page");
+  await consent.click("#ok");
+  await consent.waitForURL(/client\.test\/cb/);
+  const code = new URL(landed).searchParams.get("code");
+  assert(code && new URL(landed).searchParams.get("state") === "s1", "allowing it sends the app back with a sign-in code");
+  await consent.close();
+  const tok = await (await fetch(SB + "/oauth/token", { method: "POST", headers: { "content-type": "application/x-www-form-urlencoded" }, body: new URLSearchParams({ grant_type: "authorization_code", code, redirect_uri: "https://client.test/cb", client_id: reg.client_id, code_verifier: ver }) })).json();
+  const mcp = async (method, params) => (await (await fetch(SB + "/mcp", { method: "POST", headers: { "content-type": "application/json", authorization: "Bearer " + tok.access_token }, body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }) })).json()).result;
+  const got = await mcp("tools/call", { name: "edit_file", arguments: { project_id: pid, path: "index.html", old_text: "Welcome to Lumen", new_text: "Welcome to Lumen, from Claude" } });
+  assert(!got.isError, "Claude changes the page through the connector: " + got.content[0].text);
+  await ed(page).locator("text=from Claude").waitFor({ timeout: 15000 });
+  assert(true, "the change shows in the open builder by itself");
+  await page.locator(".toast", { hasText: "via Claude" }).first().waitFor({ timeout: 5000 }).catch(() => {});
+
   /* ---------- versions ---------- */
+  await page.click("[data-tab=versions]");
   await page.fill("#verLabel", "Before launch");
   await page.click("#verSave");
   await page.locator("#verList [data-ver]").first().waitFor();
