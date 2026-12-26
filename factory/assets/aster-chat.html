@@ -909,7 +909,7 @@ function paint(){
  document.documentElement.style.setProperty('--accent',safeAccent(state.brand.accent));
  document.title=state.brand.name+' · '+pages[view];$('brand').innerHTML=logo+esc(state.brand.name);
  $('nav').innerHTML=menu();$('recent').innerHTML=drawerProjects();
- $('topTitle').textContent=view==='workspace'?state.brand.name+' Chat':pages[view];
+ $('topTitle').textContent=view==='workspace'?state.brand.name:pages[view];
  $('engine').textContent=state.engine==='api'?state.model:modes[state.engine];
  $('main').innerHTML=view==='workspace'?workspace():'<div class="page"><h1>'+pages[view]+'</h1>'+({sessions:projectsPage,grimoire,connections,settings:settingsPage}[view])()+'</div>';
  if($('themeMode'))$('themeMode').value=state.theme||'system';

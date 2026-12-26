@@ -1,0 +1,68 @@
+name: Build Aster release
+# Builds one exact Aster commit as a native Play bundle. The builders people use do
+# not use this workflow. Signing needs the ASTER_UPLOAD_* secrets;
+# without them a signed build stops before compiling and nothing is signed.
+on:
+  workflow_dispatch:
+    inputs:
+      source_revision:
+        description: Exact Aster commit (40-character SHA)
+        required: true
+        type: string
+      sign:
+        description: Sign the bundle for Google Play (off = test build only)
+        required: true
+        default: false
+        type: boolean
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: aster-release-${{ inputs.source_revision }}-${{ inputs.sign }}
+jobs:
+  revision:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      sha: ${{ steps.check.outputs.sha }}
+    steps:
+      - id: check
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REVISION: ${{ inputs.source_revision }}
+          SIGN: ${{ inputs.sign }}
+        run: |
+          if [[ ! "$REVISION" =~ ^[0-9a-f]{40}$ ]]; then
+            echo "::error::Enter the full 40-character commit SHA, so this build can be traced and repeated."
+            exit 1
+          fi
+          repo=castelnoleal/Aster
+          found=$(gh api "repos/$repo/commits/$REVISION" --jq .sha)
+          [[ "$found" == "$REVISION" ]]
+          if [[ "$SIGN" == true ]]; then
+            # A public fork's commit is readable through the parent repository, so
+            # a signed build also has to come from a release branch or main.
+            for branch in main release/android-play; do
+              status=$(gh api "repos/$repo/compare/$REVISION...$branch" --jq .status 2>/dev/null || true)
+              [[ "$status" == ahead || "$status" == identical ]] && approved=$branch && break
+            done
+            if [[ -z "${approved:-}" ]]; then
+              echo "::error::This commit is not on Aster's main or release/android-play branch, so it will not be signed."
+              exit 1
+            fi
+            echo "Approved: on $approved"
+          fi
+          echo "sha=$REVISION" >> "$GITHUB_OUTPUT"
+  release:
+    needs: revision
+    uses: castelnoleal/Aster/.github/workflows/aster-android-release.yml@2617e0f20e493a483984ec274c811c4bbf3cb52b
+    with:
+      source_revision: ${{ needs.revision.outputs.sha }}
+      sign: ${{ inputs.sign }}
+    secrets:
+      ASTER_UPLOAD_KEYSTORE_B64: ${{ secrets.ASTER_UPLOAD_KEYSTORE_B64 }}
+      ASTER_UPLOAD_STORE_PASSWORD: ${{ secrets.ASTER_UPLOAD_STORE_PASSWORD }}
+      ASTER_UPLOAD_KEY_ALIAS: ${{ secrets.ASTER_UPLOAD_KEY_ALIAS }}
+      ASTER_UPLOAD_KEY_PASSWORD: ${{ secrets.ASTER_UPLOAD_KEY_PASSWORD }}
+      ASTER_UPLOAD_CERT_SHA256: ${{ secrets.ASTER_UPLOAD_CERT_SHA256 }}
+      ASTER_PRIVATE_FILES_PASSPHRASE: ${{ secrets.ASTER_PRIVATE_FILES_PASSPHRASE }}
