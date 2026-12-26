@@ -55,7 +55,7 @@ jobs:
           echo "sha=$REVISION" >> "$GITHUB_OUTPUT"
   release:
     needs: revision
-    uses: castelnoleal/Aster/.github/workflows/aster-android-release.yml@727d4a90f1fa2b8fb6c229439779ba865150a7fd
+    uses: castelnoleal/Aster/.github/workflows/aster-android-release.yml@25ce7a003cfac11f31de2a77b58f2f000e875131
     with:
       source_revision: ${{ needs.revision.outputs.sha }}
       sign: ${{ inputs.sign }}
