@@ -22,7 +22,7 @@ public class UpdateCheckWorker extends Worker {
         String feedUrl = getInputData().getString(KEY_FEED_URL);
         if (feedUrl == null || feedUrl.isEmpty()) return Result.success();
         try {
-            UpdateFeed feed = UpdateFeed.fetch(feedUrl);
+            UpdateFeed feed = UpdateFeed.fetch(UpdateFeed.withQuery(getApplicationContext(), feedUrl));
             if (feed != null) feed.notifyIfNew(getApplicationContext());
             return Result.success();
         } catch (Exception e) {
