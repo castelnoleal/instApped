@@ -53,6 +53,27 @@ final class UpdateFeed {
     String announcementBody = "";
     String announcementUrl = "";
 
+    /**
+     * Extra parameters the page set with CastelApp.setFeedQuery, so a feed can answer for
+     * this user (for example a rounded place). Kept on the phone and only ever sent to the feed.
+     */
+    static boolean setQuery(Context context, String query) {
+        String q = query == null ? "" : query.trim();
+        if (!q.isEmpty() && (q.length() > 200 || !q.matches("[A-Za-z0-9_.~%+-]+=[A-Za-z0-9_.~%+,:-]*(&[A-Za-z0-9_.~%+-]+=[A-Za-z0-9_.~%+,:-]*)*"))) return false;
+        SharedPreferences prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
+        if (q.equals(prefs.getString("feedQuery", ""))) return false;
+        prefs.edit().putString("feedQuery", q).apply();
+        return true;
+    }
+
+    static String withQuery(Context context, String feedUrl) {
+        String q = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString("feedQuery", "");
+        if (feedUrl == null || feedUrl.isEmpty() || q == null || q.isEmpty()) return feedUrl;
+        int hash = feedUrl.indexOf('#');
+        String base = hash < 0 ? feedUrl : feedUrl.substring(0, hash);
+        return base + (base.indexOf('?') < 0 ? "?" : "&") + q;
+    }
+
     static UpdateFeed fetch(String feedUrl) throws Exception {
         if (feedUrl == null || !feedUrl.matches("(?i)https?://.+")) return null;
         HttpURLConnection c = (HttpURLConnection) new URL(feedUrl).openConnection();

@@ -1266,6 +1266,12 @@ public class MainActivity extends ComponentActivity {
                 if (webView != null) webView.evaluateJavascript("window.__castelNotifyResolve&&window.__castelNotifyResolve('" + (granted ? "granted" : "denied") + "')", null);
             }));
         }
+        /** True when this app checks an update feed in the background. */
+        @JavascriptInterface public boolean feedChecksEnabled() { return UPDATE_ALERTS && !UPDATE_FEED_URL.isEmpty(); }
+        /** Adds parameters such as "lat=10.32&lon=123.89" to every feed check. An empty text removes them. */
+        @JavascriptInterface public void setFeedQuery(String query) {
+            if (feedChecksEnabled() && UpdateFeed.setQuery(getApplicationContext(), query)) checkFeedNow();
+        }
         @JavascriptInterface public void checkForUpdate() {
             runOnUiThread(() -> { updatePromptShown = false; startUpdateChecks(); });
         }
@@ -1770,7 +1776,7 @@ public class MainActivity extends ComponentActivity {
     private void checkFeedNow() {
         dataExecutor.execute(() -> {
             try {
-                UpdateFeed feed = UpdateFeed.fetch(UPDATE_FEED_URL);
+                UpdateFeed feed = UpdateFeed.fetch(UpdateFeed.withQuery(getApplicationContext(), UPDATE_FEED_URL));
                 if (feed == null) return;
                 runOnUiThread(() -> {
                     if (isFinishing() || isDestroyed()) return;
