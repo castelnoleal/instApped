@@ -1,9 +1,17 @@
 {
   "buildId": "61312c9c-9258-4a07-b75e-91957bd950fc",
-  "status": "running",
-  "message": "Verifying generated APK and AAB",
-  "progress": 92,
+  "status": "success",
   "runId": 52082886992,
   "runUrl": "https://github.com/castelnoleal/instApped/actions/runs/52082886992",
-  "updatedAt": "2026-12-27T08:44:41Z"
+  "artifactId": 17965328251,
+  "artifactUrl": "https://github.com/castelnoleal/instApped/actions/runs/52082886992/artifacts/17965328251",
+  "buildApkUrl": "https://castel-app-factory-api.nolealtohka.workers.dev/download/61312c9c-9258-4a07-b75e-91957bd950fc/apk",
+  "buildAabUrl": "https://castel-app-factory-api.nolealtohka.workers.dev/download/61312c9c-9258-4a07-b75e-91957bd950fc/aab",
+  "testBuild": false,
+  "signing": false,
+  "testApkUrl": null,
+  "testAabUrl": null,
+  "apk": "Harbor Caf.apk",
+  "aab": "Harbor Caf.aab",
+  "updatedAt": "2026-12-27T08:44:54Z"
 }
