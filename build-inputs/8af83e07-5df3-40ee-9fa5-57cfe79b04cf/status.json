@@ -1,9 +1,17 @@
 {
   "buildId": "8af83e07-5df3-40ee-9fa5-57cfe79b04cf",
-  "status": "running",
-  "message": "Verifying generated APK and AAB",
-  "progress": 92,
+  "status": "success",
   "runId": 52157360588,
   "runUrl": "https://github.com/castelnoleal/instApped/actions/runs/52157360588",
-  "updatedAt": "2026-12-27T19:11:36Z"
+  "artifactId": 17994394969,
+  "artifactUrl": "https://github.com/castelnoleal/instApped/actions/runs/52157360588/artifacts/17994394969",
+  "buildApkUrl": "https://castel-app-factory-api.nolealtohka.workers.dev/download/8af83e07-5df3-40ee-9fa5-57cfe79b04cf/apk",
+  "buildAabUrl": "https://castel-app-factory-api.nolealtohka.workers.dev/download/8af83e07-5df3-40ee-9fa5-57cfe79b04cf/aab",
+  "testBuild": false,
+  "signing": true,
+  "testApkUrl": null,
+  "testAabUrl": null,
+  "apk": "Shifters.apk",
+  "aab": "Shifters.aab",
+  "updatedAt": "2026-12-27T19:11:50Z"
 }
