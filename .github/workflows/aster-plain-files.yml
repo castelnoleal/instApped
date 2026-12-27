@@ -1,6 +1,6 @@
 name: Aster files without a zip
-# Offers the signed bundle and the test APK as plain files. Copies only: no
-# key is used, and each file must match its known checksum.
+# Offers the signed bundle as a plain file. Copies only: no key is used, and
+# the file must match its known checksum.
 on:
   push:
     branches: [aster-play-release]
@@ -9,7 +9,7 @@ permissions:
   contents: read
   actions: read
 env:
-  NAME: Aster-0.5.0-8-1f0f77d4
+  NAME: Aster-0.6.0-9-57887ff3
 jobs:
   copy:
     runs-on: ubuntu-24.04
@@ -19,32 +19,18 @@ jobs:
         with:
           name: ${{ env.NAME }}-PLAY-RELEASE
           path: play
-          run-id: '52082832709'
-          github-token: ${{ github.token }}
-      - uses: actions/download-artifact@v4
-        with:
-          name: ${{ env.NAME }}-TEST-ONLY
-          path: apk
-          repository: castelnoleal/Aster
-          run-id: '52077364659'
+          run-id: '52171816498'
           github-token: ${{ github.token }}
       - run: |
           set -euo pipefail
-          find play apk -type f
+          find play -type f
           mkdir out
           find play -name "$NAME.aab" -exec cp {} out/ \;
-          find apk -name "$NAME-TEST-ONLY.apk" -exec cp {} out/ \;
           cd out
-          echo "7fff8a4f0d13a86bfe0945d1789d400c48365a63a1b31347bf42065d50c25bfb  $NAME.aab" | sha256sum --check
-          echo "5d9b3422fbbf0930729a526a84a2cad58473fbdef3b8af092eb742d4227e68c4  $NAME-TEST-ONLY.apk" | sha256sum --check
-          for f in ../play/*.aab ../apk/*.apk *; do python3 -c "import sys,zipfile; print(sys.argv[1], 'locked entries:', sum(i.flag_bits & 1 for i in zipfile.ZipFile(sys.argv[1]).infolist()))" "$f"; done
+          echo "890a4f7042a75e7a169a2a5b03b23b99db7155d922a6d0605f7329945b511527  $NAME.aab" | sha256sum --check
+          for f in ../play/*.aab *; do python3 -c "import sys,zipfile; print(sys.argv[1], 'locked entries:', sum(i.flag_bits & 1 for i in zipfile.ZipFile(sys.argv[1]).infolist()))" "$f"; done
       - uses: actions/upload-artifact@v7
         with:
           path: out/${{ env.NAME }}.aab
-          archive: false
-          retention-days: 90
-      - uses: actions/upload-artifact@v7
-        with:
-          path: out/${{ env.NAME }}-TEST-ONLY.apk
           archive: false
           retention-days: 90
