@@ -1,9 +1,8 @@
 {
   "buildId": "7c13d6d9-29ec-46e7-9488-71347be8fda7",
-  "status": "running",
-  "message": "Installing packages and compiling your app project (this can take 10–25 minutes)",
-  "progress": 20,
+  "status": "failed",
   "runId": 52103553828,
   "runUrl": "https://github.com/castelnoleal/instApped/actions/runs/52103553828",
-  "updatedAt": "2026-12-27T11:45:20Z"
+  "updatedAt": "2026-12-27T11:49:03Z",
+  "error": "Compiling with Gradle failed. Execution failed for task ':app:lintVitalRelease'. > Lint found fatal errors while assembling a release target. Fix the issues identified by lint, or create a baseline to see only new errors. "
 }
