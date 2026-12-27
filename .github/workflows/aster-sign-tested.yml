@@ -9,10 +9,10 @@ permissions:
   contents: read
   actions: read
 env:
-  NAME: Aster-0.4.0-7-a0988b64
-  TESTED_RUN: '52037523465'
-  TESTED_COMMIT: a0988b6477b70ab9d0b6dbb8ed929fa299911e5c
-  TESTED_SHA256: 4075e4b4cd3b7559435cf232dd5fd6c7372f0fe56b0018d6351c03b913175ea0
+  NAME: Aster-0.5.0-8-1f0f77d4
+  TESTED_RUN: '52077364659'
+  TESTED_COMMIT: 1f0f77d4db9466fc034906e0b0f9abb832000f13
+  TESTED_SHA256: 9fd4d2db70bfceaf7face49342ed0312999eb6796803562df51775f4366208a7
   # Certificate of the upload key that instApped already signs Play bundles with.
   UPLOAD_CERT: E7C464DB9EF8AC92E7F5E120A7E7EA618F6A2A9ED0D2FBFC18CF836FF907F11A
 jobs:
@@ -32,7 +32,7 @@ jobs:
         run: |
           set -euo pipefail
           echo "$TESTED_SHA256  out/unsigned.aab" | sha256sum --check
-          jq -e --arg c "$TESTED_COMMIT" '.sourceCommit == $c and .app == "com.aster.ai" and .versionCode == 7' out/build-info.json
+          jq -e --arg c "$TESTED_COMMIT" '.sourceCommit == $c and .app == "com.aster.ai" and .versionCode == 8' out/build-info.json
       - name: Sign with the existing Play upload key
         env:
           KEYSTORE: ${{ secrets.CASTEL_RELEASE_KEYSTORE_B64 }}
