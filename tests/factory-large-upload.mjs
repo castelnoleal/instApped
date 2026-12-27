@@ -1,5 +1,5 @@
 // Browser test: a 120 MB app project uploads in parts from a phone-size page, survives dropped
-// connections, and reaches the build service byte for byte. Small sources stay in the request.
+// connections, and reaches the build service byte for byte. Small sources stay in the request. Free stops at 20 MB.
 import { chromium } from 'playwright';
 import { createServer } from 'node:http';
 import { createHash, randomBytes } from 'node:crypto';
@@ -79,6 +79,14 @@ try {
 
   await page.locator('#srcFile').setInputFiles(join(dir, 'big.zip'));
   await page.waitForTimeout(1500);
+  const plans = await page.locator('dialog[open]').textContent();
+  assert(/150 MB/.test(plans), 'on Free, a file over 20 MB opens the plans, which name the 150 MB limit');
+  await page.evaluate(() => document.querySelectorAll('dialog[open]').forEach((d) => d.close()));
+  await step(5); await page.click('#runCheck');
+  assert((await page.locator('#checks').textContent()).includes('a file over 20 MB'), 'and the check says why it can\'t build');
+  await page.evaluate(() => localStorage.setItem('instapped.license', JSON.stringify({ key: 'IAL1.x.y', plan: 'pro', exp: Date.now() + 864e5, owner: false, checked: Date.now() })));
+  await page.reload(); await page.waitForTimeout(1500);
+  assert((await page.locator('#dropMax').textContent()) === 'Up to 150 MB', 'with Pro, the upload box shows 150 MB');
   await step(5); await page.click('#runCheck');
   assert((await page.locator('#checks').textContent()).includes('React Native 0.89.1 project in "Big"'), 'a 120 MB project is read and recognised');
   await step(1);

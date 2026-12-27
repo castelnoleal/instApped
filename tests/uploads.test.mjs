@@ -4,7 +4,7 @@ import { test, beforeEach } from "node:test";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import worker from "../cloudflare-worker/worker.js";
-import { MAX_SOURCE_BYTES, PART_BYTES } from "../cloudflare-worker/uploads.js";
+import { FREE_SOURCE_BYTES, MAX_SOURCE_BYTES, PART_BYTES } from "../cloudflare-worker/uploads.js";
 import { issueLicense } from "../cloudflare-worker/billing.js";
 
 const SECRET = "test-license-secret-0123456789";
@@ -69,13 +69,30 @@ test("HTML and ZIP apps can be large too", async () => {
   assert.match(dispatched[0], /build-app\.yml/);
 });
 
-test("the limit is 150 MB", async () => {
+test("Free takes 20 MB; Pro, Business and passes take 150 MB", async () => {
+  assert.equal(FREE_SOURCE_BYTES, 20 * 1024 * 1024);
   assert.equal(MAX_SOURCE_BYTES, 150 * 1024 * 1024);
-  assert.equal((await call("/upload/start", { size: MAX_SOURCE_BYTES })).json.parts, 38);
-  const over = await call("/upload/start", { size: MAX_SOURCE_BYTES + 1 });
-  assert.equal(over.status, 413);
-  assert.match(over.json.error, /under 150 MB/);
-  assert.equal((await call("/upload/start", { size: 0 })).status, 400);
+  const exp = Date.now() + 86400000, start = (size, extra) => call("/upload/start", { size, packageName: "com.big.app", ...extra });
+  assert.equal((await start(FREE_SOURCE_BYTES)).status, 200);
+  const free = await start(FREE_SOURCE_BYTES + 1);
+  assert.equal(free.status, 402);
+  assert.equal(free.json.code, "upgrade_required");
+  assert.equal(free.json.requiredPlan, "pro");
+  assert.match(free.json.error, /over 20 MB need instApped Pro/);
+  for (const plan of ["pro", "business"]) {
+    const licenseKey = await issueLicense(SECRET, { plan, exp, ref: plan });
+    assert.equal((await start(MAX_SOURCE_BYTES, { licenseKey })).json.parts, 38);
+    const over = await start(MAX_SOURCE_BYTES + 1, { licenseKey });
+    assert.equal(over.status, 413);
+    assert.match(over.json.error, /under 150 MB/);
+  }
+  assert.equal((await start(MAX_SOURCE_BYTES, { signingAccessToken: "owner-token" })).status, 200);
+  const pass = await issueLicense(SECRET, { plan: "app", exp, ref: "p", pkg: "com.big.app" });
+  assert.equal((await start(MAX_SOURCE_BYTES, { licenseKey: pass })).status, 200);
+  assert.equal((await start(MAX_SOURCE_BYTES, { licenseKey: pass, packageName: "com.other.app" })).status, 402, "a pass covers only its own app");
+  const old = await issueLicense(SECRET, { plan: "pro", exp: Date.now() - 1, ref: "old" });
+  assert.equal((await start(MAX_SOURCE_BYTES, { licenseKey: old })).status, 402);
+  assert.equal((await start(0)).status, 400);
 });
 
 test("parts must be complete, belong to the upload and carry a valid token", async () => {

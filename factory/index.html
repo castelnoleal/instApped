@@ -455,7 +455,7 @@ textarea.inp{min-height:110px;font:12.5px/1.5 ui-monospace,Menlo,Consolas,monosp
     <div class="seg" data-k="stype"><button data-v="file" class="on">HTML or ZIP</button><button data-v="url">Website</button><button data-v="native">App project</button></div>
     <div id="s-file">
       <p class="h" id="nativeHint" hidden style="margin:0 0 10px">Zip your <b>React Native</b>, <b>Expo</b>, <b>Flutter</b>, <b>Capacitor</b> or <b>Android Studio</b> project folder and upload it. Leave out <code>node_modules</code>, <code>build</code> and <code>.gradle</code> folders to keep it small. instApped installs the packages, builds it, signs it and opens it on an Android emulator before you download it.</p>
-      <label class="drop" id="drop"><b id="dropT">Tap to upload your app</b><span id="dropS">HTML, HTM or ZIP</span><input type="file" id="srcFile" accept=".html,.htm,.zip"></label>
+      <label class="drop" id="drop"><b id="dropT">Tap to upload your app</b><span id="dropS">HTML, HTM or ZIP</span><small id="dropMax" class="hint2"></small><input type="file" id="srcFile" accept=".html,.htm,.zip"></label>
       <details class="adv" id="ldBox" style="margin-top:12px"><summary style="cursor:pointer;font-size:13.5px;font-weight:600">Moving from a website app? Keep its data</summary>
         <label class="f" style="margin-top:10px">Website address this app used before (optional)<input type="text" data-k="ldomain" inputmode="url" autocapitalize="none" spellcheck="false" placeholder="e.g. shop.example.com"></label>
         <p class="sub" style="font-size:13px;margin:0">If an earlier version of this app (same package ID) opened your website, enter that address. The new version then keeps everything people saved in it: logins, settings and data. Leave it empty for a new app.</p>
@@ -903,12 +903,12 @@ const IS_PLAY=EDITION.startsWith("play-");
 const endpoint=()=>EDITION==="master"?location.origin:String(G.endpoint||DEFAULT_ENDPOINT).trim().replace(/\/+$/,"");
 /* Production build bridge: submit, then poll the unique build ID until artifacts are ready. */
 /* Large sources go up in parts, each retried on its own, so a dropped connection doesn't start the upload over. */
-const MAX_SOURCE_MB=150,INLINE_SOURCE=8*1024*1024;
+const MAX_SOURCE_MB=150,FREE_SOURCE_MB=20,INLINE_SOURCE=8*1024*1024;
 async function uploadSource(blob,payload,onLog,onProgress){
   const ep=endpoint(),mb=n=>Math.round(n/1048576);
   const send=async(path,opt)=>{
     const r=await fetch(ep+path,{method:"POST",...opt}),d=await r.json().catch(()=>({}));
-    if(!r.ok||!d.ok){const e=new Error(d.error||("Upload service returned HTTP "+r.status));e.code=d.code;e.retry=r.status>=500||r.status===408||r.status===429&&!d.code||d.code==="part_incomplete";throw e}
+    if(!r.ok||!d.ok){const e=new Error(d.error||("Upload service returned HTTP "+r.status));e.code=d.code;e.requiredPlan=d.requiredPlan;e.retry=r.status>=500||r.status===408||r.status===429&&!d.code||d.code==="part_incomplete";throw e}
     return d;
   };
   const up=await send("/upload/start",{headers:{"Content-Type":"application/json"},body:JSON.stringify({size:blob.size,packageName:payload.packageName,licenseKey:payload.licenseKey,signingAccessToken:payload.signingAccessToken})});
@@ -1100,6 +1100,7 @@ function bind(){
   $("#s-file").hidden=S.stype!=="file"&&S.stype!=="native";$("#s-url").hidden=S.stype!=="url";{const nv=S.stype==="native";$("#nativeHint").hidden=!nv;$("#ldBox").hidden=nv;$("#dropS").textContent=nv?"ZIP of your project folder":"HTML, HTM or ZIP";$("#srcFile").accept=nv?".zip":".html,.htm,.zip"}try{Care.contactUI()}catch{}
   $("#dropT").textContent=S.fileName||"Tap to upload your app";
   $("#dropS").textContent=S.fileName?"Tap to replace":"HTML, HTM or ZIP";
+  $("#dropMax").textContent=hasPlan("pro")?"Up to "+MAX_SOURCE_MB+" MB":"Up to "+FREE_SOURCE_MB+" MB on Free, "+MAX_SOURCE_MB+" MB with Pro";
   $("#ptitle").textContent=S.name||"New app";
   const st=S.status==="built"?["Built"," ok"]:S.status==="pending"?["Build pending"," run"]:S.status==="failed"?["Failed"," err"]:["Draft",""];
   $("#status").textContent=st[0];$("#status").className="pill"+st[1];
@@ -1148,6 +1149,7 @@ async function takeFile(f){
   if(!zip){try{const head=(S.html||await f.slice(0,4000).text()).slice(0,4000);const m=head.match(/window\.INSTAPPED_BUNDLE=(\{[^<]*?\});/);const mk=m?JSON.parse(m[1]):{};const ld=mk.localDomain;if(mk.deepLink==="instapped")S.deep="instapped";if(ld&&!S.ldomain){S.ldomain=ld;$("#ldBox").open=true;setTimeout(()=>toast("Set to keep the data of "+ld+", so people keep their projects and premium after updating"),1200)}}catch{}}
   if(!S.name){S.name=niceName(f.name);if(!pkgTouched)S.pkg=suggestPkg(S.name)}
   bind();persist();await analyze(true);runCheck();preview(true);
+  if(f.size>FREE_SOURCE_MB*1048576&&!hasPlan("pro"))return upgrade("Files over "+FREE_SOURCE_MB+" MB");
   toast(S.stype==="native"&&A.native?A.native.label+" project added":zip?"ZIP saved for this project":"HTML added");
 }
 $("#srcFile").onchange=e=>{takeFile(e.target.files[0]);e.target.value=""};
@@ -1862,10 +1864,10 @@ window.instApped.news={reload:()=>News.load(),get:()=>News.get()};
 const TIER_ORDER=["free","pro","business"];
 const LIC_KEY="instapped.license";
 const FALLBACK_PLANS={currency:"PHP",plans:[
-  {id:"free",name:"Free",tagline:"Build and test Android apps from any web project.",features:["HTML, ZIP and website apps","Test APK builds","Offline storage, links, permissions and more","Small \"made with instApped\" mark in the corner of the app"],prices:{monthly:0,annual:0}},
-  {id:"launch",name:"Launch Pass",oneTime:true,tagline:"The lowest price to publish one app. Pay once, no subscription.",features:["Pro features for one app for 7 days","Build and fix your signed, Play-ready release","Splash art, app colour and no instApped mark","Upgrade to an App Pass any time for future updates"],prices:{once:29900}},
-  {id:"pro",name:"Pro",tagline:"Everything you need to publish on Google Play.",features:["Signed, Play-ready AAB releases","Splash art, app colour and no instApped mark","Update alerts, update feed and page notifications","No ads in the factory"],prices:{monthly:49900,annual:499000}},
-  {id:"app",name:"App Pass",oneTime:true,tagline:"Pay once for one app. No subscription.",features:["One-time payment for one app, for good","Unlimited edits, production builds and Google Play releases","Splash art, app colour and no instApped mark","Subject to the Terms of Service"],prices:{once:149000}},
+  {id:"free",name:"Free",tagline:"Build and test Android apps from any web project.",features:["HTML, ZIP and website apps, with files up to 20 MB","Test APK builds","Offline storage, links, permissions and more","Small \"made with instApped\" mark in the corner of the app"],prices:{monthly:0,annual:0}},
+  {id:"launch",name:"Launch Pass",oneTime:true,tagline:"The lowest price to publish one app. Pay once, no subscription.",features:["Pro features for one app for 7 days","Build and fix your signed, Play-ready release","Files up to 150 MB","Splash art, app colour and no instApped mark","Upgrade to an App Pass any time for future updates"],prices:{once:29900}},
+  {id:"pro",name:"Pro",tagline:"Everything you need to publish on Google Play.",features:["Signed, Play-ready AAB releases","Splash art, app colour and no instApped mark","Large projects: files up to 150 MB","Update alerts, update feed and page notifications","No ads in the factory"],prices:{monthly:49900,annual:499000}},
+  {id:"app",name:"App Pass",oneTime:true,tagline:"Pay once for one app. No subscription.",features:["One-time payment for one app, for good","Unlimited edits, production builds and Google Play releases","Files up to 150 MB","Splash art, app colour and no instApped mark","Subject to the Terms of Service"],prices:{once:149000}},
   {id:"business",name:"Business",tagline:"Publish apps for clients and your company.",features:["Everything in Pro","Publishing kit: store listing assets and text","Privacy policy generator and Data safety answers","Google Play submission checklist"],prices:{monthly:169000,annual:1690000}}]};
 /* Prices are set in pesos; the build service tells us the visitor's currency and today's rate (PLANS.local). */
 const peso=c=>"₱"+(c/100).toLocaleString("en-PH",{maximumFractionDigits:0});
@@ -2142,6 +2144,7 @@ function premiumInUse(){
   if(S.sign)u.push("signed AAB");
   if(S.splash==="art"&&S.splashName)u.push("splash art");
   if((HEX.test(S.theme)&&S.theme.toUpperCase()!==DEF_COLOR)||(HEX.test(S.sbg)&&S.sbg.toUpperCase()!==DEF_COLOR))u.push("custom colours");
+  if(srcFile&&S.stype!=="url"&&srcFile.size>FREE_SOURCE_MB*1048576)u.push("a file over "+FREE_SOURCE_MB+" MB");
   if(S.upd)u.push("update alerts");
   if(S.pnotif)u.push("page notifications");
   if(S.gbill)u.push("Google Play Billing");
@@ -2840,7 +2843,7 @@ const Care=(()=>{
     if(code==="free_limit")return {title:"Daily free builds used up",why:msg||"The free plan includes a few builds a day.",steps:["Try again tomorrow, or","Unlock unlimited builds with Pro (Settings → Plans or a promo code)"]};
     if(code==="rate_limited"||status===429)return {title:"Too many tries in a short time",why:msg||"Please slow down a little.",steps:["Wait a few minutes, then try again"]};
     if(/QuotaExceeded|quota|storage is full/i.test(msg))return {title:"Your device storage is full",why:"instApped couldn't save to this device.",steps:["Free up space on your phone or computer","Delete old projects you no longer need (Projects → Delete)","Export a backup first in Settings → Backup"]};
-    if(status===413||/too large|under about/i.test(msg))return {title:"Your files are too big",why:msg||"The upload is over the size limit.",steps:["Remove large videos or unused images from the ZIP","Compress images (WebP or smaller JPGs)","Keep the ZIP under "+MAX_SOURCE_MB+" MB"]};
+    if(status===413||/too large|under about/i.test(msg))return {title:"Your files are too big",why:msg||"The upload is over the size limit.",steps:["Remove large videos or unused images from the ZIP","Compress images (WebP or smaller JPGs)","Keep the file under "+FREE_SOURCE_MB+" MB on Free, or "+MAX_SOURCE_MB+" MB on Pro and Business"]};
     if(/package id/i.test(msg))return {title:"The package ID isn't valid",why:msg,steps:["Use lowercase letters, numbers and dots, like com.yourname.myapp","Start each part with a letter","Open Details and fix the Package ID"]};
     if(/version (name|code)/i.test(msg))return {title:"The version number isn't valid",why:msg,steps:["Version name looks like 1.0.0","Version code is a whole number, higher than your last upload"]};
     if(/icon/i.test(msg)&&ctx==="build")return {title:"There's a problem with the app icon",why:msg,steps:["Use a square PNG, JPG or WebP image","1024 × 1024 pixels works best","Upload it again in Icon & splash"]};
@@ -2984,15 +2987,15 @@ const Care=(()=>{
   const TIPS=[
     {id:"t-apk-aab",title:"APK or AAB: which file do I need?",body:"- **APK** installs straight onto a phone. Use it to test or share with friends.\n- **AAB** is the file Google Play requires for uploads.\n\nOne build gives you both. The AAB needs signing (Pro) to be accepted by Google Play."},
     {id:"t-blank",title:"My app shows a blank or white screen",body:"**Website apps:** open the address in your phone's browser. If it's slow or broken there, it will be in the app too. Use an address that starts with https://.\n\n**Uploaded HTML/ZIP:** put index.html at the top level of the ZIP (not inside a folder) and use relative paths like images/logo.png, not /images/logo.png or C:\\\\...\n\nRun the pre-build check: it catches most of these."},
-    {id:"t-build-failed",title:"My build failed. What now?",body:"1. Run the **pre-build check** and fix anything marked ×.\n2. Try again: temporary server issues often clear on the second try.\n3. Big uploads take longer. Keep the ZIP under 150 MB and stay on the page until the upload finishes.\n4. Still failing? Use **Settings → Send feedback** and include the build ID from the log."},
+    {id:"t-build-failed",title:"My build failed. What now?",body:"1. Run the **pre-build check** and fix anything marked ×.\n2. Try again: temporary server issues often clear on the second try.\n3. Big uploads take longer. Keep the file under 20 MB on Free or 150 MB on Pro, Business and passes, and stay on the page until the upload finishes.\n4. Still failing? Use **Settings → Send feedback** and include the build ID from the log."},
     {id:"t-offline",title:"Make my app work without internet",body:"Turn on **Offline storage** in the Offline step and pick a cache mode.\n\n- Uploaded HTML/ZIP apps work fully offline.\n- Website apps show pages people have already opened.\n- Anything that needs your server (logins, forms, new posts) still needs a connection."},
     {id:"t-update",title:"How do I update my app?",body:"Use the same project and package ID, raise the version code, build, and upload the new AAB to Google Play.\n\nWebsite apps update their content by themselves when you change your website."},
     {id:"t-package",title:"Choosing a package ID",body:"A package ID is your app's permanent name on Google Play, like com.yourname.myapp.\n\n- Lowercase letters, numbers and dots only.\n- It must be unique, and it can never change after you publish.\n- Use a different one for each app."},
     {id:"t-icon",title:"Getting a sharp, nicely cropped icon",body:"- Use a square image, ideally 1024 × 1024 pixels (PNG).\n- Keep the important part in the middle: phones crop icons into circles and rounded squares.\n- Avoid thin text; it becomes unreadable when small."},
     {id:"t-login",title:"Will logins and sign-in work?",body:"Usually, yes. instApped keeps people signed in between visits.\n\nOne exception: Google blocks its own sign-in page inside apps made from websites. If your site offers \"Sign in with Google\", also offer email sign-in or another option."},
     {id:"t-maps",title:"Maps, location, camera and WhatsApp",body:"- Turn on **Location** (Permissions) for maps and \"near me\" features. Android asks people first.\n- Turn on **Camera** for QR scanners and photo uploads.\n- **Open maps, chat and social links in their apps** sends Google Maps, WhatsApp, Messenger and similar links to their own apps.\n- Add a **Floating contact button** so customers can WhatsApp, call or email you in one tap."},
-    {id:"t-promo",title:"Promo codes and plans",body:"Have a promo code? Open **Settings → Plan and license**, paste it and tap Activate.\n\nPro unlocks signed AABs for Google Play, splash art, update alerts and unlimited builds. Business adds the Publishing kit and Google Play billing."},
-    {id:"t-native",title:"Build a React Native, Expo, Flutter or Capacitor app",body:"Already coded your app? instApped builds it into a Play-ready APK and AAB.\n\n1. Zip your project folder (the one with **package.json**, **pubspec.yaml** or **settings.gradle**). Leave out **node_modules**, **build** and **.gradle**.\n2. In **Create**, choose **App project** and upload the ZIP.\n3. Set the app name, package ID, version and icon as usual. instApped writes them into your project.\n4. Build. instApped installs the packages, compiles, signs and opens the app on an Android emulator first. App projects take 10–25 minutes.\n\nExpo projects without an **android** folder are set up with Expo prebuild, and Flutter or Capacitor projects get Android added for you. If a build fails, the reason is shown with the step that failed."},
+    {id:"t-promo",title:"Promo codes and plans",body:"Have a promo code? Open **Settings → Plan and license**, paste it and tap Activate.\n\nPro unlocks signed AABs for Google Play, files up to 150 MB (20 MB on Free), splash art, update alerts and unlimited builds. Business adds the Publishing kit and Google Play billing."},
+    {id:"t-native",title:"Build a React Native, Expo, Flutter or Capacitor app",body:"Already coded your app? instApped builds it into a Play-ready APK and AAB.\n\n1. Zip your project folder (the one with **package.json**, **pubspec.yaml** or **settings.gradle**). Leave out **node_modules**, **build** and **.gradle**. The ZIP can be up to 20 MB on Free, or 150 MB on Pro, Business and passes.\n2. In **Create**, choose **App project** and upload the ZIP.\n3. Set the app name, package ID, version and icon as usual. instApped writes them into your project.\n4. Build. instApped installs the packages, compiles, signs and opens the app on an Android emulator first. App projects take 10–25 minutes.\n\nExpo projects without an **android** folder are set up with Expo prebuild, and Flutter or Capacitor projects get Android added for you. If a build fails, the reason is shown with the step that failed."},
     {id:"t-community",title:"Find testers and users on instApped Community",body:"[instApped Community](https://instapped.com/community/) is where app makers share their apps, find testers and test each other's apps.\n\n1. Open **Projects** and tap **Share on Community** (or the share button when a build finishes).\n2. Sign in on Community and pick the apps to share.\n3. Testers download your build through Community and leave feedback.\n\nIt's the easiest way to get the 12 testers Google Play asks new personal accounts for."},
     {id:"t-contact",title:"Contact the instApped team",body:"- Facebook: [facebook.com/instapped](https://facebook.com/instapped)\n- Email: [instapped@gmail.com](mailto:instapped@gmail.com)\n- Or use **Settings → Send feedback or report a problem**."},
   ];

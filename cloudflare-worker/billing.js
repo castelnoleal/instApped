@@ -28,7 +28,7 @@ export const PLAN_INFO = {
     name: "Free",
     tagline: "Build and test Android apps from any web project.",
     features: [
-      "HTML, ZIP and website apps",
+      "HTML, ZIP and website apps, with files up to 20 MB",
       "Test APK builds",
       "Offline storage, links, permissions and more",
       "Small \"made with instApped\" mark in the corner of the app",
@@ -40,6 +40,7 @@ export const PLAN_INFO = {
     features: [
       "Signed, Play-ready AAB releases",
       "Splash art, app colour and no instApped mark",
+      "Large projects: files up to 150 MB",
       "Update alerts, update feed and page notifications",
       "No ads in the factory",
     ],
@@ -51,6 +52,7 @@ export const PLAN_INFO = {
     features: [
       "One-time payment for one app, for good",
       "Unlimited edits, production builds and Google Play releases",
+      "Files up to 150 MB",
       "Splash art, app colour and no instApped mark",
       "Subject to the Terms of Service",
     ],
@@ -62,6 +64,7 @@ export const PLAN_INFO = {
     features: [
       `Pro features for one app for ${LAUNCH_DAYS} days`,
       "Build and fix your signed, Play-ready release",
+      "Files up to 150 MB",
       "Splash art, app colour and no instApped mark",
       "Upgrade to an App Pass any time for future updates",
     ],

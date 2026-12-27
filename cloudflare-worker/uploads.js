@@ -12,7 +12,8 @@
 // build can only use parts that were sent for it.
 import { safeEqual } from "./billing.js";
 
-export const MAX_SOURCE_BYTES = 150 * 1024 * 1024;
+export const MAX_SOURCE_BYTES = 150 * 1024 * 1024; // Pro, Business and passes
+export const FREE_SOURCE_BYTES = 20 * 1024 * 1024;
 export const PART_BYTES = 4 * 1024 * 1024;
 const TOKEN_MS = 3 * 60 * 60 * 1000;
 
@@ -45,6 +46,7 @@ export async function startUpload(env, { size, tier, ip }) {
   const bytes = Number(size);
   if (!Number.isInteger(bytes) || bytes < 1) throw fail("The upload size is missing.", 400);
   if (bytes > MAX_SOURCE_BYTES) throw fail(`Uploaded source is too large. Keep the file under ${MAX_SOURCE_BYTES / 1048576} MB.`, 413);
+  if (tier === "free" && bytes > FREE_SOURCE_BYTES) throw fail(`Files over ${FREE_SOURCE_BYTES / 1048576} MB need instApped Pro, which takes up to ${MAX_SOURCE_BYTES / 1048576} MB. Add a license key or promo code in Settings, or make the file smaller.`, 402, "upgrade_required");
   if (tier === "free" && !(await uploadAllowed(env, ip))) throw fail("You've reached today's limit for large uploads on the free plan. Try again tomorrow, or use a Pro license.", 429, "free_limit");
   const body = `${crypto.randomUUID()}.${bytes}.${Date.now() + TOKEN_MS}`;
   return { token: `${body}.${await sign(env, body)}`, partBytes: PART_BYTES, parts: Math.ceil(bytes / PART_BYTES) };

@@ -334,7 +334,7 @@ async function handle(request, env) {
         const owner = await isOwnerSession(env, request);
         const { tier } = owner ? { tier: "business" } : await resolveTier(env, { licenseKey: String(b.licenseKey || ""), ownerToken: String(b.signingAccessToken || ""), packageName: String(b.packageName || "") });
         return reply({ ok: true, ...(await startUpload(env, { size: b.size, tier, ip: request.headers.get("CF-Connecting-IP") || "unknown" })) });
-      } catch (e) { return reply({ ok: false, code: e.code, error: e.message || "The upload couldn't start." }, e.status || 502); }
+      } catch (e) { return reply({ ok: false, code: e.code, ...(e.code === "upgrade_required" ? { requiredPlan: "pro" } : {}), error: e.message || "The upload couldn't start." }, e.status || 502); }
     }
     if (u.pathname === "/upload/part" && request.method === "POST") {
       try {
