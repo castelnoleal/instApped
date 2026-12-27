@@ -16,6 +16,7 @@ import { createCodes, listCodes, disableCode, redeemCode, restoreDeviceLicense, 
 import { getAd, setAd, resetAd } from "./ads.js";
 import { listBuilds, describeBranches, deleteBuilds, deleteReleases, listArtifacts, deleteArtifacts, listBranches, deleteBranches, activity } from "./cleanup.js";
 import { localPricing } from "./currency.js";
+import { startUpload, storePart, uploadedParts, attachParts } from "./uploads.js";
 import { plansPayload, verifyLicense, resolveTier, premiumFeaturesUsed, tierRank, freeBuildAllowed, PLAN_INFO, safeEqual } from "./billing.js";
 
 const ORIGIN = "https://create.instapped.com";
@@ -39,7 +40,7 @@ function headers() {
   return {
     "Access-Control-Allow-Origin": ORIGIN,
     "Access-Control-Allow-Methods": "GET,POST,OPTIONS",
-    "Access-Control-Allow-Headers": "Content-Type",
+    "Access-Control-Allow-Headers": "Content-Type, X-Upload-Token",
     "Access-Control-Max-Age": "86400",
     "Vary": "Origin",
     "Content-Type": "application/json; charset=utf-8",
@@ -320,12 +321,25 @@ async function handle(request, env) {
     }
 
     // Paused builds (Console → Service): everyone but the owner gets the owner's message.
-    if (u.pathname === "/build" && request.method === "POST") {
+    if ((u.pathname === "/build" || u.pathname === "/upload/start") && request.method === "POST") {
       const svc = await getService(env).catch(() => ({ buildsPaused: false }));
       const ownerToken = svc.buildsPaused ? String((await request.clone().json().catch(() => ({}))).signingAccessToken || request.headers.get(SIGNING_ACCESS_HEADER) || "") : "";
       if (svc.buildsPaused && !(await isOwnerSession(env, request)) && !(env.CASTEL_SIGNING_ACCESS_TOKEN && ownerToken && safeEqual(ownerToken, env.CASTEL_SIGNING_ACCESS_TOKEN))) {
         return reply({ ok: false, code: "builds_paused", error: svc.pauseMessage || "Builds are paused for maintenance. Please try again soon." }, 503);
       }
+    }
+    if (u.pathname === "/upload/start" && request.method === "POST") {
+      try {
+        const b = await request.json();
+        const owner = await isOwnerSession(env, request);
+        const { tier } = owner ? { tier: "business" } : await resolveTier(env, { licenseKey: String(b.licenseKey || ""), ownerToken: String(b.signingAccessToken || ""), packageName: String(b.packageName || "") });
+        return reply({ ok: true, ...(await startUpload(env, { size: b.size, tier, ip: request.headers.get("CF-Connecting-IP") || "unknown" })) });
+      } catch (e) { return reply({ ok: false, code: e.code, error: e.message || "The upload couldn't start." }, e.status || 502); }
+    }
+    if (u.pathname === "/upload/part" && request.method === "POST") {
+      try {
+        return reply({ ok: true, ...(await storePart(env, gh, { token: request.headers.get("X-Upload-Token"), index: u.searchParams.get("index"), body: () => request.text() })) });
+      } catch (e) { return reply({ ok: false, code: e.code, error: e.message || "This part couldn't be saved." }, e.status || 502); }
     }
     if (u.pathname === "/build" && request.method === "POST") {
       try {
@@ -375,9 +389,11 @@ async function handle(request, env) {
         if (!/^\d+(\.\d+){0,2}$/.test(versionName)) return reply({ok:false,error:"Invalid version name."},400);
         if (!Number.isInteger(versionCode) || versionCode < 1 || versionCode > 2100000000) return reply({ok:false,error:"Invalid version code."},400);
         if (sourceType === "website" && !websiteUrl) return reply({ok:false,error:"Website source must be a valid HTTP or HTTPS URL."},400);
-        if (sourceType === "html" && !sourceBase64) return reply({ok:false,error:"HTML/ZIP source is missing."},400);
-        if (sourceType === "native" && (!sourceBase64 || !/\.zip$/i.test(sourceFileName))) return reply({ok:false,error:"Upload your app project as a ZIP."},400);
-        if (sourceBase64.length > MAX_SOURCE_BASE64) return reply({ok:false,error:"Uploaded source is too large for this build bridge. Use a ZIP under about 21 MB for now."},413);
+        const uploaded = sourceType !== "website" && b.sourceUpload ? await uploadedParts(env, b.sourceUpload) : null;
+        if (uploaded && sourceBase64) return reply({ok:false,error:"Send the source once: in the request or as an upload."},400);
+        if (sourceType === "html" && !sourceBase64 && !uploaded) return reply({ok:false,error:"HTML/ZIP source is missing."},400);
+        if (sourceType === "native" && ((!sourceBase64 && !uploaded) || !/\.zip$/i.test(sourceFileName))) return reply({ok:false,error:"Upload your app project as a ZIP."},400);
+        if (sourceBase64.length > MAX_SOURCE_BASE64) return reply({ok:false,error:"This source is too large to send in one piece. Refresh instApped to get the version that uploads large files in parts."},413);
         if (iconBase64.length > MAX_ICON_BASE64) return reply({ok:false,error:"App icon is too large. Use an image under about 6 MB."},413);
         if (sourceBase64 && !/^[A-Za-z0-9+/]*={0,2}$/.test(sourceBase64)) return reply({ok:false,error:"Uploaded source encoding is invalid."},400);
         if (iconBase64 && !/^[A-Za-z0-9+/]*={0,2}$/.test(iconBase64)) return reply({ok:false,error:"App icon encoding is invalid."},400);
@@ -411,16 +427,17 @@ async function handle(request, env) {
         if (iconBase64) for (let i=0;i<iconBase64.length;i+=CHUNK_CHARS) iconChunks.push(iconBase64.slice(i,i+CHUNK_CHARS));
         const splashChunks = [];
         if (splashMode === "art") for (let i=0;i<splashBase64.length;i+=CHUNK_CHARS) splashChunks.push(splashBase64.slice(i,i+CHUNK_CHARS));
-        const manifest = {buildId, projectId, previousBuildId: /^[0-9a-f-]{36}$/i.test(previousBuildId) ? previousBuildId : "", appName, packageName, versionName, versionCode, sourceMode: sourceType, ...(sourceType === "native" ? { nativeFramework } : {}), orientation: b.orientation || "unspecified", sourceType: sourceLabel, sourceFileName, sourceUrl: websiteUrl, backNavigation: Boolean(b.backNavigation), zoom: Boolean(b.zoom), fullscreen: Boolean(b.fullscreen), externalLinks: Boolean(b.externalLinks), offlineStorage: Boolean(b.offlineStorage), autoUpdate: Boolean(b.autoUpdate), cacheMode: ["off","standard","offline","aggressive"].includes(String(b.cacheMode || "standard").toLowerCase()) ? String(b.cacheMode || "standard").toLowerCase() : "standard", signing, sourceChunkCount: chunks.length, iconChunkCount: iconChunks.length, iconFileName, splashChunkCount: splashChunks.length, splashFileName: splashMode === "art" ? splashFileName : "", splashMode, splashFit, splashMinMs, splashBackground, themeColor, tier, brandBadge: tier === "free", pullToRefresh: Boolean(b.pullToRefresh), keepAwake: Boolean(b.keepAwake), allowLocation: Boolean(b.allowLocation), allowCamera: Boolean(b.allowCamera), allowMicrophone: Boolean(b.allowMicrophone), allowCleartext: Boolean(b.allowCleartext), ...(b.mediaPlayer === true ? { mediaPlayer: true } : {}), updateAlerts: Boolean(b.updateAlerts), playUpdates: b.playUpdates !== false, updateFeedUrl, updateCheckHours, pageNotifications: Boolean(b.pageNotifications), playBilling: Boolean(b.playBilling), appLinks: b.appLinks !== false, contactButton: cleanContact(b.contactButton), ...(sourceType === "html" && cleanLocalDomain(b.localDomain) ? { localDomain: cleanLocalDomain(b.localDomain) } : {}), ratePrompt: Boolean(b.ratePrompt), ...(b.deviceTrust === true && tierInfo.owner ? { deviceTrust: true } : {}), ...(b.deepLinkScheme === "instapped" && tierInfo.owner ? { deepLinkScheme: "instapped" } : {}), internalHosts, userAgentSuffix, testBuild, aiSupervisor: ai.enabled ? {enabled:true,model:ai.model,reason:ai.reason} : {enabled:false,reason:ai.reason}, createdAt: new Date().toISOString()};
+        const manifest = {buildId, projectId, previousBuildId: /^[0-9a-f-]{36}$/i.test(previousBuildId) ? previousBuildId : "", appName, packageName, versionName, versionCode, sourceMode: sourceType, ...(sourceType === "native" ? { nativeFramework } : {}), orientation: b.orientation || "unspecified", sourceType: sourceLabel, sourceFileName, sourceUrl: websiteUrl, backNavigation: Boolean(b.backNavigation), zoom: Boolean(b.zoom), fullscreen: Boolean(b.fullscreen), externalLinks: Boolean(b.externalLinks), offlineStorage: Boolean(b.offlineStorage), autoUpdate: Boolean(b.autoUpdate), cacheMode: ["off","standard","offline","aggressive"].includes(String(b.cacheMode || "standard").toLowerCase()) ? String(b.cacheMode || "standard").toLowerCase() : "standard", signing, sourceChunkCount: uploaded ? uploaded.length : chunks.length, ...(uploaded ? { sourceUploaded: true } : {}), iconChunkCount: iconChunks.length, iconFileName, splashChunkCount: splashChunks.length, splashFileName: splashMode === "art" ? splashFileName : "", splashMode, splashFit, splashMinMs, splashBackground, themeColor, tier, brandBadge: tier === "free", pullToRefresh: Boolean(b.pullToRefresh), keepAwake: Boolean(b.keepAwake), allowLocation: Boolean(b.allowLocation), allowCamera: Boolean(b.allowCamera), allowMicrophone: Boolean(b.allowMicrophone), allowCleartext: Boolean(b.allowCleartext), ...(b.mediaPlayer === true ? { mediaPlayer: true } : {}), updateAlerts: Boolean(b.updateAlerts), playUpdates: b.playUpdates !== false, updateFeedUrl, updateCheckHours, pageNotifications: Boolean(b.pageNotifications), playBilling: Boolean(b.playBilling), appLinks: b.appLinks !== false, contactButton: cleanContact(b.contactButton), ...(sourceType === "html" && cleanLocalDomain(b.localDomain) ? { localDomain: cleanLocalDomain(b.localDomain) } : {}), ratePrompt: Boolean(b.ratePrompt), ...(b.deviceTrust === true && tierInfo.owner ? { deviceTrust: true } : {}), ...(b.deepLinkScheme === "instapped" && tierInfo.owner ? { deepLinkScheme: "instapped" } : {}), internalHosts, userAgentSuffix, testBuild, aiSupervisor: ai.enabled ? {enabled:true,model:ai.model,reason:ai.reason} : {enabled:false,reason:ai.reason}, createdAt: new Date().toISOString()};
         await putFile(env, `${base}/manifest.json`, b64utf8(JSON.stringify(manifest,null,2)), `Queue build ${buildId} manifest`, buildBranch);
         await putFile(env, `${base}/status.json`, b64utf8(JSON.stringify({buildId,status:"queued",testBuild,aiSupervisor:manifest.aiSupervisor,updatedAt:new Date().toISOString()})), `Queue build ${buildId} status`, buildBranch);
         for (let i=0;i<chunks.length;i++) await putFile(env, `${base}/source-${String(i).padStart(4,"0")}.bin`, chunks[i], `Queue build ${buildId} source ${i+1}/${chunks.length}`, buildBranch);
         for (let i=0;i<iconChunks.length;i++) await putFile(env, `${base}/icon-${String(i).padStart(4,"0")}.bin`, iconChunks[i], `Queue build ${buildId} icon ${i+1}/${iconChunks.length}`, buildBranch);
         for (let i=0;i<splashChunks.length;i++) await putFile(env, `${base}/splash-${String(i).padStart(4,"0")}.bin`, splashChunks[i], `Queue build ${buildId} splash ${i+1}/${splashChunks.length}`, buildBranch);
+        if (uploaded) await attachParts(env, gh, { branch: buildBranch, base, shas: uploaded, message: `Queue build ${buildId} source` });
         const workflow = sourceType === "native" ? (env.GITHUB_NATIVE_WORKFLOW || "build-native.yml") : (env.GITHUB_WORKFLOW || "build-app.yml");
         await gh(env, `/repos/${env.GITHUB_OWNER}/${env.GITHUB_REPO}/actions/workflows/${workflow}/dispatches`, {method:"POST",body:JSON.stringify({ref:buildBranch,inputs:{build_id:buildId}})});
         return reply({ok:true,status:"queued",revision:BUILD_BRIDGE_REVISION,sourceType,buildId,testBuild,signing,tier,aiSupervisor:manifest.aiSupervisor,runUrl:`https://github.com/${env.GITHUB_OWNER}/${env.GITHUB_REPO}/actions`,message:"Build queued in GitHub Actions.",queueMode:"isolated-concurrent"},202);
-      } catch (e) { console.error(e); return reply({ok:false,error:e.message || "Build request failed."},502); }
+      } catch (e) { console.error(e); return reply({ok:false,code:e.code,error:e.message || "Build request failed."},e.status || 502); }
     }
     const match = u.pathname.match(/^\/build\/([0-9a-f-]{36})$/i);
     if (match && request.method === "GET") {

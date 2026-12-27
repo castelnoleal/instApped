@@ -20,6 +20,7 @@ on:
       - 'tests/factory-care.mjs'
       - 'tests/factory-keep-premium.mjs'
       - 'tests/factory-native.mjs'
+      - 'tests/factory-large-upload.mjs'
       - 'scripts/build-app-html.mjs'
       - 'android-template/app/src/main/java/**'
       - 'cloudflare-worker/**'
@@ -43,6 +44,7 @@ on:
       - 'tests/factory-care.mjs'
       - 'tests/factory-keep-premium.mjs'
       - 'tests/factory-native.mjs'
+      - 'tests/factory-large-upload.mjs'
       - 'scripts/build-app-html.mjs'
       - 'android-template/app/src/main/java/**'
       - 'cloudflare-worker/**'
@@ -95,3 +97,5 @@ jobs:
         run: node tests/factory-keep-premium.mjs
       - name: App projects (React Native, Expo, Flutter, Capacitor, Android Studio)
         run: node tests/factory-native.mjs
+      - name: Large projects upload in parts
+        run: node tests/factory-large-upload.mjs

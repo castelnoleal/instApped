@@ -35,7 +35,7 @@ When `OPENAI_API_KEY` is present, the Worker calls an OpenAI model using functio
 
 ## Current upload limit
 
-The Worker limits uploaded HTML/ZIP payloads to approximately 21 MB for the initial GitHub-backed bridge. Website builds are not subject to this source-upload limit. Larger project uploads should move to R2/object storage before commercial scale.
+HTML and ZIP sources can be up to 150 MB. Up to 8 MB travels inside the build request. Anything larger is sent first in 4 MB parts through `POST /upload/start` and `POST /upload/part` (see `uploads.js`), stored as Git blobs, joined to the build branch, and taken off the branch by `scripts/drop-source.sh` once the build machine has it. Website builds upload nothing.
 
 ## First production test
 

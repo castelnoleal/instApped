@@ -902,6 +902,38 @@ const EDITION=(()=>{
 const IS_PLAY=EDITION.startsWith("play-");
 const endpoint=()=>EDITION==="master"?location.origin:String(G.endpoint||DEFAULT_ENDPOINT).trim().replace(/\/+$/,"");
 /* Production build bridge: submit, then poll the unique build ID until artifacts are ready. */
+/* Large sources go up in parts, each retried on its own, so a dropped connection doesn't start the upload over. */
+const MAX_SOURCE_MB=150,INLINE_SOURCE=8*1024*1024;
+async function uploadSource(blob,payload,onLog,onProgress){
+  const ep=endpoint(),mb=n=>Math.round(n/1048576);
+  const send=async(path,opt)=>{
+    const r=await fetch(ep+path,{method:"POST",...opt}),d=await r.json().catch(()=>({}));
+    if(!r.ok||!d.ok){const e=new Error(d.error||("Upload service returned HTTP "+r.status));e.code=d.code;e.retry=r.status>=500||r.status===408||r.status===429&&!d.code||d.code==="part_incomplete";throw e}
+    return d;
+  };
+  const up=await send("/upload/start",{headers:{"Content-Type":"application/json"},body:JSON.stringify({size:blob.size,packageName:payload.packageName,licenseKey:payload.licenseKey,signingAccessToken:payload.signingAccessToken})});
+  onLog("Uploading "+mb(blob.size)+" MB");
+  const receipts=new Array(up.parts);let next=0,sent=0,said=0,stopped=null;
+  const worker=async()=>{
+    while(next<up.parts&&!stopped){
+      const i=next++,piece=blob.slice(i*up.partBytes,(i+1)*up.partBytes),body=await b64(piece);
+      for(let tries=0;;tries++){
+        try{receipts[i]=(await send("/upload/part?index="+i,{headers:{"Content-Type":"text/plain","X-Upload-Token":up.token},body})).receipt;break}
+        catch(e){
+          if(stopped)return;
+          if(tries>=6||e.retry===false){stopped=e;throw e}
+          if(!tries)onLog("Connection interrupted; sending part "+(i+1)+" again");
+          await sleep(Math.min(20000,1000*2**tries));
+        }
+      }
+      sent+=piece.size;const pct=Math.floor(sent/blob.size*100);
+      if(onProgress)onProgress(5+pct*.15);
+      if(pct>=said+20||sent===blob.size){said=pct;onLog("Uploaded "+mb(sent)+" of "+mb(blob.size)+" MB")}
+    }
+  };
+  await Promise.all([worker(),worker(),worker()]);
+  return {token:up.token,receipts};
+}
 async function buildBridge(payload,onLog,onProgress){
   const ep=endpoint();
   const submit=await fetch(ep+"/build",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)});
@@ -912,7 +944,7 @@ async function buildBridge(payload,onLog,onProgress){
   onLog("Build queued: "+queued.buildId);
   onLog("Waiting for Android project generation and compilation");
   const started=Date.now();let lastMessage="",pollErrors=0;
-  while(Date.now()-started<35*60*1000){
+  while(Date.now()-started<(payload.sourceMode==="native"?100:35)*60*1000){
     await sleep(5000);
     let r,status;
     try{
@@ -1107,7 +1139,7 @@ async function takeFile(f){
   if(!f)return;const zip=isZipName(f.name);
   if(S.stype==="native"&&!zip)return toast("Zip your project folder, then upload the ZIP.");
   if(!zip&&!/\.html?$/i.test(f.name))return toast("Choose an HTML, HTM or ZIP file.");
-  if(f.size>20*1024*1024)return toast("Keep uploaded HTML or ZIP files under 20 MB.");
+  if(f.size>MAX_SOURCE_MB*1048576)return toast("Keep uploaded HTML or ZIP files under "+MAX_SOURCE_MB+" MB.");
   const big=!zip&&f.size>BIG_HTML;
   if(zip||big){try{await putZip(S.id,f)}catch(e){return toast(zip?"Could not save this ZIP on your device. Try a smaller file or another browser.":"Could not save this HTML on your device. Try another browser.")}}
   else {try{await delZip(S.id)}catch{}}
@@ -1130,12 +1162,15 @@ async function sourceBlob(){
 }
 
 /* --- Minimal ZIP reader for preview and checks (stored + deflate entries) --- */
+// Reads only the list of files, then each file when it's needed, so a large ZIP doesn't fill a phone's memory.
 async function readZip(blob){
-  const buf=new Uint8Array(await blob.arrayBuffer()),dv=new DataView(buf.buffer,buf.byteOffset,buf.byteLength);
-  let eocd=-1;for(let i=buf.length-22;i>=Math.max(0,buf.length-65557);i--)if(dv.getUint32(i,true)===0x06054b50){eocd=i;break}
+  const bytes=async(from,to)=>new Uint8Array(await blob.slice(from,to).arrayBuffer()),view=b=>new DataView(b.buffer,b.byteOffset,b.byteLength);
+  const tail=await bytes(Math.max(0,blob.size-65557),blob.size),tv=view(tail);
+  let eocd=-1;for(let i=tail.length-22;i>=0;i--)if(tv.getUint32(i,true)===0x06054b50){eocd=i;break}
   if(eocd<0)throw new Error("This doesn't look like a valid ZIP file.");
-  const count=dv.getUint16(eocd+10,true);let off=dv.getUint32(eocd+16,true);
-  if(off===0xffffffff)throw new Error("ZIP64 archives aren't supported. Re-zip with a standard tool.");
+  const count=tv.getUint16(eocd+10,true),size=tv.getUint32(eocd+12,true),start=tv.getUint32(eocd+16,true);
+  if(start===0xffffffff)throw new Error("ZIP64 archives aren't supported. Re-zip with a standard tool.");
+  const buf=await bytes(start,start+size),dv=view(buf);let off=0;
   const td=new TextDecoder(),entries=[];
   for(let n=0;n<count;n++){
     if(off+46>buf.length||dv.getUint32(off,true)!==0x02014b50)break;
@@ -1145,10 +1180,10 @@ async function readZip(blob){
     entries.push({name,method,csize,usize,lho,encrypted:!!(flags&1),dir:name.endsWith("/")});
     off+=46+nlen+elen+clen;
   }
-  return{buf,dv,entries};
+  return{bytes,entries};
 }
 async function zipData(z,e){
-  const l=e.lho,start=l+30+z.dv.getUint16(l+26,true)+z.dv.getUint16(l+28,true),data=z.buf.subarray(start,start+e.csize);
+  const h=await z.bytes(e.lho,e.lho+30),hv=new DataView(h.buffer),start=e.lho+30+hv.getUint16(26,true)+hv.getUint16(28,true),data=await z.bytes(start,start+e.csize);
   if(e.method===0)return data;
   if(e.method===8){if(!("DecompressionStream" in window))throw new Error("This browser can't unpack ZIPs for preview.");return new Uint8Array(await new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).arrayBuffer())}
   throw new Error("Unsupported ZIP compression (method "+e.method+").");
@@ -1412,7 +1447,7 @@ function checks(){
   }else{
     const has=!!(S.html||srcFile||storedInDb(S));
     add("Source added",has?"ok":"fail",has?"":"Upload a file or enter a website address.",0);
-    if(srcFile&&srcFile.size>20*1024*1024)add("Source size","fail","Keep uploaded HTML or ZIP files under 20 MB.",0);
+    if(srcFile&&srcFile.size>MAX_SOURCE_MB*1048576)add("Source size","fail","Keep uploaded HTML or ZIP files under "+MAX_SOURCE_MB+" MB.",0);
     if(S.stype==="file"&&srcFile&&!/\.(html?|zip)$/i.test(srcFile.name))add("Source format","fail","Use an HTML, HTM, or ZIP file.",0);
     if(S.stype==="native"&&has&&!isZipName(S.fileName))add("Source format","fail","Upload your project as a ZIP.",0);
     if(has)A.notes.forEach(n=>add(n.l,n.st,n.d,0));
@@ -1503,13 +1538,14 @@ $("#buildBtn").onclick=async()=>{
   const tick=setInterval(()=>setP(shown<60?shown+2:shown+.25),1500);
   try{
     const blob=S.stype==="file"||S.stype==="native"?await sourceBlob():null;
+    const inParts=Boolean(blob&&blob.size>INLINE_SOURCE);
     const payload={
       appName:S.name.trim(),packageName:S.pkg.trim(),versionName:S.vname,versionCode:Number(S.vcode),
       orientation:S.orient==="auto"?"unspecified":S.orient==="any"?"fullUser":S.orient,
       sourceMode:S.stype==="url"?"website":S.stype==="native"?"native":"html",sourceType:S.stype==="url"?"website":S.stype==="native"?"native":"html",
       ...(S.stype==="native"?{nativeFramework:(A.native&&A.native.fw)||""}:{}),
       sourceFileName:S.fileName||"",sourceUrl:S.stype==="url"?normUrl(S.url):"",
-      sourceBase64:S.stype==="native"?(blob?await b64(blob):""):S.stype==="file"?(blob&&(isZipName(S.fileName)||S.htmlInDb)?await b64(blob):(S.html?btoa(unescape(encodeURIComponent(S.html))):"")):"",
+      sourceBase64:inParts?"":S.stype==="native"?(blob?await b64(blob):""):S.stype==="file"?(blob&&(isZipName(S.fileName)||S.htmlInDb)?await b64(blob):(S.html?btoa(unescape(encodeURIComponent(S.html))):"")):"",
       iconBase64:S.icon?S.icon.split(",")[1]:"",iconFileName:S.icon?"app-icon.png":"",
       backNavigation:Boolean(S.back),zoom:Boolean(S.zoom),fullscreen:Boolean(S.full),externalLinks:Boolean(S.ext),
       offlineStorage:Boolean(S.offline),autoUpdate:Boolean(S.update),
@@ -1523,6 +1559,7 @@ $("#buildBtn").onclick=async()=>{
       userAgentSuffix:String(S.ua||"").trim()
     };
     if(payload.splashMode==="art"){const sb=await splashBlob();if(sb){payload.splashBase64=await b64(sb);payload.splashFileName=S.splashName}else payload.splashMode="icon"}
+    if(inParts)payload.sourceUpload=await uploadSource(blob,payload,log,setP);
     const res=await buildBridge(payload,log,setP);
     Care.Progress.set(100,"Done");Care.Progress.stop();
     if(res.apkUrl){$("#apk").hidden=false}
@@ -2803,7 +2840,7 @@ const Care=(()=>{
     if(code==="free_limit")return {title:"Daily free builds used up",why:msg||"The free plan includes a few builds a day.",steps:["Try again tomorrow, or","Unlock unlimited builds with Pro (Settings → Plans or a promo code)"]};
     if(code==="rate_limited"||status===429)return {title:"Too many tries in a short time",why:msg||"Please slow down a little.",steps:["Wait a few minutes, then try again"]};
     if(/QuotaExceeded|quota|storage is full/i.test(msg))return {title:"Your device storage is full",why:"instApped couldn't save to this device.",steps:["Free up space on your phone or computer","Delete old projects you no longer need (Projects → Delete)","Export a backup first in Settings → Backup"]};
-    if(status===413||/too large|under about/i.test(msg))return {title:"Your files are too big",why:msg||"The upload is over the size limit.",steps:["Remove large videos or unused images from the ZIP","Compress images (WebP or smaller JPGs)","Keep the ZIP under about 20 MB"]};
+    if(status===413||/too large|under about/i.test(msg))return {title:"Your files are too big",why:msg||"The upload is over the size limit.",steps:["Remove large videos or unused images from the ZIP","Compress images (WebP or smaller JPGs)","Keep the ZIP under "+MAX_SOURCE_MB+" MB"]};
     if(/package id/i.test(msg))return {title:"The package ID isn't valid",why:msg,steps:["Use lowercase letters, numbers and dots, like com.yourname.myapp","Start each part with a letter","Open Details and fix the Package ID"]};
     if(/version (name|code)/i.test(msg))return {title:"The version number isn't valid",why:msg,steps:["Version name looks like 1.0.0","Version code is a whole number, higher than your last upload"]};
     if(/icon/i.test(msg)&&ctx==="build")return {title:"There's a problem with the app icon",why:msg,steps:["Use a square PNG, JPG or WebP image","1024 × 1024 pixels works best","Upload it again in Icon & splash"]};
@@ -2947,7 +2984,7 @@ const Care=(()=>{
   const TIPS=[
     {id:"t-apk-aab",title:"APK or AAB: which file do I need?",body:"- **APK** installs straight onto a phone. Use it to test or share with friends.\n- **AAB** is the file Google Play requires for uploads.\n\nOne build gives you both. The AAB needs signing (Pro) to be accepted by Google Play."},
     {id:"t-blank",title:"My app shows a blank or white screen",body:"**Website apps:** open the address in your phone's browser. If it's slow or broken there, it will be in the app too. Use an address that starts with https://.\n\n**Uploaded HTML/ZIP:** put index.html at the top level of the ZIP (not inside a folder) and use relative paths like images/logo.png, not /images/logo.png or C:\\\\...\n\nRun the pre-build check: it catches most of these."},
-    {id:"t-build-failed",title:"My build failed. What now?",body:"1. Run the **pre-build check** and fix anything marked ×.\n2. Try again: temporary server issues often clear on the second try.\n3. Big uploads fail more often. Keep the ZIP under about 20 MB.\n4. Still failing? Use **Settings → Send feedback** and include the build ID from the log."},
+    {id:"t-build-failed",title:"My build failed. What now?",body:"1. Run the **pre-build check** and fix anything marked ×.\n2. Try again: temporary server issues often clear on the second try.\n3. Big uploads take longer. Keep the ZIP under 150 MB and stay on the page until the upload finishes.\n4. Still failing? Use **Settings → Send feedback** and include the build ID from the log."},
     {id:"t-offline",title:"Make my app work without internet",body:"Turn on **Offline storage** in the Offline step and pick a cache mode.\n\n- Uploaded HTML/ZIP apps work fully offline.\n- Website apps show pages people have already opened.\n- Anything that needs your server (logins, forms, new posts) still needs a connection."},
     {id:"t-update",title:"How do I update my app?",body:"Use the same project and package ID, raise the version code, build, and upload the new AAB to Google Play.\n\nWebsite apps update their content by themselves when you change your website."},
     {id:"t-package",title:"Choosing a package ID",body:"A package ID is your app's permanent name on Google Play, like com.yourname.myapp.\n\n- Lowercase letters, numbers and dots only.\n- It must be unique, and it can never change after you publish.\n- Use a different one for each app."},

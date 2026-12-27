@@ -55,7 +55,7 @@ jobs:
           if [ "$chunk_count" -gt 0 ]; then
             for ((i=0; i<chunk_count; i++)); do
               name=$(printf 'source-%04d.bin' "$i")
-              gh api "repos/${GITHUB_REPOSITORY}/contents/build-inputs/${BUILD_ID}/${name}?ref=build-${BUILD_ID}" --jq .content | tr -d '\n' | base64 -d >> "build-inputs/${BUILD_ID}/source.bin"
+              gh api "repos/${GITHUB_REPOSITORY}/contents/build-inputs/${BUILD_ID}/${name}?ref=build-${BUILD_ID}" -H "Accept: application/vnd.github.raw" >> "build-inputs/${BUILD_ID}/source.bin"
             done
           fi
           icon_chunk_count=$(jq -r '.iconChunkCount // 0' "build-inputs/${BUILD_ID}/manifest.json")
@@ -74,6 +74,11 @@ jobs:
               gh api "repos/${GITHUB_REPOSITORY}/contents/build-inputs/${BUILD_ID}/${name}?ref=build-${BUILD_ID}" --jq .content | tr -d '\n' | base64 -d >> "build-inputs/${BUILD_ID}/splash.bin"
             done
           fi
+      - name: Take a large upload off the build branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BUILD_ID: ${{ inputs.build_id }}
+        run: scripts/drop-source.sh "$BUILD_ID" "build-inputs/${BUILD_ID}/manifest.json"
       - name: Mark build running
         env:
           GH_TOKEN: ${{ github.token }}

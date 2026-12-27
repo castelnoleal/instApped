@@ -46,7 +46,7 @@ jobs:
           set -euo pipefail
           [[ "$BUILD_ID" =~ ^[0-9a-fA-F-]{36}$ ]] || { echo "Invalid build ID"; exit 1; }
           mkdir -p inputs
-          get() { gh api "repos/${GITHUB_REPOSITORY}/contents/build-inputs/${BUILD_ID}/$1?ref=build-${BUILD_ID}" --jq .content | tr -d '\n' | base64 -d; }
+          get() { gh api "repos/${GITHUB_REPOSITORY}/contents/build-inputs/${BUILD_ID}/$1?ref=build-${BUILD_ID}" -H "Accept: application/vnd.github.raw"; }
           get manifest.json > inputs/manifest.json
           test "$(jq -r .sourceMode inputs/manifest.json)" = native
           # Each chunk file holds raw bytes (the build service stores the upload's base64 as file content).
@@ -62,6 +62,16 @@ jobs:
           name: inputs-${{ env.BUILD_ID }}
           path: inputs
           retention-days: 1
+      - uses: actions/checkout@v4
+        with:
+          path: factory
+          ref: main
+          persist-credentials: false
+          sparse-checkout: scripts
+      - name: Take a large upload off the build branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash factory/scripts/drop-source.sh "$BUILD_ID" inputs/manifest.json
       - name: Mark build running
         env:
           GH_TOKEN: ${{ github.token }}

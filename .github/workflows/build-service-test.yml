@@ -28,5 +28,5 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Plans, checkout, licenses, webhooks and plan enforcement
-        run: node --test tests/worker.test.mjs tests/editions.test.mjs tests/trial-codes.test.mjs
+      - name: Plans, licenses, plan enforcement and large uploads
+        run: node --test tests/worker.test.mjs tests/editions.test.mjs tests/trial-codes.test.mjs tests/uploads.test.mjs
