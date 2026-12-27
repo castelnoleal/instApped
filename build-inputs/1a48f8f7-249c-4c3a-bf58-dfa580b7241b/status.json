@@ -1,9 +1,18 @@
 {
   "buildId": "1a48f8f7-249c-4c3a-bf58-dfa580b7241b",
-  "status": "running",
-  "message": "Signing and testing your app on an Android emulator",
-  "progress": 78,
+  "status": "success",
   "runId": 52116787159,
   "runUrl": "https://github.com/castelnoleal/instApped/actions/runs/52116787159",
-  "updatedAt": "2026-12-27T13:40:08Z"
+  "artifactId": 17979645313,
+  "artifactUrl": "https://github.com/castelnoleal/instApped/actions/runs/52116787159/artifacts/17979645313",
+  "buildApkUrl": "https://castel-app-factory-api.nolealtohka.workers.dev/download/1a48f8f7-249c-4c3a-bf58-dfa580b7241b/apk",
+  "buildAabUrl": "https://castel-app-factory-api.nolealtohka.workers.dev/download/1a48f8f7-249c-4c3a-bf58-dfa580b7241b/aab",
+  "testBuild": false,
+  "signing": true,
+  "testApkUrl": null,
+  "testAabUrl": null,
+  "apk": "Aster Guild.apk",
+  "aab": "Aster Guild.aab",
+  "framework": "android",
+  "updatedAt": "2026-12-27T13:42:13Z"
 }
