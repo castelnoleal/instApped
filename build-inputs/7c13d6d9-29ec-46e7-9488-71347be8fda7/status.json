@@ -1,1 +1,9 @@
-{"buildId":"7c13d6d9-29ec-46e7-9488-71347be8fda7","status":"queued","testBuild":false,"aiSupervisor":{"enabled":false,"reason":"OPENAI_API_KEY is not configured"},"updatedAt":"2026-12-27T11:44:53.786Z"}
+{
+  "buildId": "7c13d6d9-29ec-46e7-9488-71347be8fda7",
+  "status": "running",
+  "message": "Installing packages and compiling your app project (this can take 10–25 minutes)",
+  "progress": 20,
+  "runId": 52103553828,
+  "runUrl": "https://github.com/castelnoleal/instApped/actions/runs/52103553828",
+  "updatedAt": "2026-12-27T11:45:20Z"
+}
