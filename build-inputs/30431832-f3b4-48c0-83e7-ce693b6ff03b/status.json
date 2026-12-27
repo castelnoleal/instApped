@@ -1,9 +1,17 @@
 {
   "buildId": "30431832-f3b4-48c0-83e7-ce693b6ff03b",
-  "status": "running",
-  "message": "Verifying generated APK and AAB",
-  "progress": 92,
+  "status": "success",
   "runId": 52139913551,
   "runUrl": "https://github.com/castelnoleal/instApped/actions/runs/52139913551",
-  "updatedAt": "2026-12-27T16:49:30Z"
+  "artifactId": 17988482387,
+  "artifactUrl": "https://github.com/castelnoleal/instApped/actions/runs/52139913551/artifacts/17988482387",
+  "buildApkUrl": "https://castel-app-factory-api.nolealtohka.workers.dev/download/30431832-f3b4-48c0-83e7-ce693b6ff03b/apk",
+  "buildAabUrl": "https://castel-app-factory-api.nolealtohka.workers.dev/download/30431832-f3b4-48c0-83e7-ce693b6ff03b/aab",
+  "testBuild": false,
+  "signing": true,
+  "testApkUrl": null,
+  "testAabUrl": null,
+  "apk": "iHANDA.apk",
+  "aab": "iHANDA.aab",
+  "updatedAt": "2026-12-27T16:49:36Z"
 }
