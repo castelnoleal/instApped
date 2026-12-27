@@ -20,7 +20,7 @@ jobs:
       - name: Checkout factory
         uses: actions/checkout@v4
         with:
-          ref: main
+          ref: rehearsal/large-uploads
           fetch-depth: 1
       - name: Show source revision
         run: git rev-parse HEAD
