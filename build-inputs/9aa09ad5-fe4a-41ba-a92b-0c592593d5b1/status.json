@@ -1,9 +1,17 @@
 {
   "buildId": "9aa09ad5-fe4a-41ba-a92b-0c592593d5b1",
-  "status": "running",
-  "message": "Verifying generated APK and AAB",
-  "progress": 92,
+  "status": "success",
   "runId": 52214276263,
   "runUrl": "https://github.com/castelnoleal/instApped/actions/runs/52214276263",
-  "updatedAt": "2026-12-28T03:09:00Z"
+  "artifactId": 18018286186,
+  "artifactUrl": "https://github.com/castelnoleal/instApped/actions/runs/52214276263/artifacts/18018286186",
+  "buildApkUrl": "https://castel-app-factory-api.nolealtohka.workers.dev/download/9aa09ad5-fe4a-41ba-a92b-0c592593d5b1/apk",
+  "buildAabUrl": "https://castel-app-factory-api.nolealtohka.workers.dev/download/9aa09ad5-fe4a-41ba-a92b-0c592593d5b1/aab",
+  "testBuild": false,
+  "signing": false,
+  "testApkUrl": null,
+  "testAabUrl": null,
+  "apk": "Shifter Admin.apk",
+  "aab": "Shifter Admin.aab",
+  "updatedAt": "2026-12-28T03:09:10Z"
 }
