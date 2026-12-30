@@ -1,9 +1,9 @@
 {
   "buildId": "0a41f4f7-e3c3-4851-a4e0-ab940986189d",
   "status": "running",
-  "message": "Generating Android project",
-  "progress": 20,
+  "message": "Compiling APK and AAB",
+  "progress": 45,
   "runId": 52749836945,
   "runUrl": "https://github.com/castelnoleal/instApped/actions/runs/52749836945",
-  "updatedAt": "2026-12-30T12:28:05Z"
+  "updatedAt": "2026-12-30T12:28:22Z"
 }
