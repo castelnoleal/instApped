@@ -242,7 +242,12 @@ public class LocalFiles implements MainActivity.FilesHooks {
             if (out == null) return false;
             out.write(bytes);
             return true;
-        } catch (Exception e) { Log.w(TAG, "LOCAL_FILES_WRITE", e); return false; }
+        } catch (Exception e) {
+            Log.w(TAG, "LOCAL_FILES_WRITE", e);
+            // never leave a half-written file behind: it would look saved and be skipped by the next download
+            try { store.delete(rel); } catch (Exception ignored) { }
+            return false;
+        }
     }
 
     /** Deletes a file, or a folder with everything in it. */
@@ -263,8 +268,9 @@ public class LocalFiles implements MainActivity.FilesHooks {
     }
 
     /**
-     * Downloads many files in the background: json = [{"u":"https://…","p":"KodeX/pics/123.jpg"}, …].
-     * Files that already exist are skipped, so a stopped download carries on where it left off.
+     * Downloads many files in the background: json = [{"u":"https://…","p":"KodeX/pics/123.jpg","u2":"https://… (optional)"}, …].
+     * Files that already exist are skipped, so a stopped download carries on where it left off. Each file is tried
+     * three times (then from u2), a download cut short is never saved, and a failed write leaves no file behind.
      * Progress: window.__castelFiles(job, done, total, failed, finished) a few times a second.
      * perSecond limits the request rate (servers often throttle bursts); 0 means no limit.
      */
@@ -276,8 +282,9 @@ public class LocalFiles implements MainActivity.FilesHooks {
             JSONArray a = new JSONArray(json);
             for (int i = 0; i < a.length(); i++) {
                 JSONObject o = a.getJSONObject(i);
-                String u = o.optString("u"), rel = clean(o.optString("p"));
-                if (rel != null && !rel.isEmpty() && u.matches("(?i)https?://.+")) items.add(new String[]{u, rel});
+                String u = o.optString("u"), u2 = o.optString("u2"), rel = clean(o.optString("p"));
+                if (!u2.matches("(?i)https?://.+")) u2 = "";
+                if (rel != null && !rel.isEmpty() && u.matches("(?i)https?://.+")) items.add(new String[]{u, rel, u2});
             }
         } catch (Exception e) { progress(job, 0, 0, 0, true); return; }
         final AtomicBoolean on = new AtomicBoolean(true);
@@ -300,7 +307,16 @@ public class LocalFiles implements MainActivity.FilesHooks {
                 }
                 fs.add(io.submit(() -> {
                     if (!on.get()) return;
-                    try { fetchTo(it[0], it[1]); } catch (Exception e) { failed.incrementAndGet(); }
+                    // a few tries, then the second address if there is one; a dropped connection usually comes back
+                    boolean ok = false;
+                    for (int attempt = 0; attempt < 3 && !ok && on.get(); attempt++) {
+                        if (attempt > 0) { try { Thread.sleep(attempt * 1500L); } catch (InterruptedException e) { break; } }
+                        try { fetchTo(it[0], it[1]); ok = true; }
+                        catch (Exception e) {
+                            if (!it[2].isEmpty()) { try { fetchTo(it[2], it[1]); ok = true; } catch (Exception ignored) { } }
+                        }
+                    }
+                    if (!ok) failed.incrementAndGet();
                     done.incrementAndGet();
                 }));
                 long now = System.currentTimeMillis();
@@ -333,8 +349,28 @@ public class LocalFiles implements MainActivity.FilesHooks {
                 while ((n = in.read(buf)) != -1) { total += n; if (total > MAX_FILE) throw new IllegalStateException("too large"); mem.write(buf, 0, n); }
             }
             if (mem.size() == 0) throw new IllegalStateException("empty");
-            if (!write(rel, mem.toByteArray())) throw new IllegalStateException("write failed");
+            // a connection that drops can end a download early without an error: check it arrived whole
+            long len = c.getContentLengthLong();
+            String enc = c.getContentEncoding();
+            if (len > 0 && (enc == null || enc.equalsIgnoreCase("identity")) && mem.size() != len) throw new IllegalStateException("incomplete");
+            byte[] bytes = mem.toByteArray();
+            if (!wholePicture(rel, bytes)) throw new IllegalStateException("incomplete picture");
+            if (!write(rel, bytes)) throw new IllegalStateException("write failed");
         } finally { c.disconnect(); }
+    }
+
+    /** For .jpg/.jpeg/.png/.webp files: true when the picture is whole (a JPEG ends with FF D9). Other files: true. */
+    static boolean wholePicture(String rel, byte[] b) {
+        String r = rel.toLowerCase(Locale.ROOT);
+        if (!(r.endsWith(".jpg") || r.endsWith(".jpeg") || r.endsWith(".png") || r.endsWith(".webp"))) return true;
+        if (b.length < 200) return false;
+        if ((b[0] & 0xff) == 0xff && (b[1] & 0xff) == 0xd8) {
+            for (int i = b.length - 2; i >= Math.max(0, b.length - 16); i--) if ((b[i] & 0xff) == 0xff && (b[i + 1] & 0xff) == 0xd9) return true;
+            return false;
+        }
+        if ((b[0] & 0xff) == 0x89 && b[1] == 'P') return true;
+        if (b[0] == 'R' && b[1] == 'I' && b[8] == 'W') return true;
+        return false;
     }
 
     private void progress(String job, int done, int total, int failed, boolean finished) {
