@@ -444,7 +444,7 @@ textarea.inp{min-height:110px;font:12.5px/1.5 ui-monospace,Menlo,Consolas,monosp
 
 <!-- CREATE -->
 <section class="view on" id="v-create">
-  <h2 id="ptitle">New app</h2>
+  <h2 id="ptitle">New app</h2><p><a class="btn sm" href="https://instapped.com/builder/platform/?from=factory">Choose platform</a> <a class="btn sm" href="https://instapped.com/builder/publish/">Publish web app</a></p>
   <p class="sub">Work through the steps, check your setup, then build.</p>
   <div class="steps" id="steps"></div>
   <div class="bar"><div id="bar"></div></div>
@@ -611,7 +611,7 @@ CastelApp.setFeedQuery('city=cebu') // add this to every update feed check, so a
       <button class="bigdl pri" id="apk" hidden><svg viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span><b>Download APK</b><small>Install it on a phone to test or share</small></span></button>
       <button class="bigdl" id="aab" hidden><svg viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span><b>Download AAB</b><small>The file you upload to Google Play</small></span></button>
       <button class="bigdl" id="shareBuilt"><svg viewBox="0 0 24 24"><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="M8.2 10.8l7.6-3.6M8.2 13.2l7.6 3.6"/></svg><span><b>Share on Community</b><small>Let other makers test it and send feedback</small></span></button>
-      <button class="more" id="dlGuide">How to publish it on Google Play →</button>
+      <button class="bigdl" id="shareLegacyBuilt"><span><b>Share web app to iOS Legacy</b><small>Publish your hosted web version separately</small></span></button><button class="more" id="dlGuide">How to publish it on Google Play →</button>
     </div>
     <div class="failbox" id="failBox" hidden>
       <h4 id="failTitle">The build didn't finish</h4><p id="failWhy"></p>
@@ -1039,7 +1039,7 @@ matchMedia("(prefers-color-scheme:dark)").addEventListener("change",applyG);
 function view(v){if(v==="plans"){if(EDITION!=="play-lite")return openPlans();v="settings"}if(v==="owner"&&EDITION!=="master")v="create";$$(".view").forEach(e=>e.classList.toggle("on",e.id==="v-"+v));$$("nav button").forEach(b=>b.classList.toggle("on",b.dataset.view===v));if(v==="projects")renderProjects();if(v==="owner")ownerStatus();curView=v;navSync();scrollTo(0,0)}
 $$("nav button").forEach(b=>b.onclick=()=>view(b.dataset.view));
 // Create an App: the guided builder lives at instapped.com/builder (the Android app opens it in the browser).
-const BUILDER_URL="https://instapped.com/builder/";
+const BUILDER_URL="https://instapped.com/builder/platform/";
 function openBuilder(e){if(e)e.preventDefault();try{if(window.CastelApp&&typeof window.CastelApp.openExternal==="function"){window.CastelApp.openExternal(BUILDER_URL);return}}catch{}location.href=BUILDER_URL}
 $("#navBuilder").onclick=openBuilder;$("#builderLink").onclick=openBuilder;
 // Publishing from the builder: it sends people here with ?handoff=CODE (in the instApped app through
@@ -1582,7 +1582,7 @@ function renderProjects(){
   if(!list.length){el.innerHTML='<p style="color:var(--m)">No projects match your search.</p>';return}
   el.innerHTML=list.map(p=>`<div class="pc" data-id="${esc(p.id)}">${p.icon?`<img src="${esc(p.icon)}" alt="">`:'<div class="ph"></div>'}
   <div class="i"><b>${esc(p.name||"Untitled")}${p.id===S.id?'<span class="tag">Open</span>':""}${p.status==="built"?'<span class="tag ok">Built</span>':p.status==="failed"?'<span class="tag err">Failed</span>':p.status==="pending"?'<span class="tag">Pending</span>':""}</b><small>${esc(p.pkg||"No package ID")} · v${esc(p.vname)} (${esc(p.vcode)}) · ${new Date(p.updated).toLocaleDateString()}</small></div>
-  <div class="acts"><button class="btn sm" data-a="open">Open</button>${p.buildId&&p.status==="built"?`<button class="btn sm dlb" data-a="apk">Download APK</button>${p.aabUrl?`<button class="btn sm dlb" data-a="aab">Download AAB</button>`:""}`:""}${p.pendingBuildId?`<button class="btn sm" data-a="check">Check build</button>`:""}${p.name?`<button class="btn sm" data-a="share">Share</button>`:""}<button class="btn sm" data-a="dup">Duplicate</button><button class="btn sm dng" data-a="del">Delete</button></div></div>`).join("");
+  <div class="acts"><button class="btn sm" data-a="open">Open</button>${p.buildId&&p.status==="built"?`<button class="btn sm dlb" data-a="apk">Download APK</button>${p.aabUrl?`<button class="btn sm dlb" data-a="aab">Download AAB</button>`:""}`:""}${p.pendingBuildId?`<button class="btn sm" data-a="check">Check build</button>`:""}${p.name?`<button class="btn sm" data-a="share">Share</button><button class="btn sm" data-a="legacy">Share web app</button>`:""}<button class="btn sm" data-a="dup">Duplicate</button><button class="btn sm dng" data-a="del">Delete</button></div></div>`).join("");
 }
 $("#psearch").oninput=debounce(renderProjects,120);
 async function checkProjectBuild(p){
@@ -1676,6 +1676,8 @@ async function shareToCommunity(focusId){
   if(win&&!win.closed){try{win.location.replace(url);return}catch{}}
   location.href=url;
 }
+function shareLegacy(p){if(!p||!p.name)return toast("Name the project first.");const fields={name:p.name,short:p.shortDesc||"",desc:p.fullDesc||"",url:p.stype==="url"?(normUrl(p.url)||""):"",version:p.vname||"1.0.0",pid:("web_"+String(p.id||"").replace(/[^A-Za-z0-9_-]/g,"")).slice(0,40),platform:"iOS Legacy"};const url="https://instapped.com/builder/publish/#"+Object.keys(fields).map(k=>encodeURIComponent(k)+"="+encodeURIComponent(fields[k])).join("&");if(window.CastelApp&&typeof window.CastelApp.openExternal==="function"){window.CastelApp.openExternal(url);return;}location.href=url;}
+$("#shareLegacyBuilt").onclick=()=>{persist();shareLegacy(S)};
 $("#shareCom").onclick=()=>shareToCommunity("");
 $("#shareBuilt").onclick=()=>{if(S.name){persist();shareToCommunity(S.id)}};
 async function openProject(p){
@@ -1690,12 +1692,13 @@ $("#plist").onclick=async e=>{
   const a=btn.dataset.a,id=btn.closest(".pc")?.dataset.id;const p=P.find(x=>x.id===id);if(!p)return;
   if(a==="apk"||a==="aab"){if(!p.buildId)return toast("This project has no saved successful build.");downloadBuildArtifact(p.buildId,a,btn,p.name);return}
   if(a==="check"){checkProjectBuild(p);return}
-  if(a==="share"){shareToCommunity(p.id);return}
+  if(a==="share"){shareToCommunity(p.id);return}if(a==="legacy"){shareLegacy(p);return}
   if(a==="open"){go(0);view("create");await openProject(p)}
   if(a==="dup"){const c=structuredClone(p),oldId=c.id;c.id="p"+Date.now().toString(36)+Math.random().toString(36).slice(2,5);c.name=(c.name||"Untitled")+" copy";c.status="draft";c.updated=Date.now();["buildId","pendingBuildId","apkUrl","aabUrl","lastBuiltCode"].forEach(k=>delete c[k]);try{const blob=await getZip(oldId);if(blob)await putZip(c.id,blob);const sb=await getZip(splashKey(oldId));if(sb)await putZip(splashKey(c.id),sb)}catch(e){toast("Project copied, but some of its files could not be copied.")}P.unshift(c);save(KEY.p,P);renderProjects();toast("Duplicated. Give it its own package ID before publishing.")}
   if(a==="del"&&confirm("Delete "+(p.name||"this project")+"?")){P=P.filter(x=>x.id!==id);save(KEY.p,P);try{await delZip(id);await delZip(splashKey(id))}catch{}if(S.id===id){S=blank();srcFile=null;pkgTouched=false;A=emptyA();bind();try{localStorage.removeItem(KEY.cur)}catch{}}renderProjects();toast("Project deleted")}
 };
-$("#newProj").onclick=()=>{S=blank();lastPlanPkg=S.pkg;try{applyPlanUI()}catch{}if(splashURL){URL.revokeObjectURL(splashURL);splashURL=""}srcFile=null;pkgTouched=false;A=emptyA();pvKey="";resetBuildUI();try{localStorage.removeItem(KEY.cur)}catch{}bind();go(0);view("create");preview(true)};
+function newAndroidProject(){S=blank();lastPlanPkg=S.pkg;try{applyPlanUI()}catch{}if(splashURL){URL.revokeObjectURL(splashURL);splashURL=""}srcFile=null;pkgTouched=false;A=emptyA();pvKey="";resetBuildUI();try{localStorage.removeItem(KEY.cur)}catch{}bind();go(0);view("create");preview(true)};
+$("#newProj").onclick=()=>{if(EDITION==="web"){location.href="https://instapped.com/builder/platform/?from=factory";return;}newAndroidProject()};
 $("#exp").onclick=async()=>{try{const backup=[];for(const p of P){const copy=structuredClone(p);if(storedInDb(copy)){copy.zipBase64=await zipBase64(copy.id);if(!copy.zipBase64)copy.zipMissing=true}if(copy.splashName){const sb=await getZip(splashKey(copy.id)).catch(()=>null);if(sb)copy.splashBase64=await b64(sb)}backup.push(copy)}const a=document.createElement("a"),url=URL.createObjectURL(new Blob([JSON.stringify(backup)],{type:"application/json"}));a.href=url;a.download="instapped-projects.json";a.click();setTimeout(()=>URL.revokeObjectURL(url),60000);toast("Project backup exported")}catch(e){toast("Export failed: source storage could not be read.")}};
 $("#imp").onchange=async e=>{try{const file=e.target.files[0];if(!file)return;const d=JSON.parse(await file.text());if(!Array.isArray(d))throw 0;const incoming=[];for(const raw of d){if(!raw||!raw.id)continue;const p=structuredClone(raw),zip=p.zipBase64,spl=p.splashBase64;delete p.zipBase64;delete p.zipMissing;delete p.splashBase64;if(P.some(old=>old.id===p.id))p.id="p"+Date.now().toString(36)+Math.random().toString(36).slice(2,6);if(zip&&storedInDb(p))await putZip(p.id,base64Blob(zip,isZipName(p.fileName)?"application/zip":"text/html"));if(spl&&p.splashName)await putZip(splashKey(p.id),base64Blob(spl,/\.png$/i.test(p.splashName)?"image/png":"image/jpeg"));else if(p.splashName&&!spl){p.splashName="";p.splash="icon"}incoming.push(p)}P=[...incoming,...P];save(KEY.p,P);renderProjects();toast("Imported "+incoming.length+" projects")}catch{toast("Import failed. Choose a valid instApped project backup.")}finally{e.target.value=""}};
 $("#copyDev").onclick=async()=>{try{await navigator.clipboard.writeText($("#devCode").textContent);toast("Copied")}catch{toast("Clipboard access is unavailable in this browser.")}};
@@ -3127,6 +3130,7 @@ const Care=(()=>{
 /* ============ INIT ============ */
 addEventListener("online",()=>scheduleCheck());
 (async()=>{
+  if(EDITION==="web"&&location.hostname==="create.instapped.com"&&!location.search&&!location.hash&&!P.length){location.replace("https://instapped.com/builder/platform/?from=factory");return;}
   Ads.init();applyG();News.init();Care.init();
   applyPlanUI();loadPlans();
   if(ownerToken())$("#token").value=ownerToken();
@@ -3137,7 +3141,7 @@ addEventListener("online",()=>scheduleCheck());
   // Play Billing: quietly pick up renewals, reinstalls and purchases from another device.
   if(EDITION==="play-billing"&&window.CastelBilling&&(planNow()==="free"||LIC.exp-Date.now()<3*86400e3||Date.now()-LIC.checked>24*3600e3))gbRestore({quiet:true}).catch(()=>{});
   const cur=localStorage.getItem(KEY.cur),last=P.find(p=>p.id===cur);
-  if(last)await openProject(last);else bind();
+  if(new URLSearchParams(location.search).get("new")==="1"&&EDITION==="web"){newAndroidProject();try{history.replaceState(history.state,"",location.pathname+"?platform=android")}catch{}}else if(last)await openProject(last);else bind();
   go(0);
   if(location.hash==="#plans"&&EDITION!=="play-lite")view("plans");
   if(location.hash==="#owner"&&EDITION==="master")view("owner");

@@ -181,3 +181,6 @@ Public endpoints: `GET /app-update/<package>`, `GET /help`, `POST /feedback`. `P
    The app restores purchases quietly on launch, which picks up renewals, reinstalls and new phones.
 
 Customers can also add **Google Play Billing** to their own apps (a Business feature, under Create → Offline & updates). It exposes `window.CastelBilling` (`products`, `purchase`, `restore`, `acknowledge`). Their own server must verify purchases.
+
+## iOS web app platform selection and Legacy marketplace
+`site/builder/platform/` routes Android users to the existing builder, and iOS and iOS Legacy to dedicated web builders. `site/builder/publish/` publishes HTTPS web app listings using the existing authenticated Community API (`platform: iOS Legacy`, `is_published: true`). The marketplace loads public results only. Users host the exported HTML and assets separately, and can edit/unpublish listings. Compatibility declarations are developer-reported; no native IPA signing or automatic hosting is implied.

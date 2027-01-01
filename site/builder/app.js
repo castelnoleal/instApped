@@ -308,10 +308,9 @@
   $$("[data-start]").forEach(function (b) {
     b.onclick = function () {
       var k = b.getAttribute("data-start");
-      if (k === "templates") location.hash = "#/new/templates";
-      else if (k === "ai") location.hash = "#/new/ai";
-      else if (k === "import") $("#siteFile").click();
-      else createProject(C.fromTemplate(null, "My app"));
+      function androidStart(){if (k === "templates") location.hash = "#/new/templates"; else if (k === "ai") location.hash = "#/new/ai"; else if (k === "import") $("#siteFile").click(); else createProject(C.fromTemplate(null, "My app"));}
+      if (new URLSearchParams(location.search).get("platform")==="android") return androidStart();
+      ask("Choose platform", "<p>Choose the device family for this new app.</p><p>iOS and iOS Legacy are web app builders; Android supports APK and AAB builds.</p>", [["Cancel"],["Android","primary",androidStart],["iOS","primary",function(){location.href="/builder/ios/";}],["iOS Legacy","primary",function(){location.href="/builder/legacy/";}]]);
     };
   });
 
@@ -1143,15 +1142,16 @@
   }
 
   /* Sharing and Community */
+  function legacyPublishLink(){var p=S.proj||{},app=p.app||{};return "/builder/publish/#name="+encodeURIComponent(app.name||p.name||"")+"&pid="+encodeURIComponent(("web_"+String(p.id||"").replace(/[^A-Za-z0-9_-]/g,"")).slice(0,40))+"&version="+encodeURIComponent(app.versionName||"1.0.0");}
   function panelShare(el) {
-    if (!S.cloud) { el.innerHTML = '<h3>Share</h3><p class="hint">To share a project with other people or on Community, save it to your instApped account first.</p>' + (S.user ? '<button class="btn sm primary" type="button" id="toAcct2">Save to my account</button>' : '<button class="btn sm primary" type="button" id="toAcct2">Sign in</button>'); $("#toAcct2").onclick = function () { if (!S.user) return signIn(function () { location.hash = "#/local/" + S.proj.id; }); flushSave(); uploadLocal(S.proj.id); }; return; }
+    if (!S.cloud) { el.innerHTML = '<h3>Share</h3><p class="hint">To share a project with other people or on Community, save it to your instApped account first.</p>' + (S.user ? '<button class="btn sm primary" type="button" id="toAcct2">Save to my account</button>' : '<button class="btn sm primary" type="button" id="toAcct2">Sign in</button>'); $("#toAcct2").onclick = function () { if (!S.user) return signIn(function () { location.hash = "#/local/" + S.proj.id; }); flushSave(); uploadLocal(S.proj.id); }; el.innerHTML += '<h4>iOS web app marketplace</h4><p class="note">Export and host your web app, then publish its HTTPS URL.</p><a class="btn sm" href="'+esc(legacyPublishLink())+'" target="_blank" rel="noopener">Publish web app</a>'; $("#toAcct2").onclick = function () { if (!S.user) return signIn(function () { location.hash = "#/local/" + S.proj.id; }); flushSave(); uploadLocal(S.proj.id); }; return; }
     var m = S.meta, owner = S.role === "owner";
     el.innerHTML = '<h3>Share</h3><p class="hint">' + (owner ? "Projects are private until you add people here." : "Shared with you by " + esc(m.owner_name || "the owner") + ".") + "</p>" +
       (owner ? '<div class="fld"><label for="visSel">Who can open it</label><select class="in-t" id="visSel"><option value="private"' + (m.visibility !== "members" ? " selected" : "") + '>Only me and people I add</option><option value="members"' + (m.visibility === "members" ? " selected" : "") + ">Any signed-in instApped member with the link (view only)</option></select></div>" : "") +
       "<h4>People</h4>" + ((m.collaborators || []).length ? '<div class="items">' + m.collaborators.map(function (c) { return '<div class="it"><span class="lab"><span>' + esc(c.name) + "</span><small>" + (c.role === "editor" ? "Can edit" : "Can view") + (c.email ? " · " + esc(c.email) : "") + "</small></span>" + (owner || (S.user && c.user_id === S.user.id) ? '<button class="btn xs ghost" type="button" data-rm="' + esc(c.user_id) + '">' + (owner ? "Remove" : "Leave") + "</button>" : "") + "</div>"; }).join("") + "</div>" : '<p class="note">Nobody else yet.</p>') +
       (owner ? '<div class="row" style="margin-top:10px;flex-wrap:wrap"><input class="in-t grow" id="shEmail" type="email" placeholder="Their instApped account email"><select class="in-t" id="shRole" style="width:auto"><option value="viewer">Can view</option><option value="editor">Can edit</option></select><button class="btn sm" type="button" id="shAdd">Add</button></div><p class="note">They need an instApped Community account. Editors can change and build the app; only you can delete it or share it.</p>' : "") +
       '<h4>Link</h4><div class="row"><input class="in-t grow" readonly id="shLink" value="' + esc(location.origin + "/builder/#/p/" + S.proj.id) + '"><button class="btn xs" type="button" id="shCopy">Copy</button></div>' +
-      "<h4>Testing on Community</h4>" + communityBlock();
+      "<h4>Testing on Community</h4>" + communityBlock() + (owner ? '<h4>iOS web app marketplace</h4><p class="note">Publish a hosted web app to iOS Appstore Legacy without changing your Android listing.</p><a class="btn sm" href="'+esc(legacyPublishLink())+'" target="_blank" rel="noopener">Publish web app</a>' : "");
     if (owner) {
       $("#visSel").onchange = function () { var v = this.value; api("builder/projects/" + S.proj.id, { method: "PATCH", body: { visibility: v } }).then(function (j) { S.meta = j.meta; toast(v === "members" ? "Members with the link can view it" : "Only people you add can open it"); }).catch(function (e) { toast(e.message); renderPanel(); }); };
       $("#shAdd").onclick = function () { var email = $("#shEmail").value.trim(), role = $("#shRole").value; if (!email) return; api("builder/projects/" + S.proj.id + "/collaborators", { method: "POST", body: { email: email, role: role } }).then(function (j) { S.meta = j.meta; toast("Shared"); renderPanel(); }).catch(function (e) { toast(e.message); }); };
