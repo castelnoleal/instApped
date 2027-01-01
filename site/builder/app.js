@@ -9,6 +9,7 @@
   "use strict";
   var R = window.IABuilderRuntime, T = window.IABuilderTemplates, C = window.IABuilderCore, MK = window.IABuilderMark, DF = window.IABuilderDiff;
   var CFG = window.IAB_CONFIG || {};
+  var WEBSITE_MODE = /^\/website-builder(?:\/|$)/.test(location.pathname);
   var API = CFG.communityApi || (location.origin + "/community/api");
   var BUILD_API = CFG.buildApi || "https://api.instapped.com";
   var TOKEN_KEY = "ic_session";
@@ -274,14 +275,14 @@
     $("#ptools").hidden = cloud.length + locals.length < 4;
     if ($("#ptools").hidden && (D.filter !== "all" || D.q)) { D.filter = "all"; D.q = ""; $("#pq").value = ""; paintDashTools(cloud.concat(locals)); }
     if (!S.user) {
-      box.innerHTML = '<div class="empty dempty"><span class="de-art" aria-hidden="true"><i></i><i></i><i></i></span><b>' + (locals.length ? "Keep your apps safe in your account" : "Your apps will show here") + '</b><p>Sign in to see your projects and save new ones to your instApped account.</p><span style="display:inline-flex;gap:8px"><button class="btn sm primary" type="button" id="homeSignIn">Sign in</button><button class="btn sm" type="button" id="homeSignUp">Create account</button></span></div>';
+      box.innerHTML = '<div class="empty dempty"><span class="de-art" aria-hidden="true"><i></i><i></i><i></i></span><b>' + (WEBSITE_MODE ? (locals.length ? "Keep your websites safe in your account" : "Your websites will show here") : (locals.length ? "Keep your apps safe in your account" : "Your apps will show here")) + '</b><p>Sign in to see your projects and save new ones to your instApped account.</p><span style="display:inline-flex;gap:8px"><button class="btn sm primary" type="button" id="homeSignIn">Sign in</button><button class="btn sm" type="button" id="homeSignUp">Create account</button></span></div>';
       $("#homeSignIn").onclick = function () { signIn(); };
       $("#homeSignUp").onclick = function () { signIn(null, "signup"); };
     } else if (!S.projects) {
       box.innerHTML = '<div class="plist">' + [0, 1, 2].map(function () { return '<div class="pskel"><span></span><div><i></i><i></i><i></i></div></div>'; }).join("") + "</div>";
       api("builder/projects").then(function (j) { S.projects = j.projects || []; if (location.hash === "" || location.hash === "#/") renderHome(); }).catch(function (e) { box.innerHTML = '<div class="empty">' + esc(e.message) + "</div>"; });
     } else if (!S.projects.length) {
-      box.innerHTML = '<div class="empty dempty"><span class="de-art" aria-hidden="true"><i></i><i></i><i></i></span><b>Make your first app</b><p>No projects in your account yet. Start one above, or drop an HTML or ZIP file here.</p></div>';
+      box.innerHTML = '<div class="empty dempty"><span class="de-art" aria-hidden="true"><i></i><i></i><i></i></span><b>' + (WEBSITE_MODE ? "Make your first website" : "Make your first app") + '</b><p>No projects in your account yet. Start one above, or drop an HTML or ZIP file here.</p></div>';
     } else {
       var shown = dashFilter(S.projects.slice());
       box.innerHTML = shown.length ? '<div class="plist">' + shown.map(function (p, k) { return projCard(p, false, k); }).join("") + "</div>" : '<div class="empty">Nothing matches. Try another word or filter.</div>';
@@ -309,6 +310,10 @@
     b.onclick = function () {
       var k = b.getAttribute("data-start");
       function androidStart(){if (k === "templates") location.hash = "#/new/templates"; else if (k === "ai") location.hash = "#/new/ai"; else if (k === "import") $("#siteFile").click(); else createProject(C.fromTemplate(null, "My app"));}
+      if (WEBSITE_MODE) {
+        if (k !== "blank") return androidStart();
+        return createBlankWebsite();
+      }
       if (new URLSearchParams(location.search).get("platform")==="android") return androidStart();
       ask("Choose platform", "<p>Choose the device family for this new app.</p><p>iOS and iOS Legacy are web app builders; Android supports APK and AAB builds.</p>", [["Cancel"],["Android","primary",androidStart],["iOS","primary",function(){location.href="/builder/ios/";}],["iOS Legacy","primary",function(){location.href="/builder/legacy/";}]]);
     };
@@ -331,6 +336,13 @@
   }
 
   /* ---------- creating projects ---------- */
+  function createBlankWebsite() {
+    try {
+      var p = HP.fromFiles([{ name: "index.html", data: "<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><title>My website</title><style>body{margin:0;font:16px/1.6 Arial,sans-serif;color:#17263d;background:#f8fafc}nav{padding:20px 6%;background:white;border-bottom:1px solid #dbe3ee;font-weight:bold}main{max-width:1024px;margin:auto;padding:64px 6%}h1{font-size:clamp(32px,6vw,64px);line-height:1.1;margin:0 0 18px}p{max-width:640px;color:#52647d}footer{padding:20px 6%;border-top:1px solid #dbe3ee}</style></head><body><nav>My website</nav><main><h1>Welcome to my website</h1><p>Introduce yourself, your business, or your next big idea. Edit this text and make the page yours.</p></main><footer>My website</footer></body></html>" }], { fileName: "My website" });
+      p.id = C.rid("prj_");
+      return createProject(p);
+    } catch (e) { toast(e.message || "Could not start the website."); }
+  }
   function createProject(p) {
     p = norm(p);
     if (S.user) {
@@ -623,7 +635,18 @@
     else if (S.saving) el.textContent = "Saving…";
     else if (S.dirty) el.textContent = "Unsaved changes";
     else el.textContent = S.cloud ? "Saved to your account" : "Saved on this device";
+    var ws = $("#websiteSave");
+    if (ws) { ws.hidden = !WEBSITE_MODE || S.cloud || !canEdit(); ws.textContent = S.user ? "Save to account" : "Sign in to save"; }
   }
+  if ($("#websiteSave")) $("#websiteSave").onclick = function () {
+    if (!S.proj || S.cloud || !canEdit()) return;
+    var id = S.proj.id;
+    flushSave().then(function () {
+      if (S.dirty || S.saveErr) return toast("Save the local draft before moving it to your account.");
+      function move() { if (S.user) uploadLocal(id); }
+      if (S.user) move(); else signIn(move, "signin");
+    });
+  };
   var scheduleSave = debounce(function () { flushSave(); }, 1400);
   function flushSave(opts) {
     if (!S.proj || !S.dirty || !canEdit()) return Promise.resolve();
@@ -1095,7 +1118,7 @@
       ask("Restore \u201c" + j.version.label + "\u201d?", "<p>Your project goes back to this version. You can undo this.</p>" + (changes.length ? "<ul>" + changes.slice(0, 12).map(function (c) { return "<li>" + esc(c) + "</li>"; }).join("") + "</ul>" : "<p class=\"note\">It matches what you have now.</p>") + "<p class=\"note\">The version code stays at " + old.app.versionCode + " so the next build still updates installed apps. Your last edit is kept as a version first.</p>", [["Cancel"], ["Restore", "primary", function () { var wasHtml = isHtml(); hideResume(); var keepCur = flushSave().then(function () { return api("builder/projects/" + S.proj.id + "/versions", { method: "POST", body: { label: "Your last edit, " + stamp() } }); }).catch(function () {}); S.verWait = keepCur.then(function () { S.verWait = null; }); S.sess.changed = true; mutate(function () { S.proj = old; }); if (wasHtml || isHtml()) { startEditor(S.proj, { cloud: S.cloud, meta: S.meta, role: S.role, rev: S.rev }); S.dirty = true; paintSave(); scheduleSave(); toast("Version restored"); return; } fixSelection(); paintPageSel(); renderPanel(); toast("Version restored"); }]]);
     }).catch(function (e) { toast(e.message); });
   }
-  function exportBlock() { if (isHtml()) return exportHtmlBlock(); return '<h4>Export and import</h4><p class="note">Take your project anywhere. The project file opens again in the builder; the HTML file is the finished app, which you can also upload in instApped\u2019s Website or HTML builder.</p><div class="row" style="flex-wrap:wrap"><button class="btn xs" type="button" id="exProj">' + ic("download", 14) + ' Project file</button><button class="btn xs" type="button" id="exHtml">' + ic("download", 14) + ' App as HTML</button>' + (canEdit() ? '<button class="btn xs" type="button" id="imProj">' + ic("upload", 14) + " Replace from file</button>" : "") + "</div>" + markNote(); }
+  function exportBlock() { if (isHtml()) return exportHtmlBlock(); return '<h4>Export and import</h4><p class="note">Take your project anywhere. The project file opens again in the builder; the HTML file is the finished app, which you can also upload in instApped\u2019s Website or HTML builder.</p><div class="row" style="flex-wrap:wrap"><button class="btn xs" type="button" id="exProj">' + ic("download", 14) + ' Project file</button><button class="btn xs" type="button" id="exHtml">' + ic("download", 14) + (WEBSITE_MODE ? " Website as HTML" : " App as HTML") + '</button>' + (canEdit() ? '<button class="btn xs" type="button" id="imProj">' + ic("upload", 14) + " Replace from file</button>" : "") + "</div>" + markNote(); }
   /* Downloads carry the "made with instApped" mark unless the plan is paid. */
   function paidPlan() { return (PRO.checked ? Promise.resolve(PRO.on) : refreshPro()).catch(function () { return false; }); }
   function markedProject(p, paid) { var c = JSON.parse(JSON.stringify(p)); if (c.files) c.files = MK.files(c.files, paid); return c; }
@@ -1150,7 +1173,7 @@
       (owner ? '<div class="fld"><label for="visSel">Who can open it</label><select class="in-t" id="visSel"><option value="private"' + (m.visibility !== "members" ? " selected" : "") + '>Only me and people I add</option><option value="members"' + (m.visibility === "members" ? " selected" : "") + ">Any signed-in instApped member with the link (view only)</option></select></div>" : "") +
       "<h4>People</h4>" + ((m.collaborators || []).length ? '<div class="items">' + m.collaborators.map(function (c) { return '<div class="it"><span class="lab"><span>' + esc(c.name) + "</span><small>" + (c.role === "editor" ? "Can edit" : "Can view") + (c.email ? " · " + esc(c.email) : "") + "</small></span>" + (owner || (S.user && c.user_id === S.user.id) ? '<button class="btn xs ghost" type="button" data-rm="' + esc(c.user_id) + '">' + (owner ? "Remove" : "Leave") + "</button>" : "") + "</div>"; }).join("") + "</div>" : '<p class="note">Nobody else yet.</p>') +
       (owner ? '<div class="row" style="margin-top:10px;flex-wrap:wrap"><input class="in-t grow" id="shEmail" type="email" placeholder="Their instApped account email"><select class="in-t" id="shRole" style="width:auto"><option value="viewer">Can view</option><option value="editor">Can edit</option></select><button class="btn sm" type="button" id="shAdd">Add</button></div><p class="note">They need an instApped Community account. Editors can change and build the app; only you can delete it or share it.</p>' : "") +
-      '<h4>Link</h4><div class="row"><input class="in-t grow" readonly id="shLink" value="' + esc(location.origin + "/builder/#/p/" + S.proj.id) + '"><button class="btn xs" type="button" id="shCopy">Copy</button></div>' +
+      '<h4>Link</h4><div class="row"><input class="in-t grow" readonly id="shLink" value="' + esc(location.origin + (WEBSITE_MODE ? "/website-builder/#/p/" : "/builder/#/p/") + S.proj.id) + '"><button class="btn xs" type="button" id="shCopy">Copy</button></div>' +
       "<h4>Testing on Community</h4>" + communityBlock() + (owner ? '<h4>iOS web app marketplace</h4><p class="note">Publish a hosted web app to iOS Appstore Legacy without changing your Android listing.</p><a class="btn sm" href="'+esc(legacyPublishLink())+'" target="_blank" rel="noopener">Publish web app</a>' : "");
     if (owner) {
       $("#visSel").onchange = function () { var v = this.value; api("builder/projects/" + S.proj.id, { method: "PATCH", body: { visibility: v } }).then(function (j) { S.meta = j.meta; toast(v === "members" ? "Members with the link can view it" : "Only people you add can open it"); }).catch(function (e) { toast(e.message); renderPanel(); }); };
@@ -1309,7 +1332,7 @@
     el.innerHTML = "";
     aiHeader(el, function (pv) {
       var w = document.createElement("div");
-      w.innerHTML = '<div class="fld"><label for="aiDesc">What should the app do?</label><textarea class="in-t" id="aiDesc" style="min-height:120px" placeholder="For example: an app for my bakery in Cebu with our menu and prices, opening hours, a way to pre-order for pickup, and a page about us"></textarea></div><div class="row"><button class="btn sm primary" type="button" id="aiMake">Create my app</button><span class="note" id="aiMakeSt"></span></div><div id="aiResult" style="margin-top:18px"></div>';
+      w.innerHTML = '<div class="fld"><label for="aiDesc">What should the ' + (WEBSITE_MODE ? "website" : "app") + ' do?</label><textarea class="in-t" id="aiDesc" style="min-height:120px" placeholder="For example: an app for my bakery in Cebu with our menu and prices, opening hours, a way to pre-order for pickup, and a page about us"></textarea></div><div class="row"><button class="btn sm primary" type="button" id="aiMake">' + (WEBSITE_MODE ? "Create my website" : "Create my app") + '</button><span class="note" id="aiMakeSt"></span></div><div id="aiResult" style="margin-top:18px"></div>';
       el.appendChild(w);
       if (aiStartResult) showAiStartResult();
       $("#aiMake").onclick = function () {
@@ -1337,7 +1360,7 @@
   // They're edited live on the page itself: select anything, type over text, drag things to a new place,
   // add buttons and ready-made features, change styles, or edit the code. Saving keeps the site's own HTML.
   var HP = window.IABuilderHtml, SMP = window.IABuilderSamples, HE = null;
-  var H = { device: lsGet("iab.hdevice", "phone"), info: null, codeFile: null };
+  var H = { device: lsGet(WEBSITE_MODE ? "iab.website.hdevice" : "iab.hdevice", WEBSITE_MODE ? "desktop" : "phone"), info: null, codeFile: null };
   function isHtml(p) { p = p || S.proj; return !!(p && p.kind === "html"); }
   function norm(p) { return p && p.kind === "html" ? HP.normalize(p) : C.normalize(p, { blockTypes: Object.keys(R.BLOCKS) }); }
   function readImport(file) {
@@ -1392,7 +1415,7 @@
     fitDevice();
     $$("[data-dev]").forEach(function (b) { b.classList.toggle("on", b.getAttribute("data-dev") === H.device); b.setAttribute("aria-pressed", b.getAttribute("data-dev") === H.device); });
   }
-  $$("[data-dev]").forEach(function (b) { b.onclick = function () { H.device = b.getAttribute("data-dev"); lsSet("iab.hdevice", H.device); paintDevice(); if (HE) setTimeout(function () { HE.paint(); }, 60); }; });
+  $$("[data-dev]").forEach(function (b) { b.onclick = function () { H.device = b.getAttribute("data-dev"); lsSet(WEBSITE_MODE ? "iab.website.hdevice" : "iab.hdevice", H.device); paintDevice(); if (HE) setTimeout(function () { HE.paint(); }, 60); }; });
   $$("[data-mode]").forEach(function (b) {
     b.onclick = function () {
       var m = b.getAttribute("data-mode"); if (HE) HE.setMode(m);
@@ -1986,6 +2009,12 @@
     if (!S.proj) return;
     flushSave();
     $("#buildDlg").showModal();
+    if (WEBSITE_MODE) {
+      var body = $("#buildBody");
+      body.innerHTML = '<div class="callout"><b>Export your website</b>Download files that you can upload to your own web host. Exporting does not publish them online.</div>' + exportBlock();
+      bindExport(body);
+      return;
+    }
     paintBuild();
   }
   $("#buildBtn").onclick = openBuild;
