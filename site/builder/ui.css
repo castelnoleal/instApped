@@ -4,7 +4,7 @@
 .kindsw{display:inline-flex;gap:3px;padding:3px;border-radius:11px;background:var(--surface-2);margin-right:8px}
 .kindsw a{padding:7px 15px;border-radius:8px;color:var(--muted);text-decoration:none;font-weight:600;font-size:14.5px}
 .kindsw a[aria-current]{background:var(--surface);color:var(--text);box-shadow:0 1px 3px rgba(0,0,0,.14)}
-@media(max-width:520px){.bhead .brand small{display:none}.bhead .brand{font-size:16px;gap:7px}.bhead .in{gap:8px}.kindsw{margin-right:0}.kindsw a{padding:7px 11px;font-size:13.5px}.bhead .btn{white-space:nowrap;padding-left:11px;padding-right:11px}.tsec h2 .linkbtn{display:none}}
+@media(max-width:520px){.bhead .brand small{display:none}.bhead .brand{font-size:16px;gap:7px;flex:0 1 auto;min-width:0;overflow:hidden;white-space:nowrap}.bhead nav{flex:none}.bhead .in{gap:8px}.kindsw{margin-right:0}.kindsw a{padding:7px 11px;font-size:13.5px}.bhead .btn{white-space:nowrap;padding-left:11px;padding-right:11px}.tsec h2 .linkbtn{display:none}}
 /* template gallery: the real thing, running */
 .tgrid{grid-template-columns:repeat(auto-fill,minmax(232px,1fr));gap:20px}
 .tcard{position:relative;border-radius:18px;background:var(--surface)}
