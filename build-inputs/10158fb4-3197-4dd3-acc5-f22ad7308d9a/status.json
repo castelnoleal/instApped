@@ -1,9 +1,17 @@
 {
   "buildId": "10158fb4-3197-4dd3-acc5-f22ad7308d9a",
-  "status": "running",
-  "message": "Verifying generated APK and AAB",
-  "progress": 92,
+  "status": "success",
   "runId": 53262183727,
   "runUrl": "https://github.com/castelnoleal/instApped/actions/runs/53262183727",
-  "updatedAt": "2027-01-02T06:51:05Z"
+  "artifactId": 18451251726,
+  "artifactUrl": "https://github.com/castelnoleal/instApped/actions/runs/53262183727/artifacts/18451251726",
+  "buildApkUrl": "https://castel-app-factory-api.nolealtohka.workers.dev/download/10158fb4-3197-4dd3-acc5-f22ad7308d9a/apk",
+  "buildAabUrl": "https://castel-app-factory-api.nolealtohka.workers.dev/download/10158fb4-3197-4dd3-acc5-f22ad7308d9a/aab",
+  "testBuild": false,
+  "signing": true,
+  "testApkUrl": null,
+  "testAabUrl": null,
+  "apk": "CasKey.apk",
+  "aab": "CasKey.aab",
+  "updatedAt": "2027-01-02T06:51:13Z"
 }
