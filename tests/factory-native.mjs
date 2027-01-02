@@ -55,7 +55,7 @@ try {
   const page = await ctx.newPage();
   page.on('pageerror', (e) => errors.push('pageerror: ' + e.message));
   page.on('console', (m) => { if (m.type() === 'error' && !/Failed to load resource/.test(m.text())) errors.push('console: ' + m.text()); });
-  await page.goto('http://127.0.0.1:4199/');
+  await page.goto('http://127.0.0.1:4199/?platform=android');
   await page.waitForTimeout(600);
   const checks = async () => { await page.locator('#steps button[data-i="5"]').click(); await page.click('#runCheck'); const t = await page.locator('#checks').textContent(); await page.locator('#steps button[data-i="0"]').click(); return t; };
 

@@ -53,7 +53,7 @@ try {
   const page = await context.newPage();
   page.on('pageerror', e => errors.push('pageerror: ' + e.message));
   page.on('console', m => { if (m.type() === 'error') errors.push('console: ' + m.text()); });
-  await page.goto('http://127.0.0.1:4176/');
+  await page.goto('http://127.0.0.1:4176/?platform=android');
   await page.waitForTimeout(300);
   const plansOpen = () => page.locator('#plansDlg').evaluate(d => d.open);
   const chip = () => page.locator('#planChip').textContent();

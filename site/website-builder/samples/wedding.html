@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ines and Mateo</title>
+<style>
+:root{--leaf:#3d5a3f;--cream:#fbf7ec;--blush:#edc4b3}
+*{box-sizing:border-box}
+html{scroll-snap-type:y proximity}
+body{margin:0;background:var(--cream);color:var(--leaf);font:19px/1.6 "Hoefler Text",Baskerville,Garamond,Georgia,serif;text-align:center}
+section{min-height:100vh;scroll-snap-align:start;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:70px 24px;position:relative;overflow:hidden}
+h1{font:italic 400 clamp(58px,13vw,170px)/.95 "Snell Roundhand","Apple Chancery",Garamond,Georgia,serif;margin:0}
+h1 i{display:block;font-size:.5em}
+h2{font:italic 400 clamp(40px,6vw,72px)/1.1 "Snell Roundhand","Apple Chancery",Garamond,Georgia,serif;margin:0 0 20px}
+.vine{position:absolute;width:min(46vw,420px);opacity:.9}
+.vine.a{left:-30px;top:-20px}
+.vine.b{right:-30px;bottom:-20px;transform:rotate(180deg)}
+.day{background:var(--leaf);color:var(--cream)}
+.day ol{list-style:none;margin:0;padding:0;display:grid;gap:22px;text-align:left}
+.day li{display:grid;grid-template-columns:110px 1fr;gap:20px}
+.day b{font-size:24px;font-weight:400}
+.reply{background:var(--blush)}
+form{width:min(440px,100%);display:grid;gap:14px;text-align:left}
+input,select,textarea{width:100%;font:inherit;color:inherit;border:0;border-bottom:1.5px solid;background:none;padding:10px 0;border-radius:0}
+button,.map{justify-self:start;border:1.5px solid;border-radius:99px;background:none;color:inherit;font:inherit;padding:12px 30px;cursor:pointer;text-decoration:none}
+button:hover{background:var(--leaf);color:var(--cream)}
+</style>
+</head>
+<body>
+<section>
+  <svg class="vine a" viewBox="0 0 300 300" aria-hidden="true"><path d="M0 40Q120 40 150 150t130 130" fill="none" stroke="#3d5a3f" stroke-width="2"/><g fill="#7c9a72"><path d="M50 42q20-40 50-30-10 34-50 30zM100 62q-34 20-26 50 34-8 26-50zM138 110q34-28 56-4-24 26-56 4zM152 168q-44 0-50 34 38 10 50-34zM186 226q20-40 52-24-16 34-52 24z"/></g><g fill="#edc4b3"><circle cx="80" cy="36" r="11"/><circle cx="150" cy="134" r="14"/><circle cx="220" cy="256" r="11"/></g></svg>
+  <h1>Ines <i>and</i> Mateo</h1>
+  <p>are getting married, and would love you there.<br><span id="date"></span></p>
+  <svg class="vine b" viewBox="0 0 300 300" aria-hidden="true"><path d="M0 40Q120 40 150 150t130 130" fill="none" stroke="#3d5a3f" stroke-width="2"/><g fill="#7c9a72"><path d="M50 42q20-40 50-30-10 34-50 30zM100 62q-34 20-26 50 34-8 26-50zM138 110q34-28 56-4-24 26-56 4zM152 168q-44 0-50 34 38 10 50-34z"/></g><circle cx="150" cy="134" r="14" fill="#edc4b3"/></svg>
+</section>
+
+<section class="day">
+  <h2>The day</h2>
+  <ol>
+    <li><b>3:30</b><span>Ceremony in the garden chapel. Come a little early, the gate is small.</span></li>
+    <li><b>5:00</b><span>Drinks under the mango tree while the sun goes down.</span></li>
+    <li><b>6:30</b><span>Dinner, then a few short speeches. We promise.</span></li>
+    <li><b>9:00</b><span>Dancing. Bring shoes you can lose.</span></li>
+  </ol>
+  <p style="margin-top:36px"><a class="map" href="https://maps.google.com/?q=Busay,Cebu">How to get there</a></p>
+</section>
+
+<section class="reply">
+  <h2>Will you come?</h2>
+  <form id="form">
+    <input id="name" placeholder="Your name" aria-label="Your name" required>
+    <select id="coming" aria-label="Will you come?"><option>Yes, one of us</option><option>Yes, two of us</option><option>Sorry, I can't make it</option></select>
+    <textarea id="note" rows="2" placeholder="Anything you can't eat? A song you need?" aria-label="Notes"></textarea>
+    <button>Send our reply</button>
+  </form>
+</section>
+
+<script>
+// Your date, and the address that gets the replies.
+const DATE = new Date("2027-06-19T15:30");
+const EMAIL = "hello@example.com";
+
+document.getElementById("date").textContent = DATE.toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+document.getElementById("form").onsubmit = (e) => {
+  e.preventDefault();
+  const value = (id) => document.getElementById(id).value;
+  location.href = "mailto:" + EMAIL + "?subject=" + encodeURIComponent("Reply from " + value("name")) + "&body=" + encodeURIComponent(value("coming") + "\n" + value("note"));
+};
+</script>
+</body>
+</html>

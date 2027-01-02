@@ -25,7 +25,7 @@ try {
   const page = await context.newPage();
   page.on('pageerror', e => errors.push('pageerror: ' + e.message));
   page.on('console', m => { if (m.type() === 'error') errors.push('console: ' + m.text()); });
-  await page.goto('http://127.0.0.1:4173/', { waitUntil: 'domcontentloaded' });
+  await page.goto('http://127.0.0.1:4173/?platform=android', { waitUntil: 'domcontentloaded' });
   await page.waitForTimeout(150);
   assert(/instApped/.test(await page.title()), 'desktop page loads');
   assert(await page.locator('#v-create').evaluate(e => e.classList.contains('on')), 'Create view initializes');

@@ -1,0 +1,52 @@
+/* instApped builders: shared look of the App and Website builders. Loaded last, over each page's own styles. */
+.gate body{visibility:hidden}
+/* which builder */
+.kindsw{display:inline-flex;gap:3px;padding:3px;border-radius:11px;background:var(--surface-2);margin-right:8px}
+.kindsw a{padding:7px 15px;border-radius:8px;color:var(--muted);text-decoration:none;font-weight:600;font-size:14.5px}
+.kindsw a[aria-current]{background:var(--surface);color:var(--text);box-shadow:0 1px 3px rgba(0,0,0,.14)}
+@media(max-width:520px){.bhead .in{flex-wrap:wrap;gap:8px}.kindsw{order:-1}}
+/* template gallery: the real thing, running */
+.tgrid{grid-template-columns:repeat(auto-fill,minmax(232px,1fr));gap:20px}
+.tcard{position:relative;border-radius:18px;background:var(--surface)}
+.tlive{display:block;height:330px;overflow:hidden;background:var(--bg);position:relative;border-bottom:1px solid var(--line)}
+.tlive iframe{border:0;transform-origin:0 0;pointer-events:none;display:block;position:absolute;left:0;top:0}
+.tcard .bd{padding:14px 16px 16px;flex:1;display:flex;flex-direction:column}
+.tcard .tgo{margin-top:auto;padding-top:12px;color:var(--text)}
+.tcard:hover .tlive iframe{filter:brightness(1.03)}
+.tcard.is-web .tlive{height:214px}
+.tgrid:has(.is-web){grid-template-columns:repeat(auto-fill,minmax(310px,1fr))}
+.thero{grid-template-columns:1fr}.thero-art{display:none}
+.tsec h2 .ci{background:none;width:auto;height:auto;color:var(--accent)}
+#tplDlg.web{width:96vw;max-width:1240px}#tplDlg.web .tdlg{grid-template-columns:280px minmax(0,1fr)}
+#tplDlg.web .phone{width:100%;height:min(640px,calc(100dvh - 230px));padding:0;aspect-ratio:auto;border-radius:10px;background:none;box-shadow:0 0 0 1px var(--line)}
+#tplDlg.web #tplFrame{width:100%!important;height:100%!important;transform:none!important;border-radius:10px!important}
+@media(max-width:760px){#tplDlg.web .tdlg{grid-template-columns:1fr}.tgrid{grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px}.tgrid:has(.is-web){grid-template-columns:1fr}.tlive{height:250px}.tcard ul{display:none}.tcard p{font-size:13.5px}}
+/* editor: panel, page, code side by side */
+.ed.code-dock{grid-template-columns:72px minmax(270px,320px) minmax(360px,1fr) minmax(330px,33%)}
+.ed.code-dock .codepane{grid-column:4;border-right:0;border-left:1px solid var(--line);animation:none}
+.ed.code-dock .stage{grid-column:3}
+.ed-top{min-height:56px;gap:6px}
+.stage{background-color:var(--surface-2);background-image:radial-gradient(color-mix(in srgb,var(--muted) 30%,transparent) 1px,transparent 1px);background-size:22px 22px;position:relative}
+.stage .bar{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:5px 8px;width:auto;max-width:100%}
+.stage .bar .in-t{border:0;background:none;font-weight:600;padding:7px 6px}
+.stage .ro{border:0;background:none;padding:0 8px;font-size:13px}
+.ed.htmlmode .stage #actionTools{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:6px 8px;width:auto;max-width:100%}
+.panel{padding:18px 18px 70px}
+.panel h3{font-size:18px;letter-spacing:-.01em}
+.panel h4{text-transform:none;letter-spacing:0;font-size:14px;color:var(--text);font-weight:650;margin:22px 0 8px}
+.panel .in-t{background:var(--surface)}
+.in-t.hit{border-color:var(--gold-deep);box-shadow:0 0 0 4px color-mix(in srgb,var(--gold) 45%,transparent);transition:box-shadow .3s}
+/* code */
+.cp-head{min-height:50px}.cp-head .btn.ghost,.cp-head .cp-html{font-size:12.5px;color:#e6e9f2}.cp-head #cpClose{font-size:18px}
+.cv-sel{background:rgba(242,193,78,.1);box-shadow:none;border-radius:0}
+.cv-part{background:rgba(242,193,78,.42);color:inherit;border-radius:4px;box-shadow:0 0 0 2px #f2c14e;animation:cvPart .5s ease-out}
+@keyframes cvPart{from{box-shadow:0 0 0 9px rgba(242,193,78,.1)}}
+.cv-gut b.part{color:#101a2e;background:#f2c14e;font-weight:700}
+.ed.htmlmode .cv-sel{background:rgba(242,193,78,.3);box-shadow:0 0 0 1.5px rgba(242,193,78,.75);border-radius:3px}
+.cp-hint{color:#c3cadb;font-size:12.5px}
+/* build window */
+.plat-card{display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap;border:1px solid var(--line);border-radius:14px;background:var(--surface);padding:14px 16px;margin:0 0 14px}
+.plat-card div{flex:1 1 240px}.plat-card b{display:block}.plat-card span{color:var(--muted);font-size:14px}
+/* the faded icon stays visible behind the dashboard */
+.pcard,.start button,.empty{background:color-mix(in srgb,var(--surface) 86%,transparent)}
+@media(prefers-reduced-motion:reduce){.cv-part{animation:none}}

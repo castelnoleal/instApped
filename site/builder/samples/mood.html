@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#c9d8f0">
+<title>Weather Inside</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:linear-gradient(#c9d8f0,#f4e9f0 60%,#fdf3e3);color:#33364f;font:17px/1.5 "Hiragino Maru Gothic ProN","Nunito",ui-rounded,system-ui,sans-serif;padding:26px 20px 50px}
+h1{font-size:19px;margin:0 0 18px}
+#ask{font-size:30px;line-height:1.15;font-weight:600;margin:0 0 20px;max-width:12em}
+.moods{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.moods button{border:0;border-radius:22px;background:#ffffff8c;padding:12px 0;font:inherit;font-size:13px;color:inherit}
+.moods svg{display:block;width:44px;height:44px;margin:0 auto 4px}
+.moods [aria-pressed=true]{background:#fff;box-shadow:0 10px 20px -10px #33364f88;transform:translateY(-4px)}
+textarea{width:100%;min-height:120px;border:0;border-radius:22px;background:#ffffffb3;color:inherit;font:inherit;padding:18px;margin:18px 0 10px;resize:vertical}
+#save{width:100%;border:0;border-radius:99px;background:#33364f;color:#fff;font-family:inherit;font-weight:600;font-size:17px;padding:17px}
+#save:disabled{opacity:.4}
+.cal{background:#ffffff8c;border-radius:26px;padding:18px;margin-top:30px}
+.cal header{display:flex;justify-content:space-between;align-items:center;font-weight:600}
+.cal header button{border:0;background:none;color:inherit;font-size:24px;width:44px;height:44px}
+.month{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:6px;text-align:center;font-size:13px}
+.month button{border:0;background:none;color:inherit;font:inherit;aspect-ratio:1;border-radius:50%;padding:0;position:relative}
+.month button svg{width:100%;height:100%;display:block}
+.month .today{outline:2px solid #33364f}
+#read{margin:16px 0 0;white-space:pre-wrap}
+#read:empty{display:none}
+</style>
+</head>
+<body>
+<h1>Weather Inside</h1>
+<p id="ask">How is it in there today?</p>
+<div class="moods" id="moods"></div>
+<textarea id="note" placeholder="A few words about today" aria-label="A few words about today"></textarea>
+<button id="save" disabled>Keep this day</button>
+
+<section class="cal">
+  <header><button id="prev" aria-label="Month before">‹</button><span id="title"></span><button id="next" aria-label="Month after">›</button></header>
+  <div class="month" id="month"></div>
+  <p id="read"></p>
+</section>
+
+<script>
+const sun = '<circle cx="22" cy="22" r="11" fill="#ffb83d"/>';
+const cloud = (c) => `<path d="M13 33a7 7 0 0 1 0-14 10 10 0 0 1 19-1 7.5 7.5 0 0 1 0 15z" fill="${c}"/>`;
+const MOODS = [
+  ["Sunny", sun + '<path d="M22 3v5M22 36v5M3 22h5M36 22h5M9 9l3 3M32 32l3 3M35 9l-3 3M12 32l-3 3" stroke="#ffb83d" stroke-width="3" stroke-linecap="round"/>'],
+  ["Mild", '<g transform="translate(6 -5)">' + sun + "</g>" + cloud("#fff")],
+  ["Cloudy", cloud("#9fb0cc")],
+  ["Rainy", '<g transform="translate(0 -5)">' + cloud("#7f93b8") + '</g><path d="M15 33l-2 6M23 33l-2 6M31 33l-2 6" stroke="#4f8fe0" stroke-width="3" stroke-linecap="round"/>'],
+  ["Stormy", '<g transform="translate(0 -5)">' + cloud("#5b6280") + '</g><path d="M24 25l-6 9h6l-3 8 9-11h-6l3-6z" fill="#ffc83d"/>']
+];
+const draw = (i) => `<svg viewBox="0 0 44 44" aria-hidden="true">${MOODS[i][1]}</svg>`;
+
+const store = {
+  get(key, fallback) { try { return JSON.parse(localStorage.getItem(key)) ?? fallback; } catch { return fallback; } },
+  set(key, value) { try { localStorage.setItem(key, JSON.stringify(value)); } catch {} }
+};
+const $ = (id) => document.getElementById(id);
+const key = (d) => d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate();
+const today = new Date();
+let days = store.get("days", {}), mood = -1, shown = new Date(today.getFullYear(), today.getMonth(), 1);
+
+MOODS.forEach(([name], i) => {
+  const b = document.createElement("button");
+  b.innerHTML = draw(i) + name;
+  b.onclick = () => pick(i);
+  $("moods").append(b);
+});
+function pick(i) {
+  mood = i;
+  [...$("moods").children].forEach((b, n) => b.setAttribute("aria-pressed", n === i));
+  $("save").disabled = i < 0;
+}
+function calendar() {
+  $("title").textContent = shown.toLocaleDateString(undefined, { month: "long", year: "numeric" });
+  $("month").innerHTML = "<span></span>".repeat(shown.getDay());
+  const count = new Date(shown.getFullYear(), shown.getMonth() + 1, 0).getDate();
+  for (let n = 1; n <= count; n++) {
+    const date = new Date(shown.getFullYear(), shown.getMonth(), n), entry = days[key(date)], b = document.createElement("button");
+    b.innerHTML = entry ? draw(entry.mood) : n;
+    if (key(date) === key(today)) b.className = "today";
+    b.setAttribute("aria-label", date.toLocaleDateString() + (entry ? ", " + MOODS[entry.mood][0] : ""));
+    b.onclick = () => { $("read").textContent = entry ? date.toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long" }) + "\n" + (entry.note || MOODS[entry.mood][0] + ", no words that day.") : ""; };
+    $("month").append(b);
+  }
+}
+function move(n) { shown.setMonth(shown.getMonth() + n); $("read").textContent = ""; calendar(); }
+
+$("save").onclick = () => {
+  days[key(today)] = { mood, note: $("note").value.trim() };
+  store.set("days", days);
+  $("ask").textContent = "Kept. See you tomorrow.";
+  calendar();
+};
+$("prev").onclick = () => move(-1);
+$("next").onclick = () => move(1);
+const saved = days[key(today)];
+if (saved) { pick(saved.mood); $("note").value = saved.note; $("ask").textContent = "Today so far"; }
+calendar();
+</script>
+</body>
+</html>

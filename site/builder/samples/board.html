@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#2f4b8f">
+<title>Sticky Board</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;height:100vh;height:100dvh;display:flex;flex-direction:column;background:#2f4b8f linear-gradient(#ffffff10 1px,transparent 1px) 0 0/100% 26px;color:#1d2436;font:16px/1.4 "Trebuchet MS",system-ui,sans-serif}
+header{display:flex;align-items:center;justify-content:space-between;color:#fff;padding:18px 18px 10px}
+h1{margin:0;font-size:23px}
+header span{font-size:14px;opacity:.85}
+main{flex:1;min-height:0;display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding:6px 18px 20px}
+.col{flex:0 0 min(300px,82vw);scroll-snap-align:center;display:flex;flex-direction:column;min-height:0;border-radius:18px;background:#ffffff1c;padding:12px}
+.col.over{background:#ffffff3d}
+.col h2{color:#fff;font-size:17px;margin:2px 6px 10px;display:flex;justify-content:space-between}
+.notes{flex:1;overflow-y:auto;display:grid;gap:12px;align-content:start;padding:4px}
+.note{background:var(--c);padding:16px 14px 8px;box-shadow:0 8px 14px -8px #0008;transform:rotate(var(--r))}
+.note p{margin:0 0 10px;overflow-wrap:anywhere}
+.note div{display:flex;justify-content:space-between}
+.note button{border:0;background:none;color:#1d2436;font-size:19px;width:44px;height:38px;opacity:.65}
+.note button:disabled{visibility:hidden}
+form{display:flex;gap:8px;margin-top:10px}
+form input{flex:1;min-width:0;border:0;border-radius:10px;padding:13px;font-family:inherit;font-size:16px}
+form button{border:0;border-radius:10px;background:#ffd84d;color:#1d2436;font-size:22px;width:50px}
+</style>
+</head>
+<body>
+<header><h1>Sticky Board</h1><span id="count"></span></header>
+<main id="board"></main>
+
+<script>
+const COLUMNS = ["To do", "Doing", "Done"];
+const COLORS = ["#ffe27a", "#ffb7c5", "#b9ecc3", "#b8ddff"];
+
+const store = {
+  get(key, fallback) { try { return JSON.parse(localStorage.getItem(key)) ?? fallback; } catch { return fallback; } },
+  set(key, value) { try { localStorage.setItem(key, JSON.stringify(value)); } catch {} }
+};
+let notes = store.get("notes", [
+  { text: "Order more packaging", col: 0, color: 0 },
+  { text: "Reply to Ana about Saturday", col: 0, color: 1 },
+  { text: "Take product photos", col: 1, color: 2 },
+  { text: "Pay the internet bill", col: 2, color: 3 }
+]);
+let dragged = null;
+
+function draw() {
+  const board = document.getElementById("board"), scroll = board.scrollLeft;
+  board.innerHTML = "";
+  COLUMNS.forEach((title, c) => {
+    const inside = notes.filter((n) => n.col === c);
+    const col = document.createElement("section");
+    col.className = "col";
+    col.innerHTML = `<h2>${title}<span>${inside.length}</span></h2><div class="notes"></div>
+      <form><input placeholder="Add a note" maxlength="140" aria-label="Add a note to ${title}"><button aria-label="Add">+</button></form>`;
+    inside.forEach((note) => col.querySelector(".notes").append(noteCard(note)));
+
+    col.querySelector("form").onsubmit = (e) => {
+      e.preventDefault();
+      const text = e.target.querySelector("input").value.trim();
+      if (text) { notes.push({ text, col: c, color: notes.length % COLORS.length }); save(); }
+    };
+    // On a computer, notes can also be dragged between columns.
+    col.ondragover = (e) => { e.preventDefault(); col.classList.add("over"); };
+    col.ondragleave = () => col.classList.remove("over");
+    col.ondrop = () => { if (dragged) { dragged.col = c; save(); } };
+    board.append(col);
+  });
+  board.scrollLeft = scroll;
+  document.getElementById("count").textContent = notes.filter((n) => n.col < 2).length + " left";
+}
+
+function noteCard(note) {
+  const card = document.createElement("article");
+  card.className = "note";
+  card.draggable = true;
+  card.style.setProperty("--c", COLORS[note.color]);
+  card.style.setProperty("--r", (note.text.length % 5 - 2) * 0.5 + "deg");
+  card.innerHTML = `<p></p><div><button aria-label="Move back">←</button><button aria-label="Delete">×</button><button aria-label="Move on">→</button></div>`;
+  card.querySelector("p").textContent = note.text;
+  const [back, remove, on] = card.querySelectorAll("button");
+  back.disabled = note.col === 0;
+  on.disabled = note.col === COLUMNS.length - 1;
+  back.onclick = () => { note.col--; save(); };
+  on.onclick = () => { note.col++; save(); };
+  remove.onclick = () => { notes = notes.filter((n) => n !== note); save(); };
+  card.ondragstart = () => { dragged = note; };
+  return card;
+}
+function save() { store.set("notes", notes); draw(); }
+draw();
+</script>
+</body>
+</html>

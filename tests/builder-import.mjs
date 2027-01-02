@@ -8,7 +8,7 @@ import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { server } from "./builder-stack.mjs";
+import { server, offlineMember } from "./builder-stack.mjs";
 
 const PORT = 4393, BASE = "http://127.0.0.1:" + PORT;
 await new Promise((r) => server.listen(PORT, "127.0.0.1", r));
@@ -59,7 +59,7 @@ fs.writeFileSync(path.join(site, "about.html"), `<!DOCTYPE html>
 <body><main><h1>About Lumen</h1><p>We make lamps.</p><a href="index.html">Back home</a></main></body></html>
 `);
 fs.writeFileSync(path.join(site, "css", "site.css"), "body{font-family:sans-serif;margin:0;background:#fafafa url(../img/bg.png)}\n.top{display:flex;justify-content:space-between;padding:12px;background:#222;color:#fff}\n.top a{color:#ffd166}\n");
-fs.writeFileSync(path.join(site, "js", "app.js"), "document.getElementById('out').textContent='SCRIPT RAN';function hi(){}\ntry{localStorage.setItem('k','v');document.getElementById('out').textContent+=' + STORAGE OK'}catch(e){}\n");
+fs.writeFileSync(path.join(site, "js", "app.js"), "(document.getElementById('out')||{}).textContent='SCRIPT RAN';function hi(){}\ntry{localStorage.setItem('k','v');(document.getElementById('out')||{}).textContent+=' + STORAGE OK'}catch(e){}\n");
 fs.writeFileSync(path.join(site, "img", "logo.png"), PNG); fs.writeFileSync(path.join(site, "img", "bg.png"), PNG);
 const ZIP = path.join(tmp, "my-shop.zip");
 execFileSync("python3", ["-c", "import sys,zipfile,os\nz=zipfile.ZipFile(sys.argv[1],'w',zipfile.ZIP_DEFLATED)\nfor r,d,f in os.walk(sys.argv[2]):\n  for n in f:\n    p=os.path.join(r,n); z.write(p, os.path.relpath(p, os.path.dirname(sys.argv[2])))\nz.writestr('__MACOSX/._index.html','junk')\nz.close()", ZIP, site]);
@@ -85,15 +85,17 @@ async function newCtx(token, opts = {}) {
   page.on("console", (m) => { if (m.type() === "error" && !/Failed to load resource|Content Security Policy|Blocked script execution/.test(m.text())) errors.push("console: " + m.text()); });
   page.setDefaultTimeout(20000);
   watchPage = page;
-  await page.goto(BASE + "/builder/");
-  if (token) { await page.evaluate((t) => localStorage.setItem("ic_session", t), token); await page.reload(); }
+  if (!token) await offlineMember(page);
+  await page.goto(BASE + "/builder/" + (token ? "guide/" : ""));
+  if (token) { await page.evaluate((t) => localStorage.setItem("ic_session", t), token); await page.goto(BASE + "/builder/"); }
   return { ctx, page };
 }
 const ed = (page) => page.frameLocator("#hcanvas");
 async function frameBox(page, sel) {
   const fb = await page.locator("#hcanvas").boundingBox();
   const r = await page.locator("#hcanvas").evaluate((f, s) => { const e = f.contentDocument.querySelector(s); const b = e.getBoundingClientRect(); return { x: b.left, y: b.top, w: b.width, h: b.height }; }, sel);
-  return { x: fb.x + r.x, y: fb.y + r.y, w: r.w, h: r.h };
+  const k = Number(await page.locator("#hcanvas").getAttribute("data-scale")) || 1; // the page may be drawn smaller than it is
+  return { x: fb.x + r.x * k, y: fb.y + r.y * k, w: r.w * k, h: r.h * k };
 }
 const pageHtml = (page) => page.evaluate(() => window.__iabTest && window.__iabTest());
 const saved = async (page) => { await page.waitForFunction(() => /Saved to your account/.test(document.querySelector("#saveSt").textContent), null, { timeout: 15000 }); };
@@ -108,6 +110,7 @@ try {
   await page.waitForFunction(() => /#\/p\/prj_/.test(location.hash), null, { timeout: 15000 });
   const pid = (await page.evaluate(() => location.hash)).split("/").pop();
   await page.locator("#webWrap:not([hidden])").waitFor();
+  await page.click("#layoutMode"); // the still page, for rearranging
   await ed(page).locator("#hello").waitFor();
   assert(await page.locator("#phoneWrap").isHidden(), "imported sites use the live page editor, not the block phone");
   assert(await page.locator("#hcanvas").getAttribute("sandbox") === "allow-same-origin", "editing frame can't run scripts");
@@ -172,8 +175,8 @@ try {
 
   /* ---------- reorder by dragging a selected part ---------- */
   await page.click("[data-dev=desktop]");
-  await page.waitForFunction(() => document.getElementById("webDev").getBoundingClientRect().width > 700, null, { timeout: 5000 }).catch(() => {});
-  assert(await page.locator("#webDev").evaluate((e) => e.getBoundingClientRect().width > 700), "the computer size shows the page wider (" + await page.locator("#webDev").evaluate((e) => Math.round(e.getBoundingClientRect().width)) + "px)");
+  await page.waitForFunction(() => parseFloat(document.getElementById("hcanvas").style.width) >= 1180, null, { timeout: 5000 }).catch(() => {});
+  assert(await page.locator("#hcanvas").evaluate((e) => parseFloat(e.style.width) >= 1180), "the computer size lays the page out at a computer's width (" + await page.locator("#webDev").evaluate((e) => Math.round(e.getBoundingClientRect().width)) + "px)");
   await page.locator("#hcanvas").evaluate((f) => f.contentWindow.scrollTo(0, 0));
   await page.waitForTimeout(400);
   await ed(page).locator("#p2").click();
@@ -367,14 +370,16 @@ try {
     home.dispatchEvent(new DragEvent("drop", { dataTransfer: dt, bubbles: true }));
   });
   await guest.page.waitForFunction(() => /#\/local\//.test(location.hash));
+  await guest.page.click("#layoutMode");
   await guest.page.frameLocator("#hcanvas").locator("text=Dropped in").waitFor();
-  assert(true, "dropping an HTML file imports it, even without an account (saved on the device)");
+  assert(true, "dropping an HTML file imports it, even when the account can't be reached (saved on the device)");
 
   /* ---------- phone layout ---------- */
   const phone = await newCtx(OWNER, { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
   await phone.page.goto(BASE + "/builder/#/p/" + pid);
   await phone.page.locator("#rail [data-tab=edit]").waitFor();
   await phone.page.click("#phoneToggle");
+  await phone.page.click("#layoutMode");
   await phone.page.frameLocator("#hcanvas").locator("text=Welcome to Lumen").waitFor();
   await phone.page.frameLocator("#hcanvas").locator("text=Welcome to Lumen").click();
   await phone.page.locator("#panel h3", { hasText: "Heading" }).waitFor();

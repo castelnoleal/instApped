@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#e9efe6">
+<title>Small Change</title>
+<style>
+:root{--ink:#17301f;--soft:#5f7566;--line:#cfdacb}
+*{box-sizing:border-box}
+body{margin:0;background:#e9efe6;color:var(--ink);font:16px/1.45 system-ui,sans-serif;padding:0 18px 40px}
+header{display:flex;justify-content:space-between;align-items:center;padding:20px 0 8px}
+h1{font-size:18px;margin:0}
+.month{display:flex;align-items:center;gap:2px}
+.month button{border:0;background:none;color:inherit;font-size:22px;width:44px;height:44px}
+.chart{position:relative;width:min(270px,76vw);margin:6px auto 20px}
+.chart svg{display:block;transform:rotate(-90deg)}
+.chart div{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
+.chart b{font-size:33px;letter-spacing:-.04em;line-height:1.1}
+.chart small{color:var(--soft)}
+.cats{display:flex;gap:8px;overflow-x:auto;margin:0 -18px;padding:0 18px 6px;scrollbar-width:none}
+.cats span{flex:none;display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:99px;padding:7px 14px;font-size:14px}
+.cats i,.row i{width:12px;height:12px;border-radius:50%;flex:none}
+form{background:var(--ink);color:#fff;border-radius:22px;padding:18px;margin:20px 0;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+form input,form select{width:100%;min-width:0;border:0;border-radius:12px;background:#284433;color:#fff;font:16px system-ui;padding:13px}
+form input::placeholder{color:#a9c2b0}
+form .wide{grid-column:1/-1}
+form button{grid-column:1/-1;border:0;border-radius:12px;background:#c8f26b;color:var(--ink);font:700 16px system-ui;padding:15px}
+h2{font-size:14px;color:var(--soft);margin:22px 0 4px;font-weight:600}
+.row{display:flex;align-items:center;gap:12px;border-bottom:1px solid var(--line);padding:13px 0}
+.row span{flex:1;min-width:0}
+.row small{display:block;color:var(--soft)}
+.row button{border:0;background:none;color:var(--soft);font-size:20px;width:40px;height:40px;margin-right:-10px}
+</style>
+</head>
+<body>
+<header>
+  <h1>Small Change</h1>
+  <div class="month"><button id="prev" aria-label="Month before">‹</button><span id="month"></span><button id="next" aria-label="Month after">›</button></div>
+</header>
+
+<section class="chart">
+  <svg viewBox="0 0 120 120" id="chart" role="img" aria-label="Spending by category"></svg>
+  <div><b id="total"></b><small>spent</small></div>
+</section>
+<section class="cats" id="cats"></section>
+
+<form id="form">
+  <input class="wide" id="what" placeholder="What did you buy?" maxlength="40" aria-label="What did you buy?">
+  <input id="amount" type="number" inputmode="decimal" min="0.01" step="0.01" placeholder="Amount" aria-label="Amount">
+  <select id="cat" aria-label="Category"></select>
+  <button>Add spending</button>
+</form>
+<section id="list"></section>
+
+<script>
+const CURRENCY = "₱";
+const CATEGORIES = { Food: "#e2703a", Transport: "#3c7dd9", Home: "#8a5cd1", Bills: "#1f9d73", Fun: "#e0b422", Other: "#8b978e" };
+
+const store = {
+  get(key, fallback) { try { return JSON.parse(localStorage.getItem(key)) ?? fallback; } catch { return fallback; } },
+  set(key, value) { try { localStorage.setItem(key, JSON.stringify(value)); } catch {} }
+};
+const $ = (id) => document.getElementById(id);
+const money = (n) => CURRENCY + n.toLocaleString("en", { maximumFractionDigits: 2 });
+const now = Date.now(), DAY = 864e5;
+
+// Sample spending for the first visit. Delete the lines in the app, or empty this list.
+let spending = store.get("spending", [
+  { what: "Groceries", amount: 1250, cat: "Food", at: now },
+  { what: "Jeepney", amount: 26, cat: "Transport", at: now },
+  { what: "Electric bill", amount: 1890, cat: "Bills", at: now - DAY },
+  { what: "Movie night", amount: 640, cat: "Fun", at: now - DAY * 2 },
+  { what: "Light bulbs", amount: 310, cat: "Home", at: now - DAY * 3 }
+]);
+let shown = new Date();
+shown.setDate(1);
+
+$("cat").innerHTML = Object.keys(CATEGORIES).map((c) => `<option>${c}</option>`).join("");
+
+function draw() {
+  const list = spending
+    .filter((s) => { const d = new Date(s.at); return d.getMonth() === shown.getMonth() && d.getFullYear() === shown.getFullYear(); })
+    .sort((a, b) => b.at - a.at);
+  const total = list.reduce((sum, s) => sum + s.amount, 0);
+  $("month").textContent = shown.toLocaleDateString(undefined, { month: "long", year: "numeric" });
+  $("total").textContent = money(total);
+
+  // Each category is one arc of the ring.
+  const around = 2 * Math.PI * 48;
+  let from = 0, arcs = '<circle cx="60" cy="60" r="48" fill="none" stroke="#d5dfd1" stroke-width="15"/>', chips = "";
+  for (const [name, color] of Object.entries(CATEGORIES)) {
+    const sum = list.filter((s) => s.cat === name).reduce((n, s) => n + s.amount, 0);
+    if (!sum) continue;
+    const length = sum / total * around;
+    arcs += `<circle cx="60" cy="60" r="48" fill="none" stroke="${color}" stroke-width="15" stroke-dasharray="${Math.max(1, length - 2)} ${around}" stroke-dashoffset="${-from}"/>`;
+    chips += `<span><i style="background:${color}"></i>${name} ${money(sum)}</span>`;
+    from += length;
+  }
+  $("chart").innerHTML = arcs;
+  $("cats").innerHTML = chips;
+
+  $("list").innerHTML = list.length ? "" : "<h2>Nothing spent this month.</h2>";
+  let lastDay = "";
+  for (const item of list) {
+    const label = new Date(item.at).toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "short" });
+    if (label !== lastDay) { $("list").insertAdjacentHTML("beforeend", `<h2>${label}</h2>`); lastDay = label; }
+    const row = document.createElement("div");
+    row.className = "row";
+    row.innerHTML = `<i style="background:${CATEGORIES[item.cat]}"></i><span><b></b><small>${item.cat}</small></span><b>${money(item.amount)}</b><button aria-label="Delete">×</button>`;
+    row.querySelector("span b").textContent = item.what;
+    row.querySelector("button").onclick = () => { spending = spending.filter((s) => s !== item); save(); };
+    $("list").append(row);
+  }
+}
+function save() { store.set("spending", spending); draw(); }
+function move(months) { shown.setMonth(shown.getMonth() + months); draw(); }
+
+$("prev").onclick = () => move(-1);
+$("next").onclick = () => move(1);
+$("form").onsubmit = (e) => {
+  e.preventDefault();
+  const amount = Number($("amount").value);
+  if (!(amount > 0)) return $("amount").focus();
+  spending.push({ what: $("what").value.trim() || $("cat").value, amount, cat: $("cat").value, at: Date.now() });
+  shown = new Date(); shown.setDate(1);
+  $("what").value = $("amount").value = "";
+  save();
+};
+draw();
+</script>
+</body>
+</html>

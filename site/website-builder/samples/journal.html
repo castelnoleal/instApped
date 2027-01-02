@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Field Notes</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#fbfaf7;color:#1c1b19;font:20px/1.65 Charter,"Bitstream Charter",Cambria,Georgia,serif}
+body.dusk{background:#1d1c1a;color:#e9e4d9}
+.page{max-width:1120px;margin:auto;padding:0 26px}
+header{text-align:center;padding:34px 0 18px;border-bottom:4px double}
+header h1{font-size:clamp(44px,8.5vw,104px);font-weight:400;line-height:1;letter-spacing:-.045em;margin:0}
+.line{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid;padding:9px 0;font-size:16px}
+.line button,.back{border:0;background:none;color:inherit;font:inherit;text-decoration:underline;cursor:pointer;padding:0}
+.front{display:grid;grid-template-columns:2fr 1fr;gap:40px;padding:34px 0}
+.story{text-align:left;border:0;background:none;color:inherit;font:inherit;padding:0;cursor:pointer;display:block;width:100%}
+.story svg{width:100%;height:auto;display:block;margin-bottom:14px}
+.story h2{font-weight:400;letter-spacing:-.025em;line-height:1.08;margin:0 0 8px;font-size:30px}
+.story:hover h2{text-decoration:underline;text-decoration-thickness:1px}
+.front>.story h2{font-size:clamp(36px,5.2vw,62px)}
+.story p{margin:0}
+.side{border-left:1px solid;padding-left:36px;display:grid;gap:30px;align-content:start}
+article{max-width:660px;margin:auto;padding:36px 0 80px}
+article h2{font-weight:400;font-size:clamp(38px,6vw,64px);line-height:1.02;letter-spacing:-.035em;margin:22px 0 8px}
+article p:first-of-type::first-letter{float:left;font-size:4.3em;line-height:.78;padding:8px 10px 0 0}
+article svg{width:100%;height:auto;margin:16px 0}
+footer{border-top:4px double;padding:26px 0 50px;text-align:center;font-size:17px}
+footer a{color:inherit}
+@media(max-width:780px){.front{grid-template-columns:1fr}.side{border:0;padding:0}}
+</style>
+</head>
+<body>
+<div class="page">
+  <header><h1>Field Notes</h1></header>
+  <div class="line"><span id="date"></span><button id="light">Read in the dark</button></div>
+  <main id="main"></main>
+  <footer>Letters from the islands, once a month. <a href="mailto:hello@example.com?subject=Please%20add%20me%20to%20Field%20Notes">Ask for the next one by email</a></footer>
+</div>
+
+<script>
+// Each story: title, where, the opening line, the paragraphs, and the drawing's colours.
+const STORIES = [
+  { title: "The last ferry is never the last ferry", place: "Camotes", intro: "On waiting well, and the woman who sells peanuts to people who do.",
+    text: ["The board said five thirty. The man under the board said six, and the dog asleep beside him seemed to know it would be later than that. So we bought peanuts, and then we bought more peanuts.", "By the time the lights came round the point, eleven of us had traded seats, shade and the plot of a film nobody had finished. I have been on faster boats. I can't remember any of them.", "If you go, sit on the left side. The mountain stays pink for longer there."], colors: ["#e8a87c", "#3b6978", "#204051"] },
+  { title: "A morning in the paper market", place: "Parian", intro: "Every sheet has a grain. So does every seller.",
+    text: ["You learn to hold it up to the light first. Then you bend a corner, without creasing it, and listen.", "I came for envelopes and left with a ream the colour of weak tea. It is too good to write on, which is what the seller said I would say."], colors: ["#f0d9b5", "#b58863", "#6d4c41"] },
+  { title: "Three walks without a map", place: "Daraga", intro: "Downhill is a kind of direction.",
+    text: ["The first walk followed a marching band that was only practising. The second followed the smell of bread.", "The third I would rather not explain, except to say that the volcano was behind a cloud all day, and that everyone I asked pointed at the cloud with complete confidence."], colors: ["#b8d8c0", "#5b8266", "#294936"] }
+];
+const picture = (s, i) => `<svg viewBox="0 0 600 340" aria-hidden="true"><rect width="600" height="340" fill="${s.colors[0]}"/><circle cx="${150 + i * 140}" cy="110" r="46" fill="#fff" opacity=".7"/><path d="M0 230l140-${90 + i * 20} 120 70 130-110 210 130v110H0z" fill="${s.colors[1]}"/><path d="M0 280q150-50 300 0t300 0v60H0z" fill="${s.colors[2]}"/></svg>`;
+const main = document.getElementById("main");
+
+function front() {
+  main.innerHTML = '<div class="front"><div class="side"></div></div>';
+  STORIES.forEach((s, i) => {
+    const b = document.createElement("button");
+    b.className = "story";
+    b.innerHTML = `${i < 2 ? picture(s, i) : ""}<h2>${s.title}</h2><p>${s.intro}</p>`;
+    b.onclick = () => read(i);
+    if (i) main.querySelector(".side").append(b); else main.querySelector(".front").prepend(b);
+  });
+}
+function read(i) {
+  const s = STORIES[i];
+  main.innerHTML = `<article><button class="back">Back to the front page</button><h2>${s.title}</h2><i>${s.place}</i>${picture(s, i)}${s.text.map((t) => `<p>${t}</p>`).join("")}</article>`;
+  main.querySelector(".back").onclick = front;
+  scrollTo(0, 0);
+}
+document.getElementById("date").textContent = new Date().toLocaleDateString(undefined, { day: "numeric", month: "long", year: "numeric" });
+document.getElementById("light").onclick = (e) => { e.target.textContent = document.body.classList.toggle("dusk") ? "Read in the light" : "Read in the dark"; };
+front();
+</script>
+</body>
+</html>

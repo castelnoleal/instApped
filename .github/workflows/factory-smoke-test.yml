@@ -71,6 +71,8 @@ jobs:
         run: node tests/factory-smoke.mjs
       - name: Plans, checkout, licenses, premium gating and publishing kit
         run: node tests/factory-premium.mjs
+      - name: Android or iPhone, Home Screen app and IPA
+        run: node tests/factory-platform.mjs
       - name: One-time App Pass
         run: node tests/factory-app-pass.mjs
       - name: Editions (master, Play without purchases, Play Billing)

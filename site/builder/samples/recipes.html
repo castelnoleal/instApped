@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f5eee2">
+<title>The Recipe Tin</title>
+<style>
+:root{--ink:#2d211b;--brick:#a63d24;--soft:#85705f}
+*{box-sizing:border-box}
+body{margin:0;background:#f5eee2;color:var(--ink);font:18px/1.55 Georgia,"Times New Roman",serif}
+header{padding:28px 22px 16px;text-align:center}
+h1{margin:0;font-size:33px;font-weight:400;letter-spacing:-.02em}
+input{width:100%;margin-top:18px;border:1px solid var(--soft);background:none;color:inherit;padding:13px 16px;font:italic 17px Georgia,serif;border-radius:0}
+.card{display:flex;gap:16px;width:100%;border:0;border-top:1px solid #d9ccb8;background:none;color:inherit;font:inherit;text-align:left;padding:18px 22px;align-items:center}
+.card svg{width:86px;height:86px;flex:none}
+.card b{display:block;font-size:21px;font-weight:400;line-height:1.2}
+.card small,.meta{color:var(--soft);font-size:15px}
+#one{padding:0 22px 60px}
+.back{border:0;background:none;color:var(--brick);font:17px Georgia,serif;padding:18px 0}
+#one svg{width:100%;height:210px;display:block}
+#one h2{font-size:36px;font-weight:400;line-height:1.1;margin:20px 0 4px}
+#one h3{font-weight:400;font-style:italic;font-size:22px;color:var(--brick);margin:28px 0 8px}
+.serve{display:flex;align-items:center;gap:14px;margin-top:16px}
+.serve button{width:46px;height:46px;border-radius:50%;border:1px solid var(--ink);background:none;color:inherit;font-size:22px}
+ul,ol{margin:0;padding:0;list-style:none}
+ul li{display:flex;justify-content:space-between;gap:16px;border-bottom:1px dotted var(--soft);padding:9px 0}
+ol{counter-reset:s}
+ol li{counter-increment:s;display:flex;gap:16px;padding:12px 0;cursor:pointer}
+ol li::before{content:counter(s);font-size:32px;line-height:1;color:var(--brick);min-width:24px}
+ol li.done{opacity:.4;text-decoration:line-through}
+</style>
+</head>
+<body>
+<div id="all">
+  <header>
+    <h1>The Recipe Tin</h1>
+    <input id="search" type="search" placeholder="Find a dish or an ingredient" aria-label="Search recipes">
+  </header>
+  <main id="cards"></main>
+</div>
+<article id="one" hidden></article>
+
+<script>
+// Add your own recipes here. Amounts are for the number of servings in `serves`, and change with the + and − buttons.
+const RECIPES = [
+  { name: "Chicken adobo", time: "50 minutes", serves: 4, color: "#a63d24", top: "#5d2a17",
+    need: [["chicken thighs", 1000, "g"], ["soy sauce", 120, "ml"], ["cane vinegar", 120, "ml"], ["garlic cloves", 8, ""], ["bay leaves", 3, ""], ["peppercorns", 1, "tsp"]],
+    steps: ["Put everything in a wide pot and leave it for 20 minutes.", "Bring to a boil without stirring, then simmer covered for 30 minutes.", "Lift the chicken out and brown it in a hot pan.", "Boil the sauce until it's glossy, then pour it back over."] },
+  { name: "Tomato egg noodles", time: "20 minutes", serves: 2, color: "#d8562f", top: "#f2c14e",
+    need: [["ripe tomatoes", 400, "g"], ["eggs", 3, ""], ["wheat noodles", 180, "g"], ["spring onions", 2, ""], ["sugar", 1, "tsp"]],
+    steps: ["Scramble the eggs softly and set them aside.", "Cook the chopped tomatoes with the sugar until they fall apart.", "Boil the noodles, and keep a cup of their water.", "Toss everything together, loosening it with the noodle water."] },
+  { name: "Banana bread", time: "70 minutes", serves: 8, color: "#c98a3b", top: "#6f4520",
+    need: [["very ripe bananas", 4, ""], ["flour", 250, "g"], ["butter, melted", 110, "g"], ["brown sugar", 120, "g"], ["eggs", 2, ""], ["baking soda", 1, "tsp"]],
+    steps: ["Heat the oven to 175°C and line a loaf tin.", "Mash the bananas, then stir in the butter, sugar and eggs.", "Fold in the flour and baking soda until just mixed.", "Bake for 55 minutes, until a skewer comes out clean."] },
+  { name: "Green papaya salad", time: "15 minutes", serves: 2, color: "#6f9a4d", top: "#e2dcae",
+    need: [["green papaya, shredded", 300, "g"], ["lime juice", 3, "tbsp"], ["fish sauce", 2, "tbsp"], ["peanuts", 40, "g"], ["chilli", 1, ""]],
+    steps: ["Pound the chilli with a pinch of sugar.", "Stir in the lime juice and fish sauce.", "Toss with the papaya and top with the peanuts."] }
+];
+
+const $ = (id) => document.getElementById(id);
+const plate = (r) => `<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46" fill="#fffaf0" stroke="#d9ccb8"/><circle cx="50" cy="50" r="33" fill="${r.color}"/><path d="M30 52q9-16 20-6t21-7q3 17-10 26T30 52z" fill="${r.top}" opacity=".85"/></svg>`;
+
+function list() {
+  const q = $("search").value.trim().toLowerCase();
+  $("cards").innerHTML = "";
+  RECIPES.filter((r) => (r.name + r.need.map((n) => n[0]).join()).toLowerCase().includes(q)).forEach((r) => {
+    const card = document.createElement("button");
+    card.className = "card";
+    card.innerHTML = `${plate(r)}<span><b>${r.name}</b><small>${r.time} · serves ${r.serves}</small></span>`;
+    card.onclick = () => open(r);
+    $("cards").append(card);
+  });
+  if (!$("cards").children.length) $("cards").innerHTML = '<p class="meta" style="padding:22px">No recipe uses that yet.</p>';
+}
+
+function open(r) {
+  let serves = r.serves;
+  $("all").hidden = true;
+  $("one").hidden = false;
+  $("one").innerHTML = `
+    <button class="back">← All recipes</button>
+    ${plate(r)}
+    <h2>${r.name}</h2>
+    <span class="meta">${r.time}</span>
+    <div class="serve"><button aria-label="Fewer servings">−</button><span id="serves"></span><button aria-label="More servings">+</button></div>
+    <h3>You need</h3><ul id="need"></ul>
+    <h3>Method</h3><ol>${r.steps.map((s) => `<li>${s}</li>`).join("")}</ol>`;
+  const amounts = () => {
+    $("serves").textContent = "Serves " + serves;
+    $("need").innerHTML = r.need.map(([what, n, unit]) => `<li><span>${what}</span><span>${Math.round(n * serves / r.serves * 4) / 4} ${unit}</span></li>`).join("");
+  };
+  const [less, more] = $("one").querySelectorAll(".serve button");
+  less.onclick = () => { serves = Math.max(1, serves - 1); amounts(); };
+  more.onclick = () => { serves++; amounts(); };
+  $("one").querySelector(".back").onclick = () => { $("one").hidden = true; $("all").hidden = false; };
+  $("one").querySelectorAll("ol li").forEach((li) => { li.onclick = () => li.classList.toggle("done"); });
+  amounts();
+  scrollTo(0, 0);
+}
+$("search").oninput = list;
+list();
+</script>
+</body>
+</html>

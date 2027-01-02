@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Quill</title>
+<style>
+:root{--ink:#eafff4;--mint:#5dffb1}
+*{box-sizing:border-box}
+body{margin:0;background:#06150f;color:var(--ink);font:18px/1.55 system-ui,sans-serif}
+.glow{background:radial-gradient(60% 50% at 70% 20%,#126b47,#0000),radial-gradient(40% 40% at 10% 60%,#0d3f52,#0000)}
+.wrap{max-width:1180px;margin:auto;padding:0 26px}
+nav{display:flex;justify-content:space-between;align-items:center;height:80px}
+nav b{font-size:22px}
+.get{display:inline-block;background:var(--mint);color:#06281a;border-radius:14px;font-weight:700;text-decoration:none;padding:16px 26px}
+.hero{display:grid;grid-template-columns:1fr 360px;gap:60px;align-items:center;padding-top:50px;padding-bottom:110px}
+h1{font-size:clamp(44px,7vw,92px);line-height:.98;letter-spacing:-.055em;margin:0 0 22px;font-weight:650}
+.hero p{max-width:34ch;font-size:21px;margin:0 0 30px;color:#b7d9ca}
+.phone{border:10px solid #16352a;border-radius:44px;background:#f5fff9;color:#0c2a1e;height:640px;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 50px 90px -40px #000}
+.phone header{padding:30px 22px 12px;font-weight:700;font-size:22px}
+.phone textarea{flex:1;border:0;background:none;color:inherit;font:19px/1.6 Georgia,serif;padding:0 22px;resize:none;outline:0}
+.phone footer{display:flex;justify-content:space-between;padding:16px 22px 24px;color:#4c7462;font-size:15px}
+.tour{display:grid;grid-template-columns:1fr 1fr;gap:20px;padding-bottom:110px}
+.tour section{background:#0d261c;border-radius:28px;padding:34px;min-height:260px;display:flex;flex-direction:column;justify-content:space-between}
+.tour section:first-child{grid-column:1/-1;background:var(--mint);color:#06281a}
+.tour h2{font-size:clamp(26px,3.4vw,42px);line-height:1.08;letter-spacing:-.035em;margin:0 0 20px;font-weight:600}
+.tour p{margin:0;max-width:46ch}
+.plans{text-align:center;padding-bottom:110px}
+.plans h2{font-size:clamp(34px,5vw,62px);letter-spacing:-.045em;margin:0 0 20px;font-weight:600}
+.pay{display:inline-flex;background:#0d261c;border-radius:99px;padding:6px}
+.pay button{border:0;border-radius:99px;background:none;color:inherit;font:inherit;padding:10px 24px;cursor:pointer}
+.pay [aria-pressed=true]{background:var(--ink);color:#06281a}
+.price{font-size:clamp(70px,12vw,150px);letter-spacing:-.07em;line-height:1.1;font-weight:650}
+@media(max-width:860px){.hero,.tour{grid-template-columns:1fr}.phone{height:520px;width:min(360px,100%)}}
+</style>
+</head>
+<body>
+<div class="glow">
+  <nav class="wrap"><b>Quill</b><a href="#plans" class="get">Get Quill</a></nav>
+  <header class="hero wrap">
+    <div><h1>Write first. Tidy later.</h1><p>A notes app that stays out of your way. Try it on the phone: it's working.</p><a href="#plans" class="get">See the price</a></div>
+    <div class="phone">
+      <header>Today</header>
+      <textarea id="try" aria-label="Try writing here">Call the printer about the blue.
+
+Ask Mia if the boat leaves from the north pier or the other one.
+
+Idea: a shop that only sells things by weight.</textarea>
+      <footer><span id="words"></span><span id="read"></span></footer>
+    </div>
+  </header>
+</div>
+
+<main class="tour wrap">
+  <section><h2>Opens on a blank page, every time</h2><p>No home screen, no folders to choose. Start typing, and sort it out on Sunday.</p></section>
+  <section><h2>Finds the thing you half remember</h2><p>Search by any word, a day, or the place you were when you wrote it.</p></section>
+  <section><h2>Works on a plane</h2><p>Your notes live on your phone. They sync when there's a connection and wait when there isn't.</p></section>
+</main>
+
+<section class="plans wrap" id="plans">
+  <h2>One price, all of it</h2>
+  <div class="pay"><button id="monthly">Monthly</button><button id="yearly">Yearly</button></div>
+  <div class="price" id="price"></div>
+  <p id="note"></p>
+  <a class="get" href="mailto:hello@example.com?subject=Quill">Start writing</a>
+</section>
+
+<script>
+const PRICE = { monthly: 99, yearly: 890 };
+const CURRENCY = "₱";
+const $ = (id) => document.getElementById(id);
+
+function count() {
+  const words = $("try").value.trim().split(/\s+/).filter(Boolean).length;
+  $("words").textContent = words + (words === 1 ? " word" : " words");
+  $("read").textContent = Math.max(1, Math.round(words / 3.5)) + " sec read";
+}
+function plan(kind) {
+  $("monthly").setAttribute("aria-pressed", kind === "monthly");
+  $("yearly").setAttribute("aria-pressed", kind === "yearly");
+  $("price").textContent = CURRENCY + PRICE[kind];
+  $("note").textContent = kind === "yearly" ? "a year. That's " + CURRENCY + Math.round(PRICE.yearly / 12) + " a month." : "a month. Stop whenever you like.";
+}
+$("try").oninput = count;
+$("monthly").onclick = () => plan("monthly");
+$("yearly").onclick = () => plan("yearly");
+count();
+plan("yearly");
+</script>
+</body>
+</html>

@@ -57,13 +57,15 @@
       raf = 0;
       var t = ta.value, c = COLOUR[api.lang] || esc, r = api.range;
       var html;
-      if (r && r[0] >= 0 && r[1] > r[0] && r[1] <= t.length) html = c(t.slice(0, r[0])) + '<mark class="cv-sel">' + c(t.slice(r[0], r[1])) + "</mark>" + c(t.slice(r[1]));
+      var q = api.part;
+      if (r && q && q[0] >= r[0] && q[1] <= r[1] && q[1] > q[0] && r[1] <= t.length) html = c(t.slice(0, r[0])) + '<mark class="cv-sel">' + c(t.slice(r[0], q[0])) + '<mark class="cv-part">' + c(t.slice(q[0], q[1])) + "</mark>" + c(t.slice(q[1], r[1])) + "</mark>" + c(t.slice(r[1]));
+      else if (r && r[0] >= 0 && r[1] > r[0] && r[1] <= t.length) html = c(t.slice(0, r[0])) + '<mark class="cv-sel">' + c(t.slice(r[0], r[1])) + "</mark>" + c(t.slice(r[1]));
       else html = c(t);
       pre.innerHTML = html + "\n";
       var n = lines(t), g = "";
       var a = r ? lines(t.slice(0, r[0])) : 0, b = r ? lines(t.slice(0, r[1])) : 0;
-      var ch = api.chg;
-      for (var i = 1; i <= n; i++) { var cls = (i >= a && i <= b && r ? "on" : "") + (ch && i >= ch[0] && i <= ch[1] ? " chg" : ""); g += cls ? '<b class="' + cls.trim() + '">' + i + "</b>" : "<b>" + i + "</b>"; }
+      var ch = api.chg, pa = q && r ? lines(t.slice(0, q[0])) : 0, pb = pa ? lines(t.slice(0, q[1])) : 0;
+      for (var i = 1; i <= n; i++) { var cls = (i >= a && i <= b && r ? "on" : "") + (pa && i >= pa && i <= pb ? " part" : "") + (ch && i >= ch[0] && i <= ch[1] ? " chg" : ""); g += cls ? '<b class="' + cls.trim() + '">' + i + "</b>" : "<b>" + i + "</b>"; }
       gut.innerHTML = g;
       sync();
     }
@@ -114,13 +116,15 @@
     api.setText = function (t, keepScroll) { var st = ta.scrollTop; if (ta.value !== t) ta.value = t; if (keepScroll) ta.scrollTop = st; paint(); };
     api.getText = function () { return ta.value; };
     api.setLang = function (l) { api.lang = l; paint(); };
-    api.setRange = function (r, scroll) {
+    /** Marks a range. `part` is a smaller range inside it, such as one setting of a block, marked more strongly and scrolled to. */
+    api.setRange = function (r, scroll, part) {
       api.range = r && r[1] > r[0] ? [r[0], r[1]] : null;
+      api.part = api.range && part ? [part[0], part[1]] : null;
       paint();
       if (scroll && api.range) {
         var lh = parseFloat(getComputedStyle(ta).lineHeight) || 18;
-        var line = lines(ta.value.slice(0, api.range[0])) - 1;
-        ta.scrollTop = Math.max(0, (line - 3) * lh);
+        var line = lines(ta.value.slice(0, (api.part || api.range)[0])) - 1;
+        ta.scrollTop = Math.max(0, (line - (api.part ? 6 : 3)) * lh); ta.scrollLeft = 0;
         sync();
       }
     };

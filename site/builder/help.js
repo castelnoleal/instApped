@@ -50,7 +50,7 @@
       { t: "Keyboard shortcuts", sc: "keys", d: "Shortcuts work on a computer.", b: ["<b>Delete</b> removes and <b>Ctrl+D</b> duplicates", "<b>Ctrl+Z</b> undoes and <b>Ctrl+Shift+Z</b> redoes", "<b>Esc</b> picks the part around, arrows nudge in Free move"] }
     ] },
     { id: "code", icon: "code", title: "Code view", sub: "On a computer: see and edit the code live", desktop: true, steps: [
-      { t: "Open the code", sc: "codeopen", d: "Code is only on desktop browsers. The code takes the left side and your page stays on the right.", b: ["Open <b>Code</b> in the left bar", "Or tap <b>Code view</b> above the page", "The code fills the left side"], go: { view: "edit", sel: "#codeBtn" } },
+      { t: "Open the code", sc: "codeopen", d: "Code is only on desktop browsers. On a wide screen it\u2019s always open on the right: click any part of the page and its line lights up.", b: ["Click something on the page", "Change the bright line in the code", "For more room, tap <b>Code view</b>"], go: { view: "edit", sel: "#codeBtn" } },
       { t: "Click to find the code", sc: "code", d: "You always know which lines you\u2019re changing.", b: ["Click a part of the page, like the banner", "Its code is marked in gold", "The code scrolls to it"] },
       { t: "Edit it live", sc: "codetype", d: "Pasted code shows straight away.", b: ["Type in the marked code", "The page changes as you go", "Type anywhere else and it updates when you pause"] },
       { t: "Undo in the code", fr: "codeundo", d: "Ctrl+Z in the code uses the builder\u2019s Undo, so it takes back the change on the page too.", b: ["Change some code", "Press Ctrl+Z, or tap <b>Undo</b>", "The page goes back, and the changed lines light up green"] },

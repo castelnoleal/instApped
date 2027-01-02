@@ -117,6 +117,15 @@
   function hex(v, d) { return /^#[0-9a-f]{6}$/i.test(String(v || "")) ? v : d; }
 
   /* ---------- styles ---------- */
+  /* Design styles: the same blocks, drawn differently. */
+  var LOOKS = [["classic", "Classic"], ["flat", "Flat and open"], ["bold", "Bold outlines"], ["soft", "Soft and floating"], ["paper", "Printed paper"], ["night", "Night glass"]];
+  var LOOK_CSS = {
+    flat: ".ia-top{background:var(--ia-bg);color:var(--ia-text);font-size:26px;padding-top:calc(22px + env(safe-area-inset-top));padding-bottom:6px}.ia-main{gap:20px}.ia-card,.ia-tile,.ia-stats div,.ia-faq details,.ia-links a{box-shadow:none;border:1px solid color-mix(in srgb,var(--ia-text) 13%,transparent)}.ia-list{background:none;border-radius:0}.ia-row{padding:14px 0;border-bottom-color:color-mix(in srgb,var(--ia-text) 13%,transparent)}.ia-hero{background:var(--ia-primary);padding:34px 22px}.ia-hero h2{font-size:32px}.ia-stats{gap:0}.ia-stats div{border:0;background:none;text-align:left;padding:4px 0}.ia-stats b{font-size:30px}.ia-tabs{border-top:0;background:var(--ia-bg);box-shadow:0 -1px 0 color-mix(in srgb,var(--ia-text) 13%,transparent)}",
+    bold: ".ia-app{--ln:2.5px solid var(--ia-text)}.ia-top{border-bottom:var(--ln);font-weight:800;text-transform:uppercase;letter-spacing:.02em}.ia-main{gap:18px}.ia-hero,.ia-card,.ia-list,.ia-tile,.ia-stats div,.ia-faq details,.ia-links a{border:var(--ln);box-shadow:5px 5px 0 var(--ia-text)}.ia-hero{background:var(--ia-accent);color:var(--ia-text)}.ia-hero h2{font-size:32px;font-weight:900;letter-spacing:-.02em}.ia-hero img{opacity:.18}.ia-btn,.ia-btn.light{border:var(--ln);box-shadow:3px 3px 0 var(--ia-text);font-weight:800}.ia-btn:active{transform:translate(3px,3px);box-shadow:none}.ia-btn.light{background:var(--ia-primary);color:var(--ia-on-primary)}.ia-btn.secondary{box-shadow:3px 3px 0 var(--ia-text)}.ia-row{border-bottom:var(--ln)}.ia-tile .ti{border-bottom:var(--ln)}.ia-in{border:var(--ln)}.ia-tabs{border-top:var(--ln)}.ia-tabs a.on{background:var(--ia-accent);color:var(--ia-text);font-weight:800}.ia-h.s{color:var(--ia-text);font-weight:800}",
+    soft: ".ia-top{background:none;color:var(--ia-text);justify-content:center;font-size:19px}.ia-app{background:radial-gradient(120% 60% at 100% 0,color-mix(in srgb,var(--ia-accent) 26%,transparent),transparent),radial-gradient(120% 60% at 0 30%,color-mix(in srgb,var(--ia-primary) 16%,transparent),transparent)}.ia-hero{padding:34px 24px;box-shadow:0 18px 34px -18px color-mix(in srgb,var(--ia-primary) 75%,transparent)}.ia-card,.ia-tile,.ia-stats div,.ia-list,.ia-links a,.ia-faq details{box-shadow:0 12px 28px -18px color-mix(in srgb,var(--ia-primary) 60%,transparent)}.ia-tile{padding:8px}.ia-tile .ti{border-radius:calc(var(--ia-r)*.75)}.ia-row .th{border-radius:50%}.ia-btn{border-radius:99px}.ia-tabs{left:14px;right:14px;bottom:calc(12px + env(safe-area-inset-bottom));border:0;border-radius:99px;padding:4px 8px;box-shadow:0 14px 34px -12px rgba(0,0,0,.35)}.ia-tabs a{padding:7px 2px}.ia-has-tabs .ia-main{padding-bottom:120px}",
+    paper: ".ia-top{background:var(--ia-bg);color:var(--ia-text);justify-content:center;border-bottom:3px double var(--ia-text);margin:0 16px;padding-left:0;padding-right:0;text-align:center;font-size:22px}.ia-main{gap:20px}.ia-hero{background:none;color:var(--ia-text);border-radius:0;padding:4px 0 20px;border-bottom:1px solid var(--ia-text)}.ia-hero img{position:static;inset:auto;height:190px;opacity:1;order:-1;filter:sepia(.25)}.ia-hero h2{font-size:34px;line-height:1.05;font-weight:600}.ia-btn{border-radius:0}.ia-btn.light{background:none;color:var(--ia-primary);padding:0;text-decoration:underline;text-underline-offset:5px}.ia-card,.ia-tile,.ia-stats div,.ia-list,.ia-faq details,.ia-links a{background:none;box-shadow:none;border-radius:0}.ia-card{padding:0}.ia-row{padding:14px 0;border-bottom:1px dotted var(--ia-text)}.ia-tile .tb{padding:10px 0}.ia-row .th,.ia-tile .ti,.ia-img{border-radius:0}.ia-stats{border:1px solid var(--ia-text);border-width:1px 0;gap:0}.ia-stats div+div{border-left:1px solid var(--ia-text)}.ia-faq details,.ia-links a{border-bottom:1px solid var(--ia-text);margin:0;padding:14px 0}.ia-tabs{background:var(--ia-bg);border-top:1px solid var(--ia-text)}",
+    night: ".ia-app{background:radial-gradient(90% 50% at 85% 0,color-mix(in srgb,var(--ia-primary) 42%,transparent),transparent),radial-gradient(80% 40% at 0 75%,color-mix(in srgb,var(--ia-accent) 24%,transparent),transparent)}.ia-top{background:none;color:var(--ia-text)}.ia-hero{background:linear-gradient(140deg,color-mix(in srgb,var(--ia-primary) 80%,transparent),color-mix(in srgb,var(--ia-accent) 45%,transparent))}.ia-card,.ia-tile,.ia-stats div,.ia-list,.ia-faq details,.ia-links a{background:color-mix(in srgb,var(--ia-surface) 62%,transparent);border:1px solid rgba(255,255,255,.11);box-shadow:none}.ia-row,.ia-chk,.ia-sched div{border-bottom-color:rgba(255,255,255,.1)}.ia-in{border-color:rgba(255,255,255,.2)}.ia-tabs{background:color-mix(in srgb,var(--ia-bg) 82%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top-color:rgba(255,255,255,.1)}.ia-row .mt,.ia-stats b,.ia-tabs a.on,.ia-total,.ia-timer b,.ia-sched time,.ia-contact a .ia-ic,.ia-links a .ia-ic{color:var(--ia-accent)}.ia-row .th,.ia-tile .ti{background:rgba(255,255,255,.08);color:var(--ia-accent)}.ia-btn.secondary{background:none;color:var(--ia-text);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.35)}.ia-days button{border-color:rgba(255,255,255,.28)}.ia-quiz .opt{border-color:rgba(255,255,255,.2)}"
+  };
   function css(p) {
     var t = (p && p.theme) || {};
     var r = Math.max(0, Math.min(28, Number(t.radius == null ? 14 : t.radius)));
@@ -189,6 +198,7 @@
       ".ia-media audio,.ia-media video{width:100%;border-radius:var(--ia-r);display:block}",
       ".ia-empty{color:var(--ia-muted);font-size:14px;margin:6px 0 0}",
       ".ia-toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#141a2e;color:#fff;padding:10px 16px;border-radius:999px;font-size:14px;z-index:20;opacity:0;transition:opacity .2s;pointer-events:none}.ia-toast.on{opacity:1}",
+      LOOK_CSS[t.look] || "",
       /* Editor mode: blocks highlight and select instead of acting. */
       ".ia-edit [data-bid]{position:relative;cursor:pointer;outline:2px solid transparent;outline-offset:3px;border-radius:var(--ia-r);transition:outline-color .12s}",
       ".ia-edit [data-bid]:hover{outline-color:rgba(49,87,213,.35)}.ia-edit [data-bid].sel{outline-color:#3157D5}",
@@ -585,6 +595,18 @@
     }
     function go(id) { if (opts.editing || opts.noHash) show(id); else location.hash = "#/" + encodeURIComponent(id); }
 
+    /* Which part of a block was clicked: its text or picture, and which one of several alike. The builder finds its line of code from this. */
+    function partOf(block, el) {
+      if (el.tagName === "IMG") return { src: el.getAttribute("src") || "", n: 0 };
+      if (el.closest("svg")) el = el.closest("svg").parentNode;
+      while (el !== block && !String(el.textContent || "").trim()) el = el.parentNode;
+      if (el === block) return null;
+      var t = String(el.value || el.textContent || el.placeholder || "").trim(), n = 0;
+      if (!t || t.length > 3000) return null;
+      var same = Array.prototype.filter.call(block.querySelectorAll(el.tagName), function (x) { return String(x.textContent || "").trim() === t; });
+      n = Math.max(0, same.indexOf(el));
+      return { text: t, n: n };
+    }
     function onClick(e) {
       var a = e.target.closest && e.target.closest("a[href]");
       if (opts.editing) {
@@ -593,7 +615,7 @@
         if (tab) { e.preventDefault(); show(decodeURIComponent(tab.getAttribute("href").slice(2))); return; }
         if (e.target.closest && e.target.closest(".ia-menu,.ia-drawer .sh,.ia-back")) return;
         if (a || (e.target.closest && e.target.closest("button,input,select,textarea,label,summary"))) e.preventDefault();
-        if (b && opts.onSelect) { opts.onSelect(current, b.getAttribute("data-bid")); }
+        if (b && opts.onSelect) { opts.onSelect(current, b.getAttribute("data-bid"), partOf(b, e.target)); }
         return;
       }
       if (a && opts.noHash) {
@@ -624,7 +646,7 @@
     render(mount, project, {});
   }
 
-  var api = { version: 1, ICONS: ICONS, icon: icon, BLOCKS: BLOCKS, GROUPS: GROUPS, FONTS: FONTS, css: css, render: render, boot: boot, esc: esc, actionHref: actionHref, safeImg: safeImg };
+  var api = { version: 1, ICONS: ICONS, icon: icon, BLOCKS: BLOCKS, GROUPS: GROUPS, FONTS: FONTS, LOOKS: LOOKS, css: css, render: render, boot: boot, esc: esc, actionHref: actionHref, safeImg: safeImg };
   root.IABuilderRuntime = api;
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   if (root.document && root.document.getElementById && root.document.getElementById("ia-project")) {

@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#274c43">
+<title>Index Cards</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;min-height:100dvh;background:#274c43;color:#f4f1e6;font:17px/1.45 "Gill Sans","Trebuchet MS",system-ui,sans-serif;display:flex;flex-direction:column;padding:20px 18px calc(20px + env(safe-area-inset-bottom))}
+header{display:flex;justify-content:space-between;align-items:center}
+h1{font-size:20px;margin:0}
+header button{border:1.5px solid #f4f1e6;border-radius:99px;background:none;color:inherit;font:inherit;font-size:15px;padding:9px 16px}
+.bar{height:6px;border-radius:6px;background:#1b3831;margin:18px 0;overflow:hidden}
+.bar i{display:block;height:100%;background:#f2b84b;width:0;transition:width .3s}
+.flip{flex:1;perspective:1200px;min-height:300px;border:0;background:none;padding:0;font:inherit;color:#26312d;display:grid;width:100%}
+.in{position:relative;min-height:300px;transform-style:preserve-3d;transition:transform .45s}
+.flip.back .in{transform:rotateY(180deg)}
+.side{position:absolute;inset:0;border-radius:14px;padding:22px;display:flex;flex-direction:column;justify-content:center;text-align:center;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:#fffdf3 linear-gradient(#0000 31px,#bcd4e6 32px) 0 46px/100% 32px;box-shadow:0 18px 30px -18px #000a;border-top:46px solid #fffdf3;outline:0}
+.side::before{content:"";position:absolute;left:0;right:0;top:0;height:2px;background:#e2725b}
+.side b{font-size:30px;line-height:32px;font-weight:600;overflow-wrap:anywhere}
+.side small{position:absolute;left:0;right:0;bottom:14px;color:#76857f}
+.b{transform:rotateY(180deg)}
+.rate{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:18px}
+.rate button{border:0;border-radius:14px;padding:14px 4px;font-family:inherit;font-weight:600;font-size:17px;color:#26312d;background:#f4f1e6}
+.rate small{display:block;font-weight:400;opacity:.75}
+.rate .good{background:#f2b84b}
+dialog{border:0;border-radius:18px;width:min(360px,92vw);padding:22px;color:#26312d}
+dialog input{width:100%;font-family:inherit;font-size:17px;padding:13px;border:1.5px solid #9fb0aa;border-radius:10px;margin:6px 0 12px}
+dialog p{display:flex;gap:10px;margin:6px 0 0}
+dialog button{flex:1;padding:14px;border-radius:12px;border:1.5px solid #274c43;background:none;font-family:inherit;font-weight:600;font-size:16px;color:#274c43}
+dialog .ok{background:#274c43;color:#fff}
+</style>
+</head>
+<body>
+<header><h1>Index Cards</h1><button id="new">Add a card</button></header>
+<div class="bar"><i id="bar"></i></div>
+<button class="flip" id="flip" aria-live="polite">
+  <div class="in">
+    <div class="side a"><b id="front"></b><small>Tap to see the answer</small></div>
+    <div class="side b"><b id="answer"></b></div>
+  </div>
+</button>
+<div class="rate" id="rate">
+  <button data-rate="0">Forgot<small>again soon</small></button>
+  <button data-rate="1" class="good">Good<small id="goodIn"></small></button>
+  <button data-rate="2">Easy<small id="easyIn"></small></button>
+</div>
+
+<dialog id="add">
+  <label>Front <input id="f" maxlength="80"></label>
+  <label>Back <input id="a" maxlength="120"></label>
+  <p><button id="no">Cancel</button><button class="ok" id="yes">Add card</button></p>
+</dialog>
+
+<script>
+// Starting cards: the front, then the back.
+const START = [
+  ["la ventana", "the window"], ["el puente", "the bridge"], ["la lluvia", "the rain"],
+  ["aprender", "to learn"], ["el cuaderno", "the notebook"], ["siempre", "always"]
+];
+const DAY = 864e5;
+
+const store = {
+  get(key, fallback) { try { return JSON.parse(localStorage.getItem(key)) ?? fallback; } catch { return fallback; } },
+  set(key, value) { try { localStorage.setItem(key, JSON.stringify(value)); } catch {} }
+};
+const $ = (id) => document.getElementById(id);
+// `gap` is how many days until a card comes back; it grows each time you know it.
+let cards = store.get("cards", START.map(([front, back]) => ({ front, back, gap: 0, due: 0 })));
+let queue = [], total = 0, seen = 0;
+
+const nextGap = (card, rate) => (rate === 0 ? 0 : rate === 1 ? Math.max(1, Math.round(card.gap * 2)) : Math.max(3, Math.round(card.gap * 3)));
+const days = (n) => "in " + n + (n === 1 ? " day" : " days");
+
+function begin() {
+  queue = cards.filter((c) => c.due <= Date.now());
+  total = queue.length;
+  seen = 0;
+  show();
+}
+function show() {
+  const card = queue[0];
+  $("flip").classList.remove("back");
+  $("rate").style.visibility = "hidden";
+  $("bar").style.width = (total ? seen / total * 100 : 100) + "%";
+  if (!card) {
+    $("front").textContent = "All done for today";
+    $("answer").textContent = cards.length + " cards in the box. Tap to practise them all again.";
+    return;
+  }
+  $("front").textContent = card.front;
+  setTimeout(() => { $("answer").textContent = card.back; }, 200);
+  $("goodIn").textContent = days(nextGap(card, 1));
+  $("easyIn").textContent = days(nextGap(card, 2));
+}
+
+$("flip").onclick = () => {
+  if (!queue.length && $("flip").classList.contains("back")) { queue = [...cards]; total = queue.length; seen = 0; return show(); }
+  $("flip").classList.toggle("back");
+  if (queue.length) $("rate").style.visibility = "visible";
+};
+document.querySelectorAll("[data-rate]").forEach((b) => {
+  b.onclick = () => {
+    const card = queue.shift(), rate = Number(b.dataset.rate);
+    card.gap = nextGap(card, rate);
+    card.due = Date.now() + card.gap * DAY;
+    if (rate === 0) queue.push(card); else seen++;
+    store.set("cards", cards);
+    show();
+  };
+});
+$("new").onclick = () => $("add").showModal();
+$("no").onclick = () => $("add").close();
+$("yes").onclick = () => {
+  const front = $("f").value.trim(), back = $("a").value.trim();
+  if (!front || !back) return;
+  cards.push({ front, back, gap: 0, due: 0 });
+  store.set("cards", cards);
+  $("f").value = $("a").value = "";
+  $("add").close();
+  begin();
+};
+begin();
+</script>
+</body>
+</html>

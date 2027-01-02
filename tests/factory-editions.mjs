@@ -133,7 +133,7 @@ try {
     });
     const page = await ctx.newPage();
     watch(page, 'lite');
-    await page.goto('http://127.0.0.1:4176/');
+    await page.goto('http://127.0.0.1:4176/?platform=android');
     await page.waitForTimeout(400);
     await page.click('nav button[data-view=settings]');
     assert(!(await page.locator('#plansEntry').isVisible()), 'play-lite has no Plans entry in Settings');
@@ -201,7 +201,7 @@ try {
     });
     const page = await ctx.newPage();
     watch(page, 'billing');
-    await page.goto('http://127.0.0.1:4176/');
+    await page.goto('http://127.0.0.1:4176/?platform=android');
     await page.waitForTimeout(400);
     await page.click('#planChip');
     await page.waitForFunction(() => /₱499\.00/.test(document.querySelector('#planCards').textContent));

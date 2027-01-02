@@ -5,6 +5,7 @@ on:
     paths:
       - 'site/builder/**'
       - 'site/index.html'
+      - 'site/website-builder/**'
       - 'site/sitemap.xml'
       - 'tests/site-guide.mjs'
       - 'tests/builder-*.mjs'
@@ -23,6 +24,7 @@ on:
     paths:
       - 'site/builder/**'
       - 'site/index.html'
+      - 'site/website-builder/**'
       - 'site/sitemap.xml'
       - 'tests/site-guide.mjs'
       - 'tests/builder-*.mjs'
@@ -112,6 +114,10 @@ jobs:
         env:
           COMMUNITY_WORKER: ${{ github.workspace }}/community/worker/src/index.js
         run: node tests/builder-auth.mjs
+      - name: Community sign-in before the builder, every template running, clicks marking their code (browser)
+        env:
+          COMMUNITY_WORKER: ${{ github.workspace }}/community/worker/src/index.js
+        run: node tests/builder-gate.mjs
       - name: Factory links to the builder and keeps its HTML and website paths
         run: node tests/factory-builder-link.mjs
       - name: Factory opens apps sent from the builder (hand-off)

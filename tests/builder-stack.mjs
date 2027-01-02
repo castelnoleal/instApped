@@ -80,9 +80,29 @@ export const server = http.createServer(async (req, res) => {
     const out = await worker.fetch(r, env);
     res.writeHead(out.status, Object.fromEntries(out.headers)); res.end(Buffer.from(await out.arrayBuffer())); return;
   }
+  // The Community page itself, where people sign in before the builder. Here it talks to this stack's Worker.
+  if (url.pathname === "/community/" || /^\/community\/[\w.-]+$/.test(url.pathname)) {
+    const name = url.pathname.slice(11) || "index.html";
+    try {
+      let f = await readFile(join(WORKER, "../../..", name));
+      if (name === "index.html") f = f.toString().replace("location.hostname==='instapped.com'", "true");
+      res.writeHead(200, { "content-type": TYPES[extname(name)] || "application/octet-stream", "cache-control": "no-store" }); res.end(f);
+    } catch { res.writeHead(404); res.end("not found"); }
+    return;
+  }
   let p = url.pathname; if (p === "/builder") { res.writeHead(301, { location: "/builder/" }); return res.end(); }
   if (p.endsWith("/")) p += "index.html";
   try { const f = await readFile(join(SITE, normalize(p).replace(/^(\.\.[/\\])+/, ""))); res.writeHead(200, { "content-type": TYPES[extname(p)] || "application/octet-stream", "cache-control": "no-store" }); res.end(f); }
   catch { res.writeHead(404); res.end("not found"); }
 });
+/** The builder needs an account. Makes one and returns its session token, for localStorage "ic_session". */
+export async function member(base, email) {
+  const r = await realFetch(base + "/community/api/auth/signup", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ email, password: "password123", display_name: email.split("@")[0] }) });
+  return (await r.json()).session.access_token;
+}
+/** Someone whose saved sign-in can't be checked (no connection): the builder lets them in and keeps work on the device. */
+export async function offlineMember(page) {
+  await page.addInitScript(() => { try { if (!localStorage.getItem("ic_session")) localStorage.setItem("ic_session", "saved-sign-in"); } catch {} });
+  await page.route("**/community/api/auth/session", (r) => r.abort());
+}
 if (process.argv[1] && process.argv[1].endsWith("builder-stack.mjs")) server.listen(PORT, "127.0.0.1", () => console.log("stack on " + PORT));

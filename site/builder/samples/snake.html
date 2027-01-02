@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#3b4252">
+<title>Pocket Snake</title>
+<style>
+*{box-sizing:border-box;-webkit-user-select:none;user-select:none;touch-action:manipulation}
+body{margin:0;min-height:100vh;min-height:100dvh;background:#3b4252;color:#dfe5ef;font:700 15px ui-monospace,Menlo,Consolas,monospace;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;padding:18px}
+.screen{background:#1e222b;border-radius:20px 20px 46px 20px;padding:18px 18px 26px;width:min(350px,100%)}
+.top{display:flex;justify-content:space-between;background:#a9bd68;color:#26301a;padding:9px 12px;border-bottom:2px solid #26301a;border-radius:6px 6px 0 0}
+canvas{display:block;width:100%;background:#a9bd68;border-radius:0 0 6px 6px;image-rendering:pixelated;touch-action:none}
+h1{margin:14px 0 0;font-size:16px;text-align:center;letter-spacing:.05em}
+.pad{display:grid;grid-template-columns:repeat(3,70px);grid-template-rows:repeat(3,62px);gap:6px}
+.pad button{border:0;border-radius:16px;background:#566074;color:#fff;font-size:22px;box-shadow:0 5px 0 #2a3040}
+.pad button:active{transform:translateY(4px);box-shadow:0 1px 0 #2a3040}
+.up{grid-area:1/2}.left{grid-area:2/1}.go{grid-area:2/2;background:#d5543f!important;font:700 14px ui-monospace,monospace!important}.right{grid-area:2/3}.down{grid-area:3/2}
+</style>
+</head>
+<body>
+<section class="screen">
+  <div class="top"><span id="score">0000</span><span id="best"></span></div>
+  <canvas id="game" width="200" height="200" aria-label="Snake game"></canvas>
+  <h1>Pocket Snake</h1>
+</section>
+<section class="pad">
+  <button class="up" data-dir="0,-1" aria-label="Up">▲</button>
+  <button class="left" data-dir="-1,0" aria-label="Left">◀</button>
+  <button class="go" id="go">START</button>
+  <button class="right" data-dir="1,0" aria-label="Right">▶</button>
+  <button class="down" data-dir="0,1" aria-label="Down">▼</button>
+</section>
+
+<script>
+const SIZE = 20;        // squares along each side
+const START_SPEED = 170; // milliseconds per move; lower is faster
+const DARK = "#26301a";
+
+const $ = (id) => document.getElementById(id);
+const pen = $("game").getContext("2d"), square = 200 / SIZE;
+const saved = { get() { try { return Number(localStorage.getItem("best")) || 0; } catch { return 0; } }, set(n) { try { localStorage.setItem("best", n); } catch {} } };
+let snake, food, dir, turns, score, best = saved.get(), timer = 0, over = false;
+
+const same = (a, b) => a[0] === b[0] && a[1] === b[1];
+const pad = (n) => String(n).padStart(4, "0");
+
+function reset() {
+  snake = [[9, 10], [8, 10], [7, 10], [6, 10]];
+  dir = [1, 0];
+  turns = [];
+  score = 0;
+  over = false;
+  placeFood();
+}
+function placeFood() {
+  do food = [Math.floor(Math.random() * SIZE), Math.floor(Math.random() * SIZE)];
+  while (snake.some((s) => same(s, food)));
+}
+function turn(x, y) {
+  const last = turns[turns.length - 1] || dir;
+  if (last[0] === -x && last[1] === -y) return; // no turning back on itself
+  if (turns.length < 2) turns.push([x, y]);
+  if (!timer) play();
+}
+function play() {
+  if (over || !snake) reset();
+  clearTimeout(timer);
+  timer = setTimeout(move, START_SPEED);
+  $("go").textContent = "PAUSE";
+}
+function pause() {
+  clearTimeout(timer);
+  timer = 0;
+  $("go").textContent = over ? "AGAIN" : "PLAY";
+  draw();
+}
+function move() {
+  dir = turns.shift() || dir;
+  // Leaving one side brings the snake back on the other.
+  const head = [(snake[0][0] + dir[0] + SIZE) % SIZE, (snake[0][1] + dir[1] + SIZE) % SIZE];
+  if (snake.slice(0, -1).some((s) => same(s, head))) {
+    over = true;
+    if (score > best) { best = score; saved.set(best); }
+    return pause();
+  }
+  snake.unshift(head);
+  if (same(head, food)) { score += 10; placeFood(); } else snake.pop();
+  draw();
+  timer = setTimeout(move, Math.max(70, START_SPEED - score / 3));
+}
+function draw() {
+  pen.clearRect(0, 0, 200, 200);
+  pen.fillStyle = DARK;
+  snake.forEach(([x, y]) => pen.fillRect(x * square + 1, y * square + 1, square - 2, square - 2));
+  pen.fillRect(food[0] * square + 3, food[1] * square + 3, square - 6, square - 6);
+  if (!timer) {
+    pen.font = "700 18px ui-monospace, monospace";
+    pen.textAlign = "center";
+    pen.fillText(over ? "GAME OVER" : score ? "PAUSED" : "PRESS START", 100, 62);
+  }
+  $("score").textContent = pad(score);
+  $("best").textContent = "BEST " + pad(Math.max(best, score));
+}
+
+document.querySelectorAll("[data-dir]").forEach((b) => { b.onpointerdown = () => turn(...b.dataset.dir.split(",").map(Number)); });
+$("go").onclick = () => (timer ? pause() : play());
+onkeydown = (e) => {
+  const key = { ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0] }[e.key];
+  if (key) { e.preventDefault(); turn(...key); }
+};
+let from = null;
+$("game").onpointerdown = (e) => { from = [e.clientX, e.clientY]; };
+$("game").onpointerup = (e) => {
+  if (!from) return;
+  const x = e.clientX - from[0], y = e.clientY - from[1];
+  if (Math.max(Math.abs(x), Math.abs(y)) > 18) Math.abs(x) > Math.abs(y) ? turn(Math.sign(x), 0) : turn(0, Math.sign(y));
+};
+reset();
+draw();
+</script>
+</body>
+</html>
