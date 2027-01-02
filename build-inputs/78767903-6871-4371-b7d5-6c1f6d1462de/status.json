@@ -1,9 +1,7 @@
 {
   "buildId": "78767903-6871-4371-b7d5-6c1f6d1462de",
-  "status": "running",
-  "message": "Verifying generated APK and AAB",
-  "progress": 92,
+  "status": "failed",
   "runId": 53314029454,
   "runUrl": "https://github.com/castelnoleal/instApped/actions/runs/53314029454",
-  "updatedAt": "2027-01-02T15:01:08Z"
+  "updatedAt": "2027-01-02T15:01:14Z"
 }
