@@ -313,3 +313,26 @@ test("app projects (React Native, Expo, Flutter…) go to the native build workf
   assert.equal((await call("/build", { method: "POST", body: { ...baseBuild, sourceMode: "native", sourceFileName: "a.html", sourceBase64: "PGgxPg==" } })).status, 400);
   assert.equal((await call("/build", { method: "POST", body: { ...baseBuild, sourceMode: "native", sourceFileName: "a.zip" } })).status, 400);
 });
+
+// ------------------------------------------------------------ iPhone and iPad builds
+
+test("/build sends iPhone builds to the iOS workflow without Android-only options", async () => {
+  const r = await call("/build", { method: "POST", body: { ...baseBuild, platform: "ios", signing: true, updateAlerts: true, playBilling: true } });
+  assert.equal(r.status, 202);
+  const m = manifestOf();
+  assert.equal(m.platform, "ios");
+  assert.equal(m.signing, false);
+  assert.equal(m.updateAlerts, false);
+  assert.equal(m.playBilling, false);
+  assert.ok(calls.some((c) => c.url.includes("/actions/workflows/build-ios.yml/dispatches")));
+  assert.ok(!calls.some((c) => c.url.includes("/actions/workflows/build-app.yml/dispatches")));
+  assert.equal((await call("/build", { method: "POST", body: { ...baseBuild, platform: "ios", sourceMode: "native", sourceFileName: "a.zip", sourceBase64: "UEsFBg==" } })).status, 400);
+  // The plan rules are the same as for Android.
+  assert.equal((await call("/build", { method: "POST", body: { ...baseBuild, platform: "ios", themeColor: "#FFFFFF" } })).status, 402);
+});
+
+test("/build without a platform stays an Android build", async () => {
+  await call("/build", { method: "POST", body: baseBuild });
+  assert.equal(manifestOf().platform, undefined);
+  assert.ok(calls.some((c) => c.url.includes("/actions/workflows/build-app.yml/dispatches")));
+});

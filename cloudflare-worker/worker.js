@@ -281,7 +281,7 @@ async function handle(request, env) {
     }
     if (!env.GITHUB_TOKEN) return reply({ok:false,error:"Build bridge GitHub token is not configured. Add the GITHUB_TOKEN Worker secret."},503);
 
-    const downloadMatch = u.pathname.match(/^\/download\/([0-9a-f-]{36})\/(apk|aab)$/i);
+    const downloadMatch = u.pathname.match(/^\/download\/([0-9a-f-]{36})\/(apk|aab|ipa)$/i);
     if (downloadMatch && request.method === "GET") {
       try {
         const buildId = downloadMatch[1];
@@ -291,7 +291,7 @@ async function handle(request, env) {
         // Use the authenticated GitHub API: browser_download_url can return 403
         // when the repository/release is private, even though the Worker has access.
         const release = await gh(env, `/repos/${owner}/${repo}/releases/tags/build-${buildId}`);
-        const extension = kind === "apk" ? ".apk" : ".aab";
+        const extension = "." + kind;
         const asset = (release.assets || []).find(item => String(item.name || "").toLowerCase().endsWith(extension));
         if (!asset) return reply({ok:false,error:`The ${kind.toUpperCase()} file was not found in this build release.`}, 404);
         const fileName = asset.name;
@@ -351,6 +351,10 @@ async function handle(request, env) {
         // "native": a React Native / Expo / Flutter / Capacitor / Android Studio project ZIP, built by build-native.yml.
         const sourceType = declaredSource === "native" ? "native" : websiteKinds.has(declaredSource) || (!b.sourceBase64 && !!normalizedWebsiteUrl) ? "website" : "html";
         const nativeFramework = sourceType === "native" && NATIVE_FRAMEWORKS.has(String(b.nativeFramework || "")) ? String(b.nativeFramework) : "";
+        // "ios": an IPA for iPhone and iPad, built by build-ios.yml on a Mac. Android-only options don't apply to it.
+        const ios = String(b.platform || "").toLowerCase() === "ios";
+        if (ios && sourceType === "native") return reply({ok:false,error:"App projects build for Android only. For iPhone, use an HTML file, a ZIP of web pages or a website."},400);
+        if (ios) b.signing = b.updateAlerts = b.pageNotifications = b.playBilling = b.testBuild = false;
         const appName = String(b.appName || "").trim();
         const packageName = String(b.packageName || "").trim();
         const versionName = String(b.versionName || "").trim();
@@ -385,7 +389,7 @@ async function handle(request, env) {
         // Test builds publish to the shared test release, so only the owner may request them.
         if (testBuild && !tierInfo.owner) return reply({ok:false,error:"Test builds are reserved for the factory owner."},403);
         if (!appName || appName.length > 40) return reply({ok:false,error:"Invalid app name."},400);
-        if (!validPkg(packageName)) return reply({ok:false,error:"Invalid Android package ID."},400);
+        if (!validPkg(packageName)) return reply({ok:false,error:ios ? "Invalid bundle ID." : "Invalid Android package ID."},400);
         if (!/^\d+(\.\d+){0,2}$/.test(versionName)) return reply({ok:false,error:"Invalid version name."},400);
         if (!Number.isInteger(versionCode) || versionCode < 1 || versionCode > 2100000000) return reply({ok:false,error:"Invalid version code."},400);
         if (sourceType === "website" && !websiteUrl) return reply({ok:false,error:"Website source must be a valid HTTP or HTTPS URL."},400);
@@ -427,14 +431,14 @@ async function handle(request, env) {
         if (iconBase64) for (let i=0;i<iconBase64.length;i+=CHUNK_CHARS) iconChunks.push(iconBase64.slice(i,i+CHUNK_CHARS));
         const splashChunks = [];
         if (splashMode === "art") for (let i=0;i<splashBase64.length;i+=CHUNK_CHARS) splashChunks.push(splashBase64.slice(i,i+CHUNK_CHARS));
-        const manifest = {buildId, projectId, previousBuildId: /^[0-9a-f-]{36}$/i.test(previousBuildId) ? previousBuildId : "", appName, packageName, versionName, versionCode, sourceMode: sourceType, ...(sourceType === "native" ? { nativeFramework } : {}), orientation: b.orientation || "unspecified", sourceType: sourceLabel, sourceFileName, sourceUrl: websiteUrl, backNavigation: Boolean(b.backNavigation), zoom: Boolean(b.zoom), fullscreen: Boolean(b.fullscreen), externalLinks: Boolean(b.externalLinks), offlineStorage: Boolean(b.offlineStorage), autoUpdate: Boolean(b.autoUpdate), cacheMode: ["off","standard","offline","aggressive"].includes(String(b.cacheMode || "standard").toLowerCase()) ? String(b.cacheMode || "standard").toLowerCase() : "standard", signing, sourceChunkCount: uploaded ? uploaded.length : chunks.length, ...(uploaded ? { sourceUploaded: true } : {}), iconChunkCount: iconChunks.length, iconFileName, splashChunkCount: splashChunks.length, splashFileName: splashMode === "art" ? splashFileName : "", splashMode, splashFit, splashMinMs, splashBackground, themeColor, tier, brandBadge: tier === "free", pullToRefresh: Boolean(b.pullToRefresh), keepAwake: Boolean(b.keepAwake), allowLocation: Boolean(b.allowLocation), allowCamera: Boolean(b.allowCamera), allowMicrophone: Boolean(b.allowMicrophone), allowCleartext: Boolean(b.allowCleartext), ...(b.mediaPlayer === true ? { mediaPlayer: true } : {}), updateAlerts: Boolean(b.updateAlerts), playUpdates: b.playUpdates !== false, updateFeedUrl, updateCheckHours, pageNotifications: Boolean(b.pageNotifications), playBilling: Boolean(b.playBilling), appLinks: b.appLinks !== false, contactButton: cleanContact(b.contactButton), ...(sourceType === "html" && cleanLocalDomain(b.localDomain) ? { localDomain: cleanLocalDomain(b.localDomain) } : {}), ratePrompt: Boolean(b.ratePrompt), ...(b.deviceTrust === true && tierInfo.owner ? { deviceTrust: true } : {}), ...(b.deepLinkScheme === "instapped" && tierInfo.owner ? { deepLinkScheme: "instapped" } : {}), internalHosts, userAgentSuffix, testBuild, aiSupervisor: ai.enabled ? {enabled:true,model:ai.model,reason:ai.reason} : {enabled:false,reason:ai.reason}, createdAt: new Date().toISOString()};
+        const manifest = {buildId, ...(ios ? { platform: "ios" } : {}), projectId, previousBuildId: /^[0-9a-f-]{36}$/i.test(previousBuildId) ? previousBuildId : "", appName, packageName, versionName, versionCode, sourceMode: sourceType, ...(sourceType === "native" ? { nativeFramework } : {}), orientation: b.orientation || "unspecified", sourceType: sourceLabel, sourceFileName, sourceUrl: websiteUrl, backNavigation: Boolean(b.backNavigation), zoom: Boolean(b.zoom), fullscreen: Boolean(b.fullscreen), externalLinks: Boolean(b.externalLinks), offlineStorage: Boolean(b.offlineStorage), autoUpdate: Boolean(b.autoUpdate), cacheMode: ["off","standard","offline","aggressive"].includes(String(b.cacheMode || "standard").toLowerCase()) ? String(b.cacheMode || "standard").toLowerCase() : "standard", signing, sourceChunkCount: uploaded ? uploaded.length : chunks.length, ...(uploaded ? { sourceUploaded: true } : {}), iconChunkCount: iconChunks.length, iconFileName, splashChunkCount: splashChunks.length, splashFileName: splashMode === "art" ? splashFileName : "", splashMode, splashFit, splashMinMs, splashBackground, themeColor, tier, brandBadge: tier === "free", pullToRefresh: Boolean(b.pullToRefresh), keepAwake: Boolean(b.keepAwake), allowLocation: Boolean(b.allowLocation), allowCamera: Boolean(b.allowCamera), allowMicrophone: Boolean(b.allowMicrophone), allowCleartext: Boolean(b.allowCleartext), ...(b.mediaPlayer === true ? { mediaPlayer: true } : {}), updateAlerts: Boolean(b.updateAlerts), playUpdates: b.playUpdates !== false, updateFeedUrl, updateCheckHours, pageNotifications: Boolean(b.pageNotifications), playBilling: Boolean(b.playBilling), appLinks: b.appLinks !== false, contactButton: cleanContact(b.contactButton), ...(sourceType === "html" && cleanLocalDomain(b.localDomain) ? { localDomain: cleanLocalDomain(b.localDomain) } : {}), ratePrompt: Boolean(b.ratePrompt), ...(b.deviceTrust === true && tierInfo.owner ? { deviceTrust: true } : {}), ...(b.deepLinkScheme === "instapped" && tierInfo.owner ? { deepLinkScheme: "instapped" } : {}), internalHosts, userAgentSuffix, testBuild, aiSupervisor: ai.enabled ? {enabled:true,model:ai.model,reason:ai.reason} : {enabled:false,reason:ai.reason}, createdAt: new Date().toISOString()};
         await putFile(env, `${base}/manifest.json`, b64utf8(JSON.stringify(manifest,null,2)), `Queue build ${buildId} manifest`, buildBranch);
         await putFile(env, `${base}/status.json`, b64utf8(JSON.stringify({buildId,status:"queued",testBuild,aiSupervisor:manifest.aiSupervisor,updatedAt:new Date().toISOString()})), `Queue build ${buildId} status`, buildBranch);
         for (let i=0;i<chunks.length;i++) await putFile(env, `${base}/source-${String(i).padStart(4,"0")}.bin`, chunks[i], `Queue build ${buildId} source ${i+1}/${chunks.length}`, buildBranch);
         for (let i=0;i<iconChunks.length;i++) await putFile(env, `${base}/icon-${String(i).padStart(4,"0")}.bin`, iconChunks[i], `Queue build ${buildId} icon ${i+1}/${iconChunks.length}`, buildBranch);
         for (let i=0;i<splashChunks.length;i++) await putFile(env, `${base}/splash-${String(i).padStart(4,"0")}.bin`, splashChunks[i], `Queue build ${buildId} splash ${i+1}/${splashChunks.length}`, buildBranch);
         if (uploaded) await attachParts(env, gh, { branch: buildBranch, base, shas: uploaded, message: `Queue build ${buildId} source` });
-        const workflow = sourceType === "native" ? (env.GITHUB_NATIVE_WORKFLOW || "build-native.yml") : (env.GITHUB_WORKFLOW || "build-app.yml");
+        const workflow = ios ? (env.GITHUB_IOS_WORKFLOW || "build-ios.yml") : sourceType === "native" ? (env.GITHUB_NATIVE_WORKFLOW || "build-native.yml") : (env.GITHUB_WORKFLOW || "build-app.yml");
         await gh(env, `/repos/${env.GITHUB_OWNER}/${env.GITHUB_REPO}/actions/workflows/${workflow}/dispatches`, {method:"POST",body:JSON.stringify({ref:buildBranch,inputs:{build_id:buildId}})});
         return reply({ok:true,status:"queued",revision:BUILD_BRIDGE_REVISION,sourceType,buildId,testBuild,signing,tier,aiSupervisor:manifest.aiSupervisor,runUrl:`https://github.com/${env.GITHUB_OWNER}/${env.GITHUB_REPO}/actions`,message:"Build queued in GitHub Actions.",queueMode:"isolated-concurrent"},202);
       } catch (e) { console.error(e); return reply({ok:false,code:e.code,error:e.message || "Build request failed."},e.status || 502); }
@@ -466,6 +470,8 @@ async function handle(request, env) {
                 const release = await rr.json();
                 const apk = (release.assets || []).find(a => String(a.name || "").toLowerCase().endsWith(".apk"));
                 const aab = (release.assets || []).find(a => String(a.name || "").toLowerCase().endsWith(".aab"));
+                const ipa = (release.assets || []).find(a => String(a.name || "").toLowerCase().endsWith(".ipa"));
+                if (ipa) return reply({...status,status:"success",error:undefined,platform:"ios",runUrl:run.html_url || status.runUrl,buildIpaUrl:`https://${u.host}/download/${id}/ipa`,ipa:ipa.name,message:"Build succeeded; result recovered from GitHub Actions."});
                 if (apk || aab) return reply({...status,status:"success",runUrl:run.html_url || status.runUrl,buildApkUrl:`https://${u.host}/download/${id}/apk`,buildAabUrl:`https://${u.host}/download/${id}/aab`,apk:apk?.name,aab:aab?.name,message:"Build succeeded; result recovered from GitHub Actions."});
               }
             }
