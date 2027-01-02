@@ -504,12 +504,14 @@
     $("#ed").classList.toggle("htmlmode", html);
     $("#phoneWrap").hidden = html; $("#webWrap").hidden = !html; $$(".hbar").forEach(function (b) { b.hidden = !html || !canEdit(); });
     paintRail(); renderPanel(); paintPageSel(); paintUndo(); paintSave();
+    $("#actionTools").hidden=!html;
+    if(!html){runFrame.removeAttribute("srcdoc");mirror.removeAttribute("srcdoc");}
     if (html) startHtmlEditor(); else { if (HE) { HE.destroy(); HE = null; } frameState.delete($("#canvas")); renderCanvas(true); }
     if (S.tab === "code" || (lsGet("iab.codeview", 0) === 1 && canEdit() && codeOk())) { S.tab = "code"; paintRail(); }
     CV.file = null; setCodeView(S.tab === "code");
     $("#stageNote").textContent = !canEdit() ? "View only: you can look around and preview, but not change this project." : html ? "Click anything to select it, double-click text to type, drag to move it. Your page's scripts are paused while you edit; Try it runs them." : "Tap a block on the phone to edit it. This is the editing view: links and buttons don't act here. Use Try it or Preview to use the app.";
   }
-  function leaveEditor() { if (S.proj) saveOnLeave(); hideResume(); S.proj = null; }
+  function leaveEditor() { if (S.proj) {saveOnLeave(); for(const id of ["runFrame","mirrorFrame","prevFrame"])$("#"+id).removeAttribute("srcdoc");} hideResume(); S.proj = null; }
   function canEdit() { return S.role === "owner" || S.role === "editor"; }
 
   /* ---------- editing core: changes, undo/redo, autosave ---------- */
@@ -1150,7 +1152,7 @@
   $("#importFile").onchange = function () {
     var f = this.files && this.files[0]; this.value = "";
     if (!f) return;
-    if (/\.(zip|html?)$/i.test(f.name)) {
+    if (/\.(zip|html?|[jt]sx?)$/i.test(f.name)) {
       if (importInto === "replace" && S.proj) return replaceWithSite(f);
       return importSite(f);
     }
@@ -1381,10 +1383,11 @@
     var name = file.name || "site";
     if (file.size > 60e6) return Promise.reject(new Error("That file is larger than 60 MB."));
     if (/\.zip$/i.test(name) || file.type === "application/zip" || file.type === "application/x-zip-compressed") {
-      return file.arrayBuffer().then(function (buf) { return IAZip.read(new Uint8Array(buf)); }).then(function (list) { return HP.fromFiles(list, { fileName: name.replace(/\.zip$/i, "") }); });
+      return file.arrayBuffer().then(function (buf) { return IAZip.read(new Uint8Array(buf)); }).then(function (list) { return nativeImport.fromFiles(list, { fileName: name.replace(/\.zip$/i, "") }); });
     }
+    if (/\.[jt]sx?$/i.test(name))return file.text().then(t=>nativeImport.fromFiles([{name:"App."+name.split(".").pop(),data:t}],{fileName:name}));
     if (/\.html?$/i.test(name) || file.type === "text/html") return file.text().then(function (t) { return HP.fromFiles([{ name: "index.html", data: t }], { fileName: name.replace(/\.html?$/i, "") }); });
-    return Promise.reject(new Error("Choose an .html file or a .zip of your site."));
+    return Promise.reject(new Error("Choose HTML, a ZIP project, or a React Native JS, JSX, TS or TSX entry file."));
   }
   function importSite(file) {
     toast("Opening " + (file.name || "your site") + "…");
@@ -1412,15 +1415,172 @@
   /* The editing canvas for imported pages. */
   var DEVICES = { phone: 390, tablet: 820, desktop: 0 };
   /* A phone or tablet keeps its real width: when the stage is narrower, the page is scaled down instead of squeezed. */
-  function fitDevice() {
-    var w = DEVICES[H.device] || 0, dev = $("#webDev"), f = $("#hcanvas"), wrap = $("#webWrap");
-    if (!dev || !f) return;
-    var reset = function () { f.style.width = ""; f.style.height = ""; f.style.transform = ""; f.removeAttribute("data-scale"); };
-    if (!w) { dev.style.width = "100%"; reset(); return; }
-    var avail = wrap.clientWidth || w, outer = Math.min(w, avail), bw = 20, inner = w - bw, k = (outer - bw) / inner;
-    dev.style.width = outer + "px";
-    if (k < 0.995 && dev.clientHeight) { f.style.width = inner + "px"; f.style.height = (dev.clientHeight / k) + "px"; f.style.transform = "scale(" + k + ")"; f.style.transformOrigin = "0 0"; f.setAttribute("data-scale", k.toFixed(3)); }
-    else reset();
+  const runFrame=$("#runFrame"),mirror=$("#mirrorFrame");
+  let chosen=null,hit=null,trail=[],running=true,playing=false,mapping=false,mirrorPath='',replay=[];
+  function postRun(data){runFrame.contentWindow.postMessage(data,"*");}
+  function info(text){$("#actionInfo").textContent=text;}
+  function resetAction(){
+    chosen=hit=null;
+    $("#goNext").disabled=$("#inspectAction").disabled=$("#showFuture").disabled=true;
+    $("#actionEdit").hidden=$("#actionSource").hidden=true;
+    $("#mirrorBox").hidden=true;
+    mirror.removeAttribute("srcdoc");
+    fitDevice();
+  }
+  function stageMode(){
+    $("#hcanvas").hidden=running;runFrame.hidden=!running;
+    $("#layoutMode").textContent=running?"Layout":"Live";
+    $("#playStage").textContent=playing?"Select":"Interact";
+    $("#playStage").setAttribute("aria-pressed",String(playing));
+    for(const id of ["playStage","goNext","inspectAction","mapAction"])$("#"+id).hidden=!running;
+    $("#showFuture").hidden=!mapping||!running;
+    $("#mapAction").setAttribute("aria-pressed",String(mapping));
+    info(!running?"Drag or double-click static elements.":playing?"Use the app, then choose Select to inspect.":"Select a control to edit it or follow its action.");
+    postRun({cmd:"play",on:playing});
+    fitDevice();
+  }
+  function loadStage(){
+
+    if(!isHtml())return;
+    trail=[];playing=false;resetAction();stageMode();
+    runFrame.srcdoc=IABActions.doc(S.proj,S.page,false);
+  }
+  function markAction(){
+    if(!hit||!CV.on||!CV.ed||!S.proj.files[hit.file])return;
+    flushCode();
+    CV.file=hit.file===S.page?null:hit.file;
+    refreshCode(false);
+    const text=S.proj.files[hit.file].text;
+    CV.ed.setText(text,false);
+    CV.st={mode:"file",path:hit.file,text,range:null};
+    CV.ed.setRange([hit.pos,hit.end],true);
+    CV.ed.ta.setSelectionRange(hit.pos,hit.end);
+    $("#cpHint").textContent=hit.file+" · Line "+hit.line+" · Edit the highlighted source.";
+  }
+  function describe(){
+    const fn=chosen.handler.replace(/\s+/g," ").slice(0,100);
+    const action=chosen.href||fn||hit?.snippet.match(/(?:onPress|onclick|onClick)\s*[:=].{1,64}/i)?.[0]||"Destination determined at runtime";
+    info((chosen.label||chosen.tag).slice(0,48)+" → "+action+(hit?" · "+hit.file+":"+hit.line:" · Source unavailable"));
+  }
+  function selectAction(d){
+    if(!["path","tag","id","handler","href","label"].every(k=>typeof d[k]==="string")||!d.path||!(d.text===null||typeof d.text==="string"))return;
+    flushCode();resetAction();chosen=d;
+    let node;
+    try{node=HE.doc.querySelector(d.path);}catch(_){}
+    if(node&&node.localName===d.tag&&node.id===d.id&&!node.closest("script,style,head")){
+      if(!$("#ed").classList.contains("show-phone"))HE.select(node);
+    }
+    hit=IABActions.locate(S.proj,S.page,d);
+    if(!hit&&node&&node===HE.sel){
+      const r=HE.locate(node);
+      if(r)hit={file:S.page,pos:r[0],end:r[1],line:HE.base.slice(0,r[0]).split("\n").length,snippet:HE.base.slice(r[0],r[1]).slice(0,350)};
+    }
+    $("#goNext").disabled=$("#inspectAction").disabled=$("#showFuture").disabled=false;
+    $("#actionEdit").hidden=!canEdit();
+    $("#actionText").value=d.text??"";
+    $("#actionText").disabled=d.text===null;
+    $("#actionTint").checked=false;
+    describe();markAction();
+  }
+  $("#actionColor").oninput=()=>$("#actionTint").checked=true;
+  $("#applyAction").onclick=function(){
+    if(!chosen||!canEdit())return;
+    const rule={path:chosen.path,tag:chosen.tag,before:chosen.text,text:chosen.text===null?null:$("#actionText").value,color:$("#actionTint").checked?$("#actionColor").value:""};
+    if(!rule.color&&rule.before===rule.text)return;
+    flushCode();
+    saveLiveRule(S.page,rule);
+    postRun({cmd:"edit",text:rule.text,color:rule.color});
+    resetAction();info("Saved to this page. Select another element to continue.");
+    HE.load(S.page,true).then(()=>refreshCode(false));
+  };
+  $("#layoutMode").onclick=()=>{running=!running;playing=false;resetAction();stageMode();};
+  $("#playStage").onclick=()=>{playing=!playing;resetAction();stageMode();};
+  $("#mapAction").onclick=()=>{
+    mapping=!mapping;$("#showFuture").hidden=!mapping;
+    $("#mapAction").setAttribute("aria-pressed",String(mapping));
+    if(!mapping){$("#mirrorBox").hidden=true;mirror.removeAttribute("srcdoc");fitDevice();}
+    if(chosen)describe();
+  };
+  $("#inspectAction").onclick=()=>{
+    if(!chosen)return;
+    if(hit&&codeOk()){setTab("code");markAction();}
+    $("#actionSource").hidden=false;
+    $("#actionSource").textContent=hit?hit.snippet:chosen.handler||"No matching source found.";
+    if(hit&&!codeOk()&&canEdit()){
+      const field=document.createElement("textarea"),save=document.createElement("button");
+      const loc=hit,source=S.proj.files[loc.file].text;
+      field.value=source.slice(loc.pos,loc.end);field.className="in-t";save.className="btn xs";save.textContent="Save code";
+      save.onclick=async()=>{
+        const file=S.proj.files[loc.file];
+        if(!file||file.text!==source||!canEdit())return info("Select the control again before editing.");
+        const next=source.slice(0,loc.pos)+field.value+source.slice(loc.end);
+        const project=S.proj;
+        file.text=next;
+        try{await nativeImport.rebuild(project);}catch(e){file.text=source;return info(e.message);}
+        if(project!==S.proj)return;
+        HE.pushHistory(loc.file,source,"Code",true);
+        S.dirty=true;paintSave();paintUndo();scheduleSave();sessionStarted();loadHtmlPage(S.page);
+      };
+      $("#actionSource").append(field,save);
+    }
+    describe();
+  };
+  $("#goNext").onclick=()=>{
+    if(!chosen)return;
+    trail.push(chosen.path);
+    postRun({cmd:"go"});resetAction();info("Action sent. Select another control or choose Interact.");
+  };
+  function showMirror(path,paths){
+    replay=paths;mirrorPath=path;
+    $("#mirrorBox").hidden=false;$("#futureTitle").textContent="Opening…";fitDevice();
+    mirror.srcdoc=IABActions.doc(S.proj,path,true);
+  }
+  $("#showFuture").onclick=()=>{
+    if(!chosen)return;
+    if(/^(?:https?:|mailto:|tel:|\/\/)/i.test(chosen.href))return info("External destination: "+chosen.href);
+    showMirror(S.page,trail.concat(chosen.path));
+  };
+  window.addEventListener("message",e=>{
+    const mini=e.source===mirror.contentWindow;
+    if(!isHtml()||(!mini&&e.source!==runFrame.contentWindow)||!e.data)return;
+    const d=e.data;
+    if(mini&&$("#mirrorBox").hidden)return;
+    if(d.type==="iab-page"&&typeof d.page==="string"&&HP.isPage(d.page)&&Object.hasOwn(S.proj.files,d.page)){
+      if(mini)showMirror(d.page,[]);
+      else{flushCode();CV.file=null;loadHtmlPage(d.page).then(()=>refreshCode(true));}
+      return;
+    }
+    if(mini){
+      if(d.stage==="ready")mirror.contentWindow.postMessage({cmd:"replay",paths:replay},"*");
+      if(d.stage==="replayed")$("#futureTitle").textContent=mirrorPath===S.page?(String(d.title||"Action preview").slice(0,50)):mirrorPath;
+      if(d.stage==="miss"||d.stage==="failure")$("#futureTitle").textContent="Cannot replay";
+      return;
+    }
+    if(d.stage==="followed"&&playing&&typeof d.path==="string"&&trail.length<40)trail.push(d.path);
+    if(d.stage==="select"&&running&&!playing)selectAction(d);
+    if(d.stage==="failure")info("Preview: "+String(d.message).slice(0,160));
+    if(d.stage==="miss")info("The screen changed. Select the control again.");
+    if(d.stage==="ready")postRun({cmd:"play",on:playing});
+  });
+  function fitDevice(){
+    const wrap=$("#webWrap"),dev=$("#webDev");
+    if(!wrap.clientWidth||wrap.hidden)return;
+    const mini=!$("#mirrorBox").hidden, gap=mini?12:0;
+    const space=wrap.clientWidth-gap;
+    const avail=mini?Math.floor(space*.64):space;
+    const height=Math.max(340,wrap.clientHeight);
+    const border=H.device==="desktop"?0:20;
+    const width=DEVICES[H.device]||avail;
+    const h=H.device==="phone"?844:H.device==="tablet"?1080:height;
+    function size(box,frames,k,b){
+      box.style.width=(width*k+b)+"px";box.style.height=(h*k+b)+"px";
+      frames.forEach(f=>{
+        f.style.width=width+"px";f.style.height=h+"px";
+        f.style.transform="scale("+k+")";f.dataset.scale=k.toFixed(4);
+      });
+    }
+    size(dev,[$("#hcanvas"),runFrame],Math.max(.05,Math.min(1,(avail-border)/width,(height-border)/h)),border);
+    if(mini)size($("#mirrorView"),[mirror],Math.min((space-avail)/width,(height-42)/h,.55),0);
   }
   if (typeof ResizeObserver === "function") { var devRO = new ResizeObserver(function () { if (!$("#webWrap").hidden) fitDevice(); }); devRO.observe($("#webWrap")); }
   function paintDevice() {
@@ -1432,12 +1592,13 @@
   $$("[data-dev]").forEach(function (b) { b.onclick = function () { H.device = b.getAttribute("data-dev"); lsSet(WEBSITE_MODE ? "iab.website.hdevice" : "iab.hdevice", H.device); paintDevice(); if (HE) setTimeout(function () { HE.paint(); }, 60); }; });
   $$("[data-mode]").forEach(function (b) {
     b.onclick = function () {
-      var m = b.getAttribute("data-mode"); if (HE) HE.setMode(m);
+      if(running)$("#layoutMode").click();var m = b.getAttribute("data-mode"); if (HE) HE.setMode(m);
       $$("[data-mode]").forEach(function (x) { x.classList.toggle("on", x === b); x.setAttribute("aria-pressed", x === b); });
       toast(m === "free" ? "Free move: drag anything to any spot. Arrow keys nudge it." : "In order: drag things to a new place between the others.");
     };
   });
   function startHtmlEditor() {
+    running=true;
     if (HE) HE.destroy();
     H.info = null; H.codeFile = null;
     HE = IABuilderHtmlEditor.create($("#hcanvas"), {
@@ -1448,7 +1609,7 @@
         var pg = S.proj.pages.filter(function (x) { return x.id === path; })[0];
         S.dirty = true; S.saveErr = ""; paintUndo(); paintSave(); scheduleSave(); sessionStarted();
         if (pg && S.tab === "pages") renderPanel();
-        syncCode();
+        loadStage();syncCode();
       },
       onSelect: function (info) { H.info = info; if (S.tab === "edit") renderPanel(); else if (info && canEdit() && S.tab !== "add" && S.tab !== "code") setTab("edit"); syncCode(); },
       onHistory: function () { paintUndo(); if (S.tab === "edit" || S.tab === "code") renderPanel(); syncCode(); },
@@ -1462,13 +1623,13 @@
   }
   function loadHtmlPage(path) {
     if (!HE || !S.proj.files[path]) return Promise.resolve();
-    S.page = path; H.info = null;
+    S.page = path; H.info = null;loadStage();
     paintPageSel();
     return HE.load(path, true).then(function () {
       var d = HE.doc;
       if (!canEdit() && d) d.documentElement.style.pointerEvents = "none";
       paintUndo();
-      if (S.tab === "edit") renderPanel();
+      if (S.tab === "edit" || S.tab==="pages") renderPanel();
     });
   }
   function htmlUndo() { htmlHistory(true); }
@@ -1481,6 +1642,10 @@
     if (!(back ? HE.doUndo() : HE.doRedo())) return;
     var after = (S.proj.files[path] || {}).text || "";
     if (!st.file && HE.path !== S.page) { S.page = HE.path; paintPageSel(); }
+    if(st.file && S.proj.files["instapped-web.js"]){
+      const project=S.proj;
+      nativeImport.rebuild(project).then(()=>{if(S.proj===project){loadStage();scheduleSave();}}).catch(e=>codeStatus(e.message,true));
+    }else loadStage();
     paintUndo(); renderPanel();
     toast((back ? "Undone: " : "Redone: ") + stepLabel(st));
     (HE.lastLoad || Promise.resolve()).then(function () {
@@ -1509,6 +1674,7 @@
       CV.ed.setReadOnly(!canEdit()); if (!was) { CV.lastSel = null; refreshCode(true); }
     }
     paintCodeBtn(); if (S.proj) lsSet("iab.codeview", CV.on ? 1 : 0);
+    if(CV.on&&!was&&isHtml()&&hit)markAction();
     if (was !== CV.on) setTimeout(function () { if (!S.proj) return; if (isHtml()) fitDevice(); else if (typeof fitPhone === "function") fitPhone(); }, 40);
   }
   // Code copied out of the code view carries the "made with instApped" mark on free plans.
@@ -1594,7 +1760,12 @@
         S.dirty = true; S.saveErr = ""; paintSave(); paintUndo(); scheduleSave(); sessionStarted();
         if (!HE) { codeStatus("Saved"); return; }
         CV.typing = true;
-        HE.load(S.page, true).then(function () { CV.typing = false; codeStatus("Updated"); });
+        const current=S.proj;
+        nativeImport.rebuild(current).then(()=>{
+          if(S.proj!==current)return;
+          scheduleSave();loadStage();
+          return HE.load(S.page,true).then(()=>{CV.typing=false;codeStatus("Updated");});
+        }).catch(e=>{CV.typing=false;codeStatus(e.message,true);});
       }, quick ? 60 : 600);
       return;
     }
@@ -1623,7 +1794,7 @@
         S.proj.files[path] = { type: S.proj.files[path].type, text: text };
         var pg = S.proj.pages.filter(function (p) { return p.id === path; })[0]; if (pg) pg.title = HP.titleOf(text, pg.title);
         S.dirty = true; S.saveErr = ""; paintSave(); scheduleSave(); sessionStarted();
-        HE.load(path, true).then(function () { CV.typing = false; CV.lastSel = null; paintUndo(); codeStatus("Updated"); });
+        loadStage();HE.load(path, true).then(function () { CV.typing = false; CV.lastSel = null; paintUndo(); codeStatus("Updated"); });
       }, quick ? 60 : 700);
       return;
     }
@@ -1788,7 +1959,7 @@
       return '<div class="it' + (p.id === S.page ? " on" : "") + '" data-pg="' + esc(p.id) + '"><span class="lab" data-a="open">' + ic(p.id === S.proj.main ? "home" : "file2", 18) + "<span>" + esc(p.title) + "</span><small>" + esc(p.id) + "</small></span>" + (ro ? "" : '<button class="iconbtn" data-a="main" aria-label="Open the app on this page" title="Open the app on this page"' + (p.id === S.proj.main ? " disabled" : "") + ">" + ic("home", 16) + '</button><button class="iconbtn" data-a="dup" aria-label="Duplicate page" title="Duplicate">' + ic("copy") + '</button><button class="iconbtn" data-a="del" aria-label="Delete page" title="Delete"' + (S.proj.pages.length > 1 ? "" : " disabled") + ">" + ic("trash", 16) + "</button>") + "</div>";
     }).join("") + "</div>" + (ro ? "" : '<div class="row" style="margin-top:10px;flex-wrap:wrap"><button class="btn sm" type="button" id="hpAdd">' + ic("plus", 16) + ' Add page</button><button class="btn sm ghost" type="button" id="hpFiles">' + ic("upload", 16) + " Add files</button></div>") +
       '<h4>This site</h4><p class="note">' + S.proj.pages.length + " page" + (S.proj.pages.length === 1 ? "" : "s") + ", " + assets.length + " other file" + (assets.length === 1 ? "" : "s") + " (styles, scripts, pictures). " + mb + " MB of 10 MB.</p>" +
-      '<div class="callout"><b>How editing works</b>Click anything on the page to select it. Double-click text to type over it. Drag a selected part to move it, or switch to Free move to place it anywhere. Your page\u2019s own scripts are paused while you edit; use Preview to try them.</div>';
+      '<div class="callout"><b>How editing works</b>Select a control to change its label or colour. Inspect opens the matching code. Go to next runs that control. Use Interact for normal taps and typing, or Layout to drag static elements. Mapping can replay local actions in a second preview. Form values and server state are not copied.</div>';
     $$("#hpList .it").forEach(function (row) {
       var id = row.getAttribute("data-pg");
       row.onclick = function (e) {
@@ -2048,16 +2219,20 @@
     var path=H.prevPage, file=S.proj.files[path];
     var rule={path:target.path,tag:target.tag,before:target.text,text:target.text===null?null:$("#liveText").value,color:$("#liveTint").checked?$("#liveColor").value:""};
     if(!rule.color && rule.text===rule.before)return picking(false);
+    saveLiveRule(path,rule);
+    $("#prevFrame").contentWindow.postMessage({type:"patched",rule:rule,text:rule.text,color:rule.color},"*");
+    picking(false);
+    loadHtmlPage(path).then(function(){refreshCode(true);});
+  };
+  function saveLiveRule(path,rule){
+    var file=S.proj.files[path];
     var code="("+applyLive.toString()+")("+JSON.stringify(rule).replace(/</g,"\\u003c")+");";
     HE.pushHistory(path,file.text,"Preview edit",true);
     var end=file.text.search(/<\/body\s*>\s*(?:<\/html\s*>)?\s*$/i);
     if(end<0)end=file.text.length;
     file.text=file.text.slice(0,end)+"\n<script data-browser-edit>"+code+"</script>"+file.text.slice(end);
     S.dirty=true; S.saveErr=""; paintSave(); paintUndo(); scheduleSave(); sessionStarted();
-    $("#prevFrame").contentWindow.postMessage({type:"patched",rule:rule,text:rule.text,color:rule.color},"*");
-    picking(false);
-    loadHtmlPage(path).then(function(){refreshCode(true);});
-  };
+  }
   function openPreview() {
     live.hidden=true;
     flushCode();

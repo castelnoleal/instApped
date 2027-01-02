@@ -404,7 +404,7 @@ details.adv{margin-top:14px;border-top:1px solid var(--line);padding-top:10px}de
 #livePick[aria-pressed=true]{background:var(--text);color:var(--surface)}
 #liveForm{padding:4px}#liveText{width:min(180px,95%)}
 @media(max-width:540px){#prevDlg[open]{margin:0;max-width:100vw!important;width:100vw;height:100dvh;border-radius:0}#prevDlg .dlg-f{justify-content:center}#prevDlg .dlg-b{padding:3px}#liveTools small{display:none}}
-</style></head>
+</style><link rel="stylesheet" href="/builder/actions.css?v=5"></head>
 <body>
 <a class="skip" href="#app">Skip to content</a>
 
@@ -432,9 +432,9 @@ details.adv{margin-top:14px;border-top:1px solid var(--line);padding-top:10px}de
       <button type="button" data-start="templates" style="--k:0"><span class="ic" data-ic="grid"></span><b>Template</b><span>Ready-made apps</span></button>
       <button type="button" data-start="blank" style="--k:1"><span class="ic" data-ic="plus"></span><b>Blank</b><span>Start from nothing</span></button>
       <button type="button" data-start="ai" style="--k:2"><span class="ic" data-ic="sparkle"></span><b>Describe it to AI</b><span>Say what it should do</span></button>
-      <button type="button" data-start="import" id="importSite" style="--k:3"><span class="ic" data-ic="upload"></span><b>Your own site</b><span>HTML or ZIP file</span></button>
+      <button type="button" data-start="import" id="importSite" style="--k:3"><span class="ic" data-ic="upload"></span><b>Your own site</b><span>HTML, ZIP or React Native</span></button>
     </div>
-    <div class="dropzone" id="dropZone" aria-hidden="true"><div><span data-ic="upload"></span><b>Drop your HTML or ZIP to import it</b><small>Pages, styles, scripts and pictures come along.</small></div></div>
+    <div class="dropzone" id="dropZone" aria-hidden="true"><div><span data-ic="upload"></span><b>Drop your HTML, ZIP or React Native source to import it</b><small>Pages, styles, scripts and pictures come along.</small></div></div>
     <div id="dcont"></div>
     <div class="sec-t"><h2>Your projects</h2><span class="sp"></span><button class="btn xs ghost" type="button" id="importBtn" title="Open an instApped project file, an HTML file or a ZIP"><span data-ic="upload"></span> Import</button></div>
     <div id="ptools" hidden>
@@ -517,9 +517,18 @@ details.adv{margin-top:14px;border-top:1px solid var(--line);padding-top:10px}de
         <div class="bar"><label class="lbl" for="pageSel">Page</label><select class="in-t" id="pageSel" style="width:auto;max-width:220px"></select><button class="btn xs" type="button" id="stagePreview">Try it</button><button class="btn xs codebtn" type="button" id="codeBtn" hidden aria-pressed="false" title="Open the code on the left (desktop only)"><span data-ic="code"></span> Code view</button></div>
         <div class="bar hbar" hidden><div class="seg sm" role="group" aria-label="Screen size"><button type="button" data-dev="phone" title="Phone"><span data-ic="device"></span><span class="hide-s">Phone</span></button><button type="button" data-dev="tablet" title="Tablet"><span data-ic="tablet"></span><span class="hide-s">Tablet</span></button><button type="button" data-dev="desktop" title="Computer"><span data-ic="desktop"></span><span class="hide-s">Computer</span></button></div><div class="seg sm" role="group" aria-label="How dragging moves things"><button type="button" data-mode="flow" class="on" aria-pressed="true" title="Drag between other parts">In order</button><button type="button" data-mode="free" aria-pressed="false" title="Drag anything to any spot">Free move</button></div></div>
         <div class="ro" id="stageNote">Tap a block on the phone to edit it. This is the editing view: links and buttons don't act here. Use Preview to try the app.</div>
+        <div id="actionTools" hidden>
+          <button class="btn xs" id="layoutMode">Layout</button><button class="btn xs" id="playStage">Interact</button>
+          <button class="btn xs primary" id="goNext" disabled>Go to next</button><button class="btn xs" id="inspectAction" disabled>Inspect</button>
+          <button class="btn xs" id="mapAction">Mapping</button><button class="btn xs" id="showFuture" hidden>Show preview</button>
+          <div id="actionInfo" aria-live="polite"></div>
+          <div id="actionEdit" hidden><input class="in-t" id="actionText" aria-label="Selected text"> <label><input type="checkbox" id="actionTint"> Colour</label> <input type="color" id="actionColor" aria-label="Text colour"> <button class="btn xs" id="applyAction">Apply</button></div>
+          <div id="actionSource" hidden></div>
+        </div>
         <div class="stagerow" id="stageRow">
           <div class="phone" id="phoneWrap"><iframe id="canvas" title="App editing canvas" sandbox="allow-scripts"></iframe></div>
-          <div class="webwrap" id="webWrap" hidden><div class="webdev framed" id="webDev"><iframe id="hcanvas" title="Page editing canvas" sandbox="allow-same-origin"></iframe></div></div>
+          <div class="webwrap" id="webWrap" hidden><div class="webdev framed" id="webDev"><iframe id="hcanvas" title="Page editing canvas" sandbox="allow-same-origin"></iframe><iframe id="runFrame" sandbox="allow-scripts allow-forms" title="Live canvas"></iframe></div>
+          <div id="mirrorBox" hidden><strong id="futureTitle"></strong><div id="mirrorView"><iframe id="mirrorFrame" sandbox="allow-scripts" tabindex="-1" title="Action preview"></iframe></div></div></div>
         </div>
       </section>
     </div>
@@ -564,8 +573,8 @@ details.adv{margin-top:14px;border-top:1px solid var(--line);padding-top:10px}de
   <div class="dlg-f" id="askFoot"></div>
 </dialog>
 
-<input type="file" id="importFile" accept=".json,application/json,.zip,application/zip,.html,.htm,text/html" hidden>
-<input type="file" id="siteFile" accept=".zip,application/zip,application/x-zip-compressed,.html,.htm,text/html" hidden>
+<input type="file" id="importFile" accept=".json,application/json,.jsx,.tsx,.js,.ts,.zip,application/zip,.html,.htm,text/html" hidden>
+<input type="file" id="siteFile" accept=".tsx,.jsx,.ts,.js,.zip,application/zip,application/x-zip-compressed,.html,.htm,text/html" hidden>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script src="/builder/runtime.js?v=20261227d"></script>
@@ -573,13 +582,13 @@ details.adv{margin-top:14px;border-top:1px solid var(--line);padding-top:10px}de
 <script src="/builder/templates.js?v=20261227d"></script>
 <script src="/builder/core.js?v=20261227d"></script>
 <script src="/builder/zip.js?v=20261227d"></script>
-<script src="/builder/htmlproj.js?v=20261227d"></script>
+<script src="/builder/htmlproj.js?v=stage5"></script>
 <script src="/builder/html-editor.js?v=20261227d"></script>
-<script src="/builder/fit.js?v=20270102play3"></script>
+<script src="/builder/fit.js?v=stage5"></script>
 <script src="/builder/codeview.js?v=20261227d"></script>
 <script src="/builder/mark.js?v=20261227d"></script>
 <script src="/builder/diff.js?v=20261227d"></script>
 <script src="/builder/help.js?v=20261227d"></script>
-<script src="/builder/app.js?v=20270102play3"></script>
+<script src="/builder/native-import.js"></script><script src="/builder/actions.js"></script><script src="/builder/app.js?v=stage5"></script>
 </body>
 </html>

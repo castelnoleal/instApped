@@ -12,7 +12,7 @@
     mp3: "audio/mpeg", wav: "audio/wav", ogg: "audio/ogg", m4a: "audio/mp4", mp4: "video/mp4", webm: "video/webm",
     woff: "font/woff", woff2: "font/woff2", ttf: "font/ttf", otf: "font/otf", eot: "application/vnd.ms-fontobject", pdf: "application/pdf", wasm: "application/wasm"
   };
-  var TEXT = { html: 1, htm: 1, css: 1, js: 1, mjs: 1, json: 1, svg: 1, txt: 1, xml: 1, webmanifest: 1, md: 1, csv: 1 };
+  var TEXT = { jsx:1, ts:1, tsx:1, html: 1, htm: 1, css: 1, js: 1, mjs: 1, json: 1, svg: 1, txt: 1, xml: 1, webmanifest: 1, md: 1, csv: 1 };
   var LIMIT = 10 * 1024 * 1024; // what one project can hold, so it saves to an account (12 MB) with room to spare
   function ext(path) { var m = /\.([a-z0-9]+)$/i.exec(path || ""); return m ? m[1].toLowerCase() : ""; }
   function mimeOf(path) { return MIME[ext(path)] || "application/octet-stream"; }
@@ -148,8 +148,39 @@
     });
     Array.prototype.slice.call(doc.querySelectorAll("style")).forEach(function (st) { st.textContent = cssInline(p, path, st.textContent); });
     Array.prototype.slice.call(doc.querySelectorAll("[style]")).forEach(function (el) { el.setAttribute("style", cssInline(p, path, el.getAttribute("style"))); });
+    // Resolve module imports relative to each original file, including cycles.
+    // Each module gets one private import-map key, even in a nested ZIP.
+    const imports=Object.create(null);
+    function moduleCode(source,base){
+      return source.replace(/(\b(?:from|import)\s*(?:\(\s*)?)(["'])(\.{1,2}\/[^"'\n]+|\/[^/"'\n][^"'\n]*)\2/g,function(match,prefix,q,ref){
+        const target=resolve(base,ref);
+        if(!target||!Object.hasOwn(p.files,target)||!/\.m?js$/i.test(target))return match;
+        const key="iab-module:"+encodeURIComponent(target);
+        if(!Object.hasOwn(imports,key)){
+          imports[key]="";
+          const text=moduleCode(fileText(p.files[target]),target);
+          imports[key]=fileDataUrl(target,{type:"text/javascript",text});
+        }
+        return prefix+q+key+q;
+      });
+    }
+    for(const script of doc.querySelectorAll('script[type="module"]')){
+      const target=resolve(path,script.getAttribute("src"));
+      if(script.hasAttribute("src")&&(!target||!Object.hasOwn(p.files,target)))continue;
+      const text=target?fileText(p.files[target]):script.textContent;
+      script.removeAttribute("src");
+      script.textContent=moduleCode(text,target||path).replace(/<\/script/gi,"<\\/script");
+    }
+    if(Object.keys(imports).length){
+      const map=doc.createElement("script");
+      map.type="importmap";map.textContent=JSON.stringify({imports});
+      doc.head.prepend(map);
+    }
     Array.prototype.slice.call(doc.querySelectorAll("script[src]")).forEach(function (s) {
       var t = resolve(path, s.getAttribute("src")); if (!t || !p.files[t]) return;
+      if(s.hasAttribute("defer")){
+        s.setAttribute("src",fileDataUrl(t,p.files[t]));return;
+      }
       s.removeAttribute("src"); s.textContent = fileText(p.files[t]).replace(/<\/script/gi, "<\\/script");
     });
     ["src", "poster", "data-src"].forEach(function (attr) {

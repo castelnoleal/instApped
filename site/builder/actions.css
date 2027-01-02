@@ -1,0 +1,19 @@
+#actionTools{display:flex;align-items:center;gap:6px;justify-content:center;flex-wrap:wrap;width:100%}
+#actionTools button[aria-pressed=true]{background:#285bc7;color:white}
+#actionInfo{flex-basis:100%;text-align:center;font-size:12px;overflow-wrap:anywhere}
+#actionEdit,#actionSource{flex-basis:100%;text-align:center}
+#actionSource{max-height:100px;overflow:auto;white-space:pre-wrap;font:12px/1.45 monospace}
+#actionText{width:min(200px,50%)}
+#webWrap{align-items:flex-start;gap:12px;min-height:340px}
+#webDev{transition:none;flex:none;min-height:0;position:relative}
+#webDev iframe{position:absolute;top:0;left:0;transform-origin:0 0;max-width:none}
+#mirrorBox{flex:none;text-align:center;font-size:12px}
+#mirrorView{position:relative;overflow:hidden;border-radius:12px;box-shadow:0 0 0 2px var(--line);margin:8px auto}
+#mirrorFrame{border:0;pointer-events:none;transform-origin:0 0;position:absolute;top:0;left:0;background:white}
+#ed.htmlmode .stage{gap:7px;padding-bottom:12px}
+#ed.htmlmode #stageNote{display:none}
+#ed.htmlmode .hbar{flex-wrap:wrap;justify-content:center}
+#ed.htmlmode .stage>*:not(.stagerow){flex-shrink:0}
+@media(max-width:600px){#webWrap{gap:5px}.stage #actionTools{gap:4px}}
+#futureTitle{display:block;max-width:145px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#actionSource textarea{display:block;width:100%}

@@ -14,7 +14,7 @@
     if (f.id === "prevFrame") {
       var wide = box.closest(".wide");
       var width = wide ? w : 390;
-      var height = wide ? h : Math.max(724, Math.min(844, h * width / Math.min(width,w)));
+      var height = wide ? h : 844;
       var scale = Math.min(1,w/width,h/height);
       f.style.width = width+"px";
       f.style.height = height+"px";
