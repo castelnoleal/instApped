@@ -1,8 +1,113 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="inSnap"><link rel="apple-touch-icon" href="../../assets/insnap-icon.png"><title>inSnap · Legacy</title><style>*{-webkit-box-sizing:border-box;box-sizing:border-box}body{margin:0;background:#f4ebdb;color:#3c3129;font:16px/1.5 -apple-system,"Helvetica Neue",Arial,sans-serif;padding-top:64px}header{position:fixed;top:0;left:0;right:0;height:64px;background:#fff7ec;border-bottom:1px solid #d8c1a4;z-index:10;padding:10px 14px}header img{float:left;width:42px;height:42px;border-radius:10px;margin-right:10px}header strong{font-size:23px;line-height:23px;display:block}header small{font-size:12px;color:#785f48}header a{float:right;font-size:13px;color:#87583b;line-height:43px}main{max-width:600px;margin:auto;padding:18px 14px}h1{margin:3px 0 6px;font-size:31px;line-height:1.15;letter-spacing:-1px}p{margin:8px 0}.panel{background:#fff9f1;border:1px solid #e4d4bc;border-radius:16px;padding:16px;margin:13px 0}.muted{color:#816b58;font-size:13px}label{display:block;margin:9px 0;font-weight:bold}button,a.btn,input,select{font:inherit;min-height:44px;border-radius:10px}button,a.btn{display:block;text-align:center;background:#79543c;border:1px solid #79543c;color:white;text-decoration:none;width:100%;padding:10px;margin:8px 0;font-weight:bold}button.secondary{background:#fff9f1;color:#79543c}button:disabled{opacity:.45}input,select{width:100%;border:1px solid #cab89e;padding:8px;background:#fff;color:#3c3129}#preview{display:block;max-width:100%;height:auto;margin:10px auto;background:white;border:1px solid #ddcbb0}#saved{display:block;max-width:100%;margin:auto}.hidden{display:none!important}footer{text-align:center;font-size:13px;color:#816b58;padding:20px}a{color:#79543c}</style></head><body><header><a href="../../">Store</a><img src="../../assets/insnap-icon.png" alt=""><strong>inSnap</strong><small>by CastelMei · Legacy</small></header><main><h1>Good moments, instantly.</h1><p>Make a photo strip using pictures from your iPhone camera or photo library.</p><div id="install" class="panel"><h3>Add inSnap to your Home Screen</h3><p class="muted">Safari → Share → Add to Home Screen → Add.</p><button class="secondary" onclick="this.parentNode.className='hidden'">Continue</button></div><div class="panel"><label for="files">Add up to 3 photos</label><input id="files" type="file" accept="image/*" multiple><p class="muted">Choose Camera or Photo Library if Safari offers it. Photos stay on this device.</p><label for="frame">Frame</label><select id="frame" onchange="draw()"><option value="cream">Warm scrapbook</option><option value="white">Classic white</option><option value="black">Black &amp; white border</option><option value="rose">Rose memories</option></select><label for="caption">Caption</label><input id="caption" maxlength="50" value="Good moments" oninput="draw()"><canvas id="preview" width="640" height="960" aria-label="Photo strip"></canvas><p id="status" class="muted" role="status">Add a photo to get started.</p><button id="save" disabled onclick="exportPhoto()">Create photo strip</button><button class="secondary" onclick="reset()">Clear photos</button><div id="output" class="hidden"><h3>Your photo strip</h3><p class="muted">Touch and hold the image to save it to Photos on older iPhones.</p><img id="saved" alt="Your finished photo strip"></div></div><div class="panel"><h3>Full inSnap experience</h3><p>Live camera, more layouts, filters, custom frames and memories are available on the original inSnap website when supported by your browser.</p><a class="btn" href="https://castelmei.com/inSnap/">Open original inSnap</a></div><footer>Created by Castel Noleal · CastelMei<br><a href="../../">iOS Appstore Legacy</a></footer></main><script>
-var $=function(id){return document.getElementById(id);},photos=[],serial=0,canvas=$('preview'),ctx=canvas.getContext('2d');
-function draw(){var f=$('frame').value,colors={cream:['#e8d6b8','#4c3928'],white:['#ffffff','#463c35'],black:['#191919','#ffffff'],rose:['#f4ccd2','#6d3644']},c=colors[f]||colors.cream,n=photos.length,h=960,w=640,pad=36,slot=n?Math.floor((h-165-(n-1)*14)/n):730;ctx.fillStyle=c[0];ctx.fillRect(0,0,w,h);for(var i=0;i<n;i++){var im=photos[i],x=pad,y=pad+i*(slot+14),sw=w-pad*2,scale=Math.max(sw/im.width,slot/im.height),iw=sw/scale,ih=slot/scale;ctx.drawImage(im,(im.width-iw)/2,(im.height-ih)/2,iw,ih,x,y,sw,slot);}if(!n){ctx.fillStyle='#c6b49b';ctx.fillRect(pad,pad,w-pad*2,730);ctx.fillStyle=c[1];ctx.font='26px Arial';ctx.textAlign='center';ctx.fillText('Your photos here',w/2,390);}ctx.fillStyle=c[1];ctx.textAlign='center';ctx.font='bold 30px Arial';ctx.fillText($('caption').value||'inSnap',w/2,880,570);ctx.font='17px Arial';ctx.fillText('inSnap · CastelMei',w/2,920);$('save').disabled=!n;}
-$('files').onchange=function(){var files=this.files,n=Math.min(3,files.length),id=++serial,i=0;photos=[];$('output').className='hidden';$('status').textContent='Preparing photos…';function next(){if(id!==serial)return;if(i>=n){draw();$('status').textContent=photos.length?photos.length+' photo'+(photos.length===1?'':'s')+' ready.':'No readable photos. Try JPEG or PNG.';return;}var f=files[i++],r=new FileReader();if(f.size>12000000){next();return;}r.onload=function(){var im=new Image();im.onload=function(){if(id!==serial)return;var small=document.createElement('canvas'),scale=Math.min(1,1000/Math.max(im.width,im.height));small.width=Math.max(1,Math.round(im.width*scale));small.height=Math.max(1,Math.round(im.height*scale));try{small.getContext('2d').drawImage(im,0,0,small.width,small.height);photos.push(small);}catch(e){}next();};im.onerror=next;im.src=r.result;};r.onerror=next;try{r.readAsDataURL(f);}catch(e){next();}}next();};
-function exportPhoto(){try{$('saved').src=canvas.toDataURL('image/jpeg',0.88);$('output').className='';$('status').textContent='Photo strip ready.';}catch(e){$('status').textContent='Unable to export. Try fewer or smaller photos.';}}
-function reset(){serial++;photos=[];$('files').value='';$('output').className='hidden';$('status').textContent='Add a photo to get started.';draw();}
-if(navigator.standalone)$('install').className='hidden';draw();
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="inSnap">
+<meta name="theme-color" content="#fff7ec">
+<link rel="apple-touch-icon" href="../../assets/insnap-icon.png">
+<title>inSnap · Legacy</title>
+<style>
+*{-webkit-box-sizing:border-box;box-sizing:border-box}html{-webkit-text-size-adjust:100%}
+body{margin:0;background:#f4ebdb;color:#3c3129;font:16px/1.45 Helvetica,Arial,sans-serif;padding-top:64px}
+header{position:fixed;top:0;left:0;right:0;height:64px;background:#fff7ec;border-bottom:1px solid #d8c1a4;z-index:10;padding:10px 14px}
+header img{float:left;width:42px;height:42px;border-radius:10px;margin-right:10px}
+header strong{font-size:23px;line-height:23px;display:block}header small{font-size:12px;color:#785f48}
+header a{float:right;font-size:13px;color:#87583b;line-height:43px}
+main{max-width:600px;margin:auto;padding:16px 12px}h1{margin:3px 0 6px;font-size:27px;line-height:1.15;letter-spacing:-.7px}h2{font-size:19px;margin:0 0 8px}h3{font-size:17px;margin:0 0 8px}
+p{margin:8px 0}.panel{background:#fff9f1;border:1px solid #e4d4bc;border-radius:14px;padding:13px;margin:12px 0}
+.muted{color:#816b58;font-size:13px}.alert{color:#9b3333;font-size:14px}.hidden{display:none!important}
+label{display:block;margin:10px 0 5px;font-weight:bold}
+button,a.btn,input,select{font:inherit;min-height:44px;border-radius:9px}
+button,a.btn{display:block;text-align:center;background:#79543c;border:1px solid #79543c;color:white;text-decoration:none;width:100%;padding:10px;margin:8px 0;font-weight:bold;-webkit-appearance:none;appearance:none;touch-action:manipulation}
+button.secondary,a.secondary{background:#fff9f1;color:#79543c}
+button:disabled,input:disabled{opacity:.5}
+input,select{width:100%;border:1px solid #cab89e;padding:8px;background:#fff;color:#3c3129}
+input[type=file]{display:block;font-size:14px;min-height:48px;padding:8px;width:100%;max-width:100%;background:#fff}
+#preview{display:block;width:100%;max-width:320px;background:white;border:1px solid #ddcbb0;margin:10px auto;overflow:hidden}
+.preview-slot{margin:6px;padding:4px;background:#d7c7b1;color:#6e5a47;min-height:56px;text-align:center;font-size:13px}
+.preview-slot img{display:block;width:auto;max-width:100%;height:auto;max-height:180px;margin:0 auto}
+.preview-slot .controls{font-size:0;margin-top:3px}
+.preview-slot button{display:inline-block;width:49%;min-height:40px;font-size:13px;margin:3px 0;padding:6px}
+.preview-slot button+button{margin-left:2%}
+.preview-caption{padding:10px;text-align:center;font-weight:bold;word-wrap:break-word}
+#saved{display:block;width:100%;max-width:480px;margin:8px auto;border:1px solid #d8c1a4}
+#status{min-height:20px;word-wrap:break-word}
+.inline{display:table;table-layout:fixed;width:100%}.inline>div{display:table-cell;width:50%;padding:0 3px;vertical-align:top}
+footer{text-align:center;font-size:13px;color:#816b58;padding:17px}a{color:#79543c}
+</style></head><body>
+<header><a href="../../">Store</a><img src="../../assets/insnap-icon.png" alt=""><strong>inSnap</strong><small>by CastelMei · Legacy</small></header>
+<main><h1>Good moments, instantly.</h1><p class="muted">Create a photo strip, one picture at a time.</p>
+<noscript><p class="alert">Enable JavaScript in Safari to create a photo strip.</p></noscript>
+<div id="compat" class="panel hidden"><h3>Camera on older iPhones</h3><p class="muted">Tap the photo chooser, then choose Take Photo or Photo Library. If the chooser fails in Home Screen mode, open this same page in Safari.</p></div>
+<div class="panel"><h2>Your photo booth</h2>
+<label for="files">Add one photo <span id="count">(0/3)</span></label>
+<input id="files" type="file" accept="image/*" aria-describedby="pickHelp">
+<p id="pickHelp" class="muted">Choose Camera or Photo Library. Add up to three photos, one at a time. Your photos stay on this device.</p>
+<p id="status" class="muted" role="status" aria-live="polite">Ready to add a photo.</p>
+<button id="cancel" class="secondary hidden" type="button">Cancel loading</button>
+<label for="frame">Frame</label><select id="frame"><option value="cream">Warm scrapbook</option><option value="white">Classic white</option><option value="black">Black &amp; white border</option><option value="rose">Rose memories</option></select>
+<label for="caption">Caption</label><input id="caption" maxlength="50" value="Good moments">
+<div id="preview" aria-label="Photo strip preview"><div class="preview-slot">Add your first photo</div><div class="preview-caption">Good moments</div></div>
+<button id="save" type="button" disabled>Create photo strip</button>
+<button id="clear" type="button" class="secondary">Clear photos</button>
+<div id="output" class="hidden"><h3>Your photo strip</h3><p class="muted">Touch and hold the image, then choose Save Image. If your Home Screen app cannot save, try Safari.</p><img id="saved" alt="Finished photo strip"><a id="openImage" class="btn secondary hidden" target="_blank" rel="noopener">Open image to save</a><p class="muted" id="exportInfo"></p></div>
+</div>
+<div class="panel"><h3>Install &amp; help</h3><p id="installText" class="muted">In Safari, tap Share, then Add to Home Screen.</p><button class="secondary" id="help" type="button">Photo chooser not responding?</button><p id="helpText" class="muted hidden">Close inSnap, reopen it in Safari, and choose one picture. If the camera is unavailable, take the picture using the iPhone Camera app, then select the saved photo from Photo Library.</p><button class="secondary" id="retry" type="button">Reload inSnap</button><p class="muted">Legacy 0.5.1 · Low-memory photo mode</p></div>
+<div class="panel"><h3>Full inSnap experience</h3><p class="muted">The original inSnap website requires a newer browser for live camera and advanced features.</p><a class="btn secondary" href="https://castelmei.com/inSnap/">Open original inSnap</a></div>
+<footer>Created by Castel Noleal · CastelMei<br><a href="../../">iOS Appstore Legacy</a></footer>
+</main>
+<script>
+(function(){
+'use strict';
+var $=function(id){return document.getElementById(id);};
+var photos=[],serial=0,busy=false,job=null,outputUrl='',outputBlobUrl='',maker=null;
+var pick=$('files'),preview=$('preview'),status=$('status'),save=$('save'),cancel=$('cancel'),frame=$('frame'),caption=$('caption');
+var urlApi=window.URL||window.webkitURL;
+var palette={cream:['#e8d6b8','#4c3928'],white:['#ffffff','#463c35'],black:['#191919','#ffffff'],rose:['#f4ccd2','#6d3644']};
+function note(message,error){status.textContent=message;status.className=error?'alert':'muted';}
+function elem(tag,text,cls){var e=document.createElement(tag);if(text!==null&&text!==undefined)e.textContent=text;if(cls)e.className=cls;return e;}
+function chooseButton(text,fn){var e=elem('button',text,'secondary');e.type='button';e.onclick=fn;return e;}
+function clearOutput(){if(outputBlobUrl&&urlApi&&urlApi.revokeObjectURL){try{urlApi.revokeObjectURL(outputBlobUrl);}catch(ignore){}}outputBlobUrl='';outputUrl='';$('saved').removeAttribute('src');$('openImage').removeAttribute('href');$('openImage').className='btn secondary hidden';$('output').className='hidden';}
+function sync(){pick.disabled=busy||photos.length>=3;save.disabled=busy||!photos.length;cancel.className=busy?'secondary':'secondary hidden';$('count').textContent='('+photos.length+'/3)';}
+function dispose(j){if(!j)return;clearTimeout(j.timer);if(j.image){j.image.onload=j.image.onerror=null;try{j.image.removeAttribute('src');}catch(ignore){}j.image=null;}if(j.reader){j.reader.onload=j.reader.onerror=j.reader.onabort=null;try{if(j.reader.readyState===1)j.reader.abort();}catch(ignore){}j.reader=null;}if(j.objectUrl&&urlApi&&urlApi.revokeObjectURL){try{urlApi.revokeObjectURL(j.objectUrl);}catch(ignore){}}j.objectUrl='';}
+function finish(j,message,error){if(!j||j.id!==serial)return;dispose(j);job=null;busy=false;try{pick.value='';}catch(ignore){}sync();note(message,error);}
+function cancelLoad(){if(!busy)return;serial++;dispose(job);job=null;busy=false;try{pick.value='';}catch(ignore){}sync();note('Loading stopped. You can choose another photo.');}
+function render(){preview.innerHTML='';var col=palette[frame.value]||palette.cream;preview.style.backgroundColor=col[0];preview.style.color=col[1];var i;for(i=0;i<photos.length;i++){(function(index){var p=photos[index],slot=elem('div',null,'preview-slot'),im=elem('img');im.alt='Photo '+(index+1);im.src=p.data;slot.appendChild(im);var controls=elem('div',null,'controls');controls.appendChild(chooseButton('Rotate',function(){rotate(index);}));controls.appendChild(chooseButton('Remove',function(){remove(index);}));slot.appendChild(controls);preview.appendChild(slot);})(i);}
+if(!photos.length)preview.appendChild(elem('div','Add your first photo','preview-slot'));preview.appendChild(elem('div',caption.value||'Good moments','preview-caption'));sync();}
+function rotate(index){if(busy||!photos[index])return;var p=photos[index],c=document.createElement('canvas'),ctx;
+try{c.width=p.canvas.height;c.height=p.canvas.width;ctx=c.getContext('2d');if(!ctx)throw Error('Canvas not available');ctx.translate(c.width,0);ctx.rotate(Math.PI/2);ctx.drawImage(p.canvas,0,0);var data=c.toDataURL('image/jpeg',0.8);if(!data||data==='data:,')throw Error('Image unavailable');p.canvas.width=1;p.canvas.height=1;photos[index]={canvas:c,data:data};clearOutput();render();note('Photo rotated.');}catch(e){c.width=1;c.height=1;note('Could not rotate this photo. Try a smaller picture.',true);}}
+function remove(index){if(busy||!photos[index])return;photos[index].canvas.width=1;photos[index].canvas.height=1;photos.splice(index,1);clearOutput();render();note(photos.length?photos.length+' photo(s) ready.':'Ready to add a photo.');}
+function clearAll(){cancelLoad();serial++;var i;for(i=0;i<photos.length;i++){photos[i].canvas.width=1;photos[i].canvas.height=1;}photos=[];clearOutput();try{pick.value='';}catch(ignore){}render();note('Ready to add a photo.');}
+function openFile(file,j){if(j.id!==serial)return;
+var im=new Image();j.image=im;
+im.onload=function(){if(j.id!==serial)return;note('Preparing a smaller copy…');setTimeout(function(){if(j.id!==serial)return;var small=null;
+try{var w=im.naturalWidth||im.width,h=im.naturalHeight||im.height;if(!w||!h)throw Error('Empty photo');var ratio=Math.min(1,640/Math.max(w,h));small=document.createElement('canvas');small.width=Math.max(1,Math.round(w*ratio));small.height=Math.max(1,Math.round(h*ratio));var ctx=small.getContext('2d');if(!ctx)throw Error('Canvas unavailable');
+ctx.fillStyle='#ffffff';ctx.fillRect(0,0,small.width,small.height);
+// Use the five-argument drawImage form on older WebKit, with a bounded destination.
+ctx.drawImage(im,0,0,small.width,small.height);
+var data=small.toDataURL('image/jpeg',0.82);if(!data||data==='data:,')throw Error('Empty output');photos.push({canvas:small,data:data});clearOutput();finish(j,photos.length+' photo(s) ready. Add another or create your strip.');render();
+}catch(e){if(small){small.width=1;small.height=1;}finish(j,'Could not process this picture. Try a smaller JPEG or PNG.',true);}
+},30);};
+function readFallback(){if(j.id!==serial)return;if(!window.FileReader){finish(j,'The photo reader is unavailable. Open in Safari and retry.',true);return;}try{var reader=new FileReader();j.reader=reader;reader.onload=function(){if(j.id===serial){im.src=reader.result;}};reader.onerror=function(){finish(j,'Could not read this photo. Try another one.',true);};reader.onabort=function(){finish(j,'Photo loading interrupted.',true);};reader.readAsDataURL(file);}catch(e){finish(j,'Could not read this photo. Try another one.',true);}}
+im.onerror=function(){if(j.id!==serial)return;if(j.objectUrl&&!j.reader){try{urlApi.revokeObjectURL(j.objectUrl);}catch(ignore){}j.objectUrl='';note('Retrying photo reader…');readFallback();return;}finish(j,'This picture could not be opened. Choose a JPEG or PNG.',true);};
+if(urlApi&&urlApi.createObjectURL){try{j.objectUrl=urlApi.createObjectURL(file);im.src=j.objectUrl;return;}catch(ignore){}}readFallback();}
+function selected(){var list=pick.files;if(!list||!list.length||busy||photos.length>=3)return;var file=list[0];if(!file){return;}
+if(file.type&&!/^image\//i.test(file.type)){note('Please select a photo.',true);try{pick.value='';}catch(ignore){}return;}
+if(file.size>12000000){note('This photo is too large for low-memory mode. Choose a smaller JPEG or PNG.',true);try{pick.value='';}catch(ignore){}return;}
+busy=true;var j={id:++serial,timer:null,image:null,reader:null,objectUrl:''};job=j;sync();note('Opening photo…');j.timer=setTimeout(function(){finish(j,'Photo loading timed out. Try a smaller JPEG or PNG.',true);},20000);setTimeout(function(){openFile(file,j);},30);}
+function exportPhoto(){if(busy||!photos.length)return;busy=true;var j={id:++serial,timer:null,image:null,reader:null,objectUrl:''};job=j;sync();note('Creating the photo strip…');clearOutput();setTimeout(function(){if(j.id!==serial)return;var c=null;try{c=document.createElement('canvas');maker=c;c.width=480;c.height=720;var ctx=c.getContext('2d');if(!ctx)throw Error('Canvas unavailable');var w=c.width,h=c.height,pad=24,colors=palette[frame.value]||palette.cream,n=photos.length,gap=10,cell=Math.floor((h-100-pad-(n-1)*gap)/n),i,im,scale,dw,dh,x,y;ctx.fillStyle=colors[0];ctx.fillRect(0,0,w,h);
+for(i=0;i<n;i++){im=photos[i].canvas;x=pad;y=pad+i*(cell+gap);ctx.fillStyle='#ffffff';ctx.fillRect(x,y,w-pad*2,cell);scale=Math.min((w-pad*2)/im.width,cell/im.height);dw=Math.round(im.width*scale);dh=Math.round(im.height*scale);ctx.drawImage(im,x+Math.round((w-pad*2-dw)/2),y+Math.round((cell-dh)/2),dw,dh);}
+ctx.fillStyle=colors[1];ctx.textAlign='center';ctx.font='bold 23px Arial';ctx.fillText((caption.value||'Good moments').slice(0,50),w/2,665,w-32);ctx.font='14px Arial';ctx.fillText('inSnap · CastelMei',w/2,696);
+outputUrl=c.toDataURL('image/jpeg',0.86);if(!outputUrl||outputUrl==='data:,')throw Error('Empty output');$('saved').src=outputUrl;$('output').className='';$('exportInfo').textContent='JPEG · 480 × 720 · Low-memory mode';
+// A real Blob URL is preferred for opening the full picture; an inline image remains the primary iOS save method.
+if(c.toBlob&&urlApi&&urlApi.createObjectURL){try{var current=j.id;c.toBlob(function(blob){if(blob&&current===serial&&outputUrl){try{outputBlobUrl=urlApi.createObjectURL(blob);$('openImage').href=outputBlobUrl;$('openImage').className='btn secondary';}catch(ignore){}}c.width=1;c.height=1;maker=null;},'image/jpeg',0.86);}catch(ignore){c.width=1;c.height=1;maker=null;}}else{c.width=1;c.height=1;maker=null;}
+finish(j,'Photo strip ready. Touch and hold the finished image to save it.');
+}catch(e){if(c){c.width=1;c.height=1;}maker=null;finish(j,'Unable to create the strip. Try using fewer photos.',true);}},50);}
+pick.onchange=selected;frame.onchange=function(){clearOutput();render();};caption.oninput=caption.onkeyup=caption.onchange=function(){clearOutput();var label=preview.lastChild;if(label)label.textContent=caption.value||'Good moments';};save.onclick=exportPhoto;cancel.onclick=cancelLoad;$('clear').onclick=clearAll;$('help').onclick=function(){var e=$('helpText');e.className=e.className.indexOf('hidden')>=0?'muted':'muted hidden';};$('retry').onclick=function(){window.location.reload();};
+window.onerror=function(){if(busy){serial++;dispose(job);job=null;busy=false;try{pick.value='';}catch(ignore){}sync();}note('Something went wrong. Try another photo or use Reload inSnap.',true);return false;};
+if(navigator.standalone){$('installText').textContent='You are using inSnap from your Home Screen.';$('compat').className='panel';}
+if(!window.FileReader&&!urlApi){note('Photo import is unavailable in this browser. Try Safari.',true);pick.disabled=true;}else render();
+})();
 </script></body></html>
