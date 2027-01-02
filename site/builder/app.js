@@ -1977,6 +1977,7 @@
     });
     window.addEventListener("click",function(e){
       if(!active)return;
+      active=false;
       e.preventDefault(); e.stopImmediatePropagation();
       selected=e.target;
       var path=[], n=selected;
@@ -2022,6 +2023,7 @@
     target=null;
     $("#liveForm").hidden=true;
     pick.textContent=on?"Cancel selection":"Edit element";
+    live.querySelector("small").textContent=on?"Tap an element to select it.":"Tap the app to use it.";
     pick.setAttribute("aria-pressed",String(on));
     $("#prevFrame").contentWindow.postMessage({type:"pick",on:on},"*");
   }
@@ -2032,6 +2034,8 @@
        live.hidden || pick.getAttribute("aria-pressed")!=="true" || !canEdit() ||
        typeof d.path!=="string" || !d.path || typeof d.tag!=="string" ||
        (d.text!==null && typeof d.text!=="string"))return;
+    // A pick consumes one tap only. Resume the app even before Apply.
+    picking(false);
     target=d;
     $("#liveForm").hidden=false;
     $("#liveText").disabled=d.text===null;
@@ -2074,6 +2078,8 @@
     var f = $("#prevFrame");
     frameState.set(f, { ready: true, html: true });
     live.hidden=!canEdit(); picking(false);
+    fitPhone(f);
+    if(window.IABuilderFit) IABuilderFit.apply(f.parentElement);
     f.srcdoc = HP.inline(S.proj, path, { nav: true, preview: true }).replace(/<head[^>]*>/i,function(h){return h+"<script>("+picker.toString()+")()</script>";});
   }
   $("#prevDlg").addEventListener("close", function () { this.classList.remove("web", "wide"); });

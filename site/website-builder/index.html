@@ -393,7 +393,18 @@ details.adv{margin-top:14px;border-top:1px solid var(--line);padding-top:10px}de
 @media (max-width:420px){.plist{grid-template-columns:1fr}}
 @media (prefers-reduced-motion:reduce){.dh,.start button,.dcont,.pcard,.empty,.pthumb,.dc-ph i::before,.dc-ph i::after,.dempty .de-art i,.pmenu{animation:none!important;opacity:1}}
 </style>
-<style>#theroArt{display:none}#tplDlg{width:96vw;max-width:1200px}#tplDlg .tdlg{grid-template-columns:1fr 2fr}#tplDlg .phone{width:100%;padding:0;aspect-ratio:auto;border-radius:8px}#tplFrame{width:100%;height:100%;border-radius:0}@media(max-width:760px){#tplDlg .tdlg{display:block}}</style><style>#prevDlg.web.wide{max-width:min(1180px,96vw)!important}#prevDlg.web .phone{flex-shrink:0}</style></head>
+<style>#theroArt{display:none}#tplDlg{width:96vw;max-width:1200px}#tplDlg .tdlg{grid-template-columns:1fr 2fr}#tplDlg .phone{width:100%;padding:0;aspect-ratio:auto;border-radius:8px}#tplFrame{width:100%;height:100%;border-radius:0}@media(max-width:760px){#tplDlg .tdlg{display:block}}</style><style>#prevDlg.web.wide{max-width:min(1180px,96vw)!important}#prevDlg.web .phone{flex-shrink:0}</style><style>
+#prevDlg[open]{display:flex;flex-direction:column;height:min(960px,98vh);height:min(960px,98dvh);max-height:100dvh;overflow:hidden}
+#prevDlg .dlg-h,#prevDlg .dlg-f{padding:6px 12px;flex:none}
+#prevDlg .dlg-b{flex:1;min-height:0;max-height:none;overflow:auto;gap:6px!important;padding:6px}
+#prevDlg .callout{display:none}
+#prevDlg .phone,#prevDlg.web.wide .phone{flex:1 0 200px;min-height:200px;width:100%;max-width:100%;height:auto;aspect-ratio:auto;overflow:hidden;background:transparent;padding:0;box-shadow:none;border-radius:0;display:grid;place-items:center;grid-template:100% / 100%}
+#prevDlg .phone iframe{position:absolute;left:50%;top:50%;max-width:none;max-height:none}
+#liveTools{text-align:center}#liveTools small{margin-left:6px}
+#livePick[aria-pressed=true]{background:var(--text);color:var(--surface)}
+#liveForm{padding:4px}#liveText{width:min(180px,95%)}
+@media(max-width:540px){#prevDlg[open]{margin:0;max-width:100vw!important;width:100vw;height:100dvh;border-radius:0}#prevDlg .dlg-f{justify-content:center}#prevDlg .dlg-b{padding:3px}#liveTools small{display:none}}
+</style></head>
 <body>
 <a class="skip" href="#app">Skip to content</a>
 
@@ -533,11 +544,11 @@ details.adv{margin-top:14px;border-top:1px solid var(--line);padding-top:10px}de
   <div class="dlg-b" style="display:flex;flex-direction:column;align-items:center;gap:12px">
     <div class="callout" style="margin:0;width:100%"><b>Website preview</b>Try every page and button in your browser. Data entered here stays in the preview. Export your website when you are ready.</div>
     <div id="liveTools" hidden style="width:100%">
-    <button type="button" class="btn sm" id="livePick">Edit element</button> <small>Navigate first, then select an element.</small>
+    <button type="button" class="btn sm" id="livePick">Edit element</button> <small>Tap the app to use it.</small>
     <div id="liveForm" hidden><input class="in-t" id="liveText" aria-label="Element text"><label><input type="checkbox" id="liveTint"> Text colour</label> <input type="color" id="liveColor" aria-label="Text colour"> <button class="btn sm primary" id="liveApply">Apply</button></div></div>
     <div class="phone"><iframe id="prevFrame" title="Website preview" sandbox="allow-scripts allow-popups allow-forms"></iframe></div>
   </div>
-  <div class="dlg-f"><button class="btn sm" type="button" id="prevRestart">Restart preview</button><button class="btn sm primary" type="button" id="prevBuild">Export website</button></div>
+  <div class="dlg-f"><button class="btn sm" type="button" id="prevRestart">Restart</button><button class="btn sm primary" type="button" id="prevBuild">Export website</button></div>
 </dialog>
 
 <!-- Build -->
@@ -564,11 +575,11 @@ details.adv{margin-top:14px;border-top:1px solid var(--line);padding-top:10px}de
 <script src="/builder/zip.js?v=20261227d"></script>
 <script src="/builder/htmlproj.js?v=20261227d"></script>
 <script src="/builder/html-editor.js?v=20261227d"></script>
-<script src="/builder/fit.js?v=20261227d"></script>
+<script src="/builder/fit.js?v=20270102play3"></script>
 <script src="/builder/codeview.js?v=20261227d"></script>
 <script src="/builder/mark.js?v=20261227d"></script>
 <script src="/builder/diff.js?v=20261227d"></script>
 <script src="/builder/help.js?v=20261227d"></script>
-<script src="/builder/app.js?v=20270102live2"></script>
+<script src="/builder/app.js?v=20270102play3"></script>
 </body>
 </html>
