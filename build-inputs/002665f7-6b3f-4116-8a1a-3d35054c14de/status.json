@@ -2,9 +2,9 @@
   "buildId": "002665f7-6b3f-4116-8a1a-3d35054c14de",
   "platform": "ios",
   "status": "running",
-  "message": "Making your iPhone app",
-  "progress": 25,
+  "message": "Opening your app on an iPhone simulator",
+  "progress": 70,
   "runId": 53306431810,
   "runUrl": "https://github.com/castelnoleal/instApped/actions/runs/53306431810",
-  "updatedAt": "2027-01-02T13:56:41Z"
+  "updatedAt": "2027-01-02T13:57:24Z"
 }
