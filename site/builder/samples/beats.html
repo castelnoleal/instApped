@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#d9d4c9">
+<title>Step Eight</title>
+<style>
+*{box-sizing:border-box;-webkit-user-select:none;user-select:none;touch-action:manipulation}
+body{margin:0;min-height:100vh;background:#d9d4c9;color:#2a2822;font:600 14px/1.3 "Helvetica Neue",Arial,sans-serif;padding:20px 16px 30px;display:flex;flex-direction:column;gap:18px;max-width:560px;margin:auto}
+header{display:flex;justify-content:space-between;align-items:center}
+h1{font-size:25px;margin:0;letter-spacing:-.04em}
+.lcd{background:#31382b;color:#c4f07a;border-radius:8px;padding:10px 14px;font:600 17px ui-monospace,Menlo,monospace}
+.grid{background:#c6c0b2;border-radius:18px;padding:14px 12px;display:grid;gap:12px;box-shadow:inset 0 2px 5px #0003}
+.track{display:grid;grid-template-columns:repeat(8,1fr);gap:7px}
+.track b{grid-column:1/-1;display:flex;justify-content:space-between}
+.track b button{border:0;background:none;color:inherit;font:inherit;text-decoration:underline;padding:4px 0}
+.step{aspect-ratio:1/1.1;border:0;border-radius:9px;background:#f3f0e8;box-shadow:0 3px 0 #a19a8a}
+.step:nth-of-type(4n+1){background:#e2dccd}
+.step.on{background:var(--c);transform:translateY(2px);box-shadow:0 1px 0 #7b7464}
+.step.now{outline:3px solid #2a2822;outline-offset:1px}
+.controls{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.controls button{border:0;border-radius:14px;padding:20px;font-family:inherit;font-weight:700;font-size:17px;color:#fff;background:#2a2822}
+.controls .play{background:#e4572e}
+label{display:flex;align-items:center;gap:14px}
+input{flex:1;accent-color:#e4572e}
+</style>
+</head>
+<body>
+<header><h1>Step Eight</h1><div class="lcd" id="lcd"></div></header>
+<main class="grid" id="grid"></main>
+<label>Tempo <input id="tempo" type="range" min="60" max="180"></label>
+<div class="controls"><button class="play" id="play">Play</button><button id="shuffle">Surprise me</button></div>
+
+<script>
+const TRACKS = [
+  { name: "Kick", color: "#e4572e", play: (at) => drum(150, 40, 0.35, 1, at) },
+  { name: "Snare", color: "#2e86ab", play: (at) => { noise(0.18, 1500, 0.55, at); drum(220, 140, 0.1, 0.4, at); } },
+  { name: "Hat", color: "#e0a526", play: (at) => noise(0.05, 7000, 0.35, at) },
+  { name: "Tom", color: "#6a9a3b", play: (at) => drum(260, 110, 0.28, 0.7, at) },
+  { name: "Bell", color: "#8656a8", play: (at) => { drum(880, 880, 0.3, 0.2, at); drum(1318, 1318, 0.25, 0.15, at); } }
+];
+const STEPS = 8;
+
+const $ = (id) => document.getElementById(id);
+let song = { tempo: 104, on: ["10010100", "00100010", "11111111", "00000001", "00001000"] };
+try { song = JSON.parse(localStorage.getItem("song")) || song; } catch {}
+let audio = null, timer = 0, step = 0, nextAt = 0;
+
+// The sounds are made here, so the app needs no audio files.
+function drum(from, to, length, loud, at) {
+  const tone = audio.createOscillator(), volume = audio.createGain();
+  tone.frequency.setValueAtTime(from, at);
+  tone.frequency.exponentialRampToValueAtTime(to, at + length);
+  volume.gain.setValueAtTime(loud, at);
+  volume.gain.exponentialRampToValueAtTime(0.001, at + length);
+  tone.connect(volume).connect(audio.destination);
+  tone.start(at);
+  tone.stop(at + length);
+}
+function noise(length, above, loud, at) {
+  const buffer = audio.createBuffer(1, audio.sampleRate * length, audio.sampleRate), data = buffer.getChannelData(0);
+  for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+  const source = audio.createBufferSource(), filter = audio.createBiquadFilter(), volume = audio.createGain();
+  source.buffer = buffer;
+  filter.type = "highpass";
+  filter.frequency.value = above;
+  volume.gain.setValueAtTime(loud, at);
+  volume.gain.exponentialRampToValueAtTime(0.001, at + length);
+  source.connect(filter).connect(volume).connect(audio.destination);
+  source.start(at);
+}
+function wake() {
+  audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+  if (audio.state === "suspended") audio.resume();
+}
+
+function draw() {
+  $("grid").innerHTML = "";
+  TRACKS.forEach((track, t) => {
+    const row = document.createElement("section");
+    row.className = "track";
+    row.style.setProperty("--c", track.color);
+    row.innerHTML = `<b>${track.name}<button>Hear it</button></b>`;
+    row.querySelector("button").onclick = () => { wake(); track.play(audio.currentTime); };
+    for (let s = 0; s < STEPS; s++) {
+      const pad = document.createElement("button");
+      pad.className = "step" + (song.on[t][s] === "1" ? " on" : "");
+      pad.dataset.step = s;
+      pad.setAttribute("aria-label", track.name + " step " + (s + 1));
+      pad.onclick = () => {
+        const steps = [...song.on[t]];
+        steps[s] = steps[s] === "1" ? "0" : "1";
+        song.on[t] = steps.join("");
+        pad.classList.toggle("on");
+        save();
+      };
+      row.append(pad);
+    }
+    $("grid").append(row);
+  });
+  $("tempo").value = song.tempo;
+  $("lcd").textContent = song.tempo + " BPM";
+}
+function save() { try { localStorage.setItem("song", JSON.stringify(song)); } catch {} }
+
+// Notes are planned slightly ahead, so the beat stays steady when the phone is busy.
+function plan() {
+  while (nextAt < audio.currentTime + 0.12) {
+    const now = step;
+    TRACKS.forEach((track, t) => { if (song.on[t][now] === "1") track.play(nextAt); });
+    setTimeout(() => document.querySelectorAll(".step").forEach((p) => p.classList.toggle("now", timer && Number(p.dataset.step) === now)), Math.max(0, (nextAt - audio.currentTime) * 1000));
+    nextAt += 30 / song.tempo;
+    step = (step + 1) % STEPS;
+  }
+}
+$("play").onclick = () => {
+  if (timer) {
+    clearInterval(timer);
+    timer = 0;
+    document.querySelectorAll(".now").forEach((p) => p.classList.remove("now"));
+  } else {
+    wake();
+    step = 0;
+    nextAt = audio.currentTime + 0.05;
+    timer = setInterval(plan, 25);
+  }
+  $("play").textContent = timer ? "Stop" : "Play";
+};
+$("tempo").oninput = (e) => { song.tempo = Number(e.target.value); $("lcd").textContent = song.tempo + " BPM"; save(); };
+$("shuffle").onclick = () => {
+  const often = [0.35, 0.25, 0.7, 0.15, 0.15];
+  song.on = often.map((chance, t) => Array.from({ length: STEPS }, (_, s) => (Math.random() < chance || (t === 0 && s === 0) ? "1" : "0")).join(""));
+  save();
+  draw();
+};
+draw();
+</script>
+</body>
+</html>

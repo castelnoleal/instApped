@@ -48,6 +48,9 @@
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
 body{margin:0;background:var(--bg);color:var(--text);font:17px/1.6 var(--font);overflow-x:hidden;-webkit-tap-highlight-color:transparent}
+/* The official icon, faded, behind every page */
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:url(/assets/instapped-bg.webp) center 56%/min(78vmin,640px) no-repeat;opacity:.16}
+@media (prefers-color-scheme:dark){body::before{opacity:.2}}
 img,svg{max-width:100%}
 a{color:var(--accent)}
 :focus-visible{outline:2px solid var(--gold-deep);outline-offset:3px;border-radius:4px}

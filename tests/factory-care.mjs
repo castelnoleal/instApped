@@ -48,7 +48,7 @@ async function open({ init, width = 412 } = {}) {
   const page = await ctx.newPage();
   page.on('pageerror', (e) => errors.push('pageerror: ' + e.message));
   page.on('console', (m) => { if (m.type() === 'error' && !/Failed to load resource|net::ERR_INTERNET_DISCONNECTED/.test(m.text())) errors.push('console: ' + m.text()); });
-  await page.goto('http://127.0.0.1:4197/');
+  await page.goto('http://127.0.0.1:4197/?platform=android');
   await page.waitForTimeout(700);
   return { ctx, page };
 }

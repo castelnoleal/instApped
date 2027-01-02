@@ -8,7 +8,7 @@ import { resolve } from 'node:path';
 const html = await readFile(resolve('factory/index.html'), 'utf8');
 const server = createServer((req, res) => {
   res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' });
-  res.end(req.url.startsWith('/start') ? '<!doctype html><title>start</title><a id="go" href="/">factory</a>' : html);
+  res.end(req.url.startsWith('/start') ? '<!doctype html><title>start</title><a id="go" href="/?platform=android">factory</a>' : html);
 });
 await new Promise(r => server.listen(4177, '127.0.0.1', r));
 const results = [];

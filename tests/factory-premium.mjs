@@ -51,7 +51,7 @@ try {
   await page.clock.install();
   page.on('pageerror', e => errors.push('pageerror: ' + e.message));
   page.on('console', m => { if (m.type() === 'error') errors.push('console: ' + m.text()); });
-  await page.goto('http://127.0.0.1:4174/');
+  await page.goto('http://127.0.0.1:4174/?platform=android');
   await page.waitForTimeout(300);
   assert((await page.locator('#planChip').textContent()) === 'Free', 'new visitors are on the Free plan');
   assert((await page.locator('#ad-slot').textContent()).includes('See plans'), 'free users see the Pro house ad');
@@ -124,7 +124,7 @@ try {
   const ctx2 = await browser.newContext({ viewport: { width: 412, height: 900 }, locale: 'en-US' });
   await ctx2.route('https://api.instapped.com/**', api);
   const p2 = await ctx2.newPage();
-  await p2.goto('http://127.0.0.1:4174/');
+  await p2.goto('http://127.0.0.1:4174/?platform=android');
   await p2.waitForTimeout(500);
   await p2.locator('#planChip').click();
   await p2.waitForFunction(() => /≈/.test(document.querySelector('#planCards').textContent));

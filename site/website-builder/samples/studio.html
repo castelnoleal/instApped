@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Forma Studio</title>
+<style>
+:root{--clay:#a8482c;--sand:#efe6da;--ink:#211b16}
+*{box-sizing:border-box}
+body{margin:0;background:var(--sand);color:var(--ink);font:18px/1.55 "Avenir Next","Segoe UI",system-ui,sans-serif}
+a{color:inherit}
+nav{display:flex;justify-content:space-between;gap:20px;padding:26px 4vw}
+nav b{font-size:20px}
+nav a{margin-left:26px}
+.lead{padding:7vw 4vw 5vw}
+h1{font-size:clamp(46px,10.5vw,168px);line-height:.9;letter-spacing:-.06em;font-weight:500;margin:0}
+.lead p{max-width:34ch;margin:34px 0 0 auto}
+.work{display:grid;grid-template-columns:repeat(12,1fr);gap:2vw;padding:0 4vw}
+.work button{border:0;background:none;padding:0;font:inherit;color:inherit;text-align:left;cursor:pointer;grid-column:span 5}
+.work button:nth-child(1){grid-column:span 7}
+.work button:nth-child(4){grid-column:span 7}
+.work svg{width:100%;height:clamp(240px,34vw,520px);display:block}
+.work span{display:flex;justify-content:space-between;padding:12px 0 30px}
+.about{background:var(--clay);color:#fff;padding:9vw 4vw;display:grid;grid-template-columns:1fr 1fr;gap:5vw;margin-top:5vw}
+.about h2{font-size:clamp(32px,5vw,72px);line-height:1;letter-spacing:-.04em;font-weight:500;margin:0}
+footer{padding:7vw 4vw 40px}
+footer a{font-size:clamp(28px,6vw,92px);letter-spacing:-.05em}
+footer p{margin:40px 0 0}
+dialog{border:0;padding:0;width:min(1000px,94vw);background:var(--sand);color:inherit}
+dialog svg{width:100%;height:min(60vh,560px);display:block}
+dialog div{padding:22px 26px 28px}
+dialog h3{margin:0;font-size:30px;font-weight:500}
+dialog button{border:1px solid;border-radius:99px;background:none;color:inherit;font:inherit;padding:10px 22px;cursor:pointer}
+@media(max-width:720px){.work button,.work button:nth-child(n){grid-column:1/-1}.about{grid-template-columns:1fr}.lead p{margin-left:0}nav a{margin-left:16px}}
+</style>
+</head>
+<body>
+<nav>
+  <b>Forma Studio</b>
+  <span><a href="#work">Work</a><a href="#about">Studio</a><a href="#contact">Contact</a></span>
+</nav>
+
+<header class="lead">
+  <h1>Houses that let the afternoon in</h1>
+  <p>Architecture and interiors for warm places. We draw slowly, build simply, and stay until the doors close properly.</p>
+</header>
+
+<main class="work" id="work"></main>
+
+<section class="about" id="about">
+  <h2>Four people, one long table</h2>
+  <p>We take on five projects a year, so the person who draws your house is the one who answers your call. Most of our clients start with a walk around the site and a sketch, before anyone talks about contracts.</p>
+</section>
+
+<footer id="contact">
+  <a href="mailto:hello@example.com">hello@example.com</a>
+  <p>12 Mango Lane, Cebu City. Visits by appointment.</p>
+</footer>
+
+<dialog id="viewer">
+  <div id="picture" style="padding:0"></div>
+  <div><h3 id="name"></h3><p id="about-project"></p><button id="close">Close</button></div>
+</dialog>
+
+<script>
+// Each project: name, year, a line about it, and the drawing's sky, wall and shade colours.
+const PROJECTS = [
+  ["Courtyard house", "2026", "Three rooms around a tree that was there first.", "#e7b98a", "#f6ead8", "#a8482c"],
+  ["Garden room", "2025", "A studio for two painters at the end of a long garden.", "#9fb59a", "#f1efe2", "#3f5a45"],
+  ["Harbour loft", "2025", "An old rope store with new windows and the same floor.", "#8fb0c4", "#e9ecec", "#2d4a5e"],
+  ["Hill chapel", "2024", "Brick, one door, and light from above.", "#d9a5a0", "#f7e6de", "#6b2f33"]
+];
+const drawings = [
+  "M0 300V170l90-50 90 50v130zM220 300V110h180v190z",
+  "M60 300V120h280v180zM40 120h320l-30-34H70z",
+  "M30 300V60h110v240zM150 300V120h220v180z",
+  "M110 300V150l90-110 90 110v150z"
+];
+const openings = [
+  '<path d="M60 300v-80h60v80zM250 150h50v50h-50zM330 150h40v150h-40z"/>',
+  '<path d="M90 150h60v150H90zM170 150h60v150h-60zM250 150h60v150h-60z"/>',
+  '<path d="M50 90h30v40H50zM95 90h30v40H95zM50 160h30v40H50zM95 160h30v40H95zM180 160h160v50H180z"/>',
+  '<path d="M180 300v-70a20 20 0 0 1 40 0v70zM192 110h16v50h-16z"/>'
+];
+const draw = (p, i) => `<svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+  <rect width="400" height="300" fill="${p[3]}"/><circle cx="${300 - i * 60}" cy="70" r="30" fill="#fff" opacity=".55"/>
+  <path d="${drawings[i]}" fill="${p[4]}"/><g fill="${p[5]}">${openings[i]}</g></svg>`;
+
+const viewer = document.getElementById("viewer");
+PROJECTS.forEach((project, i) => {
+  const card = document.createElement("button");
+  card.innerHTML = `${draw(project, i)}<span><b>${project[0]}</b>${project[1]}</span>`;
+  card.onclick = () => {
+    document.getElementById("picture").innerHTML = draw(project, i);
+    document.getElementById("name").textContent = project[0];
+    document.getElementById("about-project").textContent = project[2];
+    viewer.showModal();
+  };
+  document.getElementById("work").append(card);
+});
+document.getElementById("close").onclick = () => viewer.close();
+viewer.onclick = (e) => { if (e.target === viewer) viewer.close(); };
+</script>
+</body>
+</html>

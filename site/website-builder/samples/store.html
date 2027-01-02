@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Clay House</title>
+<style>
+:root{--ink:#33202a;--line:#33202a33}
+*{box-sizing:border-box}
+body{margin:0;background:#fff;color:var(--ink);font:17px/1.5 Futura,"Century Gothic",system-ui,sans-serif}
+nav{position:sticky;top:0;z-index:2;background:#fff;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line);padding:0 26px;height:68px}
+nav b{font-size:20px}
+nav button{border:0;border-radius:99px;background:var(--ink);color:#fff;font:inherit;padding:10px 20px;cursor:pointer}
+header{display:grid;grid-template-columns:1fr 1fr;min-height:64vh}
+header div{padding:60px 26px;display:flex;flex-direction:column;justify-content:end}
+h1{font-size:clamp(40px,5.6vw,80px);line-height:1;font-weight:500;letter-spacing:-.04em;margin:0 0 16px}
+header svg{width:100%;height:100%;min-height:300px;background:#f6c5b4;display:block}
+.shop{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr));border-top:1px solid var(--line);border-left:1px solid var(--line)}
+.item{border-right:1px solid var(--line);border-bottom:1px solid var(--line);display:flex;flex-direction:column}
+.item svg{width:100%;height:280px;display:block;background:var(--bg)}
+.item p{display:flex;justify-content:space-between;margin:0;padding:18px 20px 4px}
+.item button{margin:10px 20px 20px;border:1px solid var(--ink);border-radius:99px;background:none;color:inherit;font:inherit;padding:11px;cursor:pointer}
+.item button:hover{background:var(--ink);color:#fff}
+aside{position:fixed;inset:0 0 0 auto;width:min(410px,100%);background:#f6c5b4;padding:26px;transform:translateX(102%);visibility:hidden;transition:transform .25s,visibility .25s;z-index:3;display:flex;flex-direction:column}
+aside.open{transform:none;visibility:visible}
+aside h2{font-weight:500;display:flex;justify-content:space-between;margin:0 0 18px}
+aside button{border:0;background:none;color:inherit;font:inherit;cursor:pointer;min-width:38px;min-height:38px}
+.row{display:flex;align-items:center;border-top:1px solid var(--line);padding:12px 0}
+.row span{flex:1}
+.sum{display:flex;justify-content:space-between;border-top:1px solid;margin-top:auto;padding:20px 0;font-size:22px}
+aside .send{background:var(--ink);color:#fff;border-radius:99px;padding:17px}
+aside .send:disabled{opacity:.4}
+footer{padding:60px 26px;max-width:60ch}
+footer a{color:inherit}
+@media(max-width:760px){header{grid-template-columns:1fr}header div{padding:40px 26px}}
+</style>
+</head>
+<body>
+<nav><b>Clay House</b><button id="bag">Bag</button></nav>
+<header>
+  <div><h1>Plates with a thumbprint</h1><p>Stoneware thrown in small batches, glazed by hand and safe for everyday use.</p></div>
+  <svg viewBox="0 0 400 320" aria-hidden="true" preserveAspectRatio="xMidYMax slice"><path d="M60 230h280l-22 50a30 30 0 0 1-27 16H109a30 30 0 0 1-27-16z" fill="#7c3a48"/><path d="M100 176h200l-16 42a20 20 0 0 1-19 12H135a20 20 0 0 1-19-12z" fill="#e9e2d0"/><path d="M130 130h140l-10 34a16 16 0 0 1-15 12h-90a16 16 0 0 1-15-12z" fill="#3e6b62"/></svg>
+</header>
+<main class="shop" id="shop"></main>
+<footer>Orders are packed on Fridays. For restaurant orders and studio visits, write to <a href="mailto:hello@example.com">hello@example.com</a>.</footer>
+
+<aside id="panel" aria-label="Your bag">
+  <h2>Your bag <button id="close" aria-label="Close the bag">Close</button></h2>
+  <div id="rows"></div>
+  <div class="sum"><span>Total</span><b id="total"></b></div>
+  <button class="send" id="send">Order by email</button>
+</aside>
+
+<script>
+// Name, price, background, clay colour, and the outline of the piece.
+const ITEMS = [
+  ["Tea bowl", 480, "#dfe7df", "#3e6b62", "M130 120h140l-14 74a28 28 0 0 1-28 22h-56a28 28 0 0 1-28-22z"],
+  ["Dinner plate", 650, "#f4e3c8", "#b5602f", "M80 170a120 26 0 0 1 240 0 120 30 0 0 1-240 0z"],
+  ["Stoneware vase", 920, "#e5dbe6", "#7c3a48", "M176 70h48v36c40 20 50 54 40 92-6 24-22 32-40 32h-48c-18 0-34-8-40-32-10-38 0-72 40-92z"],
+  ["Pitcher", 1150, "#d6e3ee", "#e9e2d0", "M150 90h90l26-14-16 34v94a24 24 0 0 1-24 24h-52a24 24 0 0 1-24-24zM150 120h-26v74h26v-18h-10v-38h10z"],
+  ["Espresso cup", 320, "#f6d9d2", "#33202a", "M150 140h90v44a28 28 0 0 1-28 28h-34a28 28 0 0 1-28-28zM240 150h18a18 18 0 0 1 0 36h-18v-12h16a6 6 0 0 0 0-12h-16z"],
+  ["Salt dish", 260, "#e8e8d8", "#8b8c5a", "M140 170h120l-12 30a14 14 0 0 1-13 9h-70a14 14 0 0 1-13-9z"]
+];
+const CURRENCY = "₱", EMAIL = "hello@example.com";
+const $ = (id) => document.getElementById(id);
+const money = (n) => CURRENCY + n.toLocaleString();
+let bag = {};
+try { bag = JSON.parse(localStorage.getItem("bag")) || {}; } catch {}
+
+ITEMS.forEach(([name, price, bg, color, shape], i) => {
+  const item = document.createElement("section");
+  item.className = "item";
+  item.innerHTML = `<svg viewBox="0 0 400 300" style="--bg:${bg}" aria-hidden="true"><path d="${shape}" fill="${color}"/></svg><p><span>${name}</span><b>${money(price)}</b></p><button>Add to bag</button>`;
+  item.querySelector("button").onclick = () => { change(i, 1); $("panel").classList.add("open"); };
+  $("shop").append(item);
+});
+function change(i, by) {
+  bag[i] = (bag[i] || 0) + by;
+  if (bag[i] < 1) delete bag[i];
+  try { localStorage.setItem("bag", JSON.stringify(bag)); } catch {}
+  draw();
+}
+function draw() {
+  const list = Object.entries(bag).filter(([i]) => ITEMS[i]), count = list.reduce((n, [, q]) => n + q, 0);
+  $("bag").textContent = count ? "Bag (" + count + ")" : "Bag";
+  $("rows").innerHTML = list.length ? "" : "Nothing in here yet.";
+  list.forEach(([i, q]) => {
+    const row = document.createElement("div");
+    row.className = "row";
+    row.innerHTML = `<span>${ITEMS[i][0]}</span><button aria-label="One less">−</button>${q}<button aria-label="One more">+</button>`;
+    const [less, more] = row.querySelectorAll("button");
+    less.onclick = () => change(i, -1);
+    more.onclick = () => change(i, 1);
+    $("rows").append(row);
+  });
+  $("total").textContent = money(list.reduce((sum, [i, q]) => sum + ITEMS[i][1] * q, 0));
+  $("send").disabled = !list.length;
+}
+$("bag").onclick = () => $("panel").classList.add("open");
+$("close").onclick = () => $("panel").classList.remove("open");
+$("send").onclick = () => {
+  const lines = Object.entries(bag).map(([i, q]) => q + " x " + ITEMS[i][0]);
+  location.href = "mailto:" + EMAIL + "?subject=Order&body=" + encodeURIComponent("Hello, I'd like to order:\n" + lines.join("\n") + "\nTotal: " + $("total").textContent + "\n\nMy address: ");
+};
+draw();
+</script>
+</body>
+</html>

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" class="gate">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -393,7 +393,7 @@ details.adv{margin-top:14px;border-top:1px solid var(--line);padding-top:10px}de
 @media (max-width:420px){.plist{grid-template-columns:1fr}}
 @media (prefers-reduced-motion:reduce){.dh,.start button,.dcont,.pcard,.empty,.pthumb,.dc-ph i::before,.dc-ph i::after,.dempty .de-art i,.pmenu{animation:none!important;opacity:1}}
 </style>
-<style>#theroArt{display:none}#tplDlg{width:96vw;max-width:1200px}#tplDlg .tdlg{grid-template-columns:1fr 2fr}#tplDlg .phone{width:100%;padding:0;aspect-ratio:auto;border-radius:8px}#tplFrame{width:100%;height:100%;border-radius:0}@media(max-width:760px){#tplDlg .tdlg{display:block}}</style><style>#prevDlg.web.wide{max-width:min(1180px,96vw)!important}#prevDlg.web .phone{flex-shrink:0}</style><style>
+<style>#prevDlg.web.wide{max-width:min(1180px,96vw)!important}#prevDlg.web .phone{flex-shrink:0}</style><style>
 #prevDlg[open]{display:flex;flex-direction:column;height:min(960px,98vh);height:min(960px,98dvh);max-height:100dvh;overflow:hidden}
 #prevDlg .dlg-h,#prevDlg .dlg-f{padding:6px 12px;flex:none}
 #prevDlg .dlg-b{flex:1;min-height:0;max-height:none;overflow:auto;gap:6px!important;padding:6px}
@@ -404,7 +404,7 @@ details.adv{margin-top:14px;border-top:1px solid var(--line);padding-top:10px}de
 #livePick[aria-pressed=true]{background:var(--text);color:var(--surface)}
 #liveForm{padding:4px}#liveText{width:min(180px,95%)}
 @media(max-width:540px){#prevDlg[open]{margin:0;max-width:100vw!important;width:100vw;height:100dvh;border-radius:0}#prevDlg .dlg-f{justify-content:center}#prevDlg .dlg-b{padding:3px}#liveTools small{display:none}}
-</style><link rel="stylesheet" href="/builder/actions.css?v=5"></head>
+</style><link rel="stylesheet" href="/builder/actions.css?v=6"><link rel="stylesheet" href="/builder/ui.css?v=1"></head>
 <body>
 <a class="skip" href="#app">Skip to content</a>
 
@@ -413,8 +413,9 @@ details.adv{margin-top:14px;border-top:1px solid var(--line);padding-top:10px}de
   <div class="in">
     <a class="brand" href="/" aria-label="instApped home"><img class="logo" src="/assets/instapped-icon-96.png" alt="" aria-hidden="true">instApped <small>Website Builder</small></a>
     <nav>
+      <span class="kindsw" role="group" aria-label="What to make"><a href="/builder/">App</a><a href="/website-builder/" aria-current="page">Website</a></span>
       <a class="lk" href="/builder/guide/">How to use it</a>
-      <a class="lk" href="/builder/platform/">App Builder</a>
+      <a class="lk" href="https://create.instapped.com/">Back to instApped</a>
       <a class="lk" href="/community/">Community</a>
       <button class="btn sm" id="acctBtn" type="button">Sign in</button>
     </nav>
@@ -472,10 +473,9 @@ details.adv{margin-top:14px;border-top:1px solid var(--line);padding-top:10px}de
     <div class="thero">
       <div class="thero-tx">
         <h1 class="ttl" style="font-size:clamp(30px,4vw,42px)">Choose a template</h1>
-        <p class="sub">Start with a responsive browser layout. Edit the sections, links and colours. You can customize the design and export the finished website as HTML.</p>
+        <p class="sub">Each one is a finished website with its own design. Change the words, colours and code, then export it as HTML.</p>
         <div class="tsearch"><input class="in-t" id="tq" type="search" placeholder="Search templates, like portfolio, menu or event" aria-label="Search templates"><span class="note" id="tcount" aria-live="polite"></span></div>
       </div>
-      <div class="thero-art" id="theroArt" aria-hidden="true"></div>
     </div>
     <div class="chips tcats" id="tcats" role="group" aria-label="Categories"></div>
     <div id="tgrid"></div>
@@ -514,13 +514,13 @@ details.adv{margin-top:14px;border-top:1px solid var(--line);padding-top:10px}de
         <p class="cp-hint" id="cpHint"></p>
       </section>
       <section class="stage" id="stage">
-        <div class="bar"><label class="lbl" for="pageSel">Page</label><select class="in-t" id="pageSel" style="width:auto;max-width:220px"></select><button class="btn xs" type="button" id="stagePreview">Try it</button><button class="btn xs codebtn" type="button" id="codeBtn" hidden aria-pressed="false" title="Open the code on the left (desktop only)"><span data-ic="code"></span> Code view</button></div>
+        <div class="bar"><label class="lbl" for="pageSel">Page</label><select class="in-t" id="pageSel" style="width:auto;max-width:220px"></select><button class="btn xs" type="button" id="stagePreview">Try it</button><button class="btn xs codebtn" type="button" id="codeBtn" hidden aria-pressed="false" title="Make the code bigger"><span data-ic="code"></span> Code view</button></div>
         <div class="bar hbar" hidden><div class="seg sm" role="group" aria-label="Screen size"><button type="button" data-dev="phone" title="Phone"><span data-ic="device"></span><span class="hide-s">Phone</span></button><button type="button" data-dev="tablet" title="Tablet"><span data-ic="tablet"></span><span class="hide-s">Tablet</span></button><button type="button" data-dev="desktop" title="Computer"><span data-ic="desktop"></span><span class="hide-s">Computer</span></button></div><div class="seg sm" role="group" aria-label="How dragging moves things"><button type="button" data-mode="flow" class="on" aria-pressed="true" title="Drag between other parts">In order</button><button type="button" data-mode="free" aria-pressed="false" title="Drag anything to any spot">Free move</button></div></div>
         <div class="ro" id="stageNote">Tap a block on the phone to edit it. This is the editing view: links and buttons don't act here. Use Preview to try the app.</div>
         <div id="actionTools" hidden>
-          <button class="btn xs" id="layoutMode">Layout</button><button class="btn xs" id="playStage">Interact</button>
-          <button class="btn xs primary" id="goNext" disabled>Go to next</button><button class="btn xs" id="inspectAction" disabled>Inspect</button>
-          <button class="btn xs" id="mapAction">Mapping</button><button class="btn xs" id="showFuture" hidden>Show preview</button>
+          <button class="btn xs" id="layoutMode" title="Switch between the running page and a still one you can rearrange">Layout</button><button class="btn xs" id="playStage" title="Use the page as visitors do">Interact</button>
+          <button class="btn xs primary" id="goNext" title="Do what the selected button does" disabled>Go to next</button><button class="btn xs" id="inspectAction" title="Show the code behind the selected part" disabled>Inspect</button>
+          <button class="btn xs" id="mapAction" title="See where the selected button leads, beside this page">Mapping</button><button class="btn xs" id="showFuture" hidden>Show preview</button>
           <div id="actionInfo" aria-live="polite"></div>
           <div id="actionEdit" hidden><input class="in-t" id="actionText" aria-label="Selected text"> <label><input type="checkbox" id="actionTint"> Colour</label> <input type="color" id="actionColor" aria-label="Text colour"> <button class="btn xs" id="applyAction">Apply</button></div>
           <div id="actionSource" hidden></div>
@@ -577,18 +577,19 @@ details.adv{margin-top:14px;border-top:1px solid var(--line);padding-top:10px}de
 <input type="file" id="siteFile" accept=".tsx,.jsx,.ts,.js,.zip,application/zip,application/x-zip-compressed,.html,.htm,text/html" hidden>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="/builder/runtime.js?v=20261227d"></script>
+<script src="/builder/runtime.js?v=20270102"></script>
 <script src="/builder/samples.js?v=20261227d"></script>
-<script src="/builder/browser-sites.js"></script><script src="/builder/templates.js?v=20261227d"></script>
-<script src="/builder/core.js?v=20261227d"></script>
+<script src="/builder/templates.js?v=20270102"></script>
+<script src="/builder/app-samples.js?v=20270102"></script>
+<script src="/builder/core.js?v=20270102"></script>
 <script src="/builder/zip.js?v=20261227d"></script>
 <script src="/builder/htmlproj.js?v=stage5"></script>
 <script src="/builder/html-editor.js?v=20261227d"></script>
 <script src="/builder/fit.js?v=stage5"></script>
-<script src="/builder/codeview.js?v=20261227d"></script>
+<script src="/builder/codeview.js?v=20270102"></script>
 <script src="/builder/mark.js?v=20261227d"></script>
 <script src="/builder/diff.js?v=20261227d"></script>
 <script src="/builder/help.js?v=20261227d"></script>
-<script src="/builder/native-import.js"></script><script src="/builder/actions.js"></script><script src="/builder/app.js?v=stage5"></script>
+<script src="/builder/native-import.js"></script><script src="/builder/actions.js?v=20270102"></script><script src="/builder/app.js?v=20270102"></script>
 </body>
 </html>

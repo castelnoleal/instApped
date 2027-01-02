@@ -16,7 +16,7 @@ try {
     const ctx = await browser.newContext({ viewport: { width, height: 800 }, isMobile: true, hasTouch: true });
     await ctx.route('https://api.instapped.com/**', r => r.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: '{"ok":true}' }));
     const page = await ctx.newPage();
-    await page.goto('http://127.0.0.1:4178/');
+    await page.goto('http://127.0.0.1:4178/?platform=android');
     await page.waitForTimeout(300);
     const fits = async () => page.evaluate(w => innerWidth === w && document.documentElement.scrollWidth <= w && document.body.scrollWidth <= w, width);
     await page.evaluate(() => {

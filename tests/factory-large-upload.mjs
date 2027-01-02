@@ -67,7 +67,7 @@ try {
   await ctx.route('https://api.instapped.com/**', api);
   const page = await ctx.newPage();
   page.on('pageerror', (e) => errors.push('pageerror: ' + e.message));
-  await page.goto('http://127.0.0.1:4198/');
+  await page.goto('http://127.0.0.1:4198/?platform=android');
   await page.waitForTimeout(600);
   const step = (i) => page.locator(`#steps button[data-i="${i}"]`).click();
   const build = async () => { await step(6); await page.click('#buildBtn'); };

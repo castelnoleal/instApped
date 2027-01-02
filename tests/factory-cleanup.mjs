@@ -53,7 +53,7 @@ try {
   });
   const page = await ctx.newPage();
   page.on('pageerror', e => errors.push(e.message));
-  await page.goto('http://127.0.0.1:4179/');
+  await page.goto('http://127.0.0.1:4179/?platform=android');
   await page.waitForTimeout(300);
   await page.evaluate(() => { P = [{ ...blank(), id: 'p1', name: 'Old Kodex', buildId: id3(), status: 'built', apkUrl: 'x' }]; function id3() { return 'aaaaaaaa-0000-0000-0000-000000000003'; } save(KEY.p, P); });
   await page.click('nav button[data-view=owner]');

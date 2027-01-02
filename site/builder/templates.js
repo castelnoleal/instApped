@@ -524,6 +524,12 @@
     });
     t.cover = (t.pages[0].blocks.filter(function (bl) { return bl.type === "hero"; })[0] || { props: {} }).props.image || SMP.pic(SMP.guess(t.name + " " + t.keywords), c);
   }
+  /* Each template gets its own design style (see LOOKS in runtime.js), so they don't all look alike. */
+  var LOOK = { cafe: "paper", services: "flat", planner: "soft", course: "classic", club: "bold", budget: "flat", wellness: "soft", event: "night", portfolio: "paper", minigames: "bold", store: "flat", notes: "paper", flashcards: "bold", organization: "classic", savings: "soft", fitness: "night", wedding: "paper", band: "night", kids: "bold", linkpage: "soft", resume: "flat", restaurant: "paper", realestate: "flat", clinic: "soft", gym: "night", academy: "classic", tours: "soft" };
+  TEMPLATES.forEach(function (t) {
+    t.theme.look = LOOK[t.id] || "classic";
+    if (t.theme.look === "night") { t.theme.background = "#0E1120"; t.theme.surface = "#1E2338"; t.theme.text = "#F3F4FB"; t.theme.muted = "#A9AFC8"; }
+  });
   TEMPLATES.forEach(fill);
   var api = { CATEGORIES: CATEGORIES, TEMPLATES: TEMPLATES };
   root.IABuilderTemplates = api;

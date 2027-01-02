@@ -182,5 +182,16 @@ Public endpoints: `GET /app-update/<package>`, `GET /help`, `POST /feedback`. `P
 
 Customers can also add **Google Play Billing** to their own apps (a Business feature, under Create → Offline & updates). It exposes `window.CastelBilling` (`products`, `purchase`, `restore`, `acknowledge`). Their own server must verify purchases.
 
-## iOS web app platform selection and Legacy marketplace
-`site/builder/platform/` routes Android users to the existing builder, and iOS and iOS Legacy to dedicated web builders. `site/builder/publish/` publishes HTTPS web app listings using the existing authenticated Community API (`platform: iOS Legacy`, `is_published: true`). The marketplace loads public results only. Users host the exported HTML and assets separately, and can edit/unpublish listings. Compatibility declarations are developer-reported; no native IPA signing or automatic hosting is implied.
+## Android or iPhone (create.instapped.com)
+
+Everyone starts at create.instapped.com and picks Android or iPhone & iPad there; a switch beside the title changes it at any time and keeps the files, name and icon. `?platform=android` and `?platform=ios` preselect it. The choice is stored in the project (`plat`), and each platform keeps its own builds (`buildId` and `iosBuildId`). The Google Play editions build for Android only and don't show the switch. The old pages (`/builder/platform/`, `/builder/ios/`, `/builder/legacy/`) forward here; the two iOS ones first offer any draft still saved in the browser.
+
+- **Home Screen app (PWA)**: made in the browser. A ZIP with the site, `manifest.webmanifest`, icons, an offline service worker (`sw.js`) and the "Add to Home Screen" tip. For a live website it's a kit with the lines to paste. "Older iPhones" leaves out the service worker and points out code that old Safari can't run.
+- **IPA**: `POST /build` with `"platform": "ios"` dispatches `.github/workflows/build-ios.yml` (override with `GITHUB_IOS_WORKFLOW`) on a macOS runner. `scripts/ios/build.py` compiles `ios-template/App.swift` (a WKWebView app; uploaded pages are served from `app://localhost/`), `scripts/ios/smoke.sh` opens it on an iPhone simulator, and the IPA goes to the build's release. It is **not signed**: Apple only lets an app install after it's signed with the owner's own Apple account. App projects (React Native, Flutter…) are Android only. macOS runners are free for public repositories; on a private one they use 10 times the minutes.
+
+## Builders
+
+`/builder/` (apps) and `/website-builder/` (websites) share `site/builder/app.js`. They need an instApped Community account: people without one are sent to `/community/?next=…`, which returns them to the page they asked for. Complete apps and websites people can start from are plain HTML files in `site/builder/samples/` and `site/website-builder/samples/`, listed in `site/builder/app-samples.js`. Templates made of blocks are in `templates.js`, each with a design style (`LOOKS` in `runtime.js`). On wide screens the code is docked beside the page, and clicking any part marks its line.
+
+## iOS Appstore Legacy
+`site/builder/publish/` publishes HTTPS web app listings using the authenticated Community API (`platform: iOS Legacy`, `is_published: true`). The marketplace loads public results only. Users host the exported HTML and assets separately, and can edit or unpublish listings. Compatibility declarations are developer-reported.

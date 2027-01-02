@@ -1,0 +1,32 @@
+name: iOS Build Test
+on:
+  push:
+    paths: ['ios-template/**', 'scripts/ios/**', '.github/workflows/ios-build-test.yml', '.github/workflows/build-ios.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  ios:
+    runs-on: macos-15
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build a ZIP app and a website app
+        run: |
+          set -euo pipefail
+          (cd test-inputs/sample-site && zip -qr "$RUNNER_TEMP/site.zip" .)
+          common='"versionName":"1.2.0","versionCode":3,"externalLinks":true,"backNavigation":true,"themeColor":"#101A2E","splashBackground":"#101A2E","splashMinMs":600'
+          echo "{\"appName\":\"Sample Site\",\"packageName\":\"com.instapped.ios_test\",\"sourceMode\":\"html\",\"sourceFileName\":\"site.zip\",\"brandBadge\":true,\"allowCamera\":true,$common}" > "$RUNNER_TEMP/zip.json"
+          echo "{\"appName\":\"Web App\",\"packageName\":\"com.instapped.iosweb\",\"sourceMode\":\"website\",\"sourceUrl\":\"https://example.com/\",\"orientation\":\"portrait\",\"internalHosts\":[],$common}" > "$RUNNER_TEMP/web.json"
+          python3 -I scripts/ios/build.py --manifest "$RUNNER_TEMP/zip.json" --source "$RUNNER_TEMP/site.zip" --out "$RUNNER_TEMP/zip"
+          python3 -I scripts/ios/build.py --manifest "$RUNNER_TEMP/web.json" --out "$RUNNER_TEMP/web"
+          unzip -l "$RUNNER_TEMP/zip/Sample Site.ipa" | tee /dev/stderr | grep -q 'Payload/SampleSite.app/www/index.html'
+          plutil -p "$RUNNER_TEMP/zip/simulator/App.app/Info.plist"
+      - name: Open both on a simulator
+        run: |
+          mkdir -p shots
+          scripts/ios/smoke.sh "$RUNNER_TEMP/zip/simulator/App.app" shots/zip.png
+          scripts/ios/smoke.sh "$RUNNER_TEMP/web/simulator/App.app" shots/web.png
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: ios-shots, path: shots/, if-no-files-found: ignore, retention-days: 2}

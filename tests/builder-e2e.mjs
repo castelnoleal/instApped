@@ -4,7 +4,7 @@
 // The build service is replaced by a stand-in here; the live build is checked separately.
 // Run with: COMMUNITY_WORKER=../instApped-Community/worker/src/index.js node tests/builder-e2e.mjs
 import { chromium } from "playwright";
-import { server, r2, files, aiCalls } from "./builder-stack.mjs";
+import { server, r2, files, aiCalls, offlineMember } from "./builder-stack.mjs";
 
 const PORT = 4391, BASE = "http://127.0.0.1:" + PORT;
 await new Promise((r) => server.listen(PORT, "127.0.0.1", r));
@@ -30,8 +30,9 @@ async function newCtx(token, opts = {}) {
   const page = await ctx.newPage();
   page.on("pageerror", (e) => errors.push("pageerror: " + e.message));
   page.on("console", (m) => { if (m.type() === "error" && !/Failed to load resource/.test(m.text())) errors.push("console: " + m.text()); });
-  await page.goto(BASE + "/builder/");
-  if (token) { await page.evaluate((t) => localStorage.setItem("ic_session", t), token); await page.reload(); }
+  if (!token) await offlineMember(page);
+  await page.goto(BASE + "/builder/" + (token ? "guide/" : ""));
+  if (token) { await page.evaluate((t) => localStorage.setItem("ic_session", t), token); await page.goto(BASE + "/builder/"); }
   return { ctx, page };
 }
 const canvasText = (page) => page.frameLocator("#canvas").locator("body").innerText();
@@ -275,7 +276,7 @@ try {
   await page.waitForFunction(() => /#\/p\/prj_/.test(location.hash));
   assert((await page.locator("#edName").inputValue()) === "Bakery Buddy", "the AI-made app opens in the visual editor");
 
-  /* ---------- signed-out local drafts, phone layout ---------- */
+  /* ---------- drafts on the device when the account can't be reached, phone layout ---------- */
   const anon = await newCtx(null, { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
   await anon.page.waitForSelector("text=Sign in to see your projects");
   await anon.page.click("[data-start=blank]");
@@ -288,7 +289,7 @@ try {
   assert(!overflow, "nothing overflows sideways on a phone");
   await anon.page.waitForTimeout(1600);
   const idx = await anon.page.evaluate(() => JSON.parse(localStorage.getItem("iab.local.index") || "[]"));
-  assert(idx.length === 1, "signed-out work saves on the device");
+  assert(idx.length === 1, "work saves on the device when the account can't be reached");
 
 } finally {
   console.log("errors:", errors);

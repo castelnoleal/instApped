@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f3dfe0">
+<title>Studio Liwa</title>
+<style>
+:root{--wine:#5b1e36;--rose:#f3dfe0;--line:#dcb9bd}
+*{box-sizing:border-box}
+body{margin:0;background:var(--rose);color:var(--wine);font:16px/1.5 Optima,Candara,"Segoe UI",sans-serif;padding-bottom:120px}
+header{padding:40px 24px 26px}
+h1{font:400 46px/1 Didot,"Bodoni 72",Georgia,serif;margin:0 0 10px}
+header p{margin:0;max-width:30ch}
+h2{font:400 24px/1.2 Didot,"Bodoni 72",Georgia,serif;margin:30px 24px 12px}
+.service{display:flex;width:100%;border:0;border-top:1px solid var(--line);background:none;color:inherit;font:inherit;padding:16px 24px;text-align:left;gap:14px;align-items:center}
+.service span{flex:1}
+.service small{display:block;opacity:.75}
+.service b{font-size:18px}
+.service::before{content:"";width:20px;height:20px;border-radius:50%;border:1.5px solid var(--wine);flex:none}
+.service[aria-pressed=true]{background:#fff6f5}
+.service[aria-pressed=true]::before{background:radial-gradient(var(--wine) 45%,#0000 50%)}
+.days{display:flex;gap:10px;overflow-x:auto;padding:0 24px;scrollbar-width:none}
+.days button,.times button{border:1px solid var(--wine);background:none;color:inherit;font:inherit;border-radius:99px}
+.days button{flex:none;width:62px;padding:13px 0;line-height:1.25}
+.days b{display:block;font-size:22px}
+.times{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:0 24px}
+.times button{padding:13px 0}
+[aria-pressed=true]:not(.service){background:var(--wine);color:#fff}
+.times button:disabled{opacity:.3;text-decoration:line-through}
+.mine{margin:0 24px;border:1px solid var(--wine);padding:16px 18px;display:flex;align-items:center;gap:12px;background:#fff6f5;margin-bottom:10px}
+.mine span{flex:1}
+.mine button{border:0;background:none;color:inherit;text-decoration:underline;font:inherit;padding:10px 0}
+#book{position:fixed;left:24px;right:24px;bottom:calc(20px + env(safe-area-inset-bottom));border:0;border-radius:99px;background:var(--wine);color:#fff;font:inherit;font-size:18px;padding:19px}
+#book:disabled{background:#b28b95}
+</style>
+</head>
+<body>
+<header>
+  <h1>Studio Liwa</h1>
+  <p>Hair and nails on Acacia Street. Choose a service and a time that suits you.</p>
+</header>
+
+<section id="mineBox" hidden><h2>Your bookings</h2><div id="mine"></div></section>
+<h2>Services</h2>
+<section id="services"></section>
+<h2>Day</h2>
+<section class="days" id="days"></section>
+<h2>Time</h2>
+<section class="times" id="times"></section>
+<button id="book" disabled>Choose a time</button>
+
+<script>
+// Your services (name, minutes, price), opening hours and the number that gets the booking by text message.
+const SERVICES = [["Cut and style", 60, 650], ["Full colour", 150, 2400], ["Gel manicure", 60, 800], ["Spa pedicure", 75, 950]];
+const HOURS = ["9:00", "10:00", "11:00", "13:00", "14:00", "15:00", "16:00", "17:00", "18:00"];
+const CLOSED_DAY = 1; // 0 is Sunday, 1 is Monday
+const PHONE = "+639120000000";
+const CURRENCY = "₱";
+
+const store = {
+  get(key, fallback) { try { return JSON.parse(localStorage.getItem(key)) ?? fallback; } catch { return fallback; } },
+  set(key, value) { try { localStorage.setItem(key, JSON.stringify(value)); } catch {} }
+};
+const $ = (id) => document.getElementById(id);
+let bookings = store.get("bookings", []);
+let service = 0, date = null, time = "";
+
+const nextDays = Array.from({ length: 14 }, (_, i) => { const d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() + i); return d; }).filter((d) => d.getDay() !== CLOSED_DAY);
+date = nextDays[0];
+const startOf = (day, hour) => { const d = new Date(day); const [h, m] = hour.split(":"); d.setHours(h, m); return d.getTime(); };
+const label = (at) => new Date(at).toLocaleString(undefined, { weekday: "short", day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
+
+function button(html, pressed, onclick, className = "") {
+  const b = document.createElement("button");
+  b.className = className;
+  b.innerHTML = html;
+  b.setAttribute("aria-pressed", pressed);
+  b.onclick = () => { onclick(); draw(); };
+  return b;
+}
+function draw() {
+  $("services").replaceChildren(...SERVICES.map(([name, minutes, price], i) => button(`<span>${name}<small>${minutes} minutes</small></span><b>${CURRENCY}${price.toLocaleString()}</b>`, i === service, () => { service = i; }, "service")));
+  $("days").replaceChildren(...nextDays.map((d) => button(`${d.toLocaleDateString(undefined, { weekday: "short" })}<b>${d.getDate()}</b>`, d === date, () => { date = d; time = ""; })));
+  $("times").replaceChildren(...HOURS.map((h) => {
+    const b = button(h, h === time, () => { time = h; }), at = startOf(date, h);
+    b.disabled = at < Date.now() || bookings.some((x) => x.at === at);
+    return b;
+  }));
+  $("book").disabled = !time;
+  $("book").textContent = time ? "Book " + SERVICES[service][0].toLowerCase() + ", " + time : "Choose a time";
+
+  const coming = bookings.filter((b) => b.at > Date.now()).sort((a, b) => a.at - b.at);
+  $("mineBox").hidden = !coming.length;
+  $("mine").replaceChildren(...coming.map((b) => {
+    const row = document.createElement("div");
+    row.className = "mine";
+    row.innerHTML = `<span><b>${b.name}</b><br>${label(b.at)}</span><button>Cancel</button>`;
+    row.querySelector("button").onclick = () => { bookings = bookings.filter((x) => x !== b); store.set("bookings", bookings); draw(); };
+    return row;
+  }));
+}
+$("book").onclick = () => {
+  const booking = { name: SERVICES[service][0], at: startOf(date, time) };
+  bookings.push(booking);
+  store.set("bookings", bookings);
+  time = "";
+  draw();
+  scrollTo({ top: 0, behavior: "smooth" });
+  // Opens a text message to the studio with the booking filled in.
+  location.href = "sms:" + PHONE + "?body=" + encodeURIComponent("Hello! I'd like to book " + booking.name + " on " + label(booking.at) + ".");
+};
+draw();
+</script>
+</body>
+</html>

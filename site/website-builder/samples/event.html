@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Night Market</title>
+<style>
+:root{--pink:#ff3d81;--lemon:#fff04a;--night:#170b2e}
+*{box-sizing:border-box}
+body{margin:0;overflow-x:hidden;background:var(--night);color:#fff;font:700 18px/1.4 "Arial Narrow","Helvetica Neue",Arial,sans-serif}
+header{min-height:100vh;display:flex;flex-direction:column;justify-content:space-between;padding:22px 3vw 0;overflow:hidden}
+.bulbs{display:flex;justify-content:space-between}
+.bulbs i{width:16px;height:16px;border-radius:50%;background:var(--lemon);box-shadow:0 0 26px 6px #fff04a88;animation:b 2.4s infinite alternate}
+.bulbs i:nth-child(odd){background:var(--pink);box-shadow:0 0 26px 6px #ff3d8188;animation-delay:1.2s}
+@keyframes b{to{opacity:.35}}
+h1{font:900 clamp(64px,21vw,400px)/.76 Impact,"Arial Narrow",sans-serif;text-transform:uppercase;margin:3vh 0 0;color:var(--lemon);letter-spacing:-.02em}
+h1 span{display:block;color:var(--pink)}
+.when{display:flex;flex-wrap:wrap;gap:10px 40px;justify-content:space-between;align-items:end;font-size:clamp(20px,2.8vw,36px);line-height:1.1;padding:26px 0 30px}
+.count{display:flex;gap:16px}
+.count b{display:block;font-size:1.7em}
+.count small{font-size:15px}
+.strip{background:var(--pink);color:var(--night);white-space:nowrap;overflow:hidden;font-size:28px;padding:10px 0;transform:rotate(-1.5deg) scale(1.02)}
+.strip span{display:inline-block;animation:run 24s linear infinite}
+@keyframes run{to{transform:translateX(-50%)}}
+main{padding:80px 3vw;display:grid;grid-template-columns:1fr 1.5fr;gap:50px}
+h2{font:900 clamp(44px,7vw,110px)/.85 Impact,"Arial Narrow",sans-serif;text-transform:uppercase;margin:0}
+.hours{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:20px}
+.hours button{border:3px solid var(--lemon);background:none;color:var(--lemon);font:inherit;padding:10px 18px;cursor:pointer}
+.hours [aria-pressed=true]{background:var(--lemon);color:var(--night)}
+.stall{display:flex;justify-content:space-between;gap:20px;border-bottom:3px solid #ffffff3d;padding:18px 0;font-size:25px}
+.stall small{font-size:18px;color:#d3c5ee}
+footer{background:var(--lemon);color:var(--night);padding:60px 3vw;display:flex;justify-content:space-between;gap:30px;flex-wrap:wrap;align-items:end}
+footer a{background:var(--night);color:var(--lemon);padding:20px 30px;font-size:24px;text-decoration:none}
+@media(max-width:760px){main{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <div class="bulbs" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+  <h1>Night <span>Market</span></h1>
+  <div class="when">
+    <div><span id="date"></span><br>At the old pier. Free entry.</div>
+    <div class="count" id="count"></div>
+  </div>
+</header>
+<div class="strip" aria-hidden="true"><span>Grilled corn / Vinyl / Ceramics / Tattoos / Plants / Dumplings / Zines / Live bands / Grilled corn / Vinyl / Ceramics / Tattoos / Plants / Dumplings / Zines / Live bands / </span></div>
+
+<main>
+  <h2>What's on</h2>
+  <section><div class="hours" id="hours"></div><div id="list"></div></section>
+</main>
+
+<footer>
+  <h2>Bring a friend</h2>
+  <a href="#" id="calendar" download="night-market.ics">Add to my calendar</a>
+</footer>
+
+<script>
+// The next date: this is set to two Saturdays from now. Replace it with yours, such as new Date("2027-03-20T17:00").
+const START = new Date();
+START.setDate(START.getDate() + (6 - START.getDay()) + 7);
+START.setHours(17, 0, 0, 0);
+
+const PROGRAMME = {
+  "5 pm": [["Gates and grills", "All stalls"], ["Screen printing, bring a shirt", "Blue tent"], ["Kids' lantern making", "By the steps"]],
+  "7 pm": [["The Low Tides", "Main stage"], ["Dumpling folding race", "Kitchen stage"], ["Plant swap", "Green tent"]],
+  "9 pm": [["Habagat Sound System", "Main stage"], ["Night sketching", "Rooftop"], ["Last call for corn", "Every grill"]]
+};
+const $ = (id) => document.getElementById(id);
+let hour = Object.keys(PROGRAMME)[0];
+
+function draw() {
+  $("hours").replaceChildren(...Object.keys(PROGRAMME).map((h) => {
+    const b = document.createElement("button");
+    b.textContent = h;
+    b.setAttribute("aria-pressed", h === hour);
+    b.onclick = () => { hour = h; draw(); };
+    return b;
+  }));
+  $("list").innerHTML = PROGRAMME[hour].map(([what, where]) => `<div class="stall"><span>${what}</span><small>${where}</small></div>`).join("");
+}
+function countdown() {
+  const left = Math.max(0, START - Date.now()) / 1000;
+  const parts = [["days", left / 86400], ["hours", left / 3600 % 24], ["min", left / 60 % 60], ["sec", left % 60]];
+  $("count").innerHTML = parts.map(([name, n]) => `<span><b>${String(Math.floor(n)).padStart(2, "0")}</b><small>${name}</small></span>`).join("");
+}
+$("date").textContent = START.toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long" }) + ", 5 pm till late";
+const stamp = (d) => d.toISOString().replace(/[-:]|\.\d+/g, "");
+$("calendar").href = "data:text/calendar," + encodeURIComponent(["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Night Market//EN", "BEGIN:VEVENT", "UID:night-market@example.com", "DTSTAMP:" + stamp(new Date()), "DTSTART:" + stamp(START), "DTEND:" + stamp(new Date(START.getTime() + 6 * 36e5)), "SUMMARY:Night Market", "LOCATION:The old pier", "END:VEVENT", "END:VCALENDAR"].join("\r\n"));
+draw();
+countdown();
+setInterval(countdown, 1000);
+</script>
+</body>
+</html>

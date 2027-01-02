@@ -20,9 +20,24 @@ async function open(opts = {}) {
   page.on("pageerror", (e) => errors.push("pageerror: " + e.message));
   page.on("console", (m) => { if (m.type() === "error" && !/Failed to load resource/.test(m.text())) errors.push("console: " + m.text()); });
   page.on("popup", () => errors.push("a new window opened"));
+  await unchecked(page);
+  return { ctx, page };
+}
+/* The builder's own sign-in window is for people already inside, such as when a saved sign-in couldn't be checked.
+   Everyone else signs in on Community first (tests/builder-gate.mjs). */
+async function unchecked(page) {
+  const session = "**/community/api/auth/session";
+  await page.goto(BASE + "/builder/guide/");
+  await page.evaluate(() => localStorage.setItem("ic_session", "unchecked"));
+  await page.route(session, (r) => r.abort());
   await page.goto(BASE + "/builder/");
   await page.waitForSelector("text=Sign in to see your projects");
-  return { ctx, page };
+  await page.unroute(session);
+}
+async function signOut(page) {
+  await page.click("#acctBtn"); await page.click("#askFoot >> text=Sign out");
+  await page.waitForURL(/\/community\//);
+  await unchecked(page);
 }
 const dlg = (page) => page.locator("#askDlg");
 const primary = (page) => page.locator("#askFoot .btn.primary");
@@ -56,8 +71,7 @@ try {
   assert(true, "dashboard shows the new account's projects");
 
   // Same email again is refused with a clear message.
-  await page.click("#acctBtn"); await page.click("#askFoot >> text=Sign out");
-  await page.waitForSelector("text=Sign in to see your projects");
+  await signOut(page);
   await page.click("#homeSignUp");
   await page.fill("#siEmail", "pat@example.com"); await page.fill("#siPw", "another-pass-2");
   await page.press("#siPw", "Enter");
@@ -88,8 +102,7 @@ try {
   await page.press("#siPw", "Enter");
   await page.waitForFunction(() => !document.querySelector("#askDlg").open);
   assert(await signedInAs(page) === "pat@example.com", "email sign-in works inside the builder");
-  await page.click("#acctBtn"); await page.click("#askFoot >> text=Sign out");
-  await page.waitForSelector("text=Sign in to see your projects");
+  await signOut(page);
 
   /* ---------- Continue with Google ---------- */
   await page.click("#acctBtn");
@@ -109,8 +122,7 @@ try {
   await page.waitForFunction(() => /#\/p\/prj_/.test(location.hash));
   assert(true, "Google account can save a project to its account");
   await page.click("#edBack");
-  await page.click("#acctBtn"); await page.click("#askFoot >> text=Sign out");
-  await page.waitForSelector("text=Sign in to see your projects");
+  await signOut(page);
 
   // Signing in with Google again finds the same account and its project.
   await page.click("#acctBtn");
@@ -121,14 +133,14 @@ try {
   assert(await page.locator(".pcard").count() === 1, "Google sign-in again opens the same account with its project");
 
   // A refused Google token shows an error and signs nobody in.
-  await page.click("#acctBtn"); await page.click("#askFoot >> text=Sign out");
+  await signOut(page);
   await page.click("#acctBtn");
   await page.locator("#gBtn:not([disabled])").waitFor();
   await page.evaluate(() => { window.__gat = "forged-token"; });
   await page.click("#gBtn");
   await page.locator("#siErr:not([hidden])").waitFor();
   assert(/couldn't sign you in with Google/.test(await page.locator("#siErr").innerText()), "a token Google doesn't vouch for is refused");
-  assert(!(await page.evaluate(() => localStorage.getItem("ic_session"))), "nobody is signed in after a refused token");
+  assert((await page.evaluate(() => localStorage.getItem("ic_session"))) === "unchecked", "nobody is signed in after a refused token");
   await page.click("#askFoot >> text=Cancel");
   await ctx.close();
 

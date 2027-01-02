@@ -22,7 +22,7 @@ async function buildInfo(env, gh, id) {
   try {
     const f = await gh(env, `/repos/${env.GITHUB_OWNER}/${env.GITHUB_REPO}/contents/build-inputs/${id}/manifest.json?ref=${encodeURIComponent("build-" + id)}`);
     const m = JSON.parse(decodeContent(f.content));
-    info = { packageName: String(m.packageName || ""), appName: String(m.appName || ""), versionName: String(m.versionName || ""), versionCode: Number(m.versionCode) || 0, testBuild: Boolean(m.testBuild), source: String(m.sourceUrl || m.sourceFileName || "").slice(0, 120) };
+    info = { packageName: String(m.packageName || ""), appName: String(m.appName || ""), versionName: String(m.versionName || ""), versionCode: Number(m.versionCode) || 0, testBuild: Boolean(m.testBuild), platform: m.platform === "ios" ? "ios" : "android", source: String(m.sourceUrl || m.sourceFileName || "").slice(0, 120) };
     if (env.LICENSES) { try { await env.LICENSES.put(key, JSON.stringify(info)); } catch {} }
   } catch { /* branch already gone: details unknown */ }
   return info;

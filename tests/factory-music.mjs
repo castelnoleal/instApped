@@ -37,7 +37,7 @@ try {
   const page = await context.newPage();
   page.on('pageerror', e => errors.push('pageerror: ' + e.message));
   page.on('console', m => { if (m.type() === 'error') errors.push('console: ' + m.text()); });
-  await page.goto('http://127.0.0.1:4179/');
+  await page.goto('http://127.0.0.1:4179/?platform=android');
   await page.waitForTimeout(300);
 
   // Website app with the switch on.

@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#ff5b2e">
+<title>Fair Share</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:#ff5b2e;color:#fff;font:600 17px/1.3 "Avenir Next","Segoe UI",system-ui,sans-serif;display:flex;flex-direction:column}
+header{padding:26px 24px 0;font-size:19px}
+.each{padding:6px 24px 26px}
+.each small{display:block;font-size:16px;opacity:.9}
+.each output{display:block;font-size:clamp(58px,20vw,104px);font-weight:800;line-height:1;letter-spacing:-.06em}
+main{flex:1;background:#fff;color:#241510;border-radius:34px 34px 0 0;padding:28px 24px calc(28px + env(safe-area-inset-bottom));display:grid;gap:26px;align-content:start}
+label,.lab{display:block;color:#8d6a5f;font-size:15px;margin-bottom:8px}
+input[type=number]{width:100%;border:0;border-bottom:3px solid #241510;font-family:inherit;font-weight:800;font-size:40px;line-height:1.2;color:inherit;padding:4px 0;outline-offset:6px;background:none;border-radius:0}
+.tips{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.tips button{border:0;border-radius:16px;padding:16px 0;background:#ffe9e2;color:#b5340d;font-family:inherit;font-weight:800;font-size:16px}
+.tips button[aria-pressed=true]{background:#ff5b2e;color:#fff}
+.people{display:flex;align-items:center;justify-content:space-between}
+.people button{width:64px;height:64px;border-radius:50%;border:0;background:#241510;color:#fff;font-size:30px;font-weight:500}
+.people b{font-size:44px;letter-spacing:-.04em}
+dl{display:grid;grid-template-columns:1fr auto;gap:8px;margin:0;border-top:2px dotted #dcc8c0;padding-top:20px}
+dd{margin:0;font-weight:800}
+.round{display:flex;align-items:center;gap:12px;color:inherit;font-size:17px;margin:0}
+.round input{width:24px;height:24px;accent-color:#ff5b2e}
+</style>
+</head>
+<body>
+<header>Fair Share</header>
+<section class="each">
+  <small>Each person pays</small>
+  <output id="each">₱0</output>
+</section>
+
+<main>
+  <div>
+    <label for="bill">The bill</label>
+    <input id="bill" type="number" inputmode="decimal" min="0" value="1840">
+  </div>
+  <div>
+    <span class="lab">Tip</span>
+    <div class="tips" id="tips"></div>
+  </div>
+  <div>
+    <span class="lab">People</span>
+    <div class="people">
+      <button id="less" aria-label="One person less">−</button>
+      <b id="people">4</b>
+      <button id="more" aria-label="One more person">+</button>
+    </div>
+  </div>
+  <label class="round"><input type="checkbox" id="round"> Round up to whole amounts</label>
+  <dl>
+    <dt>Tip</dt><dd id="tipOut"></dd>
+    <dt>Bill with tip</dt><dd id="totalOut"></dd>
+  </dl>
+</main>
+
+<script>
+const CURRENCY = "₱";
+const TIPS = [0, 5, 10, 15, 20];
+
+const $ = (id) => document.getElementById(id);
+const money = (n) => CURRENCY + n.toLocaleString("en", { maximumFractionDigits: 2 });
+let tip = 10, people = 4;
+
+TIPS.forEach((value) => {
+  const button = document.createElement("button");
+  button.textContent = value + "%";
+  button.onclick = () => { tip = value; update(); };
+  $("tips").append(button);
+});
+
+function update() {
+  const bill = Math.max(0, Number($("bill").value) || 0);
+  const tipAmount = bill * tip / 100;
+  let each = (bill + tipAmount) / people;
+  if ($("round").checked) each = Math.ceil(each);
+  $("each").textContent = money(each);
+  $("people").textContent = people;
+  $("tipOut").textContent = money(tipAmount);
+  $("totalOut").textContent = money(each * people);
+  [...$("tips").children].forEach((b, i) => b.setAttribute("aria-pressed", TIPS[i] === tip));
+}
+
+$("bill").oninput = update;
+$("round").onchange = update;
+$("less").onclick = () => { people = Math.max(1, people - 1); update(); };
+$("more").onclick = () => { people = Math.min(50, people + 1); update(); };
+update();
+</script>
+</body>
+</html>

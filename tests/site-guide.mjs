@@ -30,6 +30,10 @@ async function open(url, opts = {}) {
   const ctx = await browser.newContext({ viewport: { width: 1360, height: 900 }, ...opts });
   // Fonts and the Community API are outside this test.
   await ctx.route(/fonts\.(googleapis|gstatic)\.com|\/community\/api\//, (r) => r.fulfill({ status: 200, body: "" }));
+  if (/^\/builder\/#/.test(url)) {
+    await ctx.addInitScript(() => { try { localStorage.setItem("ic_session", "t"); } catch {} });
+    await ctx.route("**/community/api/auth/session", (r) => r.fulfill({ status: 200, contentType: "application/json", body: '{"user":{"id":"u","email":"a@example.com"}}' }));
+  }
   const page = await ctx.newPage();
   page.on("pageerror", (e) => errors.push(url + " pageerror: " + e.message));
   // The home page's older hero animation logs a keySplines warning; it was there before the guide and isn't part of it.
@@ -150,7 +154,9 @@ try {
   /* ---------- home page ---------- */
   ({ ctx, page } = await open("/"));
   assert(await page.locator("#builder").count() === 1, "home page has the builder section");
-  assert(await page.locator('#builder a[href="/builder/"]').count() === 1, "home page links to the builder");
+  assert(await page.locator('#builder a[href="/community/?next=%2Fbuilder%2F"]').count() === 1, "Build with instApped Builder goes through a Community sign-in first");
+  assert(await page.locator('main a[href="https://create.instapped.com/"], .site-nav a[href="https://create.instapped.com/"]').count() >= 3, "Make my app and Start free open the app publisher");
+  assert(await page.locator('a[href="/builder/"], a[href*="/builder/platform"], a[href*="website-builder"]').count() === 0, "no other button skips to a builder");
   assert(await page.locator('#builder a[href="/builder/guide/"]').count() === 1, "home page links to the guide");
   assert(await page.locator('.site-nav a[href="#builder"]').count() === 1, "menu links to the builder section");
   assert(await page.locator('.site-foot a[href="/builder/guide/"]').count() === 1, "footer links to the guide");

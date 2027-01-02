@@ -47,7 +47,7 @@ try {
   const ctx = await browser.newContext({ viewport: { width: 412, height: 880 }, isMobile: true, hasTouch: true });
   await route(ctx);
   const page = await ctx.newPage(); watch(page);
-  await page.goto('http://127.0.0.1:4198/');
+  await page.goto('http://127.0.0.1:4198/?platform=android');
   await page.waitForTimeout(600);
   await page.getByRole('button', { name: 'Settings', exact: true }).click();
   await page.locator('#licKey').fill(code.code);
@@ -80,7 +80,7 @@ try {
   await fresh.addInitScript(`window.CastelTrust={id:cb=>setTimeout(()=>window[cb]({id:"${phone}"}),20)};`);
   await route(fresh);
   const p2 = await fresh.newPage(); watch(p2);
-  await p2.goto('http://127.0.0.1:4198/');
+  await p2.goto('http://127.0.0.1:4198/?platform=android');
   await p2.locator('#planChip', { hasText: 'Business' }).waitFor({ timeout: 8000 });
   assert(true, 'a reinstalled app gets its promo-code plan back from the phone');
   assert((await p2.evaluate(() => LIC.exp)) === redeemed.exp, 'with the same end date');

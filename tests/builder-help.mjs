@@ -2,7 +2,7 @@
 // Run with: COMMUNITY_WORKER=../instApped-Community/worker/src/index.js node tests/builder-help.mjs
 import { chromium } from "playwright";
 import fs from "node:fs";
-import { server } from "./builder-stack.mjs";
+import { server, member } from "./builder-stack.mjs";
 
 const PORT = 4395, BASE = "http://127.0.0.1:" + PORT;
 await new Promise((r) => server.listen(PORT, "127.0.0.1", r));
@@ -31,6 +31,7 @@ async function newCtx(opts = {}) {
   const page = await ctx.newPage();
   page.on("pageerror", (e) => errors.push("pageerror: " + e.message));
   page.on("console", (m) => { if (m.type() === "error" && !/Failed to load resource|Content Security Policy|Blocked script execution/.test(m.text())) errors.push("console: " + m.text()); });
+  await page.addInitScript((t) => { try { if (!localStorage.getItem("ic_session")) localStorage.setItem("ic_session", t); } catch {} }, await member(BASE, "help" + Math.random().toString(36).slice(2) + "@example.com"));
   page.setDefaultTimeout(20000);
   watchPage = page;
   return { ctx, page };
@@ -126,7 +127,7 @@ try {
   await page.waitForFunction(() => document.querySelector("#tplUse").textContent === "Use this template");
   assert(true, "a Pro license unlocks the bonus template");
   await page.click("#tplUse");
-  await page.waitForFunction(() => /#\/local\//.test(location.hash));
+  await page.waitForFunction(() => /#\/(local|p)\//.test(location.hash));
   await page.locator("#rail [data-tab=edit]").waitFor();
   assert(true, "the Pro template opens in the editor");
 
@@ -183,7 +184,8 @@ try {
   await page.click("#askFoot >> text=Close");
   await page.click("#cpHtml");
   await page.click("#askFoot .btn.primary");
-  await page.waitForFunction(() => /#\/local\//.test(location.hash) && document.querySelector("#ed").classList.contains("htmlmode"));
+  await page.waitForFunction(() => /#\/(local|p)\//.test(location.hash) && document.querySelector("#ed").classList.contains("htmlmode"));
+  await page.click("#layoutMode"); // the still page, for rearranging
   await page.frameLocator("#hcanvas").locator("text=Pasted title").waitFor();
   assert(true, "Edit as HTML makes an HTML copy of the template app with every page");
   assert(await page.evaluate(() => [...document.querySelectorAll("#pageSel option")].length) >= 3, "the HTML copy keeps all the pages");
@@ -207,11 +209,12 @@ try {
     home.dispatchEvent(new DragEvent("dragenter", { dataTransfer: dt, bubbles: true }));
     home.dispatchEvent(new DragEvent("drop", { dataTransfer: dt, bubbles: true }));
   });
+  await page.click("#layoutMode");
   await page.frameLocator("#hcanvas").locator("text=Hello code").waitFor();
   await page.click("[data-tab=add]");
   await page.locator(".ptag").waitFor();
   assert(await page.locator('[data-snip="p-pricing"]').isVisible(), "Pro pieces show in Add, unlocked with the Pro license");
-  assert(await page.locator("#codePane").isHidden() && await page.locator("#panel").isVisible(), "another tab puts the panel back where the code was");
+  assert(await page.locator("#ed.code-left").count() === 0 && await page.locator("#panel").isVisible(), "another tab puts the panel back where the code was");
   await page.click("#codeBtn");
   await page.locator("#codePane:not([hidden]) textarea").waitFor();
   assert(/<h1 id="t">Hello code<\/h1>/.test(await page.inputValue("#cpBody textarea")), "Code view opens the code on the left with the page's HTML");
@@ -223,7 +226,7 @@ try {
   assert(true, "the page changes right away");
   // Click the right end of the paragraph: the picked heading's small toolbar sits over its left side.
   await page.click("[data-dev=desktop]");
-  await page.waitForFunction(() => !document.querySelector("#hcanvas").getAttribute("data-scale"));
+  await page.waitForFunction(() => parseFloat(document.querySelector("#hcanvas").style.width) >= 1180);
   await page.waitForTimeout(400);
   const pb = await page.frameLocator("#hcanvas").locator("#p").boundingBox();
   await page.mouse.click(pb.x + 5, pb.y + pb.height / 2); // the picked heading's toolbar sits right-aligned below it
@@ -261,6 +264,7 @@ try {
   assert(await ph.page.locator("#rail [data-tab=code]").count() === 0, "on a phone there's no Code tab");
   assert(!(await ph.page.locator("#codeBtn").isVisible()), "on a phone there's no code view button");
   await ph.page.click("#phoneToggle");
+  await ph.page.click("#layoutMode");
   await ph.page.frameLocator("#hcanvas").locator("text=On a phone").click();
   await ph.page.locator("#panel h3").waitFor();
   assert(await ph.page.locator("#hHtml").count() === 0, "on a phone, the Edit panel has no HTML box");

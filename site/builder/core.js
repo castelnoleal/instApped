@@ -99,6 +99,7 @@
       surface: hex(t.surface, "#FFFFFF"), text: hex(t.text, "#141A2E"), muted: hex(t.muted, "#61697F"), accent: hex(t.accent, "#F2A93B"),
       font: ["system", "rounded", "serif", "mono", "condensed"].indexOf(t.font) >= 0 ? t.font : "system",
       headingFont: ["system", "rounded", "serif", "mono", "condensed"].indexOf(t.headingFont) >= 0 ? t.headingFont : (["system", "rounded", "serif", "mono", "condensed"].indexOf(t.font) >= 0 ? t.font : "system"),
+      look: ["flat", "bold", "soft", "paper", "night"].indexOf(t.look) >= 0 ? t.look : "classic",
       radius: Math.max(0, Math.min(28, Math.round(Number(t.radius == null ? 14 : t.radius)) || 0))
     };
     var pageIds = {}, blockIds = {};
@@ -249,7 +250,7 @@
     a = a || { pages: [] }; b = b || { pages: [] };
     if ((a.app || {}).name !== (b.app || {}).name) out.push("App name: \u201c" + ((a.app || {}).name || "") + "\u201d \u2192 \u201c" + ((b.app || {}).name || "") + "\u201d");
     var ta = a.theme || {}, tb = b.theme || {};
-    var themeKeys = ["primary", "background", "surface", "text", "accent", "font", "headingFont", "radius"].filter(function (k) { return ta[k] !== tb[k]; });
+    var themeKeys = ["primary", "background", "surface", "text", "accent", "font", "headingFont", "radius", "look"].filter(function (k) { return ta[k] !== tb[k]; });
     if (themeKeys.length) out.push("Theme: changed " + themeKeys.join(", "));
     if ((a.nav || {}).type !== (b.nav || {}).type) out.push("Navigation: " + ((a.nav || {}).type || "tabs") + " \u2192 " + ((b.nav || {}).type || "tabs"));
     var pa = {}, pb = {};
