@@ -393,7 +393,7 @@ details.adv{margin-top:14px;border-top:1px solid var(--line);padding-top:10px}de
 @media (max-width:420px){.plist{grid-template-columns:1fr}}
 @media (prefers-reduced-motion:reduce){.dh,.start button,.dcont,.pcard,.empty,.pthumb,.dc-ph i::before,.dc-ph i::after,.dempty .de-art i,.pmenu{animation:none!important;opacity:1}}
 </style>
-</head>
+<style>#prevDlg.web.wide{max-width:min(1180px,96vw)!important}#prevDlg.web .phone{flex-shrink:0}</style></head>
 <body>
 <a class="skip" href="#app">Skip to content</a>
 
@@ -532,6 +532,9 @@ details.adv{margin-top:14px;border-top:1px solid var(--line);padding-top:10px}de
   <div class="dlg-h"><h3 id="prevTitle">Preview</h3><button class="iconbtn" type="button" data-close data-ic="close" aria-label="Close"></button></div>
   <div class="dlg-b" style="display:flex;flex-direction:column;align-items:center;gap:12px">
     <div class="callout" style="margin:0;width:100%"><b>This is a preview, not an APK.</b>It runs in your browser so you can try every page and button. Data you add here stays in this preview. To install the app on a phone, build an APK.</div>
+    <div id="liveTools" hidden style="width:100%">
+    <button type="button" class="btn sm" id="livePick">Edit element</button> <small>Navigate first, then select an element.</small>
+    <div id="liveForm" hidden><input class="in-t" id="liveText" aria-label="Element text"><label><input type="checkbox" id="liveTint"> Text colour</label> <input type="color" id="liveColor" aria-label="Text colour"> <button class="btn sm primary" id="liveApply">Apply</button></div></div>
     <div class="phone"><iframe id="prevFrame" title="App preview" sandbox="allow-scripts allow-popups allow-forms"></iframe></div>
   </div>
   <div class="dlg-f"><button class="btn sm" type="button" id="prevRestart">Restart preview</button><button class="btn sm primary" type="button" id="prevBuild">Build APK</button></div>
@@ -566,6 +569,6 @@ details.adv{margin-top:14px;border-top:1px solid var(--line);padding-top:10px}de
 <script src="/builder/mark.js?v=20261227d"></script>
 <script src="/builder/diff.js?v=20261227d"></script>
 <script src="/builder/help.js?v=20261227d"></script>
-<script src="/builder/app.js?v=20270102website"></script>
+<script src="/builder/app.js?v=20270102live2"></script>
 </body>
 </html>

@@ -393,7 +393,7 @@ details.adv{margin-top:14px;border-top:1px solid var(--line);padding-top:10px}de
 @media (max-width:420px){.plist{grid-template-columns:1fr}}
 @media (prefers-reduced-motion:reduce){.dh,.start button,.dcont,.pcard,.empty,.pthumb,.dc-ph i::before,.dc-ph i::after,.dempty .de-art i,.pmenu{animation:none!important;opacity:1}}
 </style>
-</head>
+<style>#theroArt{display:none}#tplDlg{width:96vw;max-width:1200px}#tplDlg .tdlg{grid-template-columns:1fr 2fr}#tplDlg .phone{width:100%;padding:0;aspect-ratio:auto;border-radius:8px}#tplFrame{width:100%;height:100%;border-radius:0}@media(max-width:760px){#tplDlg .tdlg{display:block}}</style><style>#prevDlg.web.wide{max-width:min(1180px,96vw)!important}#prevDlg.web .phone{flex-shrink:0}</style></head>
 <body>
 <a class="skip" href="#app">Skip to content</a>
 
@@ -461,8 +461,8 @@ details.adv{margin-top:14px;border-top:1px solid var(--line);padding-top:10px}de
     <div class="thero">
       <div class="thero-tx">
         <h1 class="ttl" style="font-size:clamp(30px,4vw,42px)">Choose a template</h1>
-        <p class="sub">Every template has pages, navigation, colours and sample pictures you can replace with your own. You can customize the design and export the finished website as HTML.</p>
-        <div class="tsearch"><input class="in-t" id="tq" type="search" placeholder="Search templates, like menu, quiz or wedding" aria-label="Search templates"><span class="note" id="tcount" aria-live="polite"></span></div>
+        <p class="sub">Start with a responsive browser layout. Edit the sections, links and colours. You can customize the design and export the finished website as HTML.</p>
+        <div class="tsearch"><input class="in-t" id="tq" type="search" placeholder="Search templates, like portfolio, menu or event" aria-label="Search templates"><span class="note" id="tcount" aria-live="polite"></span></div>
       </div>
       <div class="thero-art" id="theroArt" aria-hidden="true"></div>
     </div>
@@ -532,6 +532,9 @@ details.adv{margin-top:14px;border-top:1px solid var(--line);padding-top:10px}de
   <div class="dlg-h"><h3 id="prevTitle">Preview</h3><button class="iconbtn" type="button" data-close data-ic="close" aria-label="Close"></button></div>
   <div class="dlg-b" style="display:flex;flex-direction:column;align-items:center;gap:12px">
     <div class="callout" style="margin:0;width:100%"><b>Website preview</b>Try every page and button in your browser. Data entered here stays in the preview. Export your website when you are ready.</div>
+    <div id="liveTools" hidden style="width:100%">
+    <button type="button" class="btn sm" id="livePick">Edit element</button> <small>Navigate first, then select an element.</small>
+    <div id="liveForm" hidden><input class="in-t" id="liveText" aria-label="Element text"><label><input type="checkbox" id="liveTint"> Text colour</label> <input type="color" id="liveColor" aria-label="Text colour"> <button class="btn sm primary" id="liveApply">Apply</button></div></div>
     <div class="phone"><iframe id="prevFrame" title="Website preview" sandbox="allow-scripts allow-popups allow-forms"></iframe></div>
   </div>
   <div class="dlg-f"><button class="btn sm" type="button" id="prevRestart">Restart preview</button><button class="btn sm primary" type="button" id="prevBuild">Export website</button></div>
@@ -556,7 +559,7 @@ details.adv{margin-top:14px;border-top:1px solid var(--line);padding-top:10px}de
 
 <script src="/builder/runtime.js?v=20261227d"></script>
 <script src="/builder/samples.js?v=20261227d"></script>
-<script src="/builder/templates.js?v=20261227d"></script>
+<script src="/builder/browser-sites.js"></script><script src="/builder/templates.js?v=20261227d"></script>
 <script src="/builder/core.js?v=20261227d"></script>
 <script src="/builder/zip.js?v=20261227d"></script>
 <script src="/builder/htmlproj.js?v=20261227d"></script>
@@ -566,6 +569,6 @@ details.adv{margin-top:14px;border-top:1px solid var(--line);padding-top:10px}de
 <script src="/builder/mark.js?v=20261227d"></script>
 <script src="/builder/diff.js?v=20261227d"></script>
 <script src="/builder/help.js?v=20261227d"></script>
-<script src="/builder/app.js?v=20270102website"></script>
+<script src="/builder/app.js?v=20270102live2"></script>
 </body>
 </html>
