@@ -59,7 +59,8 @@ try {
   await page.fill("#siEmail", "pat@example.com");
   await page.fill("#siPw", "short");
   await primary(page).click();
-  assert(/at least 8 characters/.test(await page.locator("#siErr").innerText()), "short password is caught before sending");
+  await page.locator("#siErr", { hasText: "at least 8 characters" }).waitFor();
+  assert(true, "short password is caught before sending");
   await page.click("#siShow");
   assert(await page.locator("#siPw").getAttribute("type") === "text", "Show reveals the password");
   await page.fill("#siPw", "pat-password-1");

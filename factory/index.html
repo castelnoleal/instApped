@@ -3098,7 +3098,7 @@ const Care=(()=>{
       if(!active)return;
       const t=$("#progTip"),x=$("#progTipText");
       if(Net.offline){t.classList.add("warn");x.textContent="Connection lost. Your build keeps going on our server. We'll reconnect by ourselves when you're back online, or check it later in Projects."}
-      else{t.classList.remove("warn");x.textContent=pct<97?"Keep instApped open and stay connected. Building usually takes 3 to 6 minutes. If you leave, the build keeps going and you can check it in Projects.":"Almost there. Your download buttons appear in a moment."}
+      else{t.classList.remove("warn");x.textContent=pct<97?"Keep instApped open and stay connected. Building usually takes "+(isIos()?"8 to 12":"3 to 6")+" minutes. If you leave, the build keeps going and you can check it in Projects.":"Almost there. Your download buttons appear in a moment."}
     }
     function start(){active=true;pct=0;$("#progWrap").hidden=false;set(3)}
     function set(v,label){
