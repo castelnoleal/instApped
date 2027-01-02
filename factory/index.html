@@ -404,6 +404,58 @@ textarea.inp{min-height:110px;font:12.5px/1.5 ui-monospace,Menlo,Consolas,monosp
 .pc b{font-size:16.5px}.pc small{font-size:13.5px}
 .pc .acts .btn.sm{min-height:42px;padding:8px 15px;font-size:14px}
 .pc .acts .btn.dlb{background:var(--p);color:var(--pt);border-color:var(--p)}
+/* ---- Guided tour: real controls in a spotlight, with a small phone showing what each one does ---- */
+.tour{position:fixed;inset:0;z-index:200;overflow:hidden;touch-action:none}
+.tr-hole{position:absolute;border-radius:16px;box-shadow:0 0 0 200vmax rgba(5,10,20,.72);outline:3px solid #e0b050;outline-offset:0;background:none;border:0;padding:0;cursor:pointer;transition:left .28s,top .28s,width .28s,height .28s}
+.tr-hole.none{outline:0;width:0;height:0}
+.tr-hole.beat{animation:trbeat 1.5s ease-out infinite}
+@keyframes trbeat{0%{outline-color:#e0b050}50%{outline-color:rgba(224,176,80,.35)}100%{outline-color:#e0b050}}
+.tr-card{position:absolute;width:min(470px,calc(100vw - 32px));background:var(--s);color:var(--t);border-radius:20px;padding:16px 18px;box-shadow:0 24px 60px -16px rgba(0,0,0,.6);display:flex;flex-direction:column;gap:12px;touch-action:auto}
+.tr-top{display:flex;align-items:center;gap:10px;color:var(--m);font-size:13px;font-weight:600}
+.tr-top i{flex:1;height:4px;border-radius:4px;background:var(--s2);overflow:hidden}.tr-top i b{display:block;height:100%;background:var(--a);transition:width .25s}
+.tr-top button{border:0;background:none;color:var(--m);font-weight:600;min-height:36px;padding:0 4px}
+.tr-mid{display:flex;gap:16px;align-items:flex-start;min-height:0}
+.tr-say{flex:1;min-width:0}.tr-say h3{font-size:18px;letter-spacing:-.01em;margin-bottom:4px}.tr-say p{font-size:14.5px;color:var(--m)}
+.tr-now{overflow-wrap:anywhere;margin-top:10px;padding:10px 12px;border-radius:12px;background:var(--s2);font-size:14px;color:var(--t)!important}
+.tr-now b{display:block;font-size:12.5px;color:var(--a);margin-bottom:1px}
+.tr-acts{display:flex;gap:8px;align-items:center}.tr-acts .btn{min-height:44px}.tr-acts #trNext{margin-left:auto;min-width:104px}
+.tr-acts #trAgain{border-color:transparent;background:none;color:var(--a);padding:10px 8px}
+.tr-pick{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%}
+/* the small phone */
+.tp{--u:1px;position:relative;flex:none;width:138px;height:262px;border:5px solid #0b101d;border-radius:22px;overflow:hidden;background:#24406b;color:#101a2e;font-size:9px;line-height:1.25;box-shadow:0 0 0 1px rgba(150,160,185,.5);user-select:none}
+.tp>div{position:absolute}
+.tp-sb{left:0;right:0;top:0;height:15px;z-index:5;display:flex;justify-content:space-between;align-items:center;padding:0 9px;font-size:7.5px;font-weight:700;color:#fff;transition:opacity .25s}
+.tp[data-s=app] .tp-sb{background:#080b14}.tp.full[data-s=app] .tp-sb{opacity:0}
+.tp-home{inset:22px 8px 8px;display:grid;grid-template-columns:repeat(3,1fr);gap:9px 7px;align-content:start}
+.tp-home div{text-align:center;color:#fff;font-size:7.5px;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.tp-home div::before{content:"";display:block;width:28px;height:28px;border-radius:8px;margin:0 auto 3px;background:rgba(255,255,255,.22)}
+.tp-home .me{overflow:visible;transition:opacity .2s,transform .3s}.tp-home .me::before{background:#8b97ad var(--ic,none) center/cover}
+.tp.noapp .me{opacity:0;transform:scale(.4)}
+.tp-none{inset:0;display:none;place-items:center;text-align:center;padding:16px;color:#5f6a80;background:#f2f3f6;font-size:10px}.tp[data-s=none] .tp-none{display:grid}
+.tp-app,.tp-web,.tp-splash{inset:0;background:#fffaf1;opacity:0;transform:scale(.86);transition:opacity .22s,transform .22s;pointer-events:none}
+.tp[data-s=app] .tp-app,.tp[data-s=web] .tp-web,.tp[data-s=splash] .tp-splash{opacity:1;transform:none}
+.tp-app{padding-top:15px;transition:opacity .22s,transform .22s,padding .25s}.tp.full .tp-app{padding-top:0}
+.tp-pg header{all:unset;display:block;background:#b4532a;color:#fff;padding:9px;font-weight:700;font-size:11.5px}.tp-pg header small{display:block;font-size:7.5px;font-weight:500;opacity:.9}
+.tp-pg p{display:flex;align-items:center;gap:6px;margin:6px 7px;padding:5px;border-radius:7px;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.12);font-weight:600;color:#3a2418;font-size:9px}
+.tp-pg p::before{content:"";width:24px;height:24px;border-radius:6px;flex:none;background:linear-gradient(140deg,#e9b872,#8a4b2a)}.tp-pg p:nth-of-type(2)::before{background:linear-gradient(140deg,#f6e7c8,#c98f4e)}.tp-pg p:nth-of-type(3)::before{background:linear-gradient(140deg,#cfe3a8,#6f9a4b)}
+.tp.nopic .tp-pg p::before{background:#d9dce3}
+.tp-pg p span{flex:1}.tp-pg p em{font-style:normal;color:#b4532a}
+.tp-err{inset:15px 0 0;display:none;place-items:center;text-align:center;background:#fff;color:#5f6a80;padding:14px;font-size:10px}.tp.err .tp-err{display:grid}
+.tp-splash{display:grid;place-content:center;justify-items:center;gap:7px;background:#080b14;color:#fff;font-weight:700;font-size:10px}.tp-splash::before{content:"";width:46px;height:46px;border-radius:12px;background:#8b97ad var(--ic,none) center/cover}
+.tp-web{padding:15px 0 24px;background:#fff}.tp-web::after{content:"Share";position:absolute;left:0;right:0;bottom:0;height:22px;display:grid;place-items:center;background:#eef0f5;color:#1769e0;font-weight:700;font-size:9px}
+.tp-fab{right:7px;bottom:9px;z-index:3;padding:6px 9px;border-radius:99px;background:#1fa855;color:#fff;font-weight:700;font-size:8px;opacity:0;transform:scale(.3);transition:.25s}.tp.fab[data-s=app] .tp-fab{opacity:1;transform:none}
+.tp-sheet{left:7px;right:7px;bottom:9px;z-index:6;background:#fff;border-radius:12px;padding:9px;box-shadow:0 6px 24px rgba(0,0,0,.4);transform:translateY(calc(100% + 16px));transition:transform .25s;font-size:9.5px}.tp-sheet.on{transform:none}
+.tp-sheet b{display:block;font-size:10px;margin-bottom:2px}.tp-sheet u{display:block;text-decoration:none;margin-top:6px;padding:5px;border-radius:7px;text-align:center;font-weight:700;background:#1d3a66;color:#fff}.tp-sheet u+u{background:#e9ebf0;color:#101a2e;margin-top:4px}
+.tp-dot{width:24px;height:24px;margin:-12px;border-radius:50%;z-index:9;background:rgba(224,176,80,.75);box-shadow:0 0 0 2px #fff;opacity:0;transform:scale(1.8);transition:opacity .15s,transform .2s;pointer-events:none}.tp-dot.on{opacity:1;transform:none}
+body.touring{overflow:hidden}body.touring main{padding-bottom:80vh}body.touring .foot{visibility:hidden}body.touring .toast,body.touring .helppanel,body.touring .errcard{display:none!important}
+.tourcard{display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap}.tourcard>div{flex:1;min-width:200px}.tourcard .h{margin:0!important;color:var(--m);font-size:13.5px}
+@media(max-width:760px),(max-height:520px){body.touring header,body.touring #ad-slot{position:static}}
+@media(max-width:760px) and (max-height:700px),(max-height:520px){.tr-card.told #trText{display:none}}
+@media(max-width:760px){.tr-card{width:auto;left:10px!important;right:10px;padding:12px 14px;gap:10px}.tr-mid{gap:12px}.tp{zoom:.86}.tr-say h3{font-size:17px}.tr-say p{font-size:14px}}
+@media(max-height:520px){body.touring main{padding-right:calc(min(420px,50vw) + 30px)}.tr-card{width:min(420px,50vw);left:auto!important;right:10px;top:8px!important;bottom:8px;gap:6px}.tr-mid{overflow:auto;flex:1}.tp{zoom:.76}}
+@media(prefers-reduced-motion:reduce){.tour *,.tour{transition:none!important;animation:none!important}}
+.pc{flex-wrap:wrap}.pc div.i{flex:1 1 240px}
+@media(max-width:760px){.pc div.i{flex-basis:150px}}
 </style>
 <!--
   ==================== INJECTOR GUIDE: TOP AD SLOT ====================
@@ -812,6 +864,8 @@ CastelApp.setFeedQuery('city=cebu') // add this to every update feed check, so a
     <input type="hidden" id="token">
     <p class="mo" style="font-size:13.5px;margin-top:12px">Signed in as the owner on the master edition. <a href="/master/logout" id="moOut">Sign out</a></p>
   </div>
+  <div class="card tourcard" id="tourCard"><div><h3>How to use instApped</h3><p class="h">A 2-minute tour with a sample app. It shows each button and what happens when you use it.</p></div>
+    <button class="btn pri" id="tourGo">Start the tour</button></div>
   <div class="card" id="contactCard"><h3>Help and contact</h3><p class="h">Guides, answers and ways to reach the instApped team.</p>
     <div class="contactrow">
       <button class="btn pri" id="openHelp"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .9-1 1.6v.6M12 17v.2"/></svg>Help center</button>
@@ -921,6 +975,19 @@ CastelApp.setFeedQuery('city=cebu') // add this to every update feed check, so a
   <div class="hptabs" id="helpTabs"><button data-t="guide" class="on">Publish on Google Play</button><button data-t="tips">Tips and answers</button></div>
   <div class="hpb" id="helpBody"></div>
 </section>
+<div class="tour" id="tour" role="dialog" aria-modal="true" aria-labelledby="trTitle" hidden>
+  <button class="tr-hole" id="trHole" type="button" tabindex="-1" aria-label="Play this step again"></button>
+  <div class="tr-card" id="trCard">
+    <div class="tr-top" id="trTop"><span id="trCount"></span><i><b id="trBar"></b></i><button type="button" id="trEnd">Skip</button></div>
+    <div class="tr-mid"><div class="tr-say"><h3 id="trTitle" tabindex="-1"></h3><p id="trText"></p><p class="tr-now" id="trNow" aria-live="polite" hidden></p></div>
+      <div class="tp" id="tp" aria-hidden="true"><div class="tp-sb"><span>9:41</span><span id="tpNet"></span></div>
+        <div class="tp-home"><div>Phone</div><div>Chat</div><div>Maps</div><div>Photos</div><div class="me" id="tpMe"></div></div>
+        <div class="tp-none" id="tpNone"></div><div class="tp-splash" id="tpSplash"></div>
+        <div class="tp-web tp-pg" data-pg></div><div class="tp-app tp-pg" data-pg></div><div class="tp-err">You're offline.<br>This page can't open.</div>
+        <div class="tp-fab">WhatsApp us</div><div class="tp-sheet" id="tpSheet"></div><div class="tp-dot" id="tpDot"></div></div></div>
+    <div class="tr-acts" id="trActs"><button class="btn" type="button" id="trBack">Back</button><button class="btn" type="button" id="trAgain">Play again</button><button class="btn pri" type="button" id="trNext">Next</button></div>
+  </div>
+</div>
 <div class="toast" id="toast" role="status"></div>
 
 <script>
@@ -1033,6 +1100,7 @@ let G=Object.assign({theme:"system",layout:"steps",prefix:"com.instapped",endpoi
 // Migrate a previously saved legacy API endpoint without disturbing other saved preferences.
 if(G.endpoint==="https://castel-app-factory-api.nolealtohka.workers.dev"){G.endpoint=DEFAULT_ENDPOINT;save(KEY.g,G);}
 let P=load(KEY.p,[]);
+let touring=false; // the guided tour is showing a sample project in place of S
 let S=blank(),step=0,srcFile=null,pkgTouched=false,building=false;
 const BIG_HTML=1.5*1024*1024; // larger HTML files go to IndexedDB instead of localStorage (~5 MB cap)
 const SOURCE_DB="castel.factory.sources",SOURCE_STORE="zipFiles";
@@ -1056,7 +1124,7 @@ const splashKey=id=>id+":splash";
 let splashURL="";
 function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("on");clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove("on"),2600)}
 let lastPlanPkg=null;
-function persist(){if(typeof applyPlanUI==="function"&&S.pkg!==lastPlanPkg&&lastPlanPkg!==null){lastPlanPkg=S.pkg;try{applyPlanUI()}catch{}}lastPlanPkg=S.pkg;S.updated=Date.now();const i=P.findIndex(p=>p.id===S.id);if(!S.plat)S.plat="android";if(!S.name&&!S.html&&!S.url&&!S.icon&&!S.fileName)return;i<0?P.unshift(S):P[i]=S;save(KEY.p,P);try{localStorage.setItem(KEY.cur,S.id)}catch{}}
+function persist(){if(touring)return;if(typeof applyPlanUI==="function"&&S.pkg!==lastPlanPkg&&lastPlanPkg!==null){lastPlanPkg=S.pkg;try{applyPlanUI()}catch{}}lastPlanPkg=S.pkg;S.updated=Date.now();const i=P.findIndex(p=>p.id===S.id);if(!S.plat)S.plat="android";if(!S.name&&!S.html&&!S.url&&!S.icon&&!S.fileName)return;i<0?P.unshift(S):P[i]=S;save(KEY.p,P);try{localStorage.setItem(KEY.cur,S.id)}catch{}}
 
 const JAVA_KW=new Set("abstract assert boolean break byte case catch char class const continue default do double else enum extends final finally float for goto if implements import instanceof int interface long native new package private protected public return short static strictfp super switch synchronized this throw throws transient try void volatile while true false null".split(" "));
 function suggestPkg(name){
@@ -1500,10 +1568,12 @@ async function previewHTML(){
 }
 async function preview(force){
   previewChrome();
-  const f=$("#frame"),empty=$("#pEmpty"),note=$("#pvNote");
+  const empty=$("#pEmpty"),note=$("#pvNote");let f=$("#frame");
   const key=S.stype==="url"?"url|"+normUrl(S.url):"file|"+(await analyze()).key;
   if(!force&&key===pvKey)return;
   pvKey=key;note.textContent="";let ok=false;
+  // A new frame each time: loading a second page into the same one would add a stop for the back button.
+  const nf=f.cloneNode();nf.removeAttribute("src");nf.removeAttribute("srcdoc");f.replaceWith(nf);f=nf;
   if(S.stype==="native"){empty.textContent=A.native&&A.native.fw?A.native.label+" apps can't be previewed here. instApped opens your app on an Android emulator during the build, and you can install the APK on your phone.":(A.notes.find(n=>n.st==="fail")?.d||"Upload your project ZIP.")}
   else if(S.stype==="url"){
     let u="";try{const x=new URL(normUrl(S.url));if(/^https?:$/.test(x.protocol)&&x.hostname.includes("."))u=x.href}catch{}
@@ -1782,8 +1852,8 @@ $("#pwaList").onclick=e=>{e.preventDefault();persist();shareLegacy(S)};
 /* ============ PROJECTS ============ */
 function renderProjects(){
   const el=$("#plist"),q=$("#psearch").value.trim().toLowerCase();
-  const list=[...P].sort((a,b)=>(b.updated||0)-(a.updated||0)).filter(p=>!q||((p.name||"")+" "+(p.pkg||"")).toLowerCase().includes(q));
-  if(!P.length){el.innerHTML='<p style="color:var(--m)">No projects yet. Start one from Create.</p>';return}
+  const all=touring?[S]:P,list=[...all].sort((a,b)=>(b.updated||0)-(a.updated||0)).filter(p=>!q||((p.name||"")+" "+(p.pkg||"")).toLowerCase().includes(q));
+  if(!all.length){el.innerHTML='<p style="color:var(--m)">No projects yet. Start one from Create.</p>';return}
   if(!list.length){el.innerHTML='<p style="color:var(--m)">No projects match your search.</p>';return}
   el.innerHTML=list.map(p=>`<div class="pc" data-id="${esc(p.id)}">${p.icon?`<img src="${esc(p.icon)}" alt="">`:'<div class="ph"></div>'}
   <div class="i"><b>${esc(p.name||"Untitled")}${p.id===S.id?'<span class="tag">Open</span>':""}${statusTag(p)}</b><small>${esc(p.pkg||"No package ID")} · v${esc(p.vname)} (${esc(p.vcode)}) · ${new Date(p.updated).toLocaleDateString()}</small></div>
@@ -2968,10 +3038,10 @@ $("#status").addEventListener("click",()=>{const st=$("#status");if(st.scrollWid
 // it closes the open pop-up or panel first, then returns to the previous step or page,
 // and only leaves the factory from the first screen.
 let curView="create",navReady=false,navApplying=false,navQueued=false;
-const NAV_LAYERS=["delDlg","okDlg","plansDlg","upDlg","pv"]; // top-most first
-const layerOpen=id=>id==="pv"?pvOpen:!!$("#"+id)?.open;
+const NAV_LAYERS=["tour","delDlg","okDlg","plansDlg","upDlg","pv"]; // top-most first
+const layerOpen=id=>id==="tour"?Tour.on:id==="pv"?pvOpen:!!$("#"+id)?.open;
 const navTop=()=>NAV_LAYERS.find(layerOpen)||"";
-const navNow=()=>({ia:1,v:curView,s:step,o:navTop()});
+const navNow=()=>({ia:1,...(touring&&Tour.from||{v:curView,s:step}),o:navTop()}); // the tour moves between pages without leaving a trail
 const navUrl=()=>location.pathname+location.search;
 const sameNav=(a,b)=>a&&b&&a.ia&&a.v===b.v&&a.s===b.s&&a.o===b.o;
 function navSync(){
@@ -2995,7 +3065,7 @@ addEventListener("popstate",e=>{
   if(!st||!st.ia)return; // a #link entry; hashchange handles it
   navApplying=true;
   try{
-    for(const id of NAV_LAYERS)if(layerOpen(id)&&id!==st.o)id==="pv"?setPanel(false):$("#"+id).close();
+    for(const id of NAV_LAYERS)if(layerOpen(id)&&id!==st.o)id==="tour"?Tour.close():id==="pv"?setPanel(false):$("#"+id).close();
     if(st.v!==curView)view(st.v);
     if(st.v==="create"&&st.s!==step)go(st.s);
     // Going forward into a pop-up that's no longer open: keep the page, drop the pop-up.
@@ -3217,6 +3287,7 @@ const Care=(()=>{
     {id:"t-icon",title:"Getting a sharp, nicely cropped icon",body:"- Use a square image, ideally 1024 × 1024 pixels (PNG).\n- Keep the important part in the middle: phones crop icons into circles and rounded squares.\n- Avoid thin text; it becomes unreadable when small."},
     {id:"t-login",title:"Will logins and sign-in work?",body:"Usually, yes. instApped keeps people signed in between visits.\n\nOne exception: Google blocks its own sign-in page inside apps made from websites. If your site offers \"Sign in with Google\", also offer email sign-in or another option."},
     {id:"t-maps",title:"Maps, location, camera and WhatsApp",body:"- Turn on **Location** (Permissions) for maps and \"near me\" features. Android asks people first.\n- Turn on **Camera** for QR scanners and photo uploads.\n- **Open maps, chat and social links in their apps** sends Google Maps, WhatsApp, Messenger and similar links to their own apps.\n- Add a **Floating contact button** so customers can WhatsApp, call or email you in one tap."},
+    {id:"t-tour",title:"Show me how instApped works",body:"Open **Settings → How to use instApped** and tap **Start the tour**. A sample app goes through every step, and a small phone shows what each button does. Nothing is saved or built, and your own project stays as it was."},
     {id:"t-promo",title:"Promo codes and plans",body:"Have a promo code? Open **Settings → Plan and license**, paste it and tap Activate.\n\nPro unlocks signed AABs for Google Play, files up to 150 MB (20 MB on Free), splash art, update alerts and unlimited builds. Business adds the Publishing kit and Google Play billing."},
     {id:"t-native",title:"Build a React Native, Expo, Flutter or Capacitor app",body:"Already coded your app? instApped builds it into a Play-ready APK and AAB.\n\n1. Zip your project folder (the one with **package.json**, **pubspec.yaml** or **settings.gradle**). Leave out **node_modules**, **build** and **.gradle**. The ZIP can be up to 20 MB on Free, or 150 MB on Pro, Business and passes.\n2. In **Create**, choose **App project** and upload the ZIP.\n3. Set the app name, package ID, version and icon as usual. instApped writes them into your project.\n4. Build. instApped installs the packages, compiles, signs and opens the app on an Android emulator first. App projects take 10–25 minutes.\n\nExpo projects without an **android** folder are set up with Expo prebuild, and Flutter or Capacitor projects get Android added for you. If a build fails, the reason is shown with the step that failed."},
     {id:"t-community",title:"Find testers and users on instApped Community",body:"[instApped Community](https://instapped.com/community/) is where app makers share their apps, find testers and test each other's apps.\n\n1. Open **Projects** and tap **Share on Community** (or the share button when a build finishes).\n2. Sign in on Community and pick the apps to share.\n3. Testers download your build through Community and leave feedback.\n\nIt's the easiest way to get the 12 testers Google Play asks new personal accounts for."},
@@ -3347,6 +3418,202 @@ const Care=(()=>{
   return {init,showError,explain,buildFailed,buildDone,Progress,Net,Help,AppUpdate,contactUI,report,get lastError(){return lastError}};
 })();
 
+/* ============ GUIDED TOUR ============ */
+// A walk through the real screens with a made-up app. While it runs, S is the sample project, persist()
+// does nothing and the page itself can't be tapped, so nothing of the person's is changed, saved or built.
+const Tour=(()=>{
+  const KEY_T="castel.tour",STOP={},NAME="Sunny Cafe";
+  const MENU=[["Iced latte","₱120"],["Cheese roll","₱65"],["Matcha","₱140"]];
+  const PAGE='<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Sunny Cafe</title><style>*{box-sizing:border-box;margin:0}body{font:16px/1.4 system-ui,sans-serif;background:#fffaf1;color:#3a2418}header{background:#b4532a;color:#fff;padding:22px 18px}h1{font-size:25px}li{display:flex;align-items:center;gap:12px;background:#fff;border-radius:14px;padding:12px;margin:12px 14px;box-shadow:0 1px 4px rgba(0,0,0,.12);list-style:none;font-weight:600}li i{width:46px;height:46px;border-radius:11px;background:linear-gradient(140deg,#e9b872,#8a4b2a)}li span{flex:1}ul{padding:0}button{border:0;border-radius:10px;background:#b4532a;color:#fff;font:600 15px system-ui;padding:10px 14px}footer{text-align:center;padding:10px;font-weight:600}</style></head><body><header><h1>Sunny Cafe</h1>Open today until 9 PM</header><ul>'+MENU.map(m=>"<li><i></i><span>"+m[0]+"<br>"+m[1]+"</span><button>Add</button></li>").join("")+'</ul><footer id="o">No items yet</footer><script>var n=0;document.onclick=function(e){if(e.target.tagName=="BUTTON")document.getElementById("o").textContent=++n+(n>1?" items":" item")+" in your order"}<\/script></body></html>';
+  $$("[data-pg]").forEach(e=>e.innerHTML="<header>"+NAME+"<small>Open today until 9 PM</small></header>"+MENU.map(m=>"<p><span>"+m[0]+"</span><em>"+m[1]+"</em></p>").join(""));
+  let on=false,at=0,plat="",run=0,list=[],real=null,find=null,raf=0,icon="",opener=null;
+  const tp=$("#tp"),sheet=$("#tpSheet"),hole=$("#trHole"),card=$("#trCard");
+
+  /* ---------- the small phone ---------- */
+  const scene=(s,o={})=>{
+    tp.dataset.s=s;for(const c of ["full","fab","nopic","err","noapp"])tp.classList.toggle(c,!!o[c]);
+    $("#tpNet").textContent=o.air?"No signal":"5G";$("#tpMe").textContent=S.name||"App";$("#tpSplash").textContent=S.name||"App";
+    tp.style.setProperty("--ic",S.icon?'url("'+S.icon+'")':"none");if(o.none)$("#tpNone").textContent=o.none;
+    if(!o.sheet){sheet.classList.remove("on")}else{sheet.innerHTML=o.sheet;sheet.classList.add("on")}
+  };
+  const ask=(title,body,...btns)=>"<b>"+esc(title)+"</b>"+esc(body)+btns.map(b=>"<u>"+esc(b)+"</u>").join("");
+  const now=(t,label="What happens next")=>{const n=$("#trNow");n.hidden=!t;card.classList.toggle("told",!!t);n.innerHTML=t?"<b>"+esc(label)+"</b>"+esc(t):""};
+
+  /* ---------- the sample project ---------- */
+  function drawIcon512(){
+    const c=document.createElement("canvas");c.width=c.height=512;const x=c.getContext("2d");
+    x.fillStyle="#f0a63a";x.fillRect(0,0,512,512);x.fillStyle="#ffd98a";x.beginPath();x.arc(256,190,120,0,7);x.fill();
+    x.fillStyle="#fff";x.beginPath();x.moveTo(120,230);x.lineTo(356,230);x.lineTo(334,390);x.quadraticCurveTo(326,420,296,420);x.lineTo(180,420);x.quadraticCurveTo(150,420,142,390);x.fill();
+    x.lineWidth=26;x.strokeStyle="#fff";x.beginPath();x.arc(362,306,46,-1.5,1.7);x.stroke();return c.toDataURL("image/png");
+  }
+  const ios=()=>plat==="ios",el=k=>$('#v-create [data-k="'+k+'"]'),row=k=>()=>[el(k).closest(".row")];
+  const set=d=>{Object.assign(S,d);bind()};
+
+  /* ---------- the stops ---------- */
+  // at: step number or page · sel: what to light up · has: the sample's state once this stop is done · play: the simulation
+  const STOPS=()=>[
+    {only:"pick",at:0,sel:()=>[$("#platPick")],title:"Choose what you're building for",text:"Android and iPhone are made on this same page. Pick one to continue the tour. You can switch at any time, and your files stay.",pick:true},
+    {at:0,sel:()=>[$("#drop")],title:"Add your app",text:"Tap here and choose an HTML file or a ZIP. If your app is already online, choose Website and type its address instead.",has:{fileName:"sunny-cafe.html",html:PAGE},
+      async play(w){scene("none",{none:"Nothing here yet"});await w(900);$("#drop").classList.add("over");await w(700);$("#drop").classList.remove("over");set(this.has);await w(500);scene("app");now("Your file is saved in this project, and instApped fills in what it can. This is the page people will see when they open your app.")}},
+    {at:0,sel:()=>[$("#navBuilder")],title:"No app yet? Make one",text:"The App builder has ready-made apps you can edit by tapping them. No coding needed.",
+      async play(w){scene("none",{none:"Blank app"});await w(1000);scene("none",{none:"Pick a template…"});await w(1000);scene("app");now("The builder opens in your browser. Sign in with a free Community account, change a template, and it sends the finished app back here, ready to build.")}},
+    {at:1,sel:()=>[el("name").closest("label"),el("pkg").closest("label")],title:"Name your app",text:"Type the name people will see under the icon.",has:{name:NAME},
+      async play(w){scene("home");$("#tpMe").textContent="";for(let i=1;i<=NAME.length;i++){await w(90);S.name=NAME.slice(0,i);S.pkg=suggestPkg(S.name);bind();$("#tpMe").textContent=S.name}await w(300);now((ios()?"The Bundle ID":"The package ID")+" fills in by itself: "+S.pkg+". It's your app's permanent address, so "+(ios()?"keep the same one":"Google Play won't let you change it")+" after you publish.")}},
+    {at:1,sel:row("full"),title:"Switches change how it behaves",text:"Each switch says what it does. This one is Fullscreen.",has:{full:true},
+      async play(w){scene("app");await w(1100);set({full:true});scene("app",{full:true});now("The bar with the time and signal is gone, and your app fills the whole screen. Turn it off to bring the bar back.")}},
+    {only:"android",at:1,sel:()=>[el("ctype").closest(".row"),$("#ctBox")],title:"Let customers reach you",text:"Add a floating button for WhatsApp, calls, Messenger or email.",has:{ctype:"whatsapp",cval:"+63 917 123 4567"},
+      async play(w,tap){const o={full:true};scene("app",o);await w(900);set(this.has);scene("app",{...o,fab:true});await w(1100);await tap(100,236);scene("app",{...o,fab:true,sheet:ask("WhatsApp","Chat with "+S.cval)});now("The button shows on every page of your app. One tap opens a WhatsApp chat with your number.")}},
+    {at:1,sel:row("cam"),title:"Ask only for what you need",text:"Turn on a permission only if your pages use it, such as a QR scanner.",has:{cam:true},
+      async play(w,tap){scene("app",{full:true});await w(900);set(this.has);await w(600);scene("app",{full:true,sheet:ios()?ask("“"+NAME+"” Would Like to Access the Camera","","OK","Don't Allow"):ask("Allow "+NAME+" to take pictures and record video?","","While using the app","Don't allow")});await w(1400);await tap(69,ios()?205:200);scene("app",{full:true});now("The first time a page opens the camera, the phone asks the person. If they say no, the rest of your app still works.")}},
+    {at:2,sel:()=>[$("#iconFile").closest(".card")],title:"Add your icon",text:"One square picture is enough. instApped makes every size from it.",has:{icon:"*",iconSize:512,iconSquare:true},
+      async play(w,tap){scene("home");await w(900);set({...this.has,icon});scene("home");await w(1100);await tap(69,92);scene("splash");await w(1200);scene("app",{full:true});now("Your icon appears on the phone. Tapping it shows the opening screen for a moment, then your app.")}},
+    {at:3,sel:row("offline"),title:"Working without internet",text:"Choose what stays on the phone when there's no connection.",has:{offline:true},
+      async play(w,tap){const i=ios();scene("home",{air:true});now("Switched off, with no signal…","Trying it");await w(1000);await tap(69,92);scene("app",i?{err:true,air:true}:{nopic:true,full:true,air:true});await w(1900);set({offline:true});scene("home",{air:true});now("Switched on, with no signal…","Trying it");await w(1100);await tap(69,92);scene("app",{full:true,air:true});now(i?"Your pages are kept on the phone, so the app opens even with no signal.":"Pages you upload are inside the app, so they always open. With this on, files your app downloads, such as photos, also stay after a restart.")}},
+    {at:4,sel:()=>[$("#phone")],title:"Try it before you build",text:"This is your real page, running in a phone frame. The Preview button at the top opens it from any step.",noPhone:true,
+      async play(w){await preview(true);await w(1800);now("You see the opening screen, then your app. In your own project you can tap around in it, turn it sideways or switch to a tablet.")}},
+    {at:5,sel:()=>[$("#checks")],title:"Check for problems",text:"instApped looks for mistakes before you spend a build on them.",noPhone:true,
+      async play(w){await analyze(true);S.name="";runCheck();now("The app name is missing here, so it gets a red ×.","A problem, for example");await w(2600);S.name=NAME;runCheck();now("Items with a × must be fixed first. Tap Fix and it takes you to the right place. A ! is only advice. When there's no ×, you can build.")}},
+    {only:"ios",at:6,sel:()=>[$("#pwaBtn")],title:"The quick way: Home Screen app",text:"Download your app as web files and put them on any web host. No App Store or Apple account needed.",
+      async play(w,tap){scene("web",{noapp:true});await w(1200);await tap(69,240);scene("web",{noapp:true,sheet:ask("Share","","Add to Home Screen","Copy")});await w(1300);await tap(69,212);scene("home",{noapp:true});await w(400);scene("home");await w(900);await tap(69,92);scene("app",{full:true});now("People open your address in Safari, tap Share, then Add to Home Screen. It gets its own icon and opens without Safari's bars.")}},
+    {at:6,sel:()=>[!$("#dl").hidden?$("#dl"):!$("#progWrap").hidden?$("#progWrap"):$("#buildBtn")],title:()=>ios()?"Or build a real iPhone app":"Build it",text:()=>ios()?"This makes an IPA, the file iPhones install apps from.":"One tap sends your app to our build servers. This is a sped-up run, and nothing is really built.",
+      async play(w,tap){
+        scene("home",{noapp:true});await w(1300);$("#buildBtn").textContent="Building…";Care.Progress.start();
+        for(let p=3;p<100;p+=4){Care.Progress.set(p);await w(75)}
+        Care.Progress.set(100,"Done");Care.Progress.stop();await w(400);
+        $("#progWrap").hidden=true;$("#dl").hidden=false;$(ios()?"#ipa":"#apk").hidden=false;paintPlat();aim();
+        if(ios()){now("You get a Download IPA button. A real build takes about 8 to 12 minutes. Apple only installs it after you sign it with your own Apple account, for example with AltStore or Sideloadly.")}
+        else{scene("home",{noapp:true,sheet:ask("Do you want to install this app?",NAME,"Install","Cancel")});await w(1400);await tap(69,212);scene("home");await w(900);await tap(69,92);scene("splash");await w(900);scene("app",{full:true});
+          now("A real build takes about 3 to 6 minutes. Download the APK, open it and tap Install. If your phone asks, allow the install. For Google Play, Pro also gives you the signed AAB file.")}
+        if(ios()){await w(900);scene("home");await w(800);await tap(69,92);scene("app",{full:true})}
+      }},
+    {at:"projects",sel:()=>[$("#plist .pc")||$("#plist")],title:"Everything stays in Projects",text:"Each app you make is saved on this device, with its downloads.",noPhone:true,
+      async play(w){renderProjects();await w(700);now("Close instApped during a build and it keeps going. Come back here to download it, or open the app later to make an update. Clearing your browser or app data removes projects, so use Settings → Backup now and then.")}},
+    {at:"settings",sel:()=>[$("#tourCard")],title:"That's the whole thing",text:"Watch this again any time from here. The Help button has step-by-step answers, including how to publish on Google Play.",noPhone:true,last:true}
+  ].filter(s=>!s.only||s.only===plat||s.only==="pick"&&!ONE_PLAT);
+
+  /* ---------- running a stop ---------- */
+  function sample(i){
+    S=blank();Object.assign(S,{id:"tour-sample",plat,offline:false,status:"draft"});
+    for(const s of list.slice(0,i))Object.assign(S,s.has||{});
+    if(S.icon)S.icon=icon;if(S.name)S.pkg=suggestPkg(S.name);
+    if(list.slice(0,i).some(s=>s.at===6))S[bf(S).st]="built",S[bf(S).id]="sample";
+    srcFile=null;A=emptyA();pvKey="";resetBuildUI();
+  }
+  async function show(i){
+    const id=++run;at=i;const s=list[i],t=v=>typeof v==="function"?v():v;
+    const wait=ms=>new Promise((r,j)=>setTimeout(()=>id===run?r():j(STOP),ms));
+    // Positions are written for the 138×262 phone and scaled to the one on screen.
+    const tap=async(x,y)=>{const d=$("#tpDot");d.style.left=x/138*100+"%";d.style.top=y/262*100+"%";d.classList.add("on");await wait(420);d.classList.remove("on");await wait(160)};
+    $("#tpDot").classList.remove("on");now("");
+    sample(i);
+    if(typeof s.at==="string")view(s.at);else{view("create");go(s.at)}
+    bind();
+    card.hidden=false;$("#trTop").hidden=false;$("#trCount").textContent=s.pick?"First":(i+1)+" of "+list.length;$("#trBar").style.width=(i+1)/list.length*100+"%";$("#trEnd").textContent=s.last?"Close":"Skip";
+    $("#trTitle").textContent=t(s.title);$("#trText").textContent=t(s.text);tp.hidden=!!(s.noPhone||s.pick);if(!tp.hidden)scene("home");
+    $("#trActs").innerHTML=s.pick?'<div class="tr-pick"><button class="btn pri" type="button" data-tp="android">Android</button><button class="btn pri" type="button" data-tp="ios">iPhone &amp; iPad</button></div>'
+      :(i?'<button class="btn" type="button" data-t="back">Back</button>':"")+(s.play?'<button class="btn" type="button" id="trAgain" data-t="again">Play again</button>':"")+'<button class="btn pri" type="button" id="trNext" data-t="'+(s.last?"done":"next")+'">'+(s.last?"Make my app":"Next")+"</button>";
+    find=s.sel;aim();hole.classList.toggle("beat",!!s.play);
+    card.querySelector("#trActs .pri").focus({preventScroll:true});
+    if(s.play)try{await wait(500);await s.play(wait,tap)}catch(e){if(e!==STOP)throw e}
+  }
+  /** Bring the lit-up part into view, clear of the card. */
+  function aim(){
+    const r=box();if(!r)return;
+    if(!fixed(find()[0]))scrollTo(0,Math.max(0,scrollY+r.top-(innerWidth>760&&innerHeight>520?Math.max(90,(innerHeight-r.height)/2.6):18)));
+  }
+  const fixed=e=>{for(;e&&e!==document.body;e=e.parentElement)if(/fixed|sticky/.test(getComputedStyle(e).position))return true;return false};
+  function box(){
+    const rs=(find?find():[]).filter(e=>e&&e.offsetParent!==null||e&&e.getClientRects().length).map(e=>e.getBoundingClientRect()).filter(r=>r.width);
+    if(!rs.length)return null;const l=Math.min(...rs.map(r=>r.left)),t=Math.min(...rs.map(r=>r.top)),r=Math.max(...rs.map(r=>r.right)),b=Math.max(...rs.map(r=>r.bottom));
+    return{left:l,top:t,width:r-l,height:b-t,right:r,bottom:b};
+  }
+  // Follows the page every frame: banners, notices and the progress bar can move things at any moment.
+  let lastPos="";
+  function place(){
+    if(!on)return;raf=requestAnimationFrame(place);
+    const r=box(),W=innerWidth,H=innerHeight,cw=card.offsetWidth,ch=card.offsetHeight;
+    const key=[r&&[r.left,r.top,r.width,r.height].map(Math.round),W,H,cw,ch].join();if(key===lastPos)return;lastPos=key;
+    hole.classList.toggle("none",!r);
+    let x=(W-cw)/2,y=(H-ch)/2;
+    if(r){
+      const p=8,l=Math.max(4,r.left-p),t=Math.max(4,r.top-p),R=Math.min(W-4,r.right+p),B=Math.min(H-4,r.bottom+p);
+      Object.assign(hole.style,{left:l+"px",top:t+"px",width:Math.max(0,R-l)+"px",height:Math.max(0,B-t)+"px"});
+      const clampY=v=>Math.max(16,Math.min(H-ch-16,v));
+      if(W<=760){x=10;y=r.top>H/2?Math.max(10,t-ch-12):H-ch-10}
+      else if(R+cw+28<=W){x=R+14;y=clampY(t)}
+      else if(B+ch+24<=H){x=Math.min(W-cw-16,Math.max(16,l));y=B+14}
+      else if(t-ch-24>=0){x=Math.min(W-cw-16,Math.max(16,l));y=t-ch-14}
+      else if(l-cw-28>=0){x=l-cw-14;y=clampY(t)}
+      else{x=W-cw-16;y=H-ch-16}
+    }else Object.assign(hole.style,{left:W/2+"px",top:H/2+"px",width:0,height:0});
+    card.style.left=x+"px";card.style.top=y+"px";
+  }
+
+  /* ---------- start and stop ---------- */
+  const PARTS=["#dl","#apk","#aab","#ipa","#progWrap","#failBox","#pwaNext"];
+  function open(){
+    if(on)return;
+    if(building)return toast("Wait for this build to finish, then watch the tour.");
+    opener=document.activeElement;if(pvOpen)setPanel(false);
+    real={S,step,v:curView,srcFile,pkgTouched,y:scrollY,log:$("#log").innerHTML,hid:PARTS.map(p=>$(p).hidden),splashURL};
+    on=touring=true;splashURL="";icon=icon||drawIcon512();document.body.classList.add("touring");$("#v-create").classList.remove("all");
+    $("#app").inert=true;$("#helpFab").inert=true;$("#tour").hidden=false;lastPos="";
+    place();
+  }
+  function start(){open();if(!on)return;plat=ONE_PLAT?"android":"";list=STOPS();show(0);navSync()}
+  /** What a first-time visitor sees: one question, and nothing starts by itself. */
+  function welcome(){
+    open();if(!on)return;find=()=>[];
+    $("#trTop").hidden=true;$("#trTitle").textContent="Welcome to instApped";
+    $("#trText").textContent="See how to turn a web page into a phone app. A sample app goes through every step, and a small phone shows what each button does. It takes about 2 minutes, and nothing is saved.";
+    now("");S=Object.assign(blank(),{id:"tour-sample",name:NAME,icon});tp.hidden=false;scene("app");
+    $("#trActs").innerHTML='<button class="btn" type="button" data-t="skip">Skip</button><button class="btn pri" type="button" id="trNext" data-t="start">Show me how</button>';
+    $("#trNext").focus({preventScroll:true});navSync();
+  }
+  function close(then){
+    if(!on)return;
+    run++;on=false;find=null;cancelAnimationFrame(raf);try{localStorage.setItem(KEY_T,"1")}catch{}
+    $("#tour").hidden=true;document.body.classList.remove("touring");$("#app").inert=false;$("#helpFab").inert=false;sheet.classList.remove("on");
+    ({S,srcFile,pkgTouched,splashURL}=real);A=emptyA();pvKey="";Care.Progress.stop();$("#drop").classList.remove("over");
+    applyG();
+    go(real.step);view(real.v);bind();if(real.v==="create"&&step===4||pvOpen)preview(true);
+    PARTS.forEach((p,i)=>$(p).hidden=real.hid[i]);$("#log").innerHTML=real.log;
+    touring=false;
+    if(then==="make"){view("create");go(S.plat?0:step)}else scrollTo(0,real.y);
+    navSync();try{opener&&opener.focus({preventScroll:true})}catch{}
+    real=null;
+  }
+  function pick(p){plat=p;list=STOPS();show(1)}
+  $("#trActs").addEventListener("click",e=>{
+    const b=e.target.closest("button");if(!b)return;if(b.dataset.tp)return pick(b.dataset.tp);
+    ({start(){plat=ONE_PLAT?"android":"";list=STOPS();show(0)},skip:()=>close(),back:()=>show(at-1),again:()=>show(at),next:()=>show(at+1),done:()=>close("make")})[b.dataset.t]();
+  });
+  $("#trEnd").onclick=()=>close();
+  hole.onclick=e=>{
+    const s=list[at];if(!s||!find)return;
+    if(s.pick){const b=$$("#platPick [data-plat]").find(x=>{const r=x.getBoundingClientRect();return e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom});return b&&pick(b.dataset.plat)}
+    if(s.play)show(at);
+  };
+  document.addEventListener("keydown",e=>{
+    if(!on)return;
+    if(e.key==="Escape"){e.preventDefault();close()}
+    else if(e.key==="ArrowRight")$("#trNext")&&$("#trNext").click();
+    else if(e.key==="ArrowLeft")$('#trActs [data-t=back]')&&$('#trActs [data-t=back]').click();
+    else if(e.key==="Tab"){const f=[...card.querySelectorAll("button")].filter(b=>b.offsetParent),i=f.indexOf(document.activeElement);e.preventDefault();f[(i+(e.shiftKey?-1:1)+f.length)%f.length].focus()}
+    if(e.key!=="Enter"&&e.key!==" ")e.stopPropagation();
+  },true);
+  addEventListener("resize",()=>{if(on)aim()});
+  $("#tourGo").onclick=start;
+  /** New here: no projects yet, not sent by the builder, never asked before. Scripted browsers are left alone. */
+  function maybe(){
+    let seen=true;try{seen=!!localStorage.getItem(KEY_T)}catch{}
+    if(seen||P.length||HANDOFF_CODE||EDITION==="master"||location.hash||navigator.webdriver)return;
+    if(navTop())return;
+    welcome();
+  }
+  return {start,close,maybe,get from(){return real&&{v:real.v,s:real.step}},get on(){return on},get at(){return list[at]},show,get list(){return list}};
+})();
+
 /* ============ INIT ============ */
 addEventListener("online",()=>scheduleCheck());
 (async()=>{
@@ -3372,6 +3639,7 @@ addEventListener("online",()=>scheduleCheck());
   if(wantOwner)view("owner");
   if(wantPlans)view("plans");
   takeHandoff();
+  Tour.maybe();
 })();
 addEventListener("hashchange",()=>{
   if(location.hash==="#plans"){if(navReady)history.replaceState({ia:1,v:curView,s:step,o:""},"",navUrl());view("plans")}
