@@ -422,7 +422,7 @@
     $("#tplDesc").textContent = t.description;
     $("#tplFeat").innerHTML = t.features.map(function (f) { return "<li>" + esc(f) + "</li>"; }).join("") + (t.file ? "" : "<li>" + t.pages.length + " pages: " + esc(t.pages.map(function (p) { return p.title; }).join(", ")) + "</li>");
     $("#tplName").value = t.pages[0].title;
-    $("#tplFeat").innerHTML += t.file ? "<li>All of its code opens beside it. Click any part to find its line.</li>" : "<li>Sample pictures are drawn placeholders. Replace them with your own photos anytime.</li>" + (t.pro ? "<li><b>Bonus template for instApped Pro.</b> " + (PRO.on ? "It's unlocked on your license." : "Anyone can preview it; using it needs Pro.") + "</li>" : "");
+    $("#tplFeat").innerHTML += t.file ? (codeOk() ? "<li>All of its code opens beside it. Click any part to find its line.</li>" : "<li>Open it on a computer to see and change its code.</li>") : "<li>Sample pictures are drawn placeholders. Replace them with your own photos anytime.</li>" + (t.pro ? "<li><b>Bonus template for instApped Pro.</b> " + (PRO.on ? "It's unlocked on your license." : "Anyone can preview it; using it needs Pro.") + "</li>" : "");
     $("#tplUse").textContent = t.pro && !PRO.on ? "Unlock with Pro" : "Use this template";
     $("#tplWhere").textContent = S.user ? "It will be saved to your instApped account as a private draft." : "You're not signed in, so it will be saved in this browser. You can move it to your account later.";
     $("#tplDlg").showModal();
