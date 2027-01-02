@@ -1,10 +1,12 @@
 {
   "buildId": "002665f7-6b3f-4116-8a1a-3d35054c14de",
   "platform": "ios",
-  "status": "running",
-  "message": "Opening your app on an iPhone simulator",
-  "progress": 70,
+  "status": "success",
+  "message": "Your iPhone app is ready",
+  "progress": 100,
   "runId": 53306431810,
   "runUrl": "https://github.com/castelnoleal/instApped/actions/runs/53306431810",
-  "updatedAt": "2027-01-02T13:57:24Z"
+  "updatedAt": "2027-01-02T14:02:51Z",
+  "ipa": "Pipeline check.ipa",
+  "buildIpaUrl": "https://api.instapped.com/download/002665f7-6b3f-4116-8a1a-3d35054c14de/ipa"
 }
