@@ -73,6 +73,8 @@ jobs:
         run: node tests/factory-premium.mjs
       - name: Android or iPhone, Home Screen app and IPA
         run: node tests/factory-platform.mjs
+      - name: Guided tour for new people
+        run: node tests/factory-tour.mjs
       - name: One-time App Pass
         run: node tests/factory-app-pass.mjs
       - name: Editions (master, Play without purchases, Play Billing)
